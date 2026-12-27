@@ -72,6 +72,12 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
 
 // what it leaves alone
 {
+  for (const batches of [false, true]) {
+    const group = new THREE.Group(), batch = new THREE.BatchedMesh(1, 6000, 0, new THREE.MeshBasicMaterial()), part = soup(20);
+    batch.name = 'props-bucket-wall-batch'; part.deleteAttribute('aDamage'); batch.addInstance(batch.addGeometry(part)); group.add(batch);
+    [...sharePropsVertices(group, batches)];
+    assert.equal(batch.geometry.index !== null, batches, 'the batches only where the caller says (flat varyings: a rewritten index a part)');
+  }
   const one = soup(), two = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(one.attributes)) two.setAttribute(k, a);
   assert.equal(run(one), true); assert.equal(run(two), false, 'streams another geometry shares by already');
   assert.equal(run(new THREE.BoxGeometry()), false, 'an indexed geometry');
@@ -86,7 +92,7 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
     const group = new THREE.Group(), geometry = soup(12).translate(-27, 1.5, 0).scale(0.07, 0.5, 1); geometry.deleteAttribute('aDamage');
     const imI = new THREE.InstancedMesh(geometry, new THREE.MeshStandardMaterial(), 1); imI.name = 'destructible-crate'; imI.setMatrixAt(0, new THREE.Matrix4());
     geometry.setAttribute('aActive', new THREE.InstancedBufferAttribute(new Float32Array([1]), 1)); group.add(imI);
-    if (share) { [...sharePropsVertices(group)]; assert.ok(new Set(geometry.index.array).size < geometry.index.count * 0.72, 'the pool shares'); }
+    if (share) { [...sharePropsVertices(group, false)]; assert.ok(new Set(geometry.index.array).size < geometry.index.count * 0.72, 'the pool shares'); }
     const record = { kind: 'crate', x: 0, y: 0, z: 0, r: 2, slot: 0, state: 0 }, pool = { mats4: [new THREE.Matrix4()], imI, imB: null };
     const press = createPropCrushPresentation({ group, records: [record], poolOf: () => pool, near: (a, b, c, d, out) => { out.length = 0; out.push(0); return out; }, eligible: () => true, burns: () => false, onBurn() {} });
     for (let z = -6; z < 6; z += 0.1) { press.pressHull(0.4, z, 0, 3, 1.5); press.step(1 / 60); }

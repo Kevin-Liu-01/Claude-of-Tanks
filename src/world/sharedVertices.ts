@@ -75,11 +75,15 @@ export function* shareVertices(geometry: THREE.BufferGeometry): Generator<void, 
 export const isSharedSoup = (geometry: THREE.BufferGeometry): boolean => geometry.userData.sharedVertices === true;
 
 /** Share the props group's merged meshes and pools, once every attribute is on them. Only a page that draws them asks
- *  (createPropsAsync): the Node builds read the soup. */
-export function* sharePropsVertices(group: THREE.Object3D): Generator<void, void, void> {
+ *  (createPropsAsync): the Node builds read the soup.
+ *
+ *  `batches`: the batched meshes too. Not where the structures' shader has flat varyings (every tier but the phone's,
+ *  structureMask.ts `holes`): Chrome's Metal backend rewrites the index of such a draw into a fresh buffer, a batch is a
+ *  draw a part, and at Urban's far view 12 frames in a row took 5 GB of GPU memory and kept it. */
+export function* sharePropsVertices(group: THREE.Object3D, batches: boolean): Generator<void, void, void> {
   for (const child of group.children) {
     const mesh = child as THREE.Mesh;
-    if (mesh.isMesh && SHARED.some((prefix) => mesh.name.startsWith(prefix))) yield* shareVertices(mesh.geometry);
+    if (mesh.isMesh && (batches || !(mesh as THREE.BatchedMesh).isBatchedMesh) && SHARED.some((prefix) => mesh.name.startsWith(prefix))) yield* shareVertices(mesh.geometry);
   }
 }
 
