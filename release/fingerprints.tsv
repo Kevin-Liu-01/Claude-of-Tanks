@@ -132,18 +132,18 @@ comp	world:donors:wreckPlan:verdant	39f52c7dc273d912
 comp	world:donors:wreckPlan:whiteout	a7bb4ba59b1c4850
 comp	world:donors:wreckPlan:winter	5932be431dcbf696
 comp	world:fleet	db2854cf036438dd
-comp	world:map:collision:airfield	e4ead6182d696494
+comp	world:map:collision:airfield	165964e9b48e96cf
 comp	world:map:collision:alpine	adc802870cbd164f
 comp	world:map:collision:autumn	4cf81ca2a5e1785d
 comp	world:map:collision:badlands	b362234f6b00e0be
 comp	world:map:collision:blackglass	d4d1a55e30979584
-comp	world:map:collision:caldera	3d91c2040507e502
+comp	world:map:collision:caldera	6a0a6ad9a5ff708b
 comp	world:map:collision:cliffbridge	0799f70468032977
 comp	world:map:collision:coastal	522216da99cb43de
 comp	world:map:collision:copper_mesa	e18efaa89f467de7
 comp	world:map:collision:delta	6461f0db5b00bcc2
 comp	world:map:collision:desert	44d23f80543e83f6
-comp	world:map:collision:fjord	e83392bcd6a787fe
+comp	world:map:collision:fjord	202633d2af16c4d1
 comp	world:map:collision:foundry	821e113a58912b48
 comp	world:map:collision:frontier	d26365bdc184c419
 comp	world:map:collision:longleaf	e2b9494886ad6647
@@ -165,18 +165,18 @@ comp	world:map:collision:urban	12280190eeeba907
 comp	world:map:collision:verdant	62e4c338cd30180c
 comp	world:map:collision:whiteout	247b25720e13390a
 comp	world:map:collision:winter	44127ea9d47bb702
-comp	world:map:deployObjectives:airfield	6fccd3ef37e08ac2
+comp	world:map:deployObjectives:airfield	8e13dce49ed12ef6
 comp	world:map:deployObjectives:alpine	9b0648a2458d0fa8
 comp	world:map:deployObjectives:autumn	2dbebc94992c6222
 comp	world:map:deployObjectives:badlands	0f0d20bf8b039fd3
 comp	world:map:deployObjectives:blackglass	16ff3b55993a0f1d
-comp	world:map:deployObjectives:caldera	c5ab3def057c1c6c
+comp	world:map:deployObjectives:caldera	ae9803556a8a69e9
 comp	world:map:deployObjectives:cliffbridge	55957622b64232e5
 comp	world:map:deployObjectives:coastal	0c67d9b06550a84f
 comp	world:map:deployObjectives:copper_mesa	1c5829f3817b8eac
 comp	world:map:deployObjectives:delta	035252ef189ebb71
 comp	world:map:deployObjectives:desert	3d4a2b1793b9279d
-comp	world:map:deployObjectives:fjord	ca9c2988693f60b2
+comp	world:map:deployObjectives:fjord	2bd3fea2d8b51cf8
 comp	world:map:deployObjectives:foundry	0c887b0ec258cbd7
 comp	world:map:deployObjectives:frontier	bf4e0beefc58d3ac
 comp	world:map:deployObjectives:longleaf	2b92b56d7e81f506
@@ -198,18 +198,18 @@ comp	world:map:deployObjectives:urban	27a354e69e7dfbf8
 comp	world:map:deployObjectives:verdant	8ee0291ce098a708
 comp	world:map:deployObjectives:whiteout	22a1e203f9e95d6a
 comp	world:map:deployObjectives:winter	95930d9a378088a3
-comp	world:map:trenches:airfield	e4ead6182d696494
+comp	world:map:trenches:airfield	165964e9b48e96cf
 comp	world:map:trenches:alpine	adc802870cbd164f
 comp	world:map:trenches:autumn	4cf81ca2a5e1785d
 comp	world:map:trenches:badlands	b362234f6b00e0be
 comp	world:map:trenches:blackglass	d4d1a55e30979584
-comp	world:map:trenches:caldera	3d91c2040507e502
+comp	world:map:trenches:caldera	6a0a6ad9a5ff708b
 comp	world:map:trenches:cliffbridge	0799f70468032977
 comp	world:map:trenches:coastal	522216da99cb43de
 comp	world:map:trenches:copper_mesa	e18efaa89f467de7
 comp	world:map:trenches:delta	6461f0db5b00bcc2
 comp	world:map:trenches:desert	44d23f80543e83f6
-comp	world:map:trenches:fjord	e83392bcd6a787fe
+comp	world:map:trenches:fjord	202633d2af16c4d1
 comp	world:map:trenches:foundry	821e113a58912b48
 comp	world:map:trenches:frontier	d26365bdc184c419
 comp	world:map:trenches:longleaf	e2b9494886ad6647
@@ -231,18 +231,18 @@ comp	world:map:trenches:urban	12280190eeeba907
 comp	world:map:trenches:verdant	62e4c338cd30180c
 comp	world:map:trenches:whiteout	247b25720e13390a
 comp	world:map:trenches:winter	44127ea9d47bb702
-comp	world:map:wreckPlan:airfield	e4ead6182d696494
+comp	world:map:wreckPlan:airfield	165964e9b48e96cf
 comp	world:map:wreckPlan:alpine	adc802870cbd164f
 comp	world:map:wreckPlan:autumn	4cf81ca2a5e1785d
 comp	world:map:wreckPlan:badlands	b362234f6b00e0be
 comp	world:map:wreckPlan:blackglass	d4d1a55e30979584
-comp	world:map:wreckPlan:caldera	3d91c2040507e502
+comp	world:map:wreckPlan:caldera	6a0a6ad9a5ff708b
 comp	world:map:wreckPlan:cliffbridge	0799f70468032977
 comp	world:map:wreckPlan:coastal	522216da99cb43de
 comp	world:map:wreckPlan:copper_mesa	e18efaa89f467de7
 comp	world:map:wreckPlan:delta	6461f0db5b00bcc2
 comp	world:map:wreckPlan:desert	44d23f80543e83f6
-comp	world:map:wreckPlan:fjord	e83392bcd6a787fe
+comp	world:map:wreckPlan:fjord	202633d2af16c4d1
 comp	world:map:wreckPlan:foundry	821e113a58912b48
 comp	world:map:wreckPlan:frontier	d26365bdc184c419
 comp	world:map:wreckPlan:longleaf	e2b9494886ad6647
@@ -264,10 +264,10 @@ comp	world:map:wreckPlan:urban	12280190eeeba907
 comp	world:map:wreckPlan:verdant	62e4c338cd30180c
 comp	world:map:wreckPlan:whiteout	247b25720e13390a
 comp	world:map:wreckPlan:winter	44127ea9d47bb702
-comp	world:tool:collision	bce2c9132eba7305
-comp	world:tool:deployObjectives	93d9391c0a254e20
-comp	world:tool:trenches	d0efa21a160082f6
-comp	world:tool:wreckPlan	b465e41c578f52fd
+comp	world:tool:collision	35ddb22e8952a795
+comp	world:tool:deployObjectives	e675b27f4bab15a7
+comp	world:tool:trenches	3ced0a5f1d611376
+comp	world:tool:wreckPlan	0d3c2ef641915077
 core	97a7a16eb86093dc
 file	anatomy	src/vehicles/combatAnatomyCalibrations.ts	b406136800fc6e53
 file	anatomy	src/vehicles/combatAnatomyGroups/abrams.generated.ts	0cbb40972fdecb40
@@ -1782,39 +1782,39 @@ key	centering	ztz99_longwei	871d69f77d43d565	ad531543e0844453
 key	centering	ztz99a	84ba2b188b0c69c3	2219e7783684c7c6
 key	centering	ztz99a2	3a5efff14f53e19d	40cc1b30e1cabe9d
 key	centering	ztz99a2_qinglong	4c35ac4b3d8ffb55	688fed60e82616fd
-key	collision	airfield	5358a74436163136	9394138a59a49f95
-key	collision	alpine	f501082125523582	ea67e5062afaceee
-key	collision	autumn	ddf0efb26236526c	2bc6be6a02644b0c
-key	collision	badlands	5ea33168c28ab72a	ed237b1deeaff071
-key	collision	blackglass	8ff12addfb391377	ec8c33cb8dc3ddea
-key	collision	caldera	656292170d55a861	b3fad8a7c13c3cb5
-key	collision	cliffbridge	a7ed048b89617e84	086e4543dd62529e
-key	collision	coastal	8602cda004b50acc	ff0427154afaa042
-key	collision	copper_mesa	e830be3716babbb5	7d7168a6bcf57168
-key	collision	delta	b86fce32555e7a71	8858e6c0333b0574
-key	collision	desert	b0d8d3e531167920	4e2589c80db4e0bf
-key	collision	fjord	de5595a9b5a2d156	fdcbd58d4c257909
-key	collision	foundry	368b860b0a07672c	7644b6e4bfebe0f7
-key	collision	frontier	e3fc902efdebf150	c2efd8e622207e1d
-key	collision	longleaf	af0792c654258e41	5fef48ec93777907
-key	collision	mangrove	310aa112a499c3ca	6d127feef4946f44
-key	collision	mars	7d7ae5a20b6d53d7	31401217dedfe8b8
-key	collision	monsoon	c773cb14a2dcb637	ce0bd66836aa963f
-key	collision	moon	276583662ec48073	d1ccab108bd1e992
-key	collision	oasis	730945f23223f7cd	3e44b07eac6f26bc
-key	collision	orchard	5b5b9b8037b698b1	83119300bc2c176d
-key	collision	polders	57a22bfb340e264c	5d131bc3970b807c
-key	collision	railyard	f4bd164f72bef831	71497597a607c3dd
-key	collision	reservoir	1d6c28a765fdaf3d	ff2e83f7760060d5
-key	collision	ruinspires	51d5d3b210ede4b2	6c3b735e6fdad621
-key	collision	saltwind	b1bed2325f06faf7	6db079278025b461
-key	collision	skybridge	3a8c0cd1b37f5798	721ed6c8f984aca2
-key	collision	steppe	6e07ebfc6449d50c	c1fb78931a868d6e
-key	collision	titan_gorge	57aa8fe7d7acbfa7	06c89a634bd2d3de
-key	collision	urban	455f729a07ded333	36b24b115cc3b5aa
-key	collision	verdant	c119f258955609d7	be526b2ebabc407b
-key	collision	whiteout	815ca996c41d510b	1371fd2cb5ebcf95
-key	collision	winter	8353fff7b8dd6720	41410e0200e15246
+key	collision	airfield	1bda3d5eac171f00	9394138a59a49f95
+key	collision	alpine	261910538484bbda	ea67e5062afaceee
+key	collision	autumn	a12ff925a5f57465	2bc6be6a02644b0c
+key	collision	badlands	530c19e900eb474b	ed237b1deeaff071
+key	collision	blackglass	ae163c9b6f8a272b	ec8c33cb8dc3ddea
+key	collision	caldera	42fbc42eeba06a79	b3fad8a7c13c3cb5
+key	collision	cliffbridge	f1d3c86ea4eb9c61	086e4543dd62529e
+key	collision	coastal	95df1b865156b2ef	ff0427154afaa042
+key	collision	copper_mesa	e1d5eae79ff6c096	7d7168a6bcf57168
+key	collision	delta	3a274a7d0544544f	8858e6c0333b0574
+key	collision	desert	f4b33e2139e5c7e0	4e2589c80db4e0bf
+key	collision	fjord	7714e27b959ceffc	fdcbd58d4c257909
+key	collision	foundry	66f53dbdb1e5ee57	7644b6e4bfebe0f7
+key	collision	frontier	8d7c2f390fd19a17	c2efd8e622207e1d
+key	collision	longleaf	462c94b7a99b3eb1	5fef48ec93777907
+key	collision	mangrove	7132fb21b0fe1782	6d127feef4946f44
+key	collision	mars	594135218c5f30fb	31401217dedfe8b8
+key	collision	monsoon	ab49adb6feb23074	ce0bd66836aa963f
+key	collision	moon	5e6e6c21d24203fc	d1ccab108bd1e992
+key	collision	oasis	fa9809d1842ac186	3e44b07eac6f26bc
+key	collision	orchard	6ab84ab0e4538abb	83119300bc2c176d
+key	collision	polders	c495e938a5a2ea35	5d131bc3970b807c
+key	collision	railyard	2ebf8843b85e662f	71497597a607c3dd
+key	collision	reservoir	35e24d403f64b904	ff2e83f7760060d5
+key	collision	ruinspires	fd6e0e19ff26c505	6c3b735e6fdad621
+key	collision	saltwind	a3872a3d10ac85e5	6db079278025b461
+key	collision	skybridge	82ffea52492f218e	721ed6c8f984aca2
+key	collision	steppe	f3759dec1a3bbcbf	c1fb78931a868d6e
+key	collision	titan_gorge	4026c2ea6531562b	06c89a634bd2d3de
+key	collision	urban	181f16b9f6e78a6c	36b24b115cc3b5aa
+key	collision	verdant	7fa390c4a7b23329	be526b2ebabc407b
+key	collision	whiteout	3bb694436b48c525	1371fd2cb5ebcf95
+key	collision	winter	78001dc765f9afa1	41410e0200e15246
 key	controls	abramsx	0c0a68a31bbced6c	24a265f7d3d83395
 key	controls	aft10	8313b81d7f906332	3946b5f7fd4317bb
 key	controls	ajax	35639600f205e372	1d97cf907c7c2799
@@ -2465,39 +2465,39 @@ key	crewSeats	ztz99_longwei	8fbd590918aaf2d7	9f8d1c5a4baa2846
 key	crewSeats	ztz99a	c7452cfc94684567	b60c8602fee81f83
 key	crewSeats	ztz99a2	a84801186221f09d	913ca84eaf5f94ac
 key	crewSeats	ztz99a2_qinglong	f687228682e57c21	c02719d48dcee952
-key	deployObjectives	airfield	489cc572c9351c87	89748a034d701105
-key	deployObjectives	alpine	3197c13efcfcec34	3a13c699c7aeb10e
-key	deployObjectives	autumn	8a261bd2d0504412	4a2cfdc9fd894c2c
-key	deployObjectives	badlands	0e15abe4dae1bcf4	fc10c7e1bf994eb6
-key	deployObjectives	blackglass	4f28c8e4a85b9c56	05713c3cd4d16686
-key	deployObjectives	caldera	3a43778cf75acf6b	3254662e50e6f46e
-key	deployObjectives	cliffbridge	5f0a4f48799e18a2	8cd740fc99520e59
-key	deployObjectives	coastal	0a42ebbe3e92eb87	c1f5c0c41cdf4911
-key	deployObjectives	copper_mesa	0124d3e6b51a9e65	40db094cd0ffbcb8
-key	deployObjectives	delta	4372970d590d09d9	5bc8e5aa85734932
-key	deployObjectives	desert	7f0051b0e196c046	b8131e318eb4645e
-key	deployObjectives	fjord	f61467ac1deea948	bef833d4d4fc9d15
-key	deployObjectives	foundry	d6d6a254ac1e9c04	6419520d349929c7
-key	deployObjectives	frontier	e3bd68d99b432fc4	7a65e2c83f3cf85f
-key	deployObjectives	longleaf	765bf13184c85672	2f5427d90458470f
-key	deployObjectives	mangrove	595f0ef90dcda614	04615b5e7c46f7b7
-key	deployObjectives	mars	e2175a0ecdc7973f	f0ce46fc4e16ebbd
-key	deployObjectives	monsoon	58d0c64ef5119909	68d9c4c246736d45
-key	deployObjectives	moon	c24146d6f4c63b81	eb0057d0d2234295
-key	deployObjectives	oasis	0ac0c13e7f91ecca	dbc268d0942d5235
-key	deployObjectives	orchard	686bc6eb5f08825c	69aff614097dd7d0
-key	deployObjectives	polders	96250d6a771267f7	f97601763224d0d0
-key	deployObjectives	railyard	692601c92d6b0783	0df0683d36c914d9
-key	deployObjectives	reservoir	031e87c6a5d0a957	2ca767aa1cb1a5e6
-key	deployObjectives	ruinspires	56e5e3d192baaf28	ac4c628e33d73bd6
-key	deployObjectives	saltwind	213f11e767b24340	e33341694ed6ea5e
-key	deployObjectives	skybridge	8703aee35d234886	8ed57b3fdb0a09f2
-key	deployObjectives	steppe	6a52a2a8e8fef430	f0a6ef6e6e02396a
-key	deployObjectives	titan_gorge	acfd818d0e8d6a77	cb1e1524e121831d
-key	deployObjectives	urban	d8e523b9d27add38	0f9e61fbe45c84e0
-key	deployObjectives	verdant	b93569fbd34d07a8	05a0096033b34372
-key	deployObjectives	whiteout	b82e6aceaf310d9f	a1708b2894f69192
-key	deployObjectives	winter	b22951d3e15d24d5	81c217ddc9e645f1
+key	deployObjectives	airfield	11d8223da7ff8d20	89748a034d701105
+key	deployObjectives	alpine	8c9af5ac82b37ba5	3a13c699c7aeb10e
+key	deployObjectives	autumn	0a5d73578f2d3871	4a2cfdc9fd894c2c
+key	deployObjectives	badlands	78d85bc46f8dea25	fc10c7e1bf994eb6
+key	deployObjectives	blackglass	7777ad99c4fd5d6b	05713c3cd4d16686
+key	deployObjectives	caldera	16cd598c9f4e59ca	3254662e50e6f46e
+key	deployObjectives	cliffbridge	e4b48e6a1f062d27	8cd740fc99520e59
+key	deployObjectives	coastal	28613d9081efcacc	c1f5c0c41cdf4911
+key	deployObjectives	copper_mesa	ca7464309b3fbe82	40db094cd0ffbcb8
+key	deployObjectives	delta	79802e25d0488a7a	5bc8e5aa85734932
+key	deployObjectives	desert	2c27df2e977d1b0b	b8131e318eb4645e
+key	deployObjectives	fjord	1c51d3d78c4e9404	bef833d4d4fc9d15
+key	deployObjectives	foundry	a9bb6c783505eda9	6419520d349929c7
+key	deployObjectives	frontier	012938e24f365a6e	7a65e2c83f3cf85f
+key	deployObjectives	longleaf	992f679ecd85e851	2f5427d90458470f
+key	deployObjectives	mangrove	a4e1cc30c4d51c7f	04615b5e7c46f7b7
+key	deployObjectives	mars	98b8d54c8b78f275	f0ce46fc4e16ebbd
+key	deployObjectives	monsoon	767f88ccbf764fd7	68d9c4c246736d45
+key	deployObjectives	moon	da35aa7ee9147d03	eb0057d0d2234295
+key	deployObjectives	oasis	ecdfdfcc5819c2c3	dbc268d0942d5235
+key	deployObjectives	orchard	c560747840fbe891	69aff614097dd7d0
+key	deployObjectives	polders	9056a44159d3e7cd	f97601763224d0d0
+key	deployObjectives	railyard	6b3d591dea51b21a	0df0683d36c914d9
+key	deployObjectives	reservoir	946af78469067686	2ca767aa1cb1a5e6
+key	deployObjectives	ruinspires	fe2a7ac562d15fa3	ac4c628e33d73bd6
+key	deployObjectives	saltwind	3a77f12d350c4d9f	e33341694ed6ea5e
+key	deployObjectives	skybridge	9882e423a87fb867	8ed57b3fdb0a09f2
+key	deployObjectives	steppe	b317a977bbc3c3a4	f0a6ef6e6e02396a
+key	deployObjectives	titan_gorge	7b03474c19f8a188	cb1e1524e121831d
+key	deployObjectives	urban	0d5b192512ac4374	0f9e61fbe45c84e0
+key	deployObjectives	verdant	e1479bb7fefa6027	05a0096033b34372
+key	deployObjectives	whiteout	8b6550abc9f276cd	a1708b2894f69192
+key	deployObjectives	winter	85e76180941fa188	81c217ddc9e645f1
 key	fills	abramsx	a08300f7b5374df7	c266bf28ed76b415
 key	fills	aft10	d84392cd3f84e092	d1c35a475e2604e1
 key	fills	ajax	5b4f89201b43b7fc	514779b217c23f58
@@ -5423,72 +5423,72 @@ key	spareTrack	ztz99_longwei	dfc314b241c71d7c	578632627a0e8d93
 key	spareTrack	ztz99a	8ad8431609b77ba0	a5f1beec9062b44a
 key	spareTrack	ztz99a2	d7cabd76b93e421c	25334ef7bdaaf144
 key	spareTrack	ztz99a2_qinglong	56263e94aee74a01	4657032daefef025
-key	trenches	airfield	6f97f6aee16cd633	894f76f632852dc1
-key	trenches	alpine	8d620e1efb614c27	edd7ad4c79e98b7c
-key	trenches	autumn	de0e985d4616d6a0	8e5c129748cd3f05
-key	trenches	badlands	e1c250fb9bb91f00	f695f6894b1660b0
-key	trenches	blackglass	db6652cc4de617ff	d42c0d7fdc3e69ae
-key	trenches	caldera	c37a43fbc84dbabf	3456a5997e49c590
-key	trenches	cliffbridge	d034e333d3b88b1c	deefdf600c83860d
-key	trenches	coastal	cbb6e5186737bf19	f8cac4d212a036a7
-key	trenches	copper_mesa	0e20c0ebe0b61737	f53dff25c67fed1d
-key	trenches	delta	ad9bb2e9e94ae0ae	1a9807e4ca9bf37f
-key	trenches	desert	bb701a16a9a38db2	eaa88c13c03f1160
-key	trenches	fjord	af871eb8a97fb215	e0e44c02dd493864
-key	trenches	foundry	ef72df08409cc877	b93b329234ac4dbf
-key	trenches	frontier	8a08c797840a050c	42830dbebfcaa6d1
-key	trenches	longleaf	4c6a831affc84d8d	d1bd4bc957a64f0a
-key	trenches	mangrove	1a6f00a1b305cef5	841583e8f7d9bbee
-key	trenches	mars	58325be0a5ed151e	52edfd866fdaaec9
-key	trenches	monsoon	f834abd081290f81	681064831d0431e6
-key	trenches	moon	d9dc9e7a572aacb9	edb1b8631af5059f
-key	trenches	oasis	7466859efe7a871d	5aa7c879a7499aab
-key	trenches	orchard	1f3c0967adbb5861	c47db458834f9b3a
-key	trenches	polders	addcdaf96d3d33f4	862bbe734a85e7f8
-key	trenches	railyard	0e9016d390cffae1	7611c65d4550fda2
-key	trenches	reservoir	5f0021426c521b0d	93777b75c324d76c
-key	trenches	ruinspires	8e570f07739884c2	46a4889ed187532d
-key	trenches	saltwind	ae621c73fa44be30	21458c4a31e47c26
-key	trenches	skybridge	248d4a123dc0c1a4	d03735ddac33e428
-key	trenches	steppe	d07707a17557a47b	342d02bc802abc7d
-key	trenches	titan_gorge	c82887ac9d0901a3	493cb250fec0c728
-key	trenches	urban	476e5d24ddc1c4ee	337cf28acbe6eadb
-key	trenches	verdant	da03e8e22486db8a	e1fccd21ca09a228
-key	trenches	whiteout	c982a6cf23247bc7	7b718c7c55c968b3
-key	trenches	winter	d9a3fd6aafe1c13b	05b096df6cda9fa8
-key	wreckPlan	airfield	cd700d286ac36fb4	899ff45063b4544c
-key	wreckPlan	alpine	4d838f2c0583ea22	17d7ac50d0551188
-key	wreckPlan	autumn	ef125c997542234c	67aaf5b9f0214389
-key	wreckPlan	badlands	d23c3db372e17a14	6bcc0ce50de25ac4
-key	wreckPlan	blackglass	3cb4e7282b2b1f6c	db65887cd1d3d0e2
-key	wreckPlan	caldera	0db6f1eff6c0c2cb	0b7a7ca2b0171a8d
-key	wreckPlan	cliffbridge	7c0c27fe6588e3eb	c23b02ad5fe6f7c3
-key	wreckPlan	coastal	64673e83f3bceb7b	8648cb543dde8557
-key	wreckPlan	copper_mesa	91ef15d45e9c7205	9d9cab5026625e66
-key	wreckPlan	delta	9adf9886b9b0afe3	95498a1f08d53729
-key	wreckPlan	desert	46d84e8f46fec8f4	b5b1e2285f4bfb2b
-key	wreckPlan	fjord	dfd06c321d258a5e	096ade4ed1c27fc1
-key	wreckPlan	foundry	638753657e62f3f6	c66b51f9c3552a14
-key	wreckPlan	frontier	acf6555bb49d88e2	edbb8a3620412b36
-key	wreckPlan	longleaf	7b87fc20cf3ff3ea	f1ee89bcddbbf046
-key	wreckPlan	mangrove	77a3d65e0ab25219	d9e7692ca6aef2ab
-key	wreckPlan	mars	10f96e318ab0d2b0	47362b41a59b7815
-key	wreckPlan	monsoon	0ffad09372e578e9	445133d941297455
-key	wreckPlan	moon	7bdbe39c33332299	19f700552e567e8f
-key	wreckPlan	oasis	5220ea527531b527	cea263596dabdc0a
-key	wreckPlan	orchard	ede902eab8c67afa	4289b0100d2b581a
-key	wreckPlan	polders	e1944d6fad4df54e	4137c19c8a6504fa
-key	wreckPlan	railyard	e2d2fb92a8cc59dc	1187ceca337bfb18
-key	wreckPlan	reservoir	55727aa28cbafac7	84648362fb4dfba4
-key	wreckPlan	ruinspires	1605f5626e39f2b2	ebacf1d2e6c6f845
-key	wreckPlan	saltwind	b784670471183ac0	a5d6af9f86295cc0
-key	wreckPlan	skybridge	af0802bd8be06ad3	167cdf72e02ca431
-key	wreckPlan	steppe	7d24d010bd3472ff	1435cac507c4b74d
-key	wreckPlan	titan_gorge	f496ea092caee046	5dc7fe28fe0e5297
-key	wreckPlan	urban	5a336341febf1cf5	e6372c9c27735dd6
-key	wreckPlan	verdant	ad848187a0d2b197	5f2ee2a7f69a47c0
-key	wreckPlan	whiteout	268ef3320c985002	50a567c9905a872f
-key	wreckPlan	winter	d54d175fc13a392b	c6210636e7e2720f
+key	trenches	airfield	f06a95d20c887ec1	894f76f632852dc1
+key	trenches	alpine	3bc0ad7ab46278d5	edd7ad4c79e98b7c
+key	trenches	autumn	fd2233aaddc04f35	8e5c129748cd3f05
+key	trenches	badlands	639be84e2b0bfd6c	f695f6894b1660b0
+key	trenches	blackglass	58a49d68b8bf9a7f	d42c0d7fdc3e69ae
+key	trenches	caldera	063ef40ca57cab1d	3456a5997e49c590
+key	trenches	cliffbridge	ad57323361dc2995	deefdf600c83860d
+key	trenches	coastal	4c2166131a6a9b52	f8cac4d212a036a7
+key	trenches	copper_mesa	7e57a7e861700549	f53dff25c67fed1d
+key	trenches	delta	345fdd2d74f82f0d	1a9807e4ca9bf37f
+key	trenches	desert	a12439a55ca0f2b1	eaa88c13c03f1160
+key	trenches	fjord	eb65c9dae73e038b	e0e44c02dd493864
+key	trenches	foundry	5ef357c448afc66b	b93b329234ac4dbf
+key	trenches	frontier	d6b2a206ce3906f8	42830dbebfcaa6d1
+key	trenches	longleaf	ab2ced7d9eda544b	d1bd4bc957a64f0a
+key	trenches	mangrove	7900a0e40830d621	841583e8f7d9bbee
+key	trenches	mars	6c6ce23522d8f0ab	52edfd866fdaaec9
+key	trenches	monsoon	da4990af7ba5cb8f	681064831d0431e6
+key	trenches	moon	09a2f63feb6a07b9	edb1b8631af5059f
+key	trenches	oasis	59ce035c25f135d3	5aa7c879a7499aab
+key	trenches	orchard	8a078995bb10c9ff	c47db458834f9b3a
+key	trenches	polders	a8227ccc21a3e624	862bbe734a85e7f8
+key	trenches	railyard	0938d431783484e5	7611c65d4550fda2
+key	trenches	reservoir	ddabf35e6a5028c1	93777b75c324d76c
+key	trenches	ruinspires	fa5e66140893f11e	46a4889ed187532d
+key	trenches	saltwind	09941f82a28dc01b	21458c4a31e47c26
+key	trenches	skybridge	f020a077845640b7	d03735ddac33e428
+key	trenches	steppe	4b17f69bff2ca479	342d02bc802abc7d
+key	trenches	titan_gorge	4ec118385c7bebc9	493cb250fec0c728
+key	trenches	urban	3a2560fce47f7750	337cf28acbe6eadb
+key	trenches	verdant	f5f2d83690267841	e1fccd21ca09a228
+key	trenches	whiteout	910f459df5d783f7	7b718c7c55c968b3
+key	trenches	winter	93530905285fa288	05b096df6cda9fa8
+key	wreckPlan	airfield	1094fee4a688698f	899ff45063b4544c
+key	wreckPlan	alpine	c214a83f4cf2ad3d	17d7ac50d0551188
+key	wreckPlan	autumn	201958e984ad7635	67aaf5b9f0214389
+key	wreckPlan	badlands	ab6eb93fc45bfa1c	6bcc0ce50de25ac4
+key	wreckPlan	blackglass	8d7c65bdc053b585	db65887cd1d3d0e2
+key	wreckPlan	caldera	fe0943dedbc07dd4	0b7a7ca2b0171a8d
+key	wreckPlan	cliffbridge	0680cef396ab2918	c23b02ad5fe6f7c3
+key	wreckPlan	coastal	9e6e7348ad078b8d	8648cb543dde8557
+key	wreckPlan	copper_mesa	26f693f1b04b4ae0	9d9cab5026625e66
+key	wreckPlan	delta	1f78c578fc2d8175	95498a1f08d53729
+key	wreckPlan	desert	9b479653558549cf	b5b1e2285f4bfb2b
+key	wreckPlan	fjord	4c37a822541a935d	096ade4ed1c27fc1
+key	wreckPlan	foundry	5ec8aea933b0d968	c66b51f9c3552a14
+key	wreckPlan	frontier	89457f197f289708	edbb8a3620412b36
+key	wreckPlan	longleaf	43d9fd4580fbfe73	f1ee89bcddbbf046
+key	wreckPlan	mangrove	fece96e13f49f218	d9e7692ca6aef2ab
+key	wreckPlan	mars	82403fd0ecf62f7a	47362b41a59b7815
+key	wreckPlan	monsoon	db62ef5c23c4a087	445133d941297455
+key	wreckPlan	moon	111697b85bcac338	19f700552e567e8f
+key	wreckPlan	oasis	a6df99b102d91a94	cea263596dabdc0a
+key	wreckPlan	orchard	e2c98bbce527784d	4289b0100d2b581a
+key	wreckPlan	polders	d05be71618e45003	4137c19c8a6504fa
+key	wreckPlan	railyard	5c6d24fd42591e4c	1187ceca337bfb18
+key	wreckPlan	reservoir	163b4b46cbeb0dcd	84648362fb4dfba4
+key	wreckPlan	ruinspires	675327d113ecbb3a	ebacf1d2e6c6f845
+key	wreckPlan	saltwind	a9e3d5868b3667b1	a5d6af9f86295cc0
+key	wreckPlan	skybridge	9e5f8e92e30e734b	167cdf72e02ca431
+key	wreckPlan	steppe	dd749139431191ca	1435cac507c4b74d
+key	wreckPlan	titan_gorge	0684075a3a82ff64	5dc7fe28fe0e5297
+key	wreckPlan	urban	8f6e1cbf1e1f679a	e6372c9c27735dd6
+key	wreckPlan	verdant	dd4d55317bb955ea	5f2ee2a7f69a47c0
+key	wreckPlan	whiteout	68b0b2a8fe2393f9	50a567c9905a872f
+key	wreckPlan	winter	b3a9f41adff08d12	c6210636e7e2720f
 roster	anatomy	ebc8a6b9432a979b
 roster	centering	ebc8a6b9432a979b
 roster	collision	c3797f6fbc261c2e
