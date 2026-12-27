@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2046 | 443.6 |
+| KEEP | 2046 | 443.5 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 702 | 1257.2 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2749 | 1701.2 | 285.5 |
-| After: the default tier | 2046 | 443.6 | 71.7 |
+| Before: every receipt (npm test without the tiers) | 2749 | 1701.1 | 285.5 |
+| After: the default tier | 2046 | 443.5 | 71.7 |
 
 Default tier: 26.1 % of the whole registry's CPU; 48.4 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.1 min pool, 18.4 min browser receipts.
 
@@ -1406,7 +1406,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/badlandsRelief.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/bushOverlappingSprays.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/fieldStoneSurface.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s: the scenery lane (2026-10-03): the dry-stone field walls' own rubble print | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/world/gourSkin.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s: The map-revival lane (2026-10-07, Sirocco Wadi round 1; gauntlet wave 235 on the PR head: "soft, low, banded m | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/plasterSurfaceSharing.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/poldersShoreline.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/propsScheduling.selftest.mjs` | 5.0 | KEEP | world rule, 5.0 s | default tier (npm test, the release gate; lane mode by its closure) |
@@ -1685,7 +1684,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/ui/surfaceRegistry.selftest.mjs` | 1.7 | KEEP | interface contract, 1.7 s: 2026-10-25 (UI-LOCKDOWN B and C, owner: "prevent things like that silly double ping indicator from happening a | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/transientSurfaceRegistry.selftest.mjs` | 1.7 | KEEP | interface contract, 1.7 s: The transient-surface census (static): every surface the source puts on the page's stack (components/surfaceSt | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/battleResetLeftovers.selftest.mjs` | 1.7 | KEEP | world rule, 1.7 s: 2026-11-02 audit R2: what a cached world carried into the next battle (Studio sweeps, the toss stream, water, | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/world/duneForms.selftest.mjs` | 1.7 | KEEP | world rule, 1.7 s: the map-revival lane (Sirocco Wadi round 1, wave 235): the erg's seif draa and star dunes; the gour's caprock | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/world/duneForms.selftest.mjs` | 1.7 | KEEP | world rule, 1.7 s: the map-revival lane (Sirocco Wadi round 1, wave 235): the erg's seif draa and star dunes | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/browser-launch-sigint.selftest.mjs` | 1.7 | KEEP | tool contract, 1.7 s: 2026-11-02 audit B16 (round 3): a guarded launch hands puppeteer handleSIGINT false, so a hold's unwind and a | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-r5/duels.selftest.mjs` | 1.7 | KEEP | tool contract, 1.7 s: 2026-10-26: the duel wall in motion, takes 234-245 (site50.mjs DUEL_TABLE): races, quiet fire, a knockout each | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/reverbImpulse.selftest.mjs` | 1.6 | KEEP | audio contract, 1.6 s: reverbImpulse.selftest.mjs — the mixer's room impulses: built with stepped envelopes and once per room (2026-1 | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2771,7 +2770,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/plate-fitted-cell.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: 247: plate-fitted collision cells lie on their slice's plates, hold its hull to the tolerance, carry no sliver | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/strip-nc-probe-cache.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: strip-nc-assets.mjs reuses its registry probe's result only while every file the probe loaded is byte-identica | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/tree-breakdown.selftest.mjs` | 0.2 | KEEP | tool contract, 0.2 s: tree-breakdown-277: the guard's tree peak broken down by process type and top pids, with the probe's vite besi | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/world/mapPhotoSkies.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: every map's sky by the hour: named photographs only, Mars and the Moon their own, no photograph in public/ unu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/battleChunkPrefetch.selftest.mjs` | 0.1 | KEEP | site, manual or app contract, 0.1 s: entry-cpu-278: the solo battle's chunks preloaded behind the ready Garage at the idle class | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/captions.selftest.mjs` | 0.1 | KEEP | audio contract, 0.1 s: captions.selftest.mjs — the caption stream for radio, alarms and key sound effects (brand-ui SPEC 10 and 14; P | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/crewRadioInterrupt.selftest.mjs` | 0.1 | KEEP | audio contract, 0.1 s: 2026-11-02 audit F11: an interrupted transmission takes its scheduled release click, crackle and static swell | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2846,6 +2844,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/profileSkirt.selftest.mjs` | 0.1 | KEEP | vehicle rule, 0.1 s: 2026-10-25 (the owner's profile skirts): skirts swept on their hull's side and glacis lines, closed on both si | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/deferredWrecks.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: 278: the hulks placed from their facts swap in after the reveal, nearest first | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/groundLitter.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/world/mapPhotoSkies.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: every map's sky by the hour: named photographs only, Mars and the Moon their own, no photograph in public/ unu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/regional/appearance.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: src/world/maps/regional/appearance.selftest.mjs — the look picker's laws (item buildings-270, appearance.ts): | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/paneStackAlloc.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copi | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/worldBuildPresetClass.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: 2026-11-02 audit R1: a cached world is reused only under its own preset | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2897,6 +2896,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/build-loop-yield.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: roadlife-retention-277: a WeakRef target built in an await-only loop stays alive until betweenBuilds() ends th | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/changed-only/dependents.selftest.mjs` | 0.0 | KEEP | test, gate or release tooling, 0.0 s: arch-26: a dependent that renders (the garage atlas) writes inside a bounded render hold; the others as CPU ch | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/changed-only/part-journal.selftest.mjs` | 0.0 | KEEP | test, gate or release tooling, 0.0 s: 282 (seat-search-279): a part journals each row as it measures it; a part that dies re-runs only its unmeasure | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/foliage-sheets.selftest.mjs` | n/a | KEEP | tool contract, n/a s: look-288: the photographed foliage sheets match their generators' ledgers (tools/foliage-*-sheet.mjs) | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/hud-chase-bands-drift.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: guidance-pointers-276: the recorded chase bands' stale check (a fresh capture within a few px, or --check fail | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-production/loopWrap.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: The hover loops' seamless wrap (loopWrap.mjs). Control: a take whose emitter runs on its own clock (period 1.3 | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/media-production/mapsR1Lenses.selftest.mjs` | 0.0 | KEEP | tool contract, 0.0 s: 2026-11-30 (map-landmarks-280): the picker's 33 saved lenses (each MapId has one; the loop derived from it, pe | default tier (npm test, the release gate; lane mode by its closure) |
