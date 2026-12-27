@@ -57,12 +57,10 @@ interface PadSettings { aim: number; hand: 'right' | 'left'; buzz: boolean; flip
 const AIMS = [0.5, 1, 1.5, 2];
 
 function loadSettings(): PadSettings {
-  const fallback: PadSettings = { aim: 1, hand: 'right', buzz: true, flip: false };
-  try {
-    const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') as Partial<PadSettings>;
-    return { aim: AIMS.includes(Number(raw.aim)) ? Number(raw.aim) : 1, hand: raw.hand === 'left' ? 'left' : 'right',
-      buzz: raw.buzz !== false, flip: raw.flip === true };
-  } catch { return fallback; }
+  let raw: Partial<PadSettings> = {};
+  try { raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') ?? {}; } catch { /* private mode, or not JSON: the defaults */ }
+  const aim = Number(raw.aim);
+  return { aim: AIMS.includes(aim) ? aim : 1, hand: raw.hand === 'left' ? 'left' : 'right', buzz: raw.buzz !== false, flip: raw.flip === true };
 }
 const settings = loadSettings();
 const saveSettings = (): void => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
