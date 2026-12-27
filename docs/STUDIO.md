@@ -269,9 +269,8 @@ camera, independent of render speed:
   never thicken engine smoke), track/wheel phase follows the exact sample
   instant, the lens-flare easing follows the film clock and snaps on cuts,
   the fx clock restarts with the timeline at every load and seek (clock-phased
-  fire flicker never inherits the page's history), volumetric clouds drift
-  with the timeline and start a fresh trace sequence when a film or still
-  begins (then settle every frame), terrain lookahead for the frame camera
+  fire flicker never inherits the page's history), the photographed
+  sky's clouds and their shade drift with the timeline, terrain lookahead for the frame camera
   completes before it renders, and the adaptive governor is suspended. The
   live tick and Studio input are suspended while a film is open. See Known
   limitations for what is not yet byte-exact between runs.
@@ -750,19 +749,19 @@ and reports the clamped values, so `load(state())` is identity. `getLight()` rep
 
 Mars and the Moon keep their authored space lighting: every requested time renders `day` (`state()` and
 `timeOfDay` report `day`; the requested time returns on the next terrestrial map). The `light` block still steers
-their sun (elevation 8–60°). The volumetric cloud field keeps the weather offset and wind of the map's authored sun at
-every time and under a moved sun, so a series of times or bearings shares one sky.
+their sun (elevation 8–60°). A map's photographed sky follows the hour (day, sunset, night) and turns with
+a moved sun; the clouds' drift keeps the map's wind.
 
 Changing the light re-keys or rebuilds everything derived from it, and a direct load matches a switch:
 
 - the atmosphere's sky-view LUT and summary, the PMREM environment (`SkyEnvironmentCache` keys the sun, the preset
-  and the atmosphere key), the horizon/fog colour cache, the baked cloud decks' sun rotation;
+  and the atmosphere key), the horizon/fog colour cache, the photographed sky's turn;
 - the CSM key (direction, colour, intensity; every cascade re-renders), hemisphere, anti-sun fill and ground bounce;
 - the horizon ring and far range (unlit, baked at build): their sun direction, key/ambient gains, sky and haze tints
   and an overall dim follow the time; the ring atlas's sun visibility (the ridges' cast shadows, also read by the
   terrain's ring bands) is re-baked from the ring geometry for a lower or moved sun; the terrain's wall sky light
   turns with the key;
-- the volumetric cloud history and TAA restart, so a still or a film's first frame never blends the previous light;
+- the TAA restarts, so a still or a film's first frame never blends the previous light;
 - the vehicle readability floors scale with the light; dusk and night add a Studio-owned lamp pool (the world's
   authored windows, lamps and the actors' headlights; budget 4 spot / 2 point lights on desktop; the pooled lights
   run at 0.45 of their battle intensity at dusk and 0.7 at night, so pale snow and sand do not blow out).
@@ -824,8 +823,7 @@ first dusk or night of a session compiles the lamp-lit material variants once (s
 - Film motion blur is sampled, not analytic: very fast motion beyond the
   adaptive ceiling (shell flights, the strongest shake cues) can still show
   faint stepping; raise `maxSamples` (≤ 128) for those shots.
-- Volumetric clouds drift with the timeline during a film (a 0.2× hold slows
-  them too) and start a fresh trace sequence when a film or still begins.
+- The clouds drift with the timeline during a film (a 0.2× hold slows them too).
   Ambient occlusion is off on every quality tier; a tier that enables GTAO
   keeps its temporal history across samples, and that history reseeds after a
   250 ms wall-clock gap, so AO would not be byte-exact between runs.
@@ -841,8 +839,6 @@ first dusk or night of a session compiles the lamp-lit material variants once (s
   focus distance and bins its coverage (near / in focus / mid / far), so an in-focus muzzle
   flash stays sharp against the sky; within a bin the depth is approximate, and a pixel carries
   one CoC for the medium and the surface behind it.
-- Volumetric cloud texels can differ by a few levels between consecutive captures of the same
-  frame (temporal cloud history); byte comparisons should mask the sky.
 
 ## Self-test
 

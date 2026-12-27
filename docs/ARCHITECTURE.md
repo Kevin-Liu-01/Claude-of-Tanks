@@ -547,51 +547,27 @@ ambient share — for bustles, skirts and wheel bays. Scene-wide GTAO stays off.
 plate receives, not its output: each texel lands in proportion to its own paint against the map's mean tone (its last
 mip), so a camouflage keeps its light/dark contrast on shaded sides and under canopy (the old lift brought every texel
 to one luminance along its hue, and a desert scheme's dark patches vanished into the base tan).
-Volumetric clouds (round 68, 2026-09-24): on the desktop tier `engine/volumetricClouds.ts` raymarches a per-map cloud
-slab (its layer derived by `engine/cloudPresets.ts` from the map's authored sky block, its noise volumes baked by
-`engine/cloudNoise.ts` in a worker) at one sixteenth of a half-resolution history with a 4 × 4 slot cycle and
-reprojection, lit by the atmosphere's sun transmittance and sky irradiance, composited premultiplied through a
-depth-tested dome behind the aerial pass's haze law; per-cascade alpha-tested planes on the shadow-only layer carry
-the cloud shadows through the CSM, `post.ts` owns the single per-frame hook, and `?clouds=off` keeps the baked decks.
-Round 71 (2026-09-25, still opt-in behind `?clouds=volumetric`): every map config authors a `clouds` block (a regime
-from `engine/cloudscapes.ts` and any knob; main.ts carries it on the sky preset as `cloudscape`, Mars on its shared
-preset) that `cloudPresets.ts` resolves through the regime rows; the trace reads a multi-scale weather field with a
-type channel and a street / anvil / cirrus companion field in the wind frame, type height profiles, a rigid wind lean,
-curl-warped erosion, the Hillaire multiple-scattering octaves under a dual-lobe phase with Beer–powder toward the sun,
-a far stratocumulus band and a cirrus sheet behind the slab; the shadow gobos discard by the same fields through a
-custom depth material, and the baked cirrus veil hides while the layer shows.
-The layered sky (2026-10-01): `engine/cloudWeatherLayers.ts` adds to the same trace the weather beyond the slab — a
-sea fog bank and rain shafts / virga in front of it; distant cumulonimbus cells with anvils and rain, the far band and
-a 2.5D mid-level layer (altocumulus, altostratus, cirrocumulus, lenticular) behind it, sorted by distance; contrails on
-the cirrus sheet — placed deterministically per map from the `clouds` block, with lightning in a night storm drawn in
-the composite. `cloudPresets.ts` resolves the block for the battle's time of day (the diurnal law of convective cloud,
-per-time knobs, a neutral albedo at sunset and night, the moonlight's hue, a town's glow on the bases).
-The owner's cloud bar (2026-10-13): Verdant's fair-weather cumulus is the reference; the broken stratocumulus deck
-("no more of the cloud type depicted in fjord") is retired from the regime vocabulary, Fjord, Polders and Copper Mesa
-carry fair-weather cumulus tuned to their place, and `engine/cloudsBan.selftest.mjs` keeps the deck out of every map,
-time of day, weather variant, Studio plan, Garage sky and phone deck.
-Clouds 2.0 (2026-10-06, after the clouds package of Takram's three-geospatial; MIT, the port recorded in
-docs/ATTRIBUTION.md): the slab is a layered medium. `engine/cloudLayers.ts` turns the map's resolved preset into up to
-four altitude lanes (the regime's main layer and the layer aloft the meteorology puts over it), each a coverage of the
-local weather (`cloudNoise.ts` `bakeCloudLocalWeather`: cumulus fields with clearings, the elements aloft, the decks'
-stratiform field and cells, equalised, on a 48 km tile) shaped by a height function (a dome over a flat base, a deck
-flat on both faces, an anvil) into a shell that a 3.2 km Perlin–Worley shape volume and a detail volume
-(`cloudVolumeNoise.ts`, baked on the GPU at load) carve under a density profile (`cloudShaders.ts`). The shells curve
-with a parabolic Earth so the field converges at the horizon; the march (36 km on High) strides by the footprint and
-refines on entering a cloud. Each sample's optical depth to the sun is a short secondary march plus a Beer shadow map —
-two toroidal, world-anchored cascades (12 km about the camera and 40 km about the camera's point at the stack's
-middle height carried down the sun) of the same medium marched along the sun by lanes and altitude slices, a band a
-frame, read as the four texels' depths blended as transmittances —
-under the multiple-scattering octaves, a dual-lobe phase, the powder term, the sky and ground light and a deck's
-diffusion (by the vertical depth over the point — in a deck, the column over it in its own cell, so a thick core is dark
-beside a thin seam); the trace writes its depth, and the resolve reprojects by it and clips to its neighbourhood's
-variance. The clouds' sun is the light model's colour (`scene.userData.lightModel`) times the air between the ground and
-the cloud, and under a closing deck the ground light the bases see is what the deck passes down (`cloudGroundLight`). The
-near cascade's column depth is the cloud shade the lit materials read (`cloudShadeMap.ts`, the contract unchanged), and
-its mean over the battlefield is published as `scene.userData.cloudSunMean` for the light model, refreshed only while
-a reader asks for it (`watchSunMean()`: each refresh is a synchronous GPU round trip in Chrome). The dome composite,
-the history the lens flare / sun shafts / horizon panorama read and the sky beyond the medium (rain, fog bank, cirrus,
-contrails, lightning) are unchanged; the far band is gone (the curved shells carry the field to the horizon).
+The photographed skies (release 288, 2026-12-26): the visible sky and its clouds are one CC0 panorama, chosen per map and
+hour (`world/mapPhotoSkies.ts`; the files and their facts in `engine/photoSkyCatalog.ts`, credited in
+docs/ATTRIBUTION.md, encoded by `tools/encode-photo-sky.py`). `engine/photoSky.ts` is the only cloud renderer: no marched
+layer, no baked decks, no noise volumes, no cloud workers. The atmosphere still owns the light, the haze and the
+environment bake; the photo takes its level from it, turns until its sun stands at the map's azimuth and is pulled in
+elevation around the sun alone, so the horizon's clouds keep their shapes. The clouds drift along the map's scene wind
+(`engine/skyWind.ts`) by a two-phase flow. On the GPU a photo is its file: full-size luma and half-size chroma, 25 MB at
+8192 x 2048 (phones and Ultra Low load the 4096 x 1024 copy). From it come
+- the haze lookup: the sky as the dome shows it, blurred, in the atmosphere's sky-view layout, which the aerial pass, the
+  far panorama and the hinterland fade toward, so a far range melts into the sky behind it (the panorama is baked, so a
+  battle's relight bakes it again when its photo changed: `horizonPanorama.ts` `stats.photo`);
+- the cloud shade map (`engine/cloudShadeMap.ts`, desktop): the photo's overhead clouds on the cloud base, moving with
+  the wind; every lit material and the far country read it.
+A photo's row can set its level, how openly its sun shines, its clear blue (`blue`: lower where the clouds are blue-grey, so
+no star shows through them) and the depth of its clouds' shade.
+A battle loads one photo, under the loading card. The environment bakes run with the photo off
+(`photoSky.without`), so the light of a map did not change with its picture. A photo that fails or is late leaves the clear
+sky, and joins it when it lands. Space maps keep their own skies (Mars, the Moon). A map's `clouds` block
+(`engine/cloudscapes.ts`) and its sky block's cloud base still set the light, the far country's cap (`engine/cloudBase.ts`)
+and the depth of the clouds' shade. The owner's rulings stand: Verdant's fair-weather cumulus is the reference, and the
+grey broken stratocumulus returns nowhere (`engine/cloudsBan.selftest.mjs`).
 
 Horizon ring — vista pass (round 24, 2026-09-19; owner: "the stuff around the map like mountains needs to
 be so much better … consider this a triple AAA pass"). `world/maps/horizon.ts` now builds a 431-column

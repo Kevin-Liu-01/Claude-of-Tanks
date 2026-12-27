@@ -99,7 +99,7 @@ const shell = deckChunk(frag, 'the shell\'s fragment');
   const head = frag.slice(0, shell.start).trimEnd();
   assert.ok(head.endsWith('vec3 panoDeckGrey( vec3 skyCol, vec3 direction ) {'), 'the shell\'s copy opens panoDeckGrey');
   assert.ok(/^return skyCol;\s*\}/.test(frag.slice(shell.after)), 'and returns the sky the chunk leaves');
-  assert.ok(frag.includes('vec3 hdir = normalize(vec3(rd.x, 0.004, rd.z));') && frag.includes('vec3 domeSky = atmoKnee(panoDeckGrey(atmoSky(hdir), hdir)) * uAtmoIntensity;'),
+  assert.ok(frag.includes('vec3 hdir = normalize(vec3(rd.x, 0.004, rd.z));') && frag.includes('vec3 screen = atmoKnee(panoDeckGrey(atmoSky(hdir), hdir)) * uAtmoIntensity;'),
     'the far earth greys the dome\'s own lookup just over the horizon on its bearing');
   assert.ok(/uniform vec4 uDeckHorizon;\s*uniform float uDeckClosed;/.test(frag), 'the shell declares the dome\'s deck uniforms');
   assert.ok(shader.uniforms.uDeckHorizon === handle.mesh.userData.panoAir.uDeckHorizon && shader.uniforms.uDeckClosed === handle.mesh.userData.panoAir.uDeckClosed,

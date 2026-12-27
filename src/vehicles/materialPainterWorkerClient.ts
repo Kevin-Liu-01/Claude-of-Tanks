@@ -1,3 +1,4 @@
+import { reportWorkerRefused } from '../engine/workerRefusal.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 import { createWorkerClientHealth } from '../workerClientHealth.ts';
 import {
@@ -139,7 +140,14 @@ export function canPaintMaterialBaseInWorker(): boolean {
     && (!sharedClient || sharedClient.available());
 }
 function browserWorker(): MaterialPainterWorkerPort {
-  const native = new Worker(new URL('./materialPainterWorker.ts', import.meta.url), { type: 'module' });
+  let native: Worker;
+  try {
+    native = new Worker(new URL('./materialPainterWorker.ts', import.meta.url), { type: 'module' });
+  } catch (error) {
+    // (the capability gate's worker notice: the first vehicle painted is the page's first real worker, workerRefusal.ts)
+    reportWorkerRefused();
+    throw error;
+  }
   const port: MaterialPainterWorkerPort = {
     onmessage: null, onerror: null, onmessageerror: null,
     postMessage: message => native.postMessage(message),
@@ -149,7 +157,7 @@ function browserWorker(): MaterialPainterWorkerPort {
     },
   };
   native.onmessage = event => port.onmessage?.({ data: event.data });
-  native.onerror = () => port.onerror?.();
+  native.onerror = () => { reportWorkerRefused(); port.onerror?.(); };
   native.onmessageerror = () => port.onmessageerror?.();
   return port;
 }

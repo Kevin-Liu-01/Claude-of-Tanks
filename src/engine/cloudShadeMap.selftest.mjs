@@ -1,7 +1,7 @@
 // cloudShadeMap.selftest — the clouds' shadows by one path (2026-10-03, the skies-and-atmosphere lane; the ground lane
 // traced the gauntlet's stipple, arcs, weave and checkerboard to the cascade gobos' dithered depth under the PCF taps).
-// Pinned: the map (the field and core every consumer cut, undithered, snapped and scheduled, published to the shared
-// uniforms and dropped when the clouds cast none); the lookup (GLSL and CPU twin: up the sun's ray to the base, the
+// Pinned: the map (undithered, on one fixed square, scheduled, published to the shared uniforms and dropped when the clouds
+// cast none); the lookup (GLSL and CPU twin: up the sun's ray to the base, the
 // edge and low-sun fades); the chunk patches every CSM material compiles (the vertex fetch, the varying, the sun
 // cascades' light and cotSunVis); the material hook (the define off the phone tier, the opt-out, the custom shaders'
 // opt-in, the shared uniforms, the sampler budget); and that no gobo, no far pass and no second shade path remain.
@@ -12,47 +12,30 @@ import {
   CLOUD_SHADE_EDGE_FADE, CLOUD_SHADE_PARS_GLSL, CLOUD_SHADE_SAMPLER_BUDGET, CLOUD_SHADE_SUN_FADE, attachCloudShadeUniforms,
   cloudSunShareAt, createCloudShadeUniforms, physicalParsWithoutDfgLut, programTextureUnits, publishCloudShade,
 } from './cloudShadeMap.ts';
-import { CLOUD_FAR_SHADE_EVERY, CLOUD_FAR_SHADE_SIZE, CLOUD_FAR_SHADE_SPAN_M, CLOUD_SHADOW_CORE } from './volumetricClouds.ts';
 import { graphLabels } from '../../tools/receipt-kit.test-support.mjs';
 
 const here = (rel) => readFileSync(new URL(rel, import.meta.url), 'utf8');
-const clouds = here('./volumetricClouds.ts'), lighting = here('./lighting.ts'), post = here('./post.ts');
+const photo = here('./photoSky.ts'), lighting = here('./lighting.ts'), post = here('./post.ts');
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} vs ${b} (tol ${tol})`);
 
-// ---- the map: the clouds' shade at the plane the lit materials project to, undithered, world-anchored, on a schedule —
-// Clouds 2.0 (2026-10-06): the Beer shadow map's column depth through the visible 3D clouds (cloudShaders.ts), no longer
-// a 2D cut of the weather field, so a shadow is its cloud's and a deck's thin cells pass more of the sun
-const shaders = here('./cloudShaders.ts');
-assert.ok(CLOUD_SHADOW_CORE >= 0.5 && CLOUD_SHADOW_CORE <= 0.65, 'a cloud core takes about half the sun\'s beam: its shade reads and the ground in it stays legible');
-const texel = CLOUD_FAR_SHADE_SPAN_M / CLOUD_FAR_SHADE_SIZE;
+// ---- the map: the photographed sky's overhead clouds (photoSky.ts; the pass's own geometry: photoSky.selftest.mjs), undithered,
+// over one square centred on the battlefield, on a schedule, published to the shared uniforms and dropped when none are cast
+const number = (name) => { const m = photo.match(new RegExp(`\\b${name} = ([0-9.]+)`)); assert.ok(m, `photoSky.ts declares ${name}`); return Number(m[1]); };
+const SIZE = number('SHADE_SIZE'), SPAN_M = number('SHADE_SPAN_M'), EVERY = number('SHADE_EVERY'), CORE = number('SHADE_CORE');
+assert.ok(CORE >= 0.8 && CORE < 1, 'a cloud core takes most of the sun\'s beam, never all of it');
+const texel = SPAN_M / SIZE;
 assert.ok(texel <= 30, `a texel (${texel.toFixed(1)} m) under a cumulus shadow's soft edge`);
-assert.ok(CLOUD_FAR_SHADE_SPAN_M / 2 >= 3300, 'the square reaches the ring and the far range (3.3 km)');
-assert.ok(CLOUD_FAR_SHADE_EVERY * 12 / 60 < texel / 4, 'between refreshes a strong wind moves the field well under a texel');
-const shade = shaders.slice(shaders.indexOf('export const CLOUD2_SHADE_FRAGMENT'), shaders.indexOf('export const CLOUD2_CAMERA_GLSL'));
-assert.match(shade, /share = uShadeLaw\.x \* \( 1\.0 - exp\( -od \/ max\( uShadeLaw\.y, 1e-3 \) \) \);/, 'the share is the column\'s Beer law, capped at the core');
-assert.match(shade, /outShade = vec4\( share \* uShadeLaw\.z, beam, 0\.0, 1\.0 \);/, 'undithered: the share itself (no discard), the deck\'s pattern applied; the raw beam beside it');
-assert.match(shade, /float od = cl2BsmRead\( tBsm0, uBsmWindow0, xz, 1e9, 0\.0 \);/, 'the near cascade\'s whole column (a ground texel), its texels blended as transmittances (cloudBeerShadow.selftest)');
-assert.match(clouds, /uShadeLaw: \{ value: new THREE\.Vector3\(CLOUD_SHADOW_CORE, CLOUD_SHADOW_TAU, 1\) \}/);
-// (2026-10-05: a stratiform deck with gaps casts its cells too — a thick cell's core, by the deck's openness)
-// (2026-10-09, the shadows lane: a thin deck's cell passes CloudscapeConfig.deckBeam of the beam — its core at most 1 − it)
-assert.match(clouds, /const core = preset\.shadow \? lightTune\('CLOUD_SHADOW_CORE', CLOUD_SHADOW_CORE\)\s*: Math\.min\(lightTune\('CLOUD_DECK_SHADOW_CORE', CLOUD_LAYER_RULES\.deckShadowCore\), 1 - \(preset\.deckBeam \?\? 0\)\);\s*\(s\.uShadeLaw\.value as THREE\.Vector3\)\.set\(core, lightTune\('CLOUD_SHADOW_TAU', CLOUD_SHADOW_TAU\), preset\.shadowPattern\);/);
-assert.match(clouds, /if \(!\(preset\.shadowPattern > 0\) \|\| preset\.coverage <= 0 \|\| lookup\.w < 0\.5\) \{ this\.dropCloudShade\(\); return; \}/, 'a deck that casts no pattern publishes none (nor a map not yet marched)');
-assert.match(clouds, /const cx = Math\.round\(this\.cam\.pos\.x \/ texel\) \* texel, cz = Math\.round\(this\.cam\.pos\.z \/ texel\) \* texel;/, 'snapped: the shadows never swim');
-// (2026-10-07, the cost rule's CPU: the shade on its own phase of the frame counter, never in a frame with a band of the
-// Beer shadow map — one auxiliary pass a frame at most)
-assert.match(clouds, /if \(!moved && \(this\.frame \+ CLOUD_SHADE_PHASE\) % \(CLOUD_FAR_SHADE_EVERY \* \(this\.traceTier === 'low' \? 2 : 1\)\) !== 0\) return;/, 'a refresh when the square moves, else on the schedule (the low tier at half the rate)');
-assert.match(clouds, /publishCloudShade\(shared, this\.farShadeInfo as \{ texture: THREE\.Texture; rect: THREE\.Vector3; baseM: number \},\s*this\.traceMaterial\.uniforms\.uSunDir\.value as THREE\.Vector3\);/,
-  'published to the lit materials when the map is refreshed (one frame: map and square agree)');
-assert.match(clouds, /this\.farShadeInfo\.baseM = \(this\.medium\.uHeightRange\.value as THREE\.Vector2\)\.x;/, 'the plane the materials project to is the map\'s (the lowest lane\'s base)');
-assert.match(shaders, /vec2 xz = p\.xz - uBsmSun\.xz \* \( \( p\.y - uBsmPlane\.x \) \/ uBsmSun\.y \);/, 'the map\'s own projection: up (or down) the sun\'s ray to the plane, as cotCloudSun');
-assert.match(clouds, /const shared = this\.scene\.userData\.cloudShadeUniforms as CloudShadeUniforms \| undefined;/, 'the scene\'s shared uniforms (lighting.ts)');
-assert.equal(clouds.split('this.dropCloudShade();').length - 1, 3, 'dropped when the layer stops, when the clouds cast none and on dispose');
-// (2026-10-05: a deck with gaps casts its cells — the pattern's share, CloudLayerPreset.shadowPattern)
-assert.match(clouds, /get shadowsActive\(\): boolean \{\s*return this\.active && \(this\.preset\?\.shadowPattern \?\? 0\) > 0 && \(this\.preset\?\.coverage \?\? 0\) > 0;/, 'the shadows are the map\'s (the ring\'s horizon shade follows it)');
+assert.ok(SPAN_M / 2 >= 3300, 'the square reaches the ring and the far range (3.3 km)');
+assert.ok(EVERY * 14 / 60 < texel / 4, 'between refreshes a strong wind moves the shadows well under a texel');
+assert.match(photo, /gl_FragColor = vec4\( uShade\.z \* smoothstep\( 0\.25, 0\.85, cloud \), 0\.0, 0\.0, 1\.0 \);/, 'undithered: the share itself (no discard)');
+assert.match(photo, /if \(this\.frame\+\+ % SHADE_EVERY !== 0\) return;/, 'refreshed on the schedule');
+assert.match(photo, /publishCloudShade\(shared, \{ texture: this\.shadeTarget\.texture, rect: this\.shadeRect, baseM: wanted\.baseM \}, this\.sunDir\);/, 'published when the map is drawn (one frame: map and square agree)');
+assert.match(photo, /if \(shared\.uCotCloudShade\.value\.w !== 0\) publishCloudShade\(shared, null, this\.sunDir\);/, 'dropped when the sky casts none');
+assert.match(photo, /const shared = this\.scene\.userData\.cloudShadeUniforms as CloudShadeUniforms \| undefined;/, 'the scene\'s shared uniforms (lighting.ts)');
 
 // ---- no gobo, no far pass, no second path
-for (const gone of ['GOBO_FRAGMENT', 'GOBO_VERTEX', 'customDepthMaterial', 'uShadowCellOrigin', 'attachShadowCascades', 'markShadowOnly']) {
-  assert.ok(!clouds.includes(gone), `no cascade gobo (${gone})`);
+for (const gone of ['GOBO_FRAGMENT', 'GOBO_VERTEX', 'customDepthMaterial', 'attachShadowCascades', 'markShadowOnly']) {
+  assert.ok(!photo.includes(gone), `no cascade gobo (${gone})`);
 }
 assert.ok(!here('../main.ts').includes('attachShadowCascades') && !here('./sky.ts').includes('attachShadowCascades'), 'nothing hands the cascades to the clouds');
 for (const gone of ['tFarShade', 'uFarShade', 'FAR_CLOUD_SHADE']) assert.ok(!post.includes(gone), `no far pass in the aerial shader (${gone})`);
@@ -67,17 +50,17 @@ assert.match(g, /if \( edge >= 1\.0 \) return 1\.0;/, 'outside the square: full 
 assert.ok(CLOUD_SHADE_EDGE_FADE > 0.6 && CLOUD_SHADE_EDGE_FADE < 0.95 && CLOUD_SHADE_SUN_FADE[0] < CLOUD_SHADE_SUN_FADE[1]);
 {
   // the CPU twin over a synthetic map: a cloud core at the square's centre (in base-plane coordinates)
-  const rect = { x: 100, y: -40, z: CLOUD_FAR_SHADE_SPAN_M }, base = 1400;
-  const coreAt = (u, v) => (Math.hypot(u - 0.5, v - 0.5) < 0.01 ? CLOUD_SHADOW_CORE : 0);
+  const rect = { x: 100, y: -40, z: SPAN_M }, base = 1400;
+  const coreAt = (u, v) => (Math.hypot(u - 0.5, v - 0.5) < 0.01 ? CORE : 0);
   const sun = new THREE.Vector3(0.3, 0.8, 0.2).normalize();
   // the ground point under the core along the sun: the core sits at the base over (100, -40)
   const ground = { x: 100 - sun.x * (base / sun.y), y: 0, z: -40 - sun.z * (base / sun.y) };
-  near(cloudSunShareAt(ground, rect, base, sun, coreAt), 1 - CLOUD_SHADOW_CORE, 1e-9, 'the ground the core shades keeps 1 - core');
+  near(cloudSunShareAt(ground, rect, base, sun, coreAt), 1 - CORE, 1e-9, 'the ground the core shades keeps 1 - core');
   near(cloudSunShareAt({ x: 100, y: 0, z: -40 }, rect, base, sun, coreAt), 1, 1e-9, 'the ground straight under the core is lit (the sun is slanted)');
-  near(cloudSunShareAt(ground, rect, base, { x: 0.999, y: 0.02, z: 0 }, () => CLOUD_SHADOW_CORE), 1, 1e-9, 'a grazing sun: no cloud shade');
-  near(cloudSunShareAt({ x: rect.x + rect.z, y: 0, z: rect.y }, rect, base, { x: 0, y: 1, z: 0 }, () => CLOUD_SHADOW_CORE), 1, 1e-9, 'outside the square');
-  const edge = cloudSunShareAt({ x: rect.x + rect.z * 0.49, y: 0, z: rect.y }, rect, base, { x: 0, y: 1, z: 0 }, () => CLOUD_SHADOW_CORE);
-  assert.ok(edge > 1 - CLOUD_SHADOW_CORE && edge < 1, `faded near the square's edge (${edge.toFixed(3)})`);
+  near(cloudSunShareAt(ground, rect, base, { x: 0.999, y: 0.02, z: 0 }, () => CORE), 1, 1e-9, 'a grazing sun: no cloud shade');
+  near(cloudSunShareAt({ x: rect.x + rect.z, y: 0, z: rect.y }, rect, base, { x: 0, y: 1, z: 0 }, () => CORE), 1, 1e-9, 'outside the square');
+  const edge = cloudSunShareAt({ x: rect.x + rect.z * 0.49, y: 0, z: rect.y }, rect, base, { x: 0, y: 1, z: 0 }, () => CORE);
+  assert.ok(edge > 1 - CORE && edge < 1, `faded near the square's edge (${edge.toFixed(3)})`);
 }
 {
   const u = createCloudShadeUniforms();
@@ -180,11 +163,11 @@ assert.match(lighting, /#if defined\( COT_CLOUD_SHADE \) && defined\( USE_SHADOW
     rig.dispose?.();
   }
 }
-assert.match(lighting, /const cloudShadeOn = !mobileTier;/, 'phones take no define (their tier has no volumetric layer)');
+assert.match(lighting, /const cloudShadeOn = !mobileTier;/, 'phones take no define (their tier draws no shade map)');
 
 // (2026-10-05, the gauntlet's wave 93 on Whiteout: "soft dark-grey blotches ... cloud shadows that a solid overcast cannot
 // cast") the aerial pass's world-anchored patchiness follows no cloud: it fades with the light model's overcast
 assert.match(post, /aerial\.uniforms\.uCloudShade\.value = \(scene\.userData\.cloudShadeAmp \?\? CLOUD_SHADE_DEFAULT\)\s*\* \(1 - Math\.min\(1, Math\.max\(0, \(scene\.userData\.lightModel as \{ overcast\?: number \} \| undefined\)\?\.overcast \?\? 0\)\)\);/,
   'none under a closed deck, the whole under an open sky');
 
-console.log(`cloudShadeMap.selftest: one undithered ${CLOUD_FAR_SHADE_SIZE}² map over ${CLOUD_FAR_SHADE_SPAN_M / 1000} km (a ${texel.toFixed(1)} m texel), the lookup and its twin, the CSM chunks, the material hook and its ${CLOUD_SHADE_SAMPLER_BUDGET}-sampler budget, no gobo and no far pass PASS`);
+console.log(`cloudShadeMap.selftest: one undithered ${SIZE}² map over ${SPAN_M / 1000} km (a ${texel.toFixed(1)} m texel), the lookup and its twin, the CSM chunks, the material hook and its ${CLOUD_SHADE_SAMPLER_BUDGET}-sampler budget, no gobo and no far pass PASS`);

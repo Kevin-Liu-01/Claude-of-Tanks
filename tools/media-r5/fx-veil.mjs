@@ -23,15 +23,11 @@ import { debrisBurst, fireball, heBurst, muzzleBlast, shockwave, trackDustPacket
 import { streamRng, streamSeed } from '../../src/fx/fxStreams.ts';
 import { columnPuff, dustSurge, killDust, killFireball, muzzleBlast as mediaMuzzleBlast } from '../../src/fx/blastRecipes.ts';
 import { cookOffChargeKg } from '../../src/sim/munitionBlast.ts';
-import { loadCloudscapeLayers, skySurfaceWind } from '../../src/engine/cloudPresets.ts';
+import { skySurfaceWind } from '../../src/engine/skyWind.ts';
 import { DEFAULT_SKY_PRESET } from '../../src/engine/sky.ts';
 import { surfaceWindOf } from '../../src/fx/worldWind.ts';
-import { studioCloudLayer } from '../../src/game/studioCloudIdentity.ts';
 import { studioAuthoredSky } from '../../src/game/studioLightRuntime.ts';
 import { getMapConfig } from '../../src/world/maps/index.ts';
-
-// the cloud layer refines through the cloudscapes' chunk, as the page has it loaded when the Studio films
-await loadCloudscapeLayers();
 import { makeVolumePuff } from '../../src/fx/volumeMedia.ts';
 import { sampleActorTrack } from '../../src/game/studioTimeline.ts';
 import { hullOf } from './route-check.mjs';
@@ -113,9 +109,8 @@ function cineCover(pool, q, u) {
 /**
  * The media's wind in the Studio, per map (m/s, world xz), through the Studio's own functions, as studioWind.selftest
  * reads a scene once sky.ts has applied its preset: worldWind.ts's rule (surfaceWindOf) over the ground wind the sky
- * publishes (cloudPresets.ts skySurfaceWind: the map's scene wind at the surface, the trees' sway) and the cloud layer
- * the Studio pins to its map's authored sky (studioLightRuntime.ts studioAuthoredSky, studioCloudIdentity.ts
- * studioCloudLayer). (281, s335's second refilm: its muzzle blast rolled back from the lens over the hull for 3.1-4.5 s,
+ * publishes (skyWind.ts skySurfaceWind: the map's scene wind at the surface, the trees' sway) under its map's authored sky
+ * (studioLightRuntime.ts studioAuthoredSky). (281, s335's second refilm: its muzzle blast rolled back from the lens over the hull for 3.1-4.5 s,
  * which the fixed lean 1.6, 0.55 the model had kept, blowing the other way, read as 0.17.) Takes filmed before
  * studio-wind-281 drifted on the legacy wind (the authored sun's azimuth + 90°: 205° on winter); judging an older take's
  * frames needs the wind it was filmed in (veil-calibration.json keeps each film's wind).
@@ -126,8 +121,7 @@ export function studioWindOf(mapId) {
     let config = null;
     try { config = getMapConfig(mapId); } catch { /* no config: worldWind.ts's fallback */ }
     const authored = config ? studioAuthoredSky({ mapId, group: null, config }) : null;
-    const wind = surfaceWindOf(authored ? { surfaceWind: skySurfaceWind({ ...DEFAULT_SKY_PRESET, ...authored }),
-      volumetricClouds: { currentPreset: studioCloudLayer(authored) } } : null, { x: 0, z: 0 });
+    const wind = surfaceWindOf(authored ? { surfaceWind: skySurfaceWind({ ...DEFAULT_SKY_PRESET, ...authored }) } : null, { x: 0, z: 0 });
     windCache.set(mapId, [wind.x, wind.z]);
   }
   return windCache.get(mapId);

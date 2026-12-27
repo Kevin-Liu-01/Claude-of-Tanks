@@ -133,14 +133,14 @@ for(const [holder,message] of [['film','studio.error.finishFilm'],['export','stu
   assert.strictEqual(f.recordVideo({download:false}),promise,'a second request joins the recording in progress');
   f.stopRecording();recorder.emit('stop');await promise;
 }
-// Resize invalidates a temporal renderer even when the authored scene is paused.
-// Exercise the actual still-capture transaction, including failure cleanup.
-const captureBegin=source.indexOf('  function renderCaptureFrame(');
+// Exercise the actual still-capture transaction, including failure cleanup: one frame at the still's size (288: no
+// interleaved cloud history is left to settle), read back, and the live size drawn again.
+const captureBegin=source.indexOf('  function capture(');
 const captureEnd=source.indexOf('  function videoMimeType(',captureBegin);
 assert.ok(captureBegin>0 && captureEnd>captureBegin);
 const captureFunctions=stripTypeScriptTypes(source.slice(captureBegin,captureEnd));
 function captureFixture({fail=false,pixelRatio=2}={}) {
-  let width=1280,height=720,ratio=pixelRatio,target='1280x720',pending=0,clock=2500,draws=0,quality='preview';
+  let width=1280,height=720,ratio=pixelRatio,clock=2500,draws=0,quality='preview';
   const cinema={setQuality(q){quality=q;}};
   const rail={group:{visible:true}},marker={group:{visible:false}};
   const camera={aspect:width/height,updateProjectionMatrix(){},updateMatrixWorld(){}};
@@ -149,20 +149,19 @@ function captureFixture({fail=false,pixelRatio=2}={}) {
     setPixelRatio(v){ratio=v;},setSize(w,h){width=w;height=h;},
     capabilities:{maxTextureSize:4096},
     domElement:{toDataURL(){
-      assert.equal(pending,0,'capture cannot read partially rebuilt history');
+      assert.equal(target,width+'x'+height,'the chain renders at the still\'s size');
       assert.equal(quality,'capture','picture passes render at capture quality');
       assert.equal(rail.group.visible,false);assert.equal(marker.group.visible,false);
       if(fail)throw Error('readback failed');
       return 'data:image/png;base64,capture';
     }},
   };
+  let target='1280x720';
   const post={
-    setSize(w,h){const next=w+'x'+h;if(next!==target){pending=4;target=next;}},
-    render(dt){clock+=dt*1000;draws++;pending=Math.max(0,pending-1);},
+    setSize(w,h){target=w+'x'+h;},
+    render(dt){clock+=dt*1000;draws++;},
   };
-  const scene={userData:{volumetricClouds:{settleForCapture(){
-    const changed=pending>0;pending=0;return changed;
-  }}}};
+  const scene={userData:{}};
   const capture=new Function('ports',`
     const {renderer,camera,post,scene,rail,marker,cinema}=ports;
     const _size={},CAPTURE_MAX_W=4096,CAPTURE_MIN_W=1920;
@@ -170,18 +169,17 @@ function captureFixture({fail=false,pixelRatio=2}={}) {
     ${captureFunctions}
     return capture;
   `)({renderer,camera,post,scene,rail,marker,cinema});
-  return {capture,cut(){pending=4;},state:()=>({width,height,ratio,pending,clock,draws,aspect:camera.aspect,rail:rail.group.visible,marker:marker.group.visible,quality})};
+  return {capture,state:()=>({width,height,ratio,clock,draws,aspect:camera.aspect,rail:rail.group.visible,marker:marker.group.visible,quality})};
 }
 for(const fail of [false,true]) {
   const f=captureFixture({fail});
   if(fail)assert.throws(()=>f.capture({width:3840,height:2160}),/readback failed/);
   else assert.deepEqual(f.capture({width:3840,height:2160}),{dataURL:'data:image/png;base64,capture',width:3840,height:2160});
-  assert.deepEqual(f.state(),{width:1280,height:720,ratio:2,pending:0,clock:2500,draws:4,aspect:1280/720,rail:true,marker:false,quality:'preview'});
+  assert.deepEqual(f.state(),{width:1280,height:720,ratio:2,clock:2500,draws:2,aspect:1280/720,rail:true,marker:false,quality:'preview'});
 }
 {
   const f=captureFixture({pixelRatio:1});
-  f.capture({width:1280,height:720});assert.equal(f.state().draws,2,'same-size video frames retain their history');
-  f.cut();f.capture({width:1280,height:720});
-  assert.equal(f.state().pending,0);assert.equal(f.state().clock,2500);
+  f.capture({width:1280,height:720});assert.equal(f.state().draws,2,'the still and the live view: one frame each');
+  assert.equal(f.state().clock,2500);
 }
-console.log('studioRecording.selftest: recording lifecycle and settled, clock-preserving capture/resize/failure recovery pass');
+console.log('studioRecording.selftest: recording lifecycle and clock-preserving capture/resize/failure recovery pass');

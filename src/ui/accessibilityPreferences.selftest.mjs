@@ -348,7 +348,6 @@ const consumers = [
   ['src/game/killcam.ts', /cotKcFlash\{0%\{opacity:calc\(\.62\*var\(--cot-flash-scale,1\)\)/, 'the kill cam shock flash'],
   ['src/fx/effects.ts', /let v = pulseLevel\(state, age\) \* A11Y\.flash/, 'the muzzle and blast lights (applyLight, through the one level law pulseLevel)'],
   ['src/fx/effects.ts', /\* muzzleCardScale \* appliedCardFlash/, 'the additive flash and jet cards'],
-  ['src/engine/volumetricClouds.ts', /\(1 - 0\.25 \* k\) \* A11Y\.flash/, 'lightning'],
   ['src/ui/hud.ts', /\(1 - paint\.age \/ 0\.25\) \* A11Y\.flash/, 'the incoming-hit bloom'],
   ['src/ui/hud.ts', /visual\.opacity \* visual\.flash \* A11Y\.flash/, 'the hit-confirm spark'],
   ['src/ui/aerialHud.css', /:root\[data-drone-static=off\] \.cot-drone-signal-loss::before/, 'the drone feed static'],

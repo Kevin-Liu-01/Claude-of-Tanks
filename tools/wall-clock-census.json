@@ -140,14 +140,6 @@
    ],
    "reason": "an elapsed lower bound (it waited at least this long): load only lengthens it, so it cannot false-red"
   },
-  "tools/cloud-history.browser.selftest.mjs": {
-   "status": "kept",
-   "kinds": [
-    "K1",
-    "K4"
-   ],
-   "reason": "a browser receipt: its wall limit bounds its capture hold (GPU children keep their wall limit, tools/changed-only/childBudget.mjs)"
-  },
   "tools/context-shader-release.browser.selftest.mjs": {
    "status": "kept",
    "kinds": [

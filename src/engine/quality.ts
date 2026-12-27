@@ -143,8 +143,7 @@ export interface QualityPreset {
    * picture lever only. Spotting, smoke cover, collision, hits and the world's layout read none of them, so a match
    * stays fair across presets. Each is absent (the full picture) on every other preset.
    * - `bloom: false` turns the HDR bloom pass off (live; post.ts).
-   * - `volumetricClouds: false` keeps the baked cloud decks (the phone sky) in place of the marched layer (live;
-   *   sky.ts).
+   * - `skyHalf` loads the photographed skies at half size (4096 x 1024, as every phone does; the next sky loaded; sky.ts).
    * - `terrainLite` takes the terrain splat's cheapest variant (live; terrain.ts uTerrainLite): one ground sampling
    *   instead of the anti-tiling pair, the far variant from 56 m, layer means past ~150 m, detail normals within 40 m,
    *   no 0-48 m micro-detail pass.
@@ -154,7 +153,7 @@ export interface QualityPreset {
    *   grass field.
    */
   readonly bloom?: boolean;
-  readonly volumetricClouds?: boolean;
+  readonly skyHalf?: boolean;
   readonly terrainLite?: boolean;
   readonly lightWorld?: boolean;
   /**
@@ -471,7 +470,7 @@ export const PRESETS: Readonly<Record<PresetName, QualityPreset>> = {
     aoScale: 0,
     bloomScale: 0.35,
     bloom: false,
-    volumetricClouds: false,
+    skyHalf: true,
     terrainLite: true,
     lightWorld: true,
     shadowMapSizes: [1024, 1024, 512, 512],
@@ -479,7 +478,7 @@ export const PRESETS: Readonly<Record<PresetName, QualityPreset>> = {
   },
   // 2026-10-13: the phones' Ultra Low — Performance's raster (one 3D sample per CSS pixel: sub-CSS input was the blocky
   // failure mode there), its texture budget, and the desktop Ultra Low's picture cuts: smaller cascades over a shorter
-  // range, no bloom, the cheapest terrain splat. The phone tier already keeps the baked decks and the light world.
+  // range, no bloom, the cheapest terrain splat. The phone tier already takes the half-size skies and the light world.
   'mobile-ultralow': {
     label: 'Ultra Low',
     terrainTextureTier: '512',
@@ -489,7 +488,6 @@ export const PRESETS: Readonly<Record<PresetName, QualityPreset>> = {
     aoScale: 0,
     bloomScale: 0.35,
     bloom: false,
-    volumetricClouds: false,
     terrainLite: true,
     lightWorld: true,
     shadowMapSizes: [512, 512, 512, 512],
@@ -581,7 +579,7 @@ export const PRESETS: Readonly<Record<PresetName, QualityPreset>> = {
 /**
  * The couch tier (docs/COUCH-MODE.md "The couch tier"): the big screen's split view draws one view per seated player,
  * so each view carries about a pane's share of the picture. Ultra Low's world and sky cuts (the light world, the
- * cheapest terrain splat, no marched clouds, no bloom, no AO, no shafts or flare) at one raster sample per CSS pixel.
+ * cheapest terrain splat, half-size skies, no bloom, no AO, no shafts or flare) at one raster sample per CSS pixel.
  * It is never a menu choice: the couch runtime asks for it (setCouchTier) before a split couch battle's world builds,
  * since the light world is read at world build, and lets it go when that battle ends.
  */
@@ -598,7 +596,7 @@ const COUCH_PRESET: QualityPreset = Object.freeze({
   aoScale: 0,
   bloomScale: 0.35,
   bloom: false,
-  volumetricClouds: false,
+  skyHalf: true,
   terrainLite: true,
   lightWorld: true,
   shadowMapSizes: [1024, 1024, 512, 512] as const,

@@ -1,16 +1,16 @@
 // worldActivationOneWorld.selftest.mjs — (mp-one-map-274; the owner, 2026-11-19: "in multiplayer, the map literally was
 // like merged together with another map with a town, like a map in another map. fix that") One battlefield is drawn per
 // frame. The real activation runtime over the real build coordinator and the real phase residency, with a frame source
-// and a cloud bake the test holds (a hidden tab gives no animation frame, so the boot cloud bake an entry waits on stays
+// and a sky photo the test holds (288; before, the boot cloud bake, which a hidden tab with no animation frame kept
 // open for as long as the tab is hidden):
-// 1. a round after a battle: the last battlefield is presented awake while the next one warms under a held cloud bake.
+// 1. a round after a battle: the last battlefield is presented awake while the next one warms under a held sky photo.
 //    Only the presented one is drawn until the next one presents, then only the next one (before: the warm lifted the
 //    next world beside the last, and both stayed drawn for the whole wait).
 // 2. the same with the precompile warm and no frames at all: the warmed world is drawn inside its program compile (the
 //    compile sees it) and never between frames beside the presented one.
 // 3. the Garage takes the screen from such a warm and hands it back: the woken battlefield is drawn alone, and the
 //    superseded warm never draws.
-// 4. the invariant itself: seeded runs of entries, prefetches, dormancy, map switches and held cloud bakes in random order
+// 4. the invariant itself: seeded runs of entries, prefetches, dormancy, map switches and held sky photos in random order
 //    never draw two worlds at any step, and once everything settles the drawn world is the presented one (or none).
 // 5. the owner's source: a world's group is drawn only by the lift rule and the residency (no other `visible = true`).
 import assert from 'node:assert/strict';
@@ -35,7 +35,7 @@ function harness({ worldScenes = 2 } = {}) {
   scene.add(garageRoot);
   const residency = createPhaseSceneResidency({ scene, garageRoots: [garageRoot] });
   let pace = deferred();
-  let cloudGate = null;
+  let skyGate = null;
   let framesPaused = false;
   let frameWaiters = [];
   let clock = 0;
@@ -67,8 +67,7 @@ function harness({ worldScenes = 2 } = {}) {
     },
     swapSceneWorld: (previous, next) => residency.swapWorld(previous, next),
     setSceneWorldActive: (root, active) => residency.setWorldActive(root, active),
-    ensureCloudTextures() {},
-    awaitInitialCloudWarm: async () => { if (cloudGate) await cloudGate.promise; },
+    loadSkyPhoto: async () => { if (skyGate) await skyGate.promise; },
     applySkyPreset() {}, applySkyPresentation() {}, setSun() {},
     getFogDensity: () => 0, onFogDensityChanged() {},
     canCreateCollider: () => false, createCollider: () => null,
@@ -96,8 +95,8 @@ function harness({ worldScenes = 2 } = {}) {
         const slice = pace; pace = deferred(); slice.resolve(); await flush();
       }
     },
-    holdClouds() { if (!cloudGate) cloudGate = deferred(); },
-    releaseClouds() { const gate = cloudGate; cloudGate = null; gate?.resolve(); },
+    holdSky() { if (!skyGate) skyGate = deferred(); },
+    releaseSky() { const gate = skyGate; skyGate = null; gate?.resolve(); },
     hideTab() { framesPaused = true; },
     showTab() { framesPaused = false; for (const wait of frameWaiters.splice(0)) wait.resolve(); },
   };
@@ -113,19 +112,19 @@ async function presentBattle(h, mapId) {
   return world;
 }
 
-// ---- 1. the next round warms under a held cloud bake beside the battlefield still presented
+// ---- 1. the next round warms under a held sky photo beside the battlefield still presented
 {
   const h = harness();
   await presentBattle(h, 'town');
   h.hideTab();
-  h.holdClouds();
-  const next = settle(h.runtime.ensure('bravo', null, { precompile: false, atmosphere: 'covered-battle' }));
+  h.holdSky();
+  const next = settle(h.runtime.ensure('bravo', null, { precompile: false }));
   await h.pump();
-  assert.equal(h.runtime.current?.mapId, 'town', 'the next round still waits on its cloud bake');
+  assert.equal(h.runtime.current?.mapId, 'town', 'the next round still waits on its sky\'s photo');
   assert.deepEqual(h.drawn(), ['town'],
-    'while the next battlefield waits on the cloud bake, only the presented one is drawn (before: town and bravo, one scene)');
+    'while the next battlefield waits on its sky\'s photo, only the presented one is drawn (before: town and bravo, one scene)');
   h.showTab();
-  h.releaseClouds();
+  h.releaseSky();
   await flush();
   const { world, error } = await next;
   assert.ok(!error && world === h.runtime.current, 'the next battlefield presents once the bake ends');
@@ -157,15 +156,15 @@ async function presentBattle(h, mapId) {
 {
   const h = harness();
   await presentBattle(h, 'town');
-  h.holdClouds();
-  const next = settle(h.runtime.ensure('bravo', null, { precompile: false, atmosphere: 'covered-battle' }));
+  h.holdSky();
+  const next = settle(h.runtime.ensure('bravo', null, { precompile: false }));
   await h.pump();
   assert.deepEqual(h.drawn(), ['town'], 'the warm beside the presented battlefield keeps its world hidden');
   h.runtime.setDormant(true); // the entry failed: the Garage is restored (it supersedes the warm)
   assert.deepEqual(h.drawn(), [], 'the Garage: no battlefield drawn');
   h.runtime.setDormant(false); // back to the battlefield on screen
   assert.deepEqual(h.drawn(), ['town'], 'the woken battlefield is drawn alone');
-  h.releaseClouds();
+  h.releaseSky();
   await flush();
   assert.equal((await next).error?.name, 'WorldActivationSuperseded', 'the superseded warm never presents');
   assert.deepEqual(h.drawn(), ['town'], 'and never draws');
@@ -195,8 +194,8 @@ async function presentBattle(h, mapId) {
         else if (r < 0.52) { op = 'dormant'; h.runtime.setDormant(true); }
         else if (r < 0.60) { op = 'awake'; h.runtime.setDormant(false); }
         else if (r < 0.66) { const mapId = pick(); op = `switch ${mapId}`; const p = h.runtime.switchMap(mapId); if (p?.catch) inFlight.push(p.catch(() => {})); }
-        else if (r < 0.72) { op = 'hold clouds'; h.holdClouds(); }
-        else if (r < 0.78) { op = 'release clouds'; h.releaseClouds(); }
+        else if (r < 0.72) { op = 'hold sky'; h.holdSky(); }
+        else if (r < 0.78) { op = 'release sky'; h.releaseSky(); }
         else if (r < 0.84) { op = 'hide tab'; h.hideTab(); }
         else if (r < 0.90) { op = 'show tab'; h.showTab(); }
         else op = 'pump';
@@ -205,7 +204,7 @@ async function presentBattle(h, mapId) {
         history.push(`${op} -> [${drawn}]`);
         assert.ok(drawn.length <= 1, `seed ${seed}/${worldScenes}: two battlefields drawn at once\n${history.join('\n')}`);
         if (rand() < 0.2) {
-          h.showTab(); h.releaseClouds();
+          h.showTab(); h.releaseSky();
           await h.pump(12);
           await Promise.all(inFlight.splice(0));
           const now = h.drawn(), current = h.runtime.current?.group.name ?? null;
@@ -214,7 +213,7 @@ async function presentBattle(h, mapId) {
           assert.deepEqual(now, expected, `seed ${seed}/${worldScenes}: settled, the drawn world is the presented one\n${history.join('\n')}`);
         }
       }
-      h.showTab(); h.releaseClouds();
+      h.showTab(); h.releaseSky();
       await h.pump(12);
       await Promise.all(inFlight.splice(0));
       runs++;
@@ -255,5 +254,5 @@ async function presentBattle(h, mapId) {
   assert.equal(activeWorld()?.mapId, 'verdant', 'dormant under the Garage, the reference stays the owner\'s');
 }
 
-console.log('worldActivationOneWorld.selftest: one battlefield drawn per frame (a round warming beside the presented battlefield under a held cloud bake or with no frames, the Garage taking and handing back the screen during a warm, 12 seeded runs at every step and once settled), lifts only through the rule, the active world from its owner (mp-fixes-277) PASS');
+console.log('worldActivationOneWorld.selftest: one battlefield drawn per frame (a round warming beside the presented battlefield under a held sky photo or with no frames, the Garage taking and handing back the screen during a warm, 12 seeded runs at every step and once settled), lifts only through the rule, the active world from its owner (mp-fixes-277) PASS');
 process.exit(0);

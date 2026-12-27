@@ -177,7 +177,7 @@ function deckColumns(cfg, regimes) {
   const legacy = cfg.sky?.cloudAltM;
   const today = Math.min(scape?.baseM ?? Infinity, legacy ?? Infinity, ...(scape?.baseM === undefined && legacy === undefined ? [1400] : []));
   const row = scape?.regime ? regimes[scape.regime] : null;
-  // the volumetric layer's own rule (cloudscapeLayer.ts): max(60, the map's base ?? the regime's ?? the legacy deck's)
+  // max(60, the map's base ?? the regime's ?? the legacy deck's)
   const resolved = Math.max(60, scape?.baseM ?? row?.baseM ?? legacy ?? 1400);
   return { regime: scape?.regime ?? '(legacy)', coverage: scape?.coverage ?? row?.coverage ?? null, todayDeckM: today, resolvedBaseM: resolved, capFrom: scape?.baseM !== undefined ? 'clouds.baseM' : legacy !== undefined ? 'sky.cloudAltM' : 'default' };
 }

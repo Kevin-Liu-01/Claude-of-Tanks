@@ -29,10 +29,8 @@
 // <out>/<job>/frames/<map>-<pose>.png and every map's receipt in <out>/<job>/manifest-<tag>.json (a run resumes). The
 // poses depend only on the terrain, the roads, the water and the minimap's buildings, so a before/after pair frames the
 // same place unless one of those moved.
-// The clouds (Main 11-06, buildings-270's pin 02d7f7856f / 7c8ed1a62f: both arms of a pair at one cloud time): every
-// pose's frame is taken with the cloud layer at CLOUD_TIME_S of scene time (volumetricClouds.setCaptureTime, a fresh trace
-// sequence and history), its drift held there (each frame's dt 0) for CLOUD_FRAMES frames, then the trace and resolve
-// held, so two builds draw one sky; each pose's receipt records the pin.
+// The sky (Main 11-06: both arms of a pair at one cloud time): every pose's frame is taken with the sky held (sky-hold.mjs);
+// each pose's receipt records the hold.
 import { launchGuardedBrowser } from './browser-launch.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,6 +40,7 @@ import { isMainModule, mapProbeLaunchOptions, resolveGroundPose, sleep } from '.
 import { settleMapTextures } from './map-environment-acquisition.mjs';
 import { PINNED_SCENE, configurePinnedScene } from './pinned-scene-acquisition.mjs';
 import { SHOT_BOOT_EXPRESSION, runShotPairs } from './shot-pairs.mjs';
+import { RELEASE_SKY_SCRIPT, holdSkyFor } from './sky-hold.mjs';
 import { censusShotView } from './visual-census.mjs';
 import { grassSettled } from './frame-budget-probe.mjs';
 import { MAP_IDS } from '../src/world/maps/mapIds.ts';
@@ -202,44 +201,9 @@ function pagePlan({ buildings, rooms, eye: EYE }) {
   return out;
 }
 
-/** The scene time the clouds are drawn at, and the frames traced there before the layer is held. */
-const CLOUD_TIME_S = 0, CLOUD_FRAMES = 48;
-
-/**
- * The cloud layer pinned (page side): at CLOUD_TIME_S, a fresh trace sequence, its drift held (the frame's dt 0) while
- * CLOUD_FRAMES frames trace and resolve, then held; `release` lets it run (the settle between poses).
- */
-function pinClouds(release = false) {
-  return `(() => {
-    const vc = window.__DEBUG.scene.userData.volumetricClouds;
-    if (!vc) return true;
-    if (!vc.__pin) {
-      const live = vc.beforeSceneRender.bind(vc);
-      vc.__pin = { held: false, left: 0 };
-      vc.beforeSceneRender = (renderer, camera, dt, ...rest) => {
-        const pin = vc.__pin;
-        if (!pin.held) return live(renderer, camera, dt, ...rest);
-        // (ground-269's 5e5dae8462: the near blades swayed between two base frames) the grass's wind held with the sky
-        window.__DEBUG.world?._tallGrass?.setWindTime?.(0);
-        live(renderer, camera, 0, ...rest);
-        if (pin.left > 0 && --pin.left === 0) vc.frozen = true;
-      };
-    }
-    vc.frozen = false;
-    // (ground-269's e8d1e00cd7: the grass's pressure field springs back from the staging drive for a minute) cleared at
-    // each pin, so the standing hulls stamp the same field in every arm
-    const grass = window.__DEBUG.world?._tallGrass;
-    if (!${release}) { grass?.pressure?.clear(); grass?.pressureFine?.clear(); }
-    if (${release}) { vc.__pin.held = false; return true; }
-    vc.setCaptureTime(${CLOUD_TIME_S}, true);
-    Object.assign(vc.__pin, { held: true, left: ${CLOUD_FRAMES} });
-    return false;
-  })()`;
-}
-
 /** The world's clocks held for the frame (DECISIONS 2026-11-06, the A/A amendment: the base shot twice agrees inside the
  *  lane's mask; the near grass's sway, the strand's swash and the water's waves run on their own time uniforms, which the
- *  cloud pin leaves running — coastal's first A/A differed in 14 % of the frame, all of it the near grass): every material
+ *  sky's hold leaves running — coastal's first A/A differed in 14 % of the frame, all of it the near grass): every material
  *  uniform whose name ends in "Time" and holds a number reads WORLD_TIME_S, whatever the frame loop writes (page side). */
 const WORLD_TIME_S = 12.5;
 function pinWorldTime(t) {
@@ -286,7 +250,7 @@ function groundSettled() {
 }
 
 /** Holds the grass rings and the ground litter as published (page side; ground-269's pageFreezeGround): `on` from the
- *  settle to the screenshot, so the 48 held cloud frames stream no blades in. Returns the grass's ring counts. */
+ *  settle to the screenshot, so the sky's held frames stream no blades in. Returns the grass's ring counts. */
 function pageFreezeGround(on) {
   const W = window.__DEBUG.world, g = W?._tallGrass, l = W?._litter;
   if (g && !g.__gsHold) {
@@ -304,12 +268,6 @@ function pageFreezeGround(on) {
   return `${s ? [s.near, s.mid, s.far].map((r) => `${r.count}/${r.publishes}`).join() : '-'}|${v ? `${v.built}/${v.carpet?.publishedGeneration ?? 0}` : '-'}`;
 }
 
-/** The pinned layer held (its frames traced), or no layer. */
-function cloudsHeld() {
-  const vc = window.__DEBUG.scene.userData.volumetricClouds;
-  return !vc || vc.frozen === true;
-}
-
 /** A pose whose y values are heights over the ground (`resolved`: absolute). */
 function externalPoseScript(pose) {
   return `(() => {
@@ -318,7 +276,7 @@ function externalPoseScript(pose) {
     const resolved = ${pose.resolved ? JSON.stringify({ cam: pose.cam, at: pose.at, fov: pose.fov })
     : `resolveGroundPose(${JSON.stringify({ cam: pose.cam, at: pose.at })}, (x, z) => hf.getHeightAt(x, z), 511, ${pose.fov})`};
     D.rig.setExternalPose(new V(...resolved.cam), new V(...resolved.at), resolved.fov);
-    ${pinClouds(true)};
+    ${RELEASE_SKY_SCRIPT};
     D.world.update(0, D.camera.position, D.camera.getWorldDirection(new V()), null);
     D.lighting.updateFrustums();
     D.lighting.update(true);
@@ -447,18 +405,12 @@ async function shootMap(entry, options, frames) {
     if (!streamed) throw new Error(`${mapId} ${pose.name}: the grass or the ground litter did not settle within 90 s`);
     const grass = await page.evaluate(pageFreezeGround, true);
     const timesPinned = await page.evaluate(pinWorldTime, WORLD_TIME_S);
-    await page.evaluate(pinClouds());
-    // (48 frames: the long view of a big town under a loaded machine draws a few a second)
-    const cloudsPinned = await page.waitForFunction(cloudsHeld, { timeout: 180_000, polling: 250 }).then(() => true, () => false);
-    if (!cloudsPinned) {
-      const left = await page.evaluate(() => window.__DEBUG.scene.userData.volumetricClouds?.__pin?.left ?? null);
-      throw new Error(`${mapId} ${pose.name}: the cloud layer did not hold within 180 s (${left} of ${CLOUD_FRAMES} frames left)`);
-    }
+    const sky = await holdSkyFor(page, `${mapId} ${pose.name}`);
     const file = path.join(frames, `${mapId}-${pose.name}.png`);
     await page.screenshot({ path: file, type: 'png' });
     const streetSamples = await page.evaluate(pageStreetSamples, { cols: 96, rows: 54, grounds: builtEnvironmentFor(mapId)?.roads.ground ?? [] });
     const grassShot = await page.evaluate(pageFreezeGround, false);
-    receipt.poses[pose.name] = { resolved, at: pose.at, grassSettled: settled, grass: { settled: grass, shot: grassShot }, clouds: { timeS: CLOUD_TIME_S, frames: CLOUD_FRAMES },
+    receipt.poses[pose.name] = { resolved, at: pose.at, grassSettled: settled, grass: { settled: grass, shot: grassShot }, sky,
       worldTime: { timeS: WORLD_TIME_S, uniformsPinned: timesPinned },
       streetSamples, file: path.basename(file) };
   }

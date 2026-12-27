@@ -56,7 +56,7 @@ function fakePage() {
   const passes = [sceneAA, aerial, bloom, sunShafts, lensFlare, grade, smaa, upscaler];
   const post = {
     sceneAA, aerial, bloom, sunShafts, lensFlare, upscaler, composer: { passes },
-    render() { window.__DEBUG.scene.userData.volumetricClouds.beforeSceneRender(); for (const p of passes) p.render(); },
+    render() { window.__DEBUG.scene.userData.photoSky.beforeSceneRender(); for (const p of passes) p.render(); },
   };
   const world = {
     update() {
@@ -67,7 +67,7 @@ function fakePage() {
   };
   const clouds = { beforeSceneRender() { renderer.setRenderTarget({ texture: { name: 'clouds' } }); spend(2, 3); } };
   const rafQueue = [];
-  globalThis.window = { __DEBUG: { renderer, post, world, lighting: { csm: { lights } }, scene: { userData: { volumetricClouds: clouds } } } };
+  globalThis.window = { __DEBUG: { renderer, post, world, lighting: { csm: { lights } }, scene: { userData: { photoSky: clouds } } } };
   globalThis.requestAnimationFrame = (cb) => rafQueue.push(cb);
   let now = 0;
   const realNow = performance.now.bind(performance);
@@ -101,7 +101,7 @@ function fakePage() {
     const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg}: ${a} vs ${b}`);
     near(seg.gpu['world-water'], 0.25, 'the ripple step is charged to world-water');
     near(seg.gpu['world-grass'], 0.05, 'the pressure step is charged to world-grass');
-    near(seg.gpu.clouds, 2, 'the cloud march is its own line');
+    near(seg.gpu.clouds, 2, 'the cloud shade is its own line');
     near(seg.gpu['shadow-c0'], 1, 'cascade 0 by its shadow map');
     near(seg.gpu['shadow-c3'], 2.5, 'cascade 3 by its shadow map');
     near(seg.gpu.scene, 7, 'the scene pass keeps its own work on both sides of the nested shadow maps');
@@ -403,7 +403,7 @@ assert.equal(stats([]).med, null);
 // cross-build captures: a build difference counts only where both builds reproduce themselves across two loads
 {
   const a1 = Uint8Array.from([10, 10, 50, 90, 200, 7]);
-  const a2 = Uint8Array.from([10, 10, 58, 90, 200, 7]); // pixel 2 animates (the cloud history, water)
+  const a2 = Uint8Array.from([10, 10, 58, 90, 200, 7]); // pixel 2 animates (the drifting sky, water)
   const b1 = Uint8Array.from([10, 20, 70, 90, 196, 7]);
   const b2 = Uint8Array.from([10, 20, 51, 91, 196, 9]); // pixel 5 differs within B: excluded
   const r = compareCaptureSet(a1, a2, b1, b2, 1);

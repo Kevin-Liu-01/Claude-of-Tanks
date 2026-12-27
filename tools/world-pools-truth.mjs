@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Rendered proof for the world pools (world-pools-272, 2026-11-12): fixed cameras, every frame a function of the scene
-// state (the temporal AA held, the volumetric clouds' history frozen, the wind clock set, the frame rendered and read back
+// state (the temporal AA held, the sky's drift frozen, the wind clock set, the frame rendered and read back
 // in one page task, as tools/shadow-cache-truth.mjs does).
 //
 //   capture: node tools/world-pools-truth.mjs --root=<tree with dist> --label=<name> --load=<1|2> [--maps=verdant,monsoon,autumn]
@@ -47,8 +47,8 @@ function installHelpers(splitFixed = true) {
     return o;
   };
   const hold = D.post.holdTemporalAA?.('qa') ?? null;
-  const clouds = D.scene?.userData?.volumetricClouds ?? null;
-  if (clouds) clouds.frozen = true;
+  const sky = D.scene?.userData?.photoSky ?? null;
+  if (sky) sky.frozen = true;
   const frame = () => { D.world?.setWindTime?.(12.5); D.lighting.update(false, 1 / 60); D.post.render(0, 0); };
   const diff = (a, b) => {
     let px1 = 0, px8 = 0, max = 0;
@@ -153,9 +153,9 @@ function installHelpers(splitFixed = true) {
       if (impostors.split.px8 > 0) impostors.splitB64 = b64(s);
       return { width: cv.width, height: cv.height, b64: b64(a), floor: diff(a, a2), ab, impostors };
     },
-    release() { fixedSplit?.dispose(); fixedSplit = null; hold?.release?.(); if (clouds) clouds.frozen = false; },
+    release() { fixedSplit?.dispose(); fixedSplit = null; hold?.release?.(); if (sky) sky.frozen = false; },
   };
-  return { width: cv.width, height: cv.height, taaHeld: !!hold, cloudsFrozen: !!clouds };
+  return { width: cv.width, height: cv.height, taaHeld: !!hold, skyFrozen: !!sky };
 }
 
 async function capture() {

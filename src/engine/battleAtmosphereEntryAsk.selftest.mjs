@@ -2,20 +2,20 @@
 // the lazy-chunk backoff, and a Studio light apply never waits on a re-ask (2026-11-02 audit R6, round 4 F2).
 // Copyright © 2026 Kevin B. Liu.
 //
-// The grounded light model (battleAtmosphereAccess.ts, chunk lightModel.ts), the maps' cloudscapes (cloudPresets.ts,
-// chunk cloudscapeLayer.ts) and the atmosphere runtime itself are held under lazy/lazyChunk.ts (round 3 A4): a failure
+// The grounded light model (battleAtmosphereAccess.ts, chunk lightModel.ts) and the atmosphere runtime itself are held under lazy/lazyChunk.ts (round 3 A4): a failure
 // is asked again at once after one failure, then past a backoff that doubles to a minute, never offline. Every prepare
 // asks them, and the Studio prepares once per sun-dial or slider move (main.ts prepareStudioAtmosphere ->
 // prepare(0, map, ['day'])). Two costs moved with that (round 3 review): during an outage a Studio drag raises the
 // failure count once per backoff window, up to the minute's cap, and a battle entered inside that backoff got the kept
-// failure and played the whole battle on the authored rig with deck-only clouds (or, for the runtime, failed its
+// failure and played the whole battle on the authored rig (or, for the runtime, failed its
 // atmosphere), where every entry used to ask at once; and an apply that made the policy's re-ask awaited that transfer,
 // so a stalled import held the Studio's light (and its busy 'light' hold) until the browser failed it. Now a battle
 // entry (prepare's `{ entry: true }`, main.ts's solo and network entries) asks every part at once whatever the backoff
 // (never offline), and a Studio apply asks as the policy allows and awaits a part's first ask only, never a re-ask
 // (round 4 F2 review: the runtime's re-ask too, case 5). What an apply did not wait for is its prepare's `landing`, and
 // the Studio lights again once it lands (game/studioLightLanding.selftest.mjs drives that through studio.ts and
-// main.ts).
+// main.ts). (288) An entry also loads the photographed sky of the hour it plays before its light applies; a Studio apply
+// asks for none (main.ts waits for the Studio's own).
 //
 // A chunk "fails" the way a browser's import does when the network drops (its resolve throws) and "stalls" the way a
 // hung transfer does (its module never finishes arriving: top-level await on a gate this test holds).
@@ -29,11 +29,10 @@ Object.defineProperty(globalThis, 'navigator', { value: {}, configurable: true, 
 Object.defineProperty(globalThis.navigator, 'onLine', { get: () => onLine, configurable: true });
 
 const LIGHT = './lightModel.ts';
-const CLOUDS = './cloudscapeLayer.ts';
-const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts'], [CLOUDS, '/src/engine/cloudPresets.ts']]);
-const asked = new Map([[LIGHT, 0], [CLOUDS, 0]]);
+const parentOf = new Map([[LIGHT, '/src/engine/lightModelCore.ts']]);
+const asked = new Map([[LIGHT, 0]]);
 /** Per chunk: 'down' (the resolve throws), 'stall' (the module waits on the gate), 'up' (it arrives). */
-const network = new Map([[LIGHT, 'down'], [CLOUDS, 'down']]);
+const network = new Map([[LIGHT, 'down']]);
 let failStall = () => {};
 let gate = null;
 const holdGate = () => {
@@ -41,13 +40,11 @@ const holdGate = () => {
   gate.catch(() => {}); // the stalled modules rethrow it; the gate itself is handled
   globalThis.__cotGate = gate;
 };
-// stand-ins that record their install (the real modules only refine the light and the layer); each ask its own URL, so a
+// stand-ins that record their install (the real module only refines the light); each ask its own URL, so a
 // module that failed evaluating is never the one the next ask gets
 const BODY = new Map([
   [LIGHT, 'export function groundedLightModel() { globalThis.__cotGrounded = (globalThis.__cotGrounded ?? 0) + 1;'
     + ' return () => null; }'],
-  [CLOUDS, 'export function cloudscapeLayer() { globalThis.__cotCloudscape = (globalThis.__cotCloudscape ?? 0) + 1;'
-    + ' return (legacy) => legacy; }'],
 ]);
 const hook = registerHooks({
   resolve(specifier, context, next) {
@@ -71,15 +68,16 @@ const track = (promise) => {
   promise.then((value) => { step.settled = true; step.value = value; }, () => { step.settled = true; });
   return step;
 };
-const counts = () => `${asked.get(LIGHT)} light model, ${asked.get(CLOUDS)} cloudscape asks`;
-const lit = () => `${globalThis.__cotGrounded ?? 0} light model, ${globalThis.__cotCloudscape ?? 0} cloudscape installs`;
+const counts = () => `${asked.get(LIGHT)} light model asks`;
+const lit = () => `${globalThis.__cotGrounded ?? 0} light model installs`;
 const problems = [];
 
 try {
   const { createBattleAtmosphereAccess } = await import('./battleAtmosphereAccess.ts');
-  const prepared = [];
+  const prepared = [], photos = [];
   const access = createBattleAtmosphereAccess(() => ({}), async () => ({
-    createBattleAtmosphereRuntime: () => ({ prepare(seed) { prepared.push({ seed, lit: lit() }); }, reset() {} }),
+    createBattleAtmosphereRuntime: () => ({ prepare(seed) { prepared.push({ seed, lit: lit(), photos: photos.length }); }, reset() {},
+      async loadPhoto(seed, mapId) { await turns(2); photos.push([seed, mapId]); } }),
   }));
   /** One Studio light apply, as main.ts prepareStudioAtmosphere makes it; whether it settled. */
   const studioApply = () => {
@@ -92,14 +90,12 @@ try {
   // parts' first transfers hang, and the Studio's first apply waits for them (it prepares nothing until they settle)
   holdGate();
   network.set(LIGHT, 'stall');
-  network.set(CLOUDS, 'stall');
   const cold = studioApply();
   await turns();
-  assert.equal(counts(), '1 light model, 1 cloudscape asks', 'the cold Studio\'s apply asks both parts');
-  if (cold.settled) problems.push('a cold Studio apply did not wait for the parts\' first ask (its first light is the authored rig with deck-only clouds until they land)');
+  assert.equal(counts(), '1 light model asks', 'the cold Studio\'s apply asks both parts');
+  if (cold.settled) problems.push('a cold Studio apply did not wait for the parts\' first ask (its first light is the authored rig until they land)');
   // they fail (an outage): the apply lights with the fallbacks
   network.set(LIGHT, 'down');
-  network.set(CLOUDS, 'down');
   failStall(new TypeError('Failed to fetch dynamically imported module: (the cold transfer)'));
   await turns();
   assert.ok(cold.settled, 'the cold apply settles once its first asks fail');
@@ -107,28 +103,28 @@ try {
   // the first battle, in the outage: its entry asks both parts again at once; they fail and the sky keeps its fallbacks
   const coldPrepared = prepared.length;
   await access.prepare(1, 'fjord', undefined, ENTRY);
-  assert.equal(counts(), '2 light model, 2 cloudscape asks');
+  assert.equal(counts(), '2 light model asks');
   assert.equal(prepared.length, coldPrepared + 1, 'the battle is prepared without them');
+  assert.deepEqual(photos, [[1, 'fjord']], 'the entry loads its own photographed sky; the Studio\'s applies asked for none');
+  assert.equal(prepared.at(-1).photos, 1, 'and its light applies once the photo is in');
 
   // ---- 1. a Studio apply never awaits a stalled re-ask. The network is back but both transfers hang: the first move
   // past the backoff asks again (the policy), and that move, and every move while the re-ask is in flight, lights the
   // Studio now with the fallbacks
   holdGate();
   network.set(LIGHT, 'stall');
-  network.set(CLOUDS, 'stall');
   clock += 2000; // two failures in a row: the policy's first backoff (2 s)
   const first = studioApply();
   await turns();
-  assert.equal(counts(), '3 light model, 3 cloudscape asks', 'the first Studio move past the backoff asks again');
-  if (!first.settled) problems.push('a Studio light apply awaited the stalled light model and cloudscape re-asks (its light and the Studio\'s busy hold wait until the browser fails the transfer)');
+  assert.equal(counts(), '3 light model asks', 'the first Studio move past the backoff asks again');
+  if (!first.settled) problems.push('a Studio light apply awaited the stalled light model re-ask (its light and the Studio\'s busy hold wait until the browser fails the transfer)');
   const moves = Array.from({ length: 10 }, studioApply);
   await turns();
   const waiting = moves.filter((apply) => !apply.settled).length;
   if (waiting) problems.push(`${waiting} of 10 Studio moves made while the re-ask was in flight awaited it`);
-  assert.equal(counts(), '3 light model, 3 cloudscape asks', 'one request at a time: moves in flight ask nothing more');
+  assert.equal(counts(), '3 light model asks', 'one request at a time: moves in flight ask nothing more');
   // the hung transfers fail (the browser gives up), and the network drops again
   network.set(LIGHT, 'down');
-  network.set(CLOUDS, 'down');
   failStall(new TypeError('Failed to fetch dynamically imported module: (the stalled transfer)'));
   await turns();
   assert.ok(first.settled && moves.every((apply) => apply.settled), 'every Studio move settles once the hung transfer fails');
@@ -140,7 +136,6 @@ try {
   for (let i = 0; i < 1800; i++) { clock += 100; await access.prepare(0, 'fjord', ['day']); }
   const dragAsks = asked.get(LIGHT) - dragFrom;
   assert.ok(dragAsks >= 4 && dragAsks <= 8, `a 1800-move drag asks at the backoff points (${dragAsks} light model asks)`);
-  assert.equal(asked.get(CLOUDS), asked.get(LIGHT));
   // offline, an entry asks nothing (the policy's offline rule holds for an entry too)
   onLine = false;
   const offline = counts();
@@ -151,15 +146,14 @@ try {
   // ---- 3. the network is back, one second after the drag's last failure (inside the minute's backoff that drag
   // raised): the next battle's entry asks both parts at once and lights its sky with them
   network.set(LIGHT, 'up');
-  network.set(CLOUDS, 'up');
   clock += 1000;
   const before = counts();
   const battle = prepared.length;
   await access.prepare(3, 'delta', undefined, ENTRY);
   if (counts() === before) {
-    problems.push(`a battle entered inside the lazy-chunk backoff asked nothing (${counts()}) and played on the authored rig with deck-only clouds (${prepared[battle]?.lit})`);
+    problems.push(`a battle entered inside the lazy-chunk backoff asked nothing (${counts()}) and played on the authored rig (${prepared[battle]?.lit})`);
   } else {
-    assert.equal(prepared[battle]?.lit, '1 light model, 1 cloudscape installs', 'the entry\'s sky is lit by the parts it asked');
+    assert.equal(prepared[battle]?.lit, '1 light model installs', 'the entry\'s sky is lit by the parts it asked');
     // loaded: later battles and Studio moves ask nothing
     const loaded = counts();
     await access.prepare(4, 'fjord', undefined, ENTRY);
@@ -173,7 +167,7 @@ try {
   const access2 = createBattleAtmosphereAccess(() => ({}), async () => {
     runtimeAsks += 1;
     if (!runtimeUp) throw new TypeError('Failed to fetch dynamically imported module: ./battleAtmosphereRuntime.ts');
-    return { createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {} }) };
+    return { createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {}, async loadPhoto() {} }) };
   });
   await assert.rejects(access2.prepare(1, 'fjord', undefined, ENTRY), /dynamically imported module/);
   for (let i = 0; i < 1800; i++) { clock += 100; await access2.prepare(0, 'fjord', ['day']).catch(() => {}); }
@@ -201,7 +195,7 @@ try {
     if (runtimeMode === 'down') throw new TypeError('Failed to fetch dynamically imported module: ./battleAtmosphereRuntime.ts');
     await runtimeGate;
     return { createBattleAtmosphereRuntime: () => ({
-      prepare(seed, _mapId, times) { made.push(['prepare', seed, times]); }, reset() { made.push(['reset']); },
+      prepare(seed, _mapId, times) { made.push(['prepare', seed, times]); }, reset() { made.push(['reset']); }, async loadPhoto() {},
     }) };
   });
   await assert.rejects(access3.prepare(1, 'fjord', undefined, ENTRY), /dynamically imported module/);
@@ -232,7 +226,7 @@ try {
     const access4 = createBattleAtmosphereAccess(() => ({}), async () => {
       if (runtimeMode === 'down') throw new TypeError('Failed to fetch dynamically imported module: ./battleAtmosphereRuntime.ts');
       await later;
-      return { createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {} }) };
+      return { createBattleAtmosphereRuntime: () => ({ prepare() {}, reset() {}, async loadPhoto() {} }) };
     });
     await assert.rejects(access4.prepare(1, 'fjord', undefined, ENTRY), /dynamically imported module/);
     runtimeMode = 'up';
@@ -245,4 +239,4 @@ try {
   hook.deregister();
 }
 assert.deepEqual(problems, [], `the battle atmosphere's entry and Studio asks:\n  ${problems.join('\n  ')}`);
-console.log('battleAtmosphereEntryAsk.selftest: OK (a battle entry asks the light model, the cloudscapes and the runtime at once whatever the backoff; a Studio apply keeps the backoff, waits on a first ask and never on a re-ask, and returns what it did not wait for as its landing)');
+console.log('battleAtmosphereEntryAsk.selftest: OK (a battle entry asks the light model and the runtime at once, and loads the photographed sky of its hour, whatever the backoff; a Studio apply keeps the backoff, waits on a first ask and never on a re-ask, and returns what it did not wait for as its landing)');

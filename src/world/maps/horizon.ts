@@ -146,6 +146,7 @@ export interface MapSkyConfig extends Partial<SkyPreset> {
   fillIntensity?: number;
   /** (the Earthrise 228 rebuild) the legacy rig's shade light, sRGB (lightModelCore.ts LightModelPreset.shadeHex). */
   shadeHex?: number | null;
+  cloudTintHex?: number; cloudHazeK?: number; cloudUvM?: number; // retired with the drawn clouds (288); nothing reads them
 }
 
 export interface HorizonMapConfig {
@@ -3847,15 +3848,14 @@ export function* buildHorizonRingSteps(
   mesh.castShadow = false;
   mesh.receiveShadow = false;
   mesh.matrixAutoUpdate = false;
-  // Round 72: the volumetric layer's cloud shadows reach the ranges — each frame the ring points its cloud-shade
-  // uniforms at the layer's live weather fields (by reference: no per-frame copies beyond four numbers; off when the
-  // layer is off, has no shadow regime or is not the scene's). The battlefield takes the same clouds' shadows
-  // through the cascades' gobos; the ring stands beyond the cascades and reads the fields the gobos read.
+  // The clouds' shadows reach the ranges: each frame the ring points its cloud-shade uniforms at the photographed sky's
+  // shade map (by reference: no per-frame copies beyond four numbers; off while the sky publishes none). The battlefield
+  // takes the same map through its lit materials; the ring stands beyond the cascades.
   {
     const cloudUniforms = (mat.userData.horizonVista as { uniforms?: Record<string, THREE.IUniform> } | undefined)?.uniforms;
     if (cloudUniforms && cloudUniforms.uVCShade) {
       mesh.onBeforeRender = (_renderer, scene) => {
-        bindHorizonCloudShade(cloudUniforms, scene.userData.volumetricClouds as HorizonCloudShadeSource | undefined);
+        bindHorizonCloudShade(cloudUniforms, scene.userData.photoSky as HorizonCloudShadeSource | undefined);
       };
     }
   }

@@ -17,10 +17,9 @@
  * do not inherit a map's daytime overcast.
  *
  * Determinism: the plan is a pure function of (mapId, authored sky, time,
- * light, cloud identity). No clocks, no randomness.
+ * light). No clocks, no randomness.
  */
 import type { MapSkyConfig } from '../world/maps/horizon.ts';
-import type { CloudLayerPreset } from '../engine/cloudPresets.ts';
 import { t } from '../ui/i18n.ts';
 
 export const STUDIO_TIMES = Object.freeze(['dawn', 'morning', 'day', 'golden', 'sunset', 'dusk', 'night'] as const);
@@ -68,7 +67,7 @@ export interface StudioLightPlan {
   /** The sun (the moon at night) as rendered. */
   readonly sunAzimuthDeg: number;
   readonly sunElevationDeg: number;
-  /** The complete sky preset (sky + key/hemi/fill + clouds) to apply. */
+  /** The complete sky preset (sky, its photo's set, key/hemi/fill) to apply. */
   readonly sky: MapSkyConfig;
   /** Unit vector toward the key light when it is decoupled from the sky's sun (dusk); null = the sky's sun. */
   readonly keyDirection: readonly [number, number, number] | null;
@@ -189,8 +188,6 @@ interface TimeRecipe {
   readonly fogBlend: number;
   /** Absolute fog mix (null keeps the authored). */
   readonly fogMix: number | null;
-  readonly cloudHex: number;
-  readonly cloudBlend: number;
   readonly exposure: number;
   readonly readability: number;
   readonly horizonDim: number;
@@ -198,8 +195,6 @@ interface TimeRecipe {
   readonly extra?: Partial<MapSkyConfig>;
   /** Atmosphere overrides merged over the authored ones (e.g. the blue hour's ozone). */
   readonly atmosphere?: NonNullable<MapSkyConfig['atmosphere']>;
-  /** Cloud-layer overrides beyond the pinned identity (e.g. no cloud shadows from a set sun). */
-  readonly cloudLayer?: Partial<CloudLayerPreset>;
   /** A key light decoupled from the sky's sun at this elevation along its bearing (the blue hour's glow). */
   readonly keyElevationDeg?: number;
   /**
@@ -233,7 +228,6 @@ const RECIPES: Readonly<Record<Exclude<StudioTimeOfDay, 'day'>, TimeRecipe>> = O
     hemi: 1.35, hemiRange: [0.30, 0.62], fill: 0.9, env: 1.3,
     skyIntensity: 0.95, turbidity: 0.85, mie: 1.3,
     fogDensity: 1.15, fogHex: 0x7a7096, fogBlend: 0.85, fogMix: 0.58,
-    cloudHex: 0xf6d6d6, cloudBlend: 0.55,
     exposure: 1.08, readability: 0.55, horizonDim: 0.6,
     atmosphere: { ozoneScale: 2.2, mieTintHex: 0xfff0f6 },
   },
@@ -243,7 +237,6 @@ const RECIPES: Readonly<Record<Exclude<StudioTimeOfDay, 'day'>, TimeRecipe>> = O
     hemi: 0.95, hemiRange: [0.22, 0.9], fill: 0.9, env: 1.0,
     skyIntensity: 1.0, turbidity: 0.72, mie: 0.8,
     fogDensity: 0.72, fogHex: 0x8aa3c4, fogBlend: 0.35, fogMix: null,
-    cloudHex: 0xfffbf4, cloudBlend: 0.5,
     exposure: 1.0, readability: 1, horizonDim: 0.96,
   },
   // Rich warm gold with long shadows: a strong key over a cooler, open shade.
@@ -252,7 +245,6 @@ const RECIPES: Readonly<Record<Exclude<StudioTimeOfDay, 'day'>, TimeRecipe>> = O
     hemi: 0.95, hemiRange: [0.2, 0.7], fill: 0.75, env: 1.05,
     skyIntensity: 0.92, turbidity: 1.15, mie: 1.2,
     fogDensity: 1.0, fogHex: 0x9a8268, fogBlend: 0.8, fogMix: 0.5,
-    cloudHex: 0xffdcb4, cloudBlend: 0.45,
     exposure: 1.04, readability: 0.65, horizonDim: 0.72,
   },
   // The sun on the horizon: a deep orange key, a glowing band under a deepening blue, darker land.
@@ -261,7 +253,6 @@ const RECIPES: Readonly<Record<Exclude<StudioTimeOfDay, 'day'>, TimeRecipe>> = O
     hemi: 1.15, hemiRange: [0.26, 0.6], fill: 0.7, env: 1.15,
     skyIntensity: 0.78, turbidity: 1.3, mie: 1.25,
     fogDensity: 1.1, fogHex: 0x8c6a6e, fogBlend: 0.85, fogMix: 0.5,
-    cloudHex: 0xf2b28c, cloudBlend: 0.35,
     exposure: 1.06, readability: 0.55, horizonDim: 0.5,
     atmosphere: { ozoneScale: 1.4 },
   },
@@ -275,42 +266,31 @@ const RECIPES: Readonly<Record<Exclude<StudioTimeOfDay, 'day'>, TimeRecipe>> = O
     hemi: 1.0, hemiRange: [0.22, 0.5], fill: 0.55, env: 1.35,
     skyIntensity: 1.5, turbidity: 1.0, mie: 0.7, rayleigh: 1.3,
     fogDensity: 1.1, fogHex: 0x2e3d5e, fogBlend: 0.9, fogMix: 0.62,
-    cloudHex: 0x9aa0b8, cloudBlend: 0.6,
     exposure: 1.12, readability: 0.4, horizonDim: 0.36,
     atmosphere: { ozoneScale: 0.8, sunIlluminance: 64 },
     extra: { nightSky: 0.15, envValidityScale: 0.1 },
-    cloudLayer: { shadow: false },
     keyElevationDeg: STUDIO_DUSK_KEY_ELEVATION_DEG,
   },
-  // Moonlight: a silver key, readable shapes, deep blue shade, stars and the moon; the clouds moonlit silver (their
-  // daylight albedo, a stronger moon term), not black holes in the starfield.
+  // Moonlight: a silver key, readable shapes, deep blue shade, stars and the moon.
   night: {
     key: 0.9, keyAbsolute: true, keyHex: 0xa9c0ef, keyBlend: 1,
     hemi: 0.9, hemiRange: [0.25, 0.45], fill: 0.4, env: 1.0,
     skyIntensity: 0.08, turbidity: 1.0, mie: 1.0,
     fogDensity: 1.0, fogHex: 0x34445e, fogBlend: 1, fogMix: 0.66,
-    cloudHex: 0xb4c0d8, cloudBlend: 1,
     exposure: 1.1, readability: 0.3, horizonDim: 0.2,
-    cloudLayer: { shadow: false, sunGain: 3, ambientScale: 2 },
     // the moonlit grey card at about a seventh of the Studio day (the grounded camera alone kept a third)
     cameraEV: -1.25,
   },
 });
 
-/** The authored identity the clouds keep across times (their weather offset and wind come from the authored sun). */
-export interface StudioCloudIdentity {
-  readonly offset: readonly [number, number];
-  readonly windDirRad: number;
-}
-
 /**
  * The complete plan for one Studio time on one map. `authored` is the map's own sky (for mars, the shared Mars
- * preset the battle atmosphere applies); `clouds` is the cloud identity derived from that authored sky (sky.ts's
- * derivation), pinned so the cloud field stays put while the light moves.
+ * preset the battle atmosphere applies). The photographed sky follows the plan's sun and brightness by itself
+ * (engine/photoSkyCatalog.ts photoSkyFor): a low sun shows the map's sunset photo, a dimmed dome its night's.
  */
 export function planStudioLight(
   mapId: string, authored: MapSkyConfig, requested: StudioTimeOfDay, light: StudioLight | null,
-  clouds: StudioCloudIdentity | null = null, lab: StudioLightLab | null = null,
+  lab: StudioLightLab | null = null,
 ): StudioLightPlan {
   if (!isStudioTime(requested)) throw new RangeError(t('studio.error.unknownStudioTime'));
   const space = isSpaceMap(mapId);
@@ -321,9 +301,6 @@ export function planStudioLight(
   const azimuth = light?.sunAzimuthDeg ?? authoredAz;
   const defaultEl = time === 'day' ? authoredEl : STUDIO_TIME_BANDS[time].default ?? authoredEl;
   const elevation = round(clamp(light?.sunElevationDeg ?? defaultEl, band.min, band.max), 2);
-  const pinnedClouds: Partial<CloudLayerPreset> | null = clouds
-    ? { ...(authored.cloudLayer ?? {}), offset: [clouds.offset[0], clouds.offset[1]], windDirRad: clouds.windDirRad }
-    : null;
 
   if (time === 'day') {
     // The authored day, exactly — unless the sun is moved, which changes only its direction.
@@ -332,7 +309,6 @@ export function planStudioLight(
     if (moved) {
       sky.sunAzimuthDeg = azimuth;
       sky.sunElevationDeg = elevation;
-      if (pinnedClouds) sky.cloudLayer = pinnedClouds;
     }
     return Object.freeze({
       time, sunAzimuthDeg: moved ? azimuth : authoredAz, sunElevationDeg: moved ? elevation : authoredEl,
@@ -360,14 +336,11 @@ export function planStudioLight(
     fogDensity: round((authored.fogDensity ?? 0.00074) * recipe.fogDensity, 8),
     fogTintHex: mixHex(authored.fogTintHex ?? 0x7e97b8, recipe.fogHex, recipe.fogBlend),
     fogMix: recipe.fogMix ?? authored.fogMix ?? 0.55,
-    cloudTintHex: mixHex(authored.cloudTintHex ?? 0xffffff, recipe.cloudHex, recipe.cloudBlend),
     postExposure: round((authored.postExposure ?? 1) * recipe.exposure, 3),
   };
   if (recipe.atmosphere) sky.atmosphere = { ...(authored.atmosphere ?? {}), ...recipe.atmosphere };
   // the grounded camera's offset joins the map's own lighting block (its ground albedo, overcast and EV kept)
   if (recipe.cameraEV) sky.lighting = { ...(authored.lighting ?? {}), exposureEV: round((authored.lighting?.exposureEV ?? 0) + recipe.cameraEV, 3) };
-  const cloudLayer = { ...(pinnedClouds ?? authored.cloudLayer ?? {}), ...(recipe.cloudLayer ?? {}) };
-  if (Object.keys(cloudLayer).length) sky.cloudLayer = cloudLayer;
   if (lab?.[time]?.sky) Object.assign(sky, lab[time].sky);
   return Object.freeze({
     time, sunAzimuthDeg: azimuth, sunElevationDeg: elevation, sky: Object.freeze(sky),

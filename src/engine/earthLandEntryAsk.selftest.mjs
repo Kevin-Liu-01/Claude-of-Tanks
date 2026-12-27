@@ -13,7 +13,7 @@
 // The Studio's applies and the battle's run sky.ts's own configureSkyUniforms through its exported horizon sampler (the
 // same uniform setup the dome's applyPreset runs), on a stand-in renderer; the battle's apply comes from the real battle
 // atmosphere runtime the access loads. A chunk "fails" the way a browser's import does when the network drops: its
-// resolve throws. The light model's and the cloudscapes' chunks arrive as stand-ins (battleAtmosphereEntryAsk drives them).
+// resolve throws. The light model's chunk arrives as a stand-in (battleAtmosphereEntryAsk drives them).
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import * as THREE from 'three';
@@ -27,7 +27,6 @@ Object.defineProperty(globalThis.navigator, 'onLine', { get: () => onLine, confi
 const MASK = './earthLandMask.ts';
 const STANDINS = new Map([
   ['./lightModel.ts', ['/src/engine/lightModelCore.ts', 'export function groundedLightModel() { return () => null; }']],
-  ['./cloudscapeLayer.ts', ['/src/engine/cloudPresets.ts', 'export function cloudscapeLayer() { return (legacy) => legacy; }']],
 ]);
 let networkUp = false;
 let asks = 0;

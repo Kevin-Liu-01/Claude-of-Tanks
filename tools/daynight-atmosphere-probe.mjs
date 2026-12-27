@@ -23,6 +23,7 @@ import { preview } from 'vite';
 import { bindFirstFree } from './capture-ports.mjs';
 import puppeteer from 'puppeteer';
 import { selectBattleWeather } from '../src/engine/battleWeatherPolicy.ts';
+import { MAP_PHOTO_SKIES } from '../src/world/mapPhotoSkies.ts';
 import { collectNightWindowCensus } from './night-window-census.mjs';
 import { collectNightFixtureCensus } from './night-fixture-census.mjs';
 import { BOOT_LOADED_EXPRESSION, readinessExpression } from './game-readiness.mjs';
@@ -599,27 +600,20 @@ async function atmosphereReceipt(seed, mapId) {
 }
 
 function readVisualState() {
-    const d = window.__DEBUG, directional = [], directionalColors = [], skies = [], clouds = [], cloudDecks = [];
+    const d = window.__DEBUG, directional = [], directionalColors = [], skies = [];
     d.scene.traverse(object => {
       if (object.isDirectionalLight) {
         directional.push(object.intensity); directionalColors.push(object.color.toArray());
       }
       const uniforms = object.material?.uniforms;
       if (uniforms?.uSkyIntensity) skies.push(uniforms.uSkyIntensity.value);
-      if (object.name === 'cloudLayer' || object.name === 'cloudLayerFar') {
-        clouds.push(uniforms.uOpacity.value);
-        cloudDecks.push({ name: object.name, visible: object.visible,
-          opacity: uniforms.uOpacity.value, offset: uniforms.uOff.value.toArray(),
-          rotation: uniforms.uRot.value.toArray(), altitude: uniforms.uAlt.value,
-          scale: uniforms.uScale.value, haze: uniforms.uHazeK.value });
-      }
     });
     return { weather: d.battleAtmosphere.current?.weather ?? null,
       phase: d.game.phase, mapId: d.world?.mapId ?? null,
       precipitationAttached: !!d.scene.getObjectByName('battle-precipitation'),
       preset: d.quality.resolvePresetName(), fogDensity: d.scene.fog?.density,
       fogColor: d.scene.fog?.color.toArray(), environmentIntensity: d.scene.environmentIntensity,
-      directional, directionalColors, skies, clouds, cloudDecks, cloudShadeAmp: d.scene.userData.cloudShadeAmp,
+      directional, directionalColors, skies, photoSky: d.scene.userData.photoSky?.current ?? null, cloudShadeAmp: d.scene.userData.cloudShadeAmp,
       hemi: d.lighting.hemi.intensity, hemiColor: d.lighting.hemi.color.toArray(),
       worldUuid: d.world?.group.uuid ?? null,
       camera: [d.camera.position.toArray(), d.camera.quaternion.toArray(), d.camera.fov],
@@ -632,7 +626,7 @@ function readVisualState() {
 
 function lightingReceipt(state) {
   return Object.fromEntries(['skies', 'directional', 'directionalColors', 'hemi', 'hemiColor',
-    'clouds', 'cloudDecks', 'cloudShadeAmp', 'fogDensity', 'fogColor', 'environmentIntensity']
+    'photoSky', 'cloudShadeAmp', 'fogDensity', 'fogColor', 'environmentIntensity']
     .map(key => [key, state[key]]));
 }
 
@@ -691,6 +685,11 @@ function checkNightLightingCycle(row, states, requirePlayerHeadlights = true) {
     && same(identity(night.nightLighting), identity(restored.nightLighting));
 }
 
+/** The photograph a map shows at an hour (mapPhotoSkies.ts), null for a galaxy sky. */
+function photoSkyAt(mapId, time) {
+  return MAP_PHOTO_SKIES[mapId]?.[time] ?? null;
+}
+
 function checkAtmosphereCase(row, preset) {
   const { day, night, restored, legacy } = row;
   const states = [day, night, restored, ...legacy];
@@ -702,9 +701,9 @@ function checkAtmosphereCase(row, preset) {
       && restored.weather.timeOfDay === 'day',
     actualLightingChanges: actualLightingChanges(day, night),
     actualNightLightingAndRestoration: checkNightLightingCycle(row, states),
-    authoredCloudOpacityAndFogDensity: day.clouds.length === 2 && Number.isFinite(day.fogDensity)
+    authoredSkyAndFogDensity: Number.isFinite(day.fogDensity)
       && states.every(state => state.fogDensity === day.fogDensity
-      && same(state.clouds, day.clouds)),
+        && state.photoSky === photoSkyAt(state.mapId, state.weather.timeOfDay)),
     daylightRestored: same(lightingReceipt(day), lightingReceipt(restored)),
     stableScene: states.every(state => state.worldUuid === day.worldUuid
       && same(state.camera, day.camera) && same(state.playerPose, day.playerPose)),

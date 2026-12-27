@@ -62,6 +62,27 @@ const lightChunk = parseGlsl(stripComments(between(strip, 'float ndl = max(0.0, 
 // out through one appended assignment)
 const targetChunk = parseGlsl(`${stripComments(between(strip, 'vec2 sunH = uSun.xz / max(length(uSun.xz), 1e-4);',
   'vec3 lawTarget = mix(uHazeAnti, uHazeToward, toward * toward);', 'the strip\'s target'))}\noutTarget = lawTarget;`);
+// (288) under a photographed sky the target is the sky behind the texel, the aerial pass's own terms over the published
+// lookup: its brightness follows the lookup and nothing of the clear sky's two bands stays in it
+const photoTarget = (() => {
+  const from = strip.indexOf('float up = max(sin(e), 0.02);'), end = 'lawTarget = behind * uHazePhoto.y;';
+  assert.ok(from > 0 && strip.indexOf(end, from) > from, 'the strip\'s target under a photographed sky');
+  const chunk = parseGlsl(`${stripComments(strip.slice(from, strip.indexOf(end, from))).replace('const vec3 LUMA', 'vec3 LUMA')}\noutTarget = behind * uHazePhoto.y;`);
+  return (sky, tint, terms, a, e) => runGlsl(chunk, { a, e, uHazeTint: tint, uHazePhoto: terms, outTarget: [0, 0, 0] },
+    { atmoSkyVisible: (dir) => sky(dir) }, new Set()).outTarget;
+})();
+{
+  const seen = [], dusk = (dir) => { seen.push(dir); return [0.2, 0.1, 0.05].map((v) => v * (1 - dir[1])); };
+  const t = photoTarget(dusk, [0.5, 0.5, 0.5], [0, 0.9, 1], 0, 0.1);
+  const near = (x, y, what) => assert.ok(Math.abs(x - y) < 1e-6, `${what}: ${x} for ${y}`);
+  near(Math.hypot(...seen[0]), 1, 'a unit ray'); near(seen[0][1], Math.sin(0.1), 'at the texel\'s own elevation');
+  // (green over blue: drawn toward the aerial pass's grey-blue by 0.6)
+  const s = 1 - Math.sin(0.1), lum = (0.2126 * 0.2 + 0.7152 * 0.1 + 0.0722 * 0.05) * s;
+  [0.2, 0.1, 0.05].forEach((v, c) => near(t[c], 0.9 * (v * s * 0.4 + lum * [0.92, 0.99, 1.12][c] * 0.6), `channel ${c}`));
+  photoTarget(dusk, [0.5, 0.5, 0.5], [0, 0.9, 1], 0, -0.2);
+  near(seen[1][1], 0.02, 'below the horizon it reads the horizon');
+  assert.ok(strip.includes('if (uHazePhoto.z > 0.5) fill = mix(fill, lawTarget, 0.25 + 0.35 * recede);'), 'the land under the skyline recedes into it too');
+}
 const hazeFrom = strip.indexOf('if (uHaze.w > 0.5) {\n    vec3 target = lawTarget;');
 assert.ok(hazeFrom > 0, 'the strip\'s air past the shell');
 const hazeThen = closingBrace(strip, strip.indexOf('{', hazeFrom));

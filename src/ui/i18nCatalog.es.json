@@ -1293,7 +1293,7 @@
   "settings.preset.note.high": "Hasta 1,5× de resolución en pantallas de alta densidad, toda la hierba, sombras hasta 700 m y todos los efectos de luz.",
   "settings.preset.note.medium": "Resolución nativa, la mitad de la hierba, sombras hasta 520 m y todos los efectos de luz.",
   "settings.preset.note.low": "Resolución nativa, una cuarta parte de la hierba, sombras hasta 380 m, sin efectos de luz y texturas del suelo a mitad de tamaño.",
-  "settings.preset.note.ultraLow": "Resolución 0,8×, el sombreado del suelo más simple, nubes planas, sin resplandor, sombras hasta 200 m y texturas del suelo a mitad de tamaño.",
+  "settings.preset.note.ultraLow": "Resolución 0,8×, el sombreado del suelo más simple, un cielo a mitad de tamaño, sin resplandor, sombras hasta 200 m y texturas del suelo a mitad de tamaño.",
   "settings.preset.note.mobileHigh": "Hasta 1,7× de resolución, suavizado de bordes 2× y sombras hasta 340 m.",
   "settings.preset.note.mobile": "Hasta 1,4× de resolución y sombras hasta 300 m.",
   "settings.preset.note.mobileLow": "Resolución nativa y sombras hasta 260 m, para una tasa de fotogramas más estable.",

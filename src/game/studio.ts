@@ -4517,17 +4517,10 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
   }
 
   // --- capture -----------------------------------------------------------------
-  function renderCaptureFrame(): void {
-    // A resize or camera cut invalidates the interleaved cloud history. Complete
-    // its remaining slots at the same authored instant before reading the canvas.
-    post.render(0);
-    if (scene.userData.volumetricClouds?.settleForCapture(camera)) post.render(0);
-  }
-
   /**
    * Hi-res still of the current studio frame. Temporarily re-sizes the
    * renderer + full post chain to the target resolution at pixelRatio 1,
-   * forces every shadow cascade, settles temporal clouds (dt=0 — no sim),
+   * forces every shadow cascade, renders one frame (dt=0 — no sim),
    * reads the canvas back, then restores the live viewport.
    * @param {{width?:number, height?:number, scale?:number, download?:boolean,
    *   name?:string, type?:string, quality?:number}} [opts]
@@ -4561,7 +4554,7 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
       lighting.update(true); // every cascade fresh — deterministic capture
       stepFx(0);             // rebuild the projectile tracers and lights for this camera
       cinema?.setQuality('capture'); // picture: full lens/finish tap counts
-      renderCaptureFrame();
+      post.render(0);
       dataURL = renderer.domElement.toDataURL(opts.type || 'image/png', opts.quality);
     } finally {
       cinema?.setQuality('preview');
@@ -4573,7 +4566,7 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
       lighting.updateFrustums();
       lighting.update(true);
       rail.group.visible = savedRail; marker.group.visible = savedMarker;
-      renderCaptureFrame(); // restore a complete live view after the size change
+      post.render(0); // restore a complete live view after the size change
     }
     if (opts.download) {
       const link = document.createElement('a');
@@ -5039,7 +5032,7 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
     filmRenderer.end();
     filmShake = 1;
     panel.refreshAll();
-    renderCaptureFrame(); // a complete live frame at the restored viewport
+    post.render(0); // a complete live frame at the restored viewport
     return true;
   }
 
@@ -5065,7 +5058,7 @@ export function createStudio(ctx: StudioContext): StudioRuntime {
       exposureMs = still.exposureMs;
     } finally {
       filmShake = 1;
-      renderCaptureFrame(); // restore a complete live view after the size change
+      post.render(0); // restore a complete live view after the size change
     }
     if (opts.download) {
       const link = document.createElement('a');

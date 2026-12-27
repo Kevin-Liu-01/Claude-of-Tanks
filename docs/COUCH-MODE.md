@@ -377,8 +377,7 @@ A pane is a quarter of the pixels, so it can carry a quarter of the detail. The 
   1080-pixel view does, so the extra views draw fewer triangles and fewer gear parts.
 - `lightWorld` and `terrainLite` on, as in `ultralow`: fewer grass tufts, sparser litter, the procedural wake instead of
   the FFT ocean, the cheaper terrain splat (55 to 85 % of GPU work, `src/engine/quality.ts:450`).
-- No effect that keeps a per-camera history or reads across the screen: volumetric clouds (their reprojection history
-  is one camera's), GTAO, sun shafts and the lens flare stay off. TAA is already off on every preset.
+- No effect that keeps a per-camera history or reads across the screen: GTAO, sun shafts and the lens flare stay off. TAA is already off on every preset.
 - The pixel ratio per pane stays at 1 or below, and the resolution governor (`AdaptiveQualityPolicy`) budgets the whole
   frame, not one view.
 

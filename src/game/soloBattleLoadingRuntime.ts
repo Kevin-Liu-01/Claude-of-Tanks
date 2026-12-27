@@ -109,6 +109,8 @@ export interface SoloBattleLoadingRuntimeOptions {
   preloadSettings(): AsyncLoadResult;
   preloadArmorAim(): AsyncLoadResult;
   preloadGarageReturn(): AsyncLoadResult;
+  /** (288) Starts the battle's photographed sky beside the world build; the covered light waits for it. */
+  preloadSky?(mapId: string, gameMode: string): void;
   planRoster(specId: string, randomRoster: boolean, campaignOperationId?: string | null, gameMode?: string): string[];
   planCamoOverrides(specId: string, mapId: string, randomRoster: boolean, campaignOperationId?: string | null, gameMode?: string): string[];
   ensureTankBuilders(specIds: string[]): AsyncLoadResult;
@@ -436,6 +438,7 @@ export function createSoloBattleLoadingRuntime(
       ]);
 
       battleLoad.progress(0.02, 'Loading battlefield');
+      options.preloadSky?.(resolved, normalizedGameMode);
       // (ac130-fx-228) the AC-130's pilot builds no tank: drop the plan's first entry (the player), never every bot that
       // shares the pilot's garage spec (duplicate picks are valid: an escort pool can be the player's own spec)
       const plannedRoster = planRoster(specId, randomRoster, campaignOperationId, normalizedGameMode)

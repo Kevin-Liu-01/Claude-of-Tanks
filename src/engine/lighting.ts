@@ -1188,8 +1188,8 @@ export function createLighting(
   // against, refreshed from the rig below whenever the sun or the preset changes — and the rig the post chain
   // reads for its contact shadows (contactShadows.ts): sun, hemisphere poles and the anti-sun fill.
   const groundBounceUniforms = createGroundBounceUniforms();
-  // 2026-10-03 (cloudShadeMap.ts): the cloud shade map's uniforms every CSM material shares (the volumetric layer writes
-  // them when it refreshes the map, scene.userData.cloudShadeUniforms); phones take no define (no volumetric layer)
+  // 2026-10-03 (cloudShadeMap.ts): the cloud shade map's uniforms every CSM material shares (the photographed sky writes
+  // them when it refreshes the map, scene.userData.cloudShadeUniforms); phones take no define (no shade map)
   const cloudShadeOn = !mobileTier;
   const cloudShadeUniforms = createCloudShadeUniforms();
   scene.userData.cloudShadeUniforms = cloudShadeUniforms;
@@ -1448,9 +1448,9 @@ export function createLighting(
     const irr = atmo?.irradianceRaw;
     const physical = physicalRig && !enclosedPresentation && !!atmo?.active && !!atmo.params && !!irr;
     const authoredSun = authoredSunOf(opts);
-    // (2026-10-05: a deck with gaps casts its cells through the cloud shade map wherever the volumetric layer draws)
+    // (2026-10-05: a deck with gaps casts them through the cloud shade map, which the phone tier does not take)
     const model = resolveLightModel(opts, physical ? atmo!.params! : null,
-      physical ? { irradianceRaw: [irr!.r, irr!.g, irr!.b] } : null, authoredSun, cloudShadeOn && !!scene.userData.volumetricClouds);
+      physical ? { irradianceRaw: [irr!.r, irr!.g, irr!.b] } : null, authoredSun, cloudShadeOn);
     rigModel = model;
     applyDeckPenumbra(model); // (the Whiteout round: a closed deck's diffuse shadows)
     scene.userData.lightModel = model;

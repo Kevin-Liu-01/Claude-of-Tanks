@@ -18,7 +18,7 @@
  * share here (sky.ts), enough for what writes no depth. The mobile tier's legacy dome keeps the round-6 law byte for byte.
  *
  * The constants are read through the light model's QA hook (lightTune), so a lab can sweep them live; the GLSL is shared
- * by the aerial pass (post.ts) and the cloud trace (volumetricClouds.ts), so a cloud bank and the range under it haze alike.
+ * by the aerial pass (post.ts) and the far bake (world/horizonPanorama.ts), so the near land and the far haze alike.
  */
 import { lightTune } from './lightModelCore.ts';
 
@@ -50,9 +50,8 @@ export const HAZE_MATERIAL_FOG_SHARE = 0.3;
  * The in-scatter target's two terms under the light model's overcast and the map's fogMix, into `out` (no allocation per
  * frame): x how far the target's hue is drawn from the clear sky's LUT to the authored tint — the map's fogMix ×
  * HAZE_TINT_SHARE under an open sky, all of the tint under a closed deck — and y the target's level against the sky behind
- * (HAZE_TARGET_SKY_K, × HAZE_OVERCAST_K under a closed deck). The aerial pass (post.ts), the cloud trace
- * (volumetricClouds.ts: a deck's far rows, 2026-10-03) and the far bake's port (horizonPanorama.ts) read the same terms,
- * so far ranges and the deck over them converge on one colour at the horizon.
+ * (HAZE_TARGET_SKY_K, × HAZE_OVERCAST_K under a closed deck). The aerial pass (post.ts) and the far
+ * bake's port (horizonPanorama.ts) read the same terms, so near and far ranges converge on one colour at the horizon.
  *
  * 2026-10-04 (the mountains lane's trace of Whiteout's beige band over its far ice sheet to the aerial pass): the deck's
  * share used to be the tint's share × fogMix, so a closed deck kept 1 − fogMix of the clear sky's colour (44 % on

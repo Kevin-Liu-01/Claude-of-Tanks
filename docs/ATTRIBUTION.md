@@ -41,7 +41,6 @@ served locally from `public/`, no CDN or network fetches in game code.
 | Software | Author | Source | License | Files |
 |---|---|---|---|---|
 | FidelityFX Super Resolution 1 spatial upscaler (EASU + RCAS), adapted to Three.js `ShaderMaterial`/`EffectComposer` conventions. | Advanced Micro Devices, Inc. | https://github.com/GPUOpen-Effects/FidelityFX-FSR | MIT | `src/engine/post.ts` (copyright and MIT notice retained inline) |
-| Volumetric cloud techniques ported from the clouds package of three-geospatial (2026-10-06, Clouds 2.0): the shape-altering function, the weather and media sampling (the shape and detail remaps, the density profile), the Beer shadow map's accumulation and lookup with its optical-depth tail, the multiple-scattering octaves, the powder term and the variance clipping, adapted to this project's layer uniforms, first-party weather and noise, a parabolic Earth and its own march, reprojection and shade. The noise volumes are first-party (`cloudVolumeNoise.ts`). | Shota Matsuda (Takram) | https://github.com/takram-design-engineering/three-geospatial/tree/main/packages/clouds | MIT | `src/engine/cloudShaders.ts` (copyright and MIT notice retained inline; the ported functions are marked `[ported]`) |
 
 ## Generated runtime declarations
 
@@ -312,7 +311,31 @@ losing candidates were deleted.
 | pine_tree_01 (the model's 2K twig colour and opacity maps) | Rob Tuytel and Rico Cilliers, Poly Haven | https://polyhaven.com/a/pine_tree_01 | CC0 1.0 | public/textures/foliage/needles.webp (the pines' shoots; composed by tools/foliage-needle-sheet.mjs, the maps themselves are not in the repository) |
 | Kloofendal 43D Clear (Pure Sky) 2K HDR | Greg Zaal / Poly Haven | https://polyhaven.com/a/kloofendal_43d_clear_puresky | CC0 1.0 | REJECTED after in-engine A/B — deleted |
 | Kloofendal Overcast (Pure Sky) 2K HDR | Greg Zaal / Poly Haven | https://polyhaven.com/a/kloofendal_overcast_puresky | CC0 1.0 | REJECTED (untested runner-up) — deleted |
-| Snow Field (Pure Sky) 2K HDR | Jarod Guest, Sergej Majboroda / Poly Haven | https://polyhaven.com/a/snow_field_puresky | CC0 1.0 | REJECTED (untested runner-up) — deleted |
+| Snow Field (Pure Sky) 2K HDR | Jarod Guest, Sergej Majboroda / Poly Haven | https://polyhaven.com/a/snow_field_puresky | CC0 1.0 | REJECTED as an environment map (untested runner-up) — deleted; its 8K original ships as a photographed sky, below |
+
+### Photographed skies (2026-12-26, release 288)
+
+The visible sky and its clouds, one panorama a battle (`src/engine/photoSky.ts`; which map shows which at each hour:
+`src/world/mapPhotoSkies.ts`). First-party derivatives of the CC0 originals, written by
+`python3 -I tools/encode-photo-sky.py`: the upper half of each sphere, graded and packed to 8192 x 2048, and its half for
+phones and the lowest quality level. The originals are not in the repository.
+
+| Asset | Author | Source | License | Files |
+|---|---|---|---|---|
+| Kloofendal 48d Partly Cloudy (Pure Sky) (8K HDR) | Greg Zaal (original), Jarod Guest (sky edits) / Poly Haven | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | CC0 1.0 | `public/textures/sky/{,half/}kloofendal_48d_partly_cloudy.webp` |
+| Kloofendal 38d Partly Cloudy (Pure Sky) (8K HDR) | Greg Zaal (original), Jarod Guest (sky edits) / Poly Haven | https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky | CC0 1.0 | `public/textures/sky/{,half/}kloofendal_38d_partly_cloudy.webp` |
+| Clarens Midday (8K HDR) | Dimitrios Savva (photography), Jarod Guest (processing) / Poly Haven | https://polyhaven.com/a/clarens_midday | CC0 1.0 | `public/textures/sky/{,half/}clarens_midday.webp` |
+| Sunflowers (Pure Sky) (8K HDR) | Jarod Guest (sky edits), Sergej Majboroda (original) / Poly Haven | https://polyhaven.com/a/sunflowers_puresky | CC0 1.0 | `public/textures/sky/{,half/}sunflowers.webp` |
+| Ingwe Beach Sunny (8K HDR) | Dario Barresi (photography), Jenelle van Heerden (processing) / Poly Haven | https://polyhaven.com/a/ingwe_beach_sunny | CC0 1.0 | `public/textures/sky/{,half/}ingwe_beach_sunny.webp` |
+| Waterkloof Farm (8K HDR) | Jenelle van Heerden / Poly Haven | https://polyhaven.com/a/waterkloof_farm | CC0 1.0 | `public/textures/sky/{,half/}waterkloof_farm.webp` |
+| Quarry Cloudy (8K HDR) | Dimitrios Savva (photography), Jarod Guest (processing) / Poly Haven | https://polyhaven.com/a/quarry_cloudy | CC0 1.0 | `public/textures/sky/{,half/}quarry_cloudy.webp` |
+| Snow Field (Pure Sky) (8K HDR) | Jarod Guest (sky edits), Sergej Majboroda (original) / Poly Haven | https://polyhaven.com/a/snow_field_puresky | CC0 1.0 | `public/textures/sky/{,half/}snow_field.webp` |
+| Kloppenheim 06 (Pure Sky) (8K HDR) | Greg Zaal (original), Jarod Guest (sky edits) / Poly Haven | https://polyhaven.com/a/kloppenheim_06_puresky | CC0 1.0 | `public/textures/sky/{,half/}kloppenheim_06.webp` |
+| Grasslands Sunset (8K HDR) | Dimitrios Savva (photography), Jarod Guest (processing) / Poly Haven | https://polyhaven.com/a/grasslands_sunset | CC0 1.0 | `public/textures/sky/{,half/}grasslands_sunset.webp` |
+| Klippad Dawn 2 (8K HDR) | Greg Zaal / Poly Haven | https://polyhaven.com/a/klippad_dawn_2 | CC0 1.0 | `public/textures/sky/{,half/}klippad_dawn_2.webp` |
+| Citrus Orchard Road (Pure Sky) (8K HDR) | Dimitrios Savva (photography), Jarod Guest (processing) / Poly Haven | https://polyhaven.com/a/citrus_orchard_road_puresky | CC0 1.0 | `public/textures/sky/{,half/}citrus_orchard_road.webp` |
+| Umhlanga Sunrise (8K HDR) | Greg Zaal / Poly Haven | https://polyhaven.com/a/umhlanga_sunrise | CC0 1.0 | `public/textures/sky/{,half/}umhlanga_sunrise.webp` |
+| Industrial Sunset (Pure Sky) (8K HDR) | Jarod Guest (sky edits), Sergej Majboroda (original) / Poly Haven | https://polyhaven.com/a/industrial_sunset_puresky | CC0 1.0 | `public/textures/sky/{,half/}industrial_sunset.webp` |
 
 ### Terrain texture tiers — first-party derivatives (2026-11-25, texture-diet-277)
 

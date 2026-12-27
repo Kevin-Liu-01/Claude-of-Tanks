@@ -16,7 +16,7 @@ assert.equal(BATTLE_WEATHER_BIOMES.polders, 'coastal'); assert.equal(BATTLE_WEAT
 const scene = new THREE.Scene();
 const base = Object.freeze({ sunElevationDeg: 38, sunAzimuthDeg: 104,
   fogDensity: .0006, fogTintHex: 0x849ea0, fogMix: .56, envIntensity: .22,
-  cloudOpacity: 1.16, cloudOpacity2: .96, cloudTintHex: 0xdce4df,
+  cloudOpacity: 1.16, cloudOpacity2: .96,
   sunIntensity: 3.55, sunColorHex: 0xffe7c5, hemiIntensity: .42, fillIntensity: .66, postExposure: .95 });
 let authoredReads = 0;
 const applied = [];
@@ -27,7 +27,7 @@ const runtime = createBattleAtmosphereRuntime({
   applyPreset(preset) { applied.push(preset); },
 });
 assert.equal(runtime.weather, null); assert.equal(applied.length, 0); assert.equal(scene.children.length, 0);
-assert.deepEqual(Object.keys(runtime).sort(), ['dispose', 'prepare', 'reset', 'weather']);
+assert.deepEqual(Object.keys(runtime).sort(), ['dispose', 'loadPhoto', 'prepare', 'reset', 'weather']);
 assert.equal(runtime.update, undefined, 'fixed day/night has no frame-loop entry point');
 runtime.reset();
 assert.equal(applied.length, 0, 'Garage constructor/reset has no presentation work');
@@ -54,7 +54,7 @@ try {
   assert.equal(night.skyIntensity, .08); assert.equal(night.sunElevationDeg, 24);
   assert.equal(night.sunIntensity, .60); assert.equal(night.sunColorHex, 0xafc3ec);
   assert.equal(night.hemiIntensity, .60); assert.equal(night.fillIntensity, .30); assert.equal(night.envIntensity, 1.0);
-  assert.equal(night.cloudTintHex, 0x3a4d68); assert.equal(night.fogTintHex, 0x3a4b62);
+  assert.equal(night.fogTintHex, 0x3a4b62);
   assert.equal(night.fogMix, .66); assert.equal(night.postExposure, .95);
   assert.equal(night.cloudOpacity, base.cloudOpacity); assert.equal(night.cloudOpacity2, base.cloudOpacity2);
   assert.equal(night.fogDensity, base.fogDensity, 'night retains authored fog density');
@@ -118,6 +118,26 @@ assert.equal(getVehicleReadabilityScale(), 1, 'dispose restores Garage readabili
 runtime.dispose(); runtime.reset();
 assert.equal(applied.length, afterDispose);
 assert.equal(scene.children.length, 0);
+// (288) loadPhoto asks for the very preset the same prepare applies, from the map's own sky or a sky handed to it before
+// the world stands, and applies nothing
+{
+  const asked = [], shown = [];
+  const photoSky = { day: 'sunflowers', sunset: 'kloppenheim_06', night: 'clarens_midday' };
+  const photos = createBattleAtmosphereRuntime({ getAuthoredPreset: () => ({ ...base, photoSky }),
+    loadPhoto: async (preset) => { asked.push(preset); }, applyPreset(preset) { shown.push(preset); } });
+  for (const time of ['day', 'sunset', 'night']) {
+    await photos.loadPhoto(5, 'winter', [time]);
+    assert.equal(shown.length, asked.length - 1, `${time}: loading a photo applies nothing`);
+    photos.prepare(5, 'winter', [time]);
+    assert.deepEqual(asked.at(-1), shown.at(-1), `${time}: the photo is asked for the preset the battle shows`);
+  }
+  await photos.loadPhoto(5, 'winter', ['night'], { photoSky });
+  assert.equal(asked.at(-1).skyIntensity, .08, 'before the world stands: the hour over the sky it was handed');
+  assert.deepEqual(asked.at(-1).photoSky, photoSky);
+  await photos.loadPhoto(5, 'mars', ['night']);
+  assert.equal(asked.at(-1).photoSky, undefined, 'Mars keeps its own sky');
+  photos.dispose();
+}
 assert.throws(() => runtime.prepare(1337, 'monsoon'), /disposed/);
 
 // 2026-10-01 (the grounded light model): the applied light's own readability share multiplies the weather's

@@ -600,7 +600,7 @@ export interface TerrainMapConfig extends HorizonMapConfig {
   splat?: SplatConfig;
   /** Round 66: the authored sea state of the map's water (oceanSpectrum.ts); omitted fields default per water kind. */
   ocean?: OceanConfig;
-  /** Round 71: the authored cloudscape of the volumetric layer (engine/cloudscapes.ts); omitted knobs default per regime. */
+  /** Round 71: the authored cloudscape (engine/cloudscapes.ts); omitted knobs default per regime. */
   clouds?: CloudscapeConfig;
 }
 

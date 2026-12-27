@@ -223,7 +223,7 @@ console.log('quality.selftest: device, texture, preset, and subscription contrac
   const p = q.getPreset();
   assert.equal(p, q.PRESETS.ultralow);
   assert.equal(q.presetLightWorld(), true, 'Ultra Low builds the light world');
-  assert.equal(p.bloom, false); assert.equal(p.volumetricClouds, false); assert.equal(p.terrainLite, true);
+  assert.equal(p.bloom, false); assert.equal(p.skyHalf, true, 'the photographed sky\'s half-size file'); assert.equal(p.terrainLite, true);
   assert.equal(p.aoScale, 0); assert.equal(p.msaaSamples, 0); assert.ok(!p.taa && !p.contactShadows && !p.sunShafts && !p.lensFlare);
   assert.ok(p.tallGrass > 0 && p.tallGrass < q.PRESETS.low.tallGrass, 'less tall grass than Low, not none');
   assert.ok(p.shadowMaxFar < q.PRESETS.low.shadowMaxFar && p.shadowMapSizes.every((s, i) => s <= q.PRESETS.low.shadowMapSizes[i]),
@@ -237,7 +237,7 @@ console.log('quality.selftest: device, texture, preset, and subscription contrac
   assert.equal(reconstructionMode(0.6, p.rcasMinScale), 'easu+rcas');
   for (const name of ['low', 'medium', 'high', 'ultra']) {
     const other = q.PRESETS[name];
-    assert.ok(other.bloom === undefined && other.volumetricClouds === undefined && other.terrainLite === undefined
+    assert.ok(other.bloom === undefined && other.skyHalf === undefined && other.terrainLite === undefined
       && other.lightWorld === undefined, `${name} keeps the full picture`);
   }
   q.setPresetName('low');
