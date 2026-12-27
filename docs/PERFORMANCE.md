@@ -720,7 +720,7 @@ of the 4050 — and would need 2.1–2.9 ms here.
   cached cascade renders were re-renders, each the ordinary render plus a copy and a second pass — so a moving
   cascade renders the ordinary way and the saving is the held camera's: a parked or aiming hull, the overview, a
   held sniper view. A reuse always copies the static layer back (a single-light render — the deployment warm, the
-  covered prime — writes the live map without the cache seeing it). Phones keep the plain render. Cost: one depth
+  covered prime — writes the live map without the cache seeing it). Phones kept the plain render until 2026-12-27 (below). Cost: one depth
   copy per cascade (5 bytes a texel): 68 MB on High (2048² ×3 + 1024²), 52 MB on Medium, 273 MB on Ultra.
   Rendered proof (`tools/shadow-cache-truth.mjs`, Verdant Fields and Monsoon, 1600×900): the uncached render twice
   differs by 0 px, and every scenario — still, a hull moved and turned and back, camera steps of 0.37 m, 11 cm and
