@@ -66,9 +66,12 @@ assert.ok(timber, 'the timber dressing is batched');
 // (props-cull-292, re-pinned) the dressing drawn at every range left the batches, where it drew map-wide in one piece: a
 // mesh of its own beside them, by areas (areaRuns.ts). A batch holds its cells and nothing else, so it draws nothing with
 // none of them near
+let turn = 0; // where a board and a tile share a plane the later drawn is seen: each bucket's dressing, then its batch, after the walls
 for (const { mesh, cells } of batches) {
   assert.equal(mesh.instanceCount, cells.length, `${mesh.name}: its cells alone`);
   const detail = dressing.group.children.find((o) => o.name === mesh.name.replace(/-batch$/, '-detail'));
+  if (detail) assert.equal(detail.renderOrder, ++turn, `${detail.name}: the turn its dressing had in the batch`);
+  assert.equal(mesh.renderOrder, ++turn, `${mesh.name}: right after its dressing`);
   if (detail) assert.ok(!detail.castShadow && detail.receiveShadow && !detail.isBatchedMesh, `${detail.name}: receives the sun's shadow and casts none`);
 }
 assert.ok(dressing.group.children.some((o) => o.areaRuns), 'the town\'s merged meshes are drawn by areas');

@@ -12279,7 +12279,8 @@ function* propsBuildSteps(
     /** the batches and their cells' instances (updateFineDetail shows a cell's instance by its box) */
     const fineDetail: Array<{ mesh: THREE.BatchedMesh; cells: Array<{ id: number; box: Omit<Cell, 'list' | 'near' | 'far'>; near?: true; far?: true }> }> = [];
     group.userData.fineDetail = fineDetail;
-    const reaches = structureReaches(Object.values(buckets), (id) => canTopple(structureDamage.get(id)?.anatomy)); // (props-cull-292) how far a falling structure's pieces can reach
+    const reaches = structureReaches(Object.values(buckets), (id) => canTopple(structureDamage.get(id)?.anatomy)); // (props-cull-292) where each structure stands and can fall
+    let celledOrder = 0;
     for (const key of Object.keys(buckets)) {
       if (buckets[key].length === 0) continue;
       if (key === 'curtain') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
@@ -12303,7 +12304,7 @@ function* propsBuildSteps(
       // (local-fps-266) a regional pane stack's farther faces (geometry.ts PartSink: userData.paneStackLayer) draw in
       // meshes of their own in the bucket's material, each layer a few depth steps behind (paneStack.ts)
       const meshes = unlayered.flatMap(([list, casts, suffix]) => [0, 1, 2].map((layer) =>
-        [orderByArea(list.filter((g) => (g.userData.paneStackLayer ?? 0) === layer)), casts, layer ? `${suffix}-stack${layer}` : suffix, layer] as const));
+        [orderByArea(list.filter((g) => (g.userData.paneStackLayer ?? 0) === layer), reaches), casts, layer ? `${suffix}-stack${layer}` : suffix, layer] as const));
       for (const [list, casts, suffix, layer] of meshes) {
         if (!list.length) continue;
         // mergeGeometries requires uniform indexing (ExtrudeGeometry is non-indexed)
@@ -12314,6 +12315,8 @@ function* propsBuildSteps(
         const holdsStructure = tagStructureVertices(list, merged);
         const mesh = new THREE.Mesh(merged, mats[key]);
         Object.assign(mesh, { areaRuns }); // (props-cull-292) renderLayers.ts draws by it
+        // a board and a tile share planes here and there, and the later drawn is seen: the dressing left its batch, not its turn
+        if (!casts && fine.length) mesh.renderOrder = ++celledOrder;
         bindStructureSpans(list, merged.getAttribute('position') as THREE.BufferAttribute, mesh, key, structureSpans);
         structureMaterials.push({ material: mats[key], bucket: key, role: 'surface', mesh, batched: false });
         // a bucket that casts a structure's shadow casts it through its own depth material (the same RGBA-packed depth
@@ -12361,6 +12364,7 @@ function* propsBuildSteps(
       // no per-instance culling or sorting: three would walk and re-upload the draw list every frame. The batch is
       // culled whole by its own sphere; its cells by the fine-detail distance (updateFineDetail), so the list is
       // rebuilt only on the frames a cell shows or hides
+      batch.renderOrder = ++celledOrder;
       batch.sortObjects = false;
       batch.perObjectFrustumCulled = false;
       batch.castShadow = false;

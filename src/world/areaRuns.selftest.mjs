@@ -27,7 +27,7 @@ function house(id, x, z, n = 9) {
 }
 const town = (count, side) => Array.from({ length: count }, (_, i) => house(i, (rnd() - 0.5) * side, (rnd() - 0.5) * side));
 const merged = (pieces, reaches = structureReaches([pieces], () => false)) => {
-  const list = orderByArea(pieces), mesh = new THREE.Mesh(mergeGeometries(list, false), new THREE.MeshBasicMaterial());
+  const list = orderByArea(pieces, reaches), mesh = new THREE.Mesh(mergeGeometries(list, false), new THREE.MeshBasicMaterial());
   mesh.areaRuns = areaRunsOf(list, reaches);
   return mesh;
 };
@@ -140,7 +140,7 @@ assert.ok(calls / asked < 6, `for ${(calls / asked).toFixed(1)} calls a draw`);
 {
   const shaft = new THREE.CylinderGeometry(1, 1.5, 40, 16, 200).toNonIndexed().translate(100, 25, 100), foot = new THREE.BoxGeometry(4, 5, 4).toNonIndexed().translate(100, 2.5, 100);
   shaft.userData.structureIdx = foot.userData.structureIdx = 7;
-  const away = house(0, -300, -300, 30), list = orderByArea([shaft, away]), runs = areaRunsOf(list, structureReaches([[shaft, away], [foot]], (id) => id === 7));
+  const away = house(0, -300, -300, 30), reach = structureReaches([[shaft, away], [foot]], (id) => id === 7), list = orderByArea([shaft, away], reach), runs = areaRunsOf(list, reach);
   const cell = list.indexOf(shaft), box = new THREE.Box3(new THREE.Vector3().fromArray(runs.boxes, cell * 6), new THREE.Vector3().fromArray(runs.boxes, cell * 6 + 3));
   const plain = areaRunsOf(list, structureReaches([[shaft, away], [foot]], () => false));
   assert.deepEqual([...plain.boxes].slice(cell * 6, cell * 6 + 6).map((x) => Math.round(x * 10) / 10), [97.5, -1, 97.5, 102.5, 46, 102.5], 'one that comes straight down reaches its foot, not sideways');
@@ -164,7 +164,16 @@ assert.ok(calls / asked < 6, `for ${(calls / asked).toFixed(1)} calls a draw`);
   assert.ok(canTopple(null) && canTopple(undefined), 'one never described');
 }
 
+// two boards of one building in one plane: the one drawn last is seen, so a building's pieces keep their order
+{
+  const tile = (id, x) => { const g = new THREE.BoxGeometry(2, 1, 1).toNonIndexed().translate(x, 5, 0); g.userData = { structureIdx: id, x }; return g; };
+  const pieces = [40, 300, 60, 45, 310, 41, 58].map((x) => tile(x > 200 ? 2 : 1, x)), reach = structureReaches([pieces], () => false);
+  const order = orderByArea(pieces, reach).map((g) => g.userData.x);
+  assert.deepEqual([order.filter((x) => x < 200), order.filter((x) => x > 200)], [[40, 60, 45, 41, 58], [300, 310]], 'each in the order it came');
+  assert.ok(order.indexOf(300) % 5 === 0, 'and together');
+}
+
 // nothing to gain: one cell, or no more than a call's worth
 assert.equal(areaRunsOf([house(0, 0, 0, 30)], new Map()), null);
-assert.equal(areaRunsOf(orderByArea([house(0, -300, 0, 9), house(1, 300, 0, 9)]), new Map()), null);
+assert.equal(areaRunsOf(orderByArea([house(0, -300, 0, 9), house(1, 300, 0, 9)], new Map()), new Map()), null);
 console.log(`areaRuns: ${asked} draws of 3 towns, ${(drew / whole * 100).toFixed(0)} % of their triangles in ${(calls / asked).toFixed(1)} calls each, nothing in view left out; shrunk boxes are caught; counters, odd cameras, throws and falling structures hold`);

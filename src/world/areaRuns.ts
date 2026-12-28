@@ -33,20 +33,25 @@ function alongCurve(x: number, y: number): number {
   return place;
 }
 
-function placeOf(piece: BufferGeometry): number {
+export interface StructureReach { foot: number; top: number; low: [x: number, z: number]; high: [x: number, z: number]; topples: boolean }
+type Reaches = ReadonlyMap<number, StructureReach>;
+const reachOf = (piece: BufferGeometry, reaches: Reaches): StructureReach | undefined => reaches.get(piece.userData.structureIdx as number);
+
+/** A piece's cell: its structure's where it belongs to one. Boards and tiles of one building share planes, and where two do
+ * the one drawn last is seen: a building's pieces stay together, in the order they came. */
+function placeOf(piece: BufferGeometry, reaches: Reaches): number {
   if (!piece.boundingBox) piece.computeBoundingBox();
-  const { min, max } = piece.boundingBox!;
-  return piece.boundingBox!.isEmpty() ? 0 : alongCurve(cellOf(min.x, max.x), cellOf(min.z, max.z));
+  const box = piece.boundingBox!, reach = reachOf(piece, reaches);
+  if (reach) return alongCurve(cellOf(reach.low[0], reach.high[0]), cellOf(reach.low[1], reach.high[1]));
+  return box.isEmpty() ? 0 : alongCurve(cellOf(box.min.x, box.max.x), cellOf(box.min.z, box.max.z));
 }
 
 /** The pieces cell by cell along the curve, in the order they came within a cell. */
-export function orderByArea(pieces: readonly BufferGeometry[]): BufferGeometry[] {
-  return pieces.map((piece) => ({ piece, place: placeOf(piece) })).sort((a, b) => a.place - b.place).map(({ piece }) => piece);
+export function orderByArea(pieces: readonly BufferGeometry[], reaches: Reaches): BufferGeometry[] {
+  return pieces.map((piece) => ({ piece, place: placeOf(piece, reaches) })).sort((a, b) => a.place - b.place).map(({ piece }) => piece);
 }
 
-export interface StructureReach { foot: number; top: number; topples: boolean }
-
-/** How low and how high each structure (userData.structureIdx) stands, over all its pieces in every bucket, and whether it
+/** Where each structure (userData.structureIdx) stands, how low and how high, over all its pieces in every bucket, and whether it
  * can go over sideways (toppleHinge.ts canTopple). */
 export function structureReaches(lists: Iterable<readonly BufferGeometry[]>, topples: (structureIdx: number) => boolean): Map<number, StructureReach> {
   const reaches = new Map<number, StructureReach>();
@@ -54,9 +59,12 @@ export function structureReaches(lists: Iterable<readonly BufferGeometry[]>, top
     const id: unknown = piece.userData.structureIdx;
     if (typeof id !== 'number') continue;
     if (!piece.boundingBox) piece.computeBoundingBox();
-    const { min, max } = piece.boundingBox!, reach = reaches.get(id);
-    if (!reach) reaches.set(id, { foot: min.y, top: max.y, topples: topples(id) });
-    else { reach.foot = Math.min(reach.foot, min.y); reach.top = Math.max(reach.top, max.y); }
+    const box = piece.boundingBox!, { min, max } = box;
+    if (box.isEmpty()) continue;
+    const reach = reaches.get(id);
+    if (!reach) { reaches.set(id, { foot: min.y, top: max.y, low: [min.x, min.z], high: [max.x, max.z], topples: topples(id) }); continue; }
+    reach.foot = Math.min(reach.foot, min.y); reach.top = Math.max(reach.top, max.y);
+    reach.low = [Math.min(reach.low[0], min.x), Math.min(reach.low[1], min.z)]; reach.high = [Math.max(reach.high[0], max.x), Math.max(reach.high[1], max.z)];
   }
   return reaches;
 }
@@ -126,18 +134,18 @@ export class AreaRuns {
  * The record of a mesh merged from `pieces` in this order (orderByArea's), or null where nothing could ever be skipped. A
  * structure's cell reaches down to its foot (a roof falls), and a shaft's as far sideways as it stands high (it topples).
  */
-export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: ReadonlyMap<number, StructureReach>): AreaRuns | null {
+export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: Reaches): AreaRuns | null {
   const boxes: number[] = [], ends: number[] = [];
   let place = NaN, total = 0;
   for (const piece of pieces) {
     const count = vertexCount(piece);
     if (count % 3) return null; // a triangle across two pieces
-    const at = placeOf(piece), box = piece.boundingBox!;
+    const at = placeOf(piece, reaches), box = piece.boundingBox!;
     total += count;
     if (at !== place) { boxes.push(Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity); ends.push(total); place = at; }
     ends[ends.length - 1] = total;
     if (box.isEmpty()) continue;
-    const reach = reaches.get(piece.userData.structureIdx as number);
+    const reach = reachOf(piece, reaches);
     const side = PAD_M + (reach?.topples ? reach.top - reach.foot : 0), b = boxes.length - 6;
     boxes[b] = Math.min(boxes[b], box.min.x - side); boxes[b + 3] = Math.max(boxes[b + 3], box.max.x + side);
     boxes[b + 1] = Math.min(boxes[b + 1], (reach ? reach.foot : box.min.y) - PAD_M); boxes[b + 4] = Math.max(boxes[b + 4], box.max.y + PAD_M);
