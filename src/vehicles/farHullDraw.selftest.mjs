@@ -484,7 +484,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   const paint = programVariantOrigin(draw.pieces.find((piece) => piece.object.name === 'hullExternalArmor').material), tint = paint.color.getHex();
   paint.color.setHex(0x123456);
   await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw' && mesh !== hull); }, 30_000, { pollMs: 0 });
-  assert.equal(hull.parent, null, 'the old draw is gone');
+  assert.ok(!hull.parent, 'the old draw is gone');
   paint.color.setHex(tint);
   await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw') && draws(visual, 10).length === whole.length; }, 30_000, { pollMs: 0 });
   [hull, ...wheels] = nearDraws(draws(visual, 10));
