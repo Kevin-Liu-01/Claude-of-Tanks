@@ -12,7 +12,7 @@ import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTI
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
 import { planStrikeSeats, type SeatBox, type StrikeSeats } from './strikeSeats.ts';
-import { planThumbZones, sightStrip, type ThumbZones } from './touchThumbZones.ts';
+import { planThumbZones, seatSight, sightStrip, type SeatSight, type ThumbZones } from './touchThumbZones.ts';
 import { setStyle } from './domWrite.ts';
 
 /** A resize whose sizes arrive closer than this is still in progress. */
@@ -621,6 +621,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
   let trayFolded = false;
   /** Where the systems stood when the thumb zones last planned the open tray round them. */
   let thumbSystemsKey = '';
+  /** The sight the thumb seats were last planned for (touchThumbZones.ts seatSight). */
+  let thumbSight: SeatSight | null = null;
   /** The window and map step a yield belongs to: another one reads the map at its own size again. */
   const mapYieldKey = (width: number, height: number) => `${width}x${height}|${hudQuery<HTMLElement>('.cot-minimap')?.dataset.zoom ?? ''}`;
   /** The yield's cap on the map's width (`--hud-map-max`), its grid labels' rows over it as the other caps take them. */
@@ -1608,15 +1610,17 @@ export function installBattleHudLayout(root: HTMLElement): void {
           .map((node) => box(node.getBoundingClientRect())!);
         const systemsKey = systemsNow.map((r) => `${Math.round(r.left)},${Math.round(r.top)}`).join(' ');
         if (systemsKey !== thumbSystemsKey) { thumbSystemsKey = systemsKey; planInputs = true; schedule(); }
+        const ammoShown = !!ammo && shownNode('.cot-shell.sel'), survival = itemNodes.length + (smokeShown ? 1 : 0);
+        thumbSight = seatSight(thumbSight, `${width}x${height}|${ammoShown}|${moveNodes.length}|${survival}`, height / 2 - battleSightShift());
         const zones = planThumbZones({
-          sight: sightStrip(width, height / 2 - battleSightShift(), Math.min(width, height) * SIGHT_RING_SHARE),
+          sight: sightStrip(width, thumbSight.y, Math.min(width, height) * SIGHT_RING_SHARE),
           speedometer: driveBox, map: mapOwn ? { box: mapOwn, label: sideObjective } : null,
           systems: systemsNow,
           width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
-          ammo: !!ammo && shownNode('.cot-shell.sel'), autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
+          ammo: ammoShown, autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
           freeLook: shownNode('.cot-touch.on .freelook'),
           moves: moveNodes.length, keepHeavySeat: hudQuery<HTMLElement>('.cot-mode-status')?.dataset.mode === 'sword_tanks',
-          survival: itemNodes.length + (smokeShown ? 1 : 0), avoid,
+          survival, avoid,
         });
         thumbZones = zones;
         const at = (name: string, c: { x: number; y: number } | null | undefined) => {

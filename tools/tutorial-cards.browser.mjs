@@ -12,7 +12,7 @@
 //    buttons) lying on each other, or the words running past their own block;
 //  - a card off the screen.
 // On a touch view every training card is read again in the least boxes the battle's plan gives it (guidancePlan.ts; the sight
-// up squeezes it: 291 cut Next off "Read the colours"): 358x96, 246x128 and 200x96 px.
+// up squeezes it: 291 cut Next off "Read the colours"): 358x96, 246x128 and 200x96 px. Its battle tiles must also stand still.
 // It records each card's fit step, natural height and box, and its body's lines; an act card's copy past two lines fails. The desktop 1440x900 and phone 390x844 views shoot every card; the longest card of
 // each view is shot too (<view>-longest.png).
 //
@@ -179,6 +179,25 @@ try {
     await page.evaluate((specId, mapId) => window.__DEBUG.beginSoloBattle({ specId, mapId, gameMode: 'training' }), TRAINING_RULES.loanerSpecId, TRAINING_RULES.mapId);
     await page.waitForFunction(`${readinessExpression('controlsReleased')}`, { timeout: 900_000, polling: 1000 });
     const training = chapterSteps('training', input);
+    // (291.1) a phone's tiles stand still in a battle nothing happens in: on 291 the seats and the sight moved each other
+    // for ever, the whole HUD in two places by turns at 390x844 (touchThumbZones.ts seatSight)
+    if (viewport.hasTouch) {
+      await sleep(1500);
+      const moves = await page.evaluate(async () => {
+        const read = () => [...document.querySelectorAll('.cot-cons .cot-con,.cot-touch.on .round,[data-control="smoke"]')]
+          .map((node) => { const r = node.getBoundingClientRect(); return `${Math.round(r.x)},${Math.round(r.y)}`; }).join(' ');
+        let last = read(), count = 0;
+        for (const end = performance.now() + 2000; performance.now() < end;) {
+          await new Promise(requestAnimationFrame);
+          const now = read();
+          if (now !== last) count++;
+          last = now;
+        }
+        return count;
+      });
+      if (moves > 2) report.misses.push(`${view}: the phone's tiles moved ${moves} times in 2 s of a still battle`);
+      console.log(`[cards] ${LOCALE} ${view}: the tiles moved ${moves} times in 2 s`);
+    }
     // a step completing, recorded first, as the battle opens: the sight card (keyboard) met by its deed, Shift and the wheel
     // in, before anything has seen the player (a centre notice, DETECTED, makes the card give way: battleHudLayout.ts)
     if (process.argv.includes('--beat') && view === 'desktop') {

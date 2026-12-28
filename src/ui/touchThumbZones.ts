@@ -155,6 +155,19 @@ export function sightStrip(width: number, sightY: number, ringR: number): TouchR
     top: sightY - SIGHT_STRIP_ABOVE, bottom: sightY + SIGHT_STRIP_BELOW };
 }
 
+/** The sight the seats keep clear of, remembered over a window and kit (`key`). */
+export interface SeatSight { key: string; y: number; rose: boolean; low: boolean }
+
+/** The sight's y the seats plan for (291.1). The chase raises its sight to clear the seats and the seats keep clear of the
+ *  sight, so each could move the other for ever: at 390x844 the whole HUD stood in two places by turns, 15 to 20 times a
+ *  second. A seat clear of a lower sight is clear of every higher one (it stands under the strip or beside it), so once
+ *  the sight has risen and fallen back at one window and kit, the seats stay with the lowest it has had there. */
+export function seatSight(last: SeatSight | null, key: string, sightY: number): SeatSight {
+  if (!last || last.key !== key) return { key, y: sightY, rose: false, low: false };
+  if (sightY < last.y) return last.low ? last : { ...last, y: sightY, rose: true };
+  return sightY > last.y ? { ...last, y: sightY, low: last.low || last.rose } : last;
+}
+
 /** Where the phone's thumb controls stand. */
 export function planThumbZones(input: ThumbZoneInput): ThumbZones {
   const margin = 8;

@@ -2,7 +2,7 @@
 // the places battleHudLayout.ts measures; the plan must keep every seat apart, on its thumb's half, inside the safe area
 // and in reach of its thumb's rest (the registered rule C6: the right thumb's actions within 170 px of FIRE's centre).
 import assert from 'node:assert/strict';
-import { arcSeats, planThumbZones, sightStrip, traySeats } from './touchThumbZones.ts';
+import { arcSeats, planThumbZones, seatSight, sightStrip, traySeats } from './touchThumbZones.ts';
 import { ARC_GAP, rectShape, roundShape, shapesMeet, TOUCH_HIT_PAD, touchHitRect } from './touchHitAreas.ts';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
@@ -226,6 +226,25 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
     avoid: [rectShape(strip), roundShape(p.fire), ...p.avoid.map(rectShape), rectShape(p.map.box), ...right, rectShape(look)],
     bounds: box(8, strip.top, p.width / 2 - ARC_GAP / 2, p.height - 8), ringStep: 4 });
   assert.ok(arc.length < STANDARD.survival, `control: without the tray 375x667 seats ${arc.length} of ${STANDARD.survival} tiles`);
+}
+
+// (291.1) the seats and the sight settle: the chase raises its sight for seats that stand high and lowers it for seats
+// that stand low, which on 291 moved the whole phone HUD between two places for ever
+{
+  const settle = (raise, passes = 12) => {
+    let held = null, sightY = 422;
+    const planned = [];
+    for (let i = 0; i < passes; i++) { held = seatSight(held, 'k', sightY); planned.push(held.y); sightY = raise(held.y); }
+    return planned;
+  };
+  // the 390x844 case: planned for the low sight the seats raise it, planned for the high one they lower it
+  assert.deepEqual(settle((y) => (y > 350 ? 304 : 405)).slice(2), Array(10).fill(405), 'a rise that falls back leaves the seats planned for the low sight');
+  assert.deepEqual(settle(() => 304).slice(1), Array(11).fill(304), 'a sight that stays risen has the seats follow it');
+  const drift = settle((y) => (y > 350 ? 304 : y + 101 + 3));
+  assert.ok(drift.slice(2).every((y, i, all) => i === 0 || y >= all[i - 1]), 'after a fall the seats never follow a rise again');
+  const held = seatSight(seatSight(seatSight(null, 'k', 422), 'k', 304), 'k', 405);
+  assert.equal(seatSight(held, 'k', 304), held, 'the low sight holds');
+  assert.equal(seatSight(held, 'other', 304).y, 304, 'another window or kit starts again');
 }
 
 console.log('touchThumbZones.selftest: seats apart, on their halves, in the safe area and in reach (4 screens x 4 kits); the sight\'s strip and the open tray clear, every control seated and the yields in order at 4 windows, 568x290, 568x256 and 3 thresholds, 844x390 as head, with 6 controls passed');
