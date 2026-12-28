@@ -251,6 +251,16 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
 // that swap a merged draw's material (the thermal sight, a mode's skin) take its pieces' frames.
 {
   const { NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M } = await import('./farLod.ts');
+  // the rubber's broken tile, read from layers, is materials.ts's own to the letter
+  {
+    const tile = (file, name) => {
+      const text = readFileSync(new URL(file, import.meta.url), 'utf8'), at = text.indexOf('float cotRbHash('), end = text.indexOf('}', text.indexOf(`vec4 ${name}(`, at));
+      assert.ok(at > 0 && end > at, `${file}: ${name}`);
+      return text.slice(at, end);
+    };
+    const own = tile('./materials.ts', 'cotRubberTexture'), layered = tile('./farHullDraw.ts', 'cotRubberLayer');
+    assert.equal(layered.replace('cotRubberLayer( float layer,', 'cotRubberTexture( sampler2D t,').replace(/texture\( uHullData, vec3\( (\w+), layer \)/g, 'texture( t, $1'), own, 'the layered tile');
+  }
   const { SHADOW_ONLY_LAYER } = await import('../engine/renderLayers.ts');
   const { programVariantOrigin } = await import('../engine/programVariants.ts');
   const { createThermalVehicles, heatPartOf } = await import('../engine/thermalVehicles.ts');
@@ -400,6 +410,12 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     root.traverse((o) => { if (o.isMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal' && armorPaintMode(o.material) < 1) layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
     root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal') layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
     assert.deepEqual([...layouts], ['true,true'], 'the dark steel draws through one layout');
+  }
+  // what the whole draw takes for the rubber's broken tile (the marker its maps come with) is what the rubber draws with
+  {
+    let rubber = 0;
+    root.traverse((o) => { for (const m of [o.material].flat()) if (m?.map) { assert.equal(m.defines?.COT_RUBBER_TILES !== undefined, m.userData.rubberSurface === true, `${o.name}: ${m.name}`); rubber += m.userData.rubberSurface ? 1 : 0; } });
+    assert.ok(rubber > 0, 'some rubber');
   }
   setWholeNearHull(null);
   assert.equal(wholeNearHullFor(id), true);

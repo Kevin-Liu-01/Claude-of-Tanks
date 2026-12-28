@@ -32,7 +32,7 @@
 import * as THREE from 'three';
 import { COPLANAR_TIE_NEAR_M, COPLANAR_TIE_UNITS } from './coplanarDepth.ts';
 import { FAR_HULL_CELL_M, clusterGeometry, thinPartCell } from './farLod.ts';
-import { armorPaintMode, brokenTileLayersGlsl, farHullVehicleMaterial, hasBrokenTile, vehicleEnvScaleOf,
+import { armorPaintMode, farHullVehicleMaterial, vehicleEnvScaleOf,
   VEHICLE_SUIT_OCCLUSION_ATTRIBUTE, ARMOR_PAINT_ZONE_ATTRIBUTE } from './materials.ts';
 import { hullColorArray, hullDataArray, layerable, leaseLayer, type LayerLease } from './hullTextureLayers.ts';
 import { programVariantOrigin } from '../engine/programVariants.ts';
@@ -255,7 +255,7 @@ function inexact(material: THREE.Material, carrier: THREE.Material, layered = fa
  * alone, its other maps the carrier's; or the rubber's three with their broken-up tile. Null: it cannot, or has none. */
 function ownSetKind(m: SurfaceMaterial, c: SurfaceMaterial): 'color' | 'tile' | null {
   if (!m.map || m.map === c.map || m.metalnessMap || m.bumpMap) return null;
-  if (hasBrokenTile(m)) {
+  if (m.userData.rubberSurface) {
     return m.normalMap && m.roughnessMap && [m.map, m.normalMap, m.roughnessMap].every((map) => layerable(map, false))
       && m.normalScale.x === m.normalScale.y ? 'tile' : null;
   }
@@ -660,11 +660,24 @@ interface FarHullUniforms {
 
 const RECORD_VARYINGS = 'flat varying vec4 vFarSurfA;\nflat varying vec4 vFarSurfB;\nflat varying vec4 vFarSurfC;\nflat varying vec4 vFarSurfD;\nflat varying vec4 vFarSurfE;\nflat varying vec4 vFarSurfF;\nvarying float vFarNightMask;\n';
 
-/** (pipelines-292) A whole draw's own maps: a piece whose map weight is 2 + set reads its set's layers. */
+/** (pipelines-292) A whole draw's own maps: a piece whose map weight is 2 + set reads its set's layers;
+ * cotRubberLayer is the rubber's broken tile (materials.ts cotRubberTexture) read from a layer, held to it by the receipt. */
 const mapSetsGlsl = (): string => `uniform sampler2DArray uHullColor;
 uniform sampler2DArray uHullData;
 uniform vec4 uHullSets[ ${MAP_SETS} ];
-${brokenTileLayersGlsl('uHullData')}
+float cotRbHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float cotRbNoise( vec2 p ) {
+	vec2 i = floor( p ), f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( cotRbHash( i ), cotRbHash( i + vec2( 1.0, 0.0 ) ), f.x ),
+		mix( cotRbHash( i + vec2( 0.0, 1.0 ) ), cotRbHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+}
+vec4 cotRubberLayer( float layer, vec2 uv ) {
+	float w = smoothstep( 0.2, 0.8, cotRbNoise( uv * 0.43 + 7.3 ) );
+	vec2 turned = mat2( 0.8192, 0.5736, -0.5736, 0.8192 ) * uv * 0.731 + vec2( 0.37, 0.19 );
+	vec4 a = texture( uHullData, vec3( uv, layer ) ), b = texture( uHullData, vec3( turned, layer ) ), mean = texture( uHullData, vec3( uv, layer ), 16.0 );
+	return mean + ( mix( a, b, w ) - mean ) * inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) );
+}
 #define hullSet uHullSets[ int( vFarSurfA.x - 1.5 ) ]
 bool hullOwn() { return vFarSurfA.x > 1.5; }
 bool hullTile() { return hullOwn() && hullSet.w < 0.5; }
