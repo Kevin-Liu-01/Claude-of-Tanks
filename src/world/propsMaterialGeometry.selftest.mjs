@@ -9,6 +9,7 @@ import { mergePropsMaterialGeometrySteps, PROPS_CONVERSION_BATCH_LIMIT,
 import { setShadowCasterProfile, shadowCasterProfileOf } from '../engine/renderLayers.ts';
 import { bindStructureSpans, tagStructureVertices } from './structureDamageSeam.ts';
 import { areaRunsOf, orderByArea, structureReaches } from './areaRuns.ts';
+import { canTopple } from './toppleHinge.ts';
 // floating-decor-259: the merge's fine-cell bucket sets are geometry.ts's own (props.ts imports them)
 import { DESKTOP_FINE_CELLED_BUCKETS, FINE_CELLED_BUCKETS } from './maps/regional/geometry.ts';
 import { assertNoBuildScopeOpen } from './maps/buildScopes.ts';
@@ -158,7 +159,7 @@ function materialFixture(buckets, events = []) {
   const prepare = new Function('buckets', 'mats', 'group', 'THREE', 'ensureWorldNightEmissionMask',
     'prepareWorldStaticNightFixture', 'mergePropsMaterialGeometrySteps', 'bucketShadowProfile', 'setShadowCasterProfile', 'bindClutterBatch',
     'tagStructureVertices', 'bindStructureSpans', 'structureSpans', 'structureMaterials', 'structureDepthMaterial',
-    'FINE_CELLED_BUCKETS', 'DESKTOP_FINE_CELLED_BUCKETS', 'areaRunsOf', 'orderByArea', 'structureReaches',
+    'FINE_CELLED_BUCKETS', 'DESKTOP_FINE_CELLED_BUCKETS', 'areaRunsOf', 'orderByArea', 'structureReaches', 'canTopple', 'structureDamage',
     `${mergeCode}\nreturn mergeMaterialBuckets;`)(
     buckets, mats, group, THREE,
     geometry => { events.push(['curtain', geometry]); },
@@ -166,7 +167,7 @@ function materialFixture(buckets, events = []) {
     (sources, key) => mergePropsMaterialGeometrySteps(sources, key, () => 0),
     bucketShadowProfile, setShadowCasterProfile, bindClutterBatch,
     tagStructureVertices, bindStructureSpans, structureSpans, structureMaterials, structureDepthMaterial,
-    FINE_CELLED_BUCKETS, DESKTOP_FINE_CELLED_BUCKETS, areaRunsOf, orderByArea, structureReaches);
+    FINE_CELLED_BUCKETS, DESKTOP_FINE_CELLED_BUCKETS, areaRunsOf, orderByArea, structureReaches, canTopple, new Map());
   return { group, material, prepare, structureSpans, structureMaterials };
 }
 const wrapperStart = propsSource.indexOf('export async function createPropsAsync(');

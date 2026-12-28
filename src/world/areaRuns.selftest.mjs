@@ -12,6 +12,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { AREA_GAP_TRIANGLES, AreaRuns, areaRunsOf, orderByArea, structureReaches } from './areaRuns.ts';
+import { canTopple } from './toppleHinge.ts';
+import { structureTopple } from '../fx/structureStages.ts';
 import { routeZeroCountDraws } from '../engine/renderLayers.ts';
 
 let seed = 1;
@@ -24,7 +26,7 @@ function house(id, x, z, n = 9) {
   return g;
 }
 const town = (count, side) => Array.from({ length: count }, (_, i) => house(i, (rnd() - 0.5) * side, (rnd() - 0.5) * side));
-const merged = (pieces, reaches = structureReaches([pieces])) => {
+const merged = (pieces, reaches = structureReaches([pieces], () => false)) => {
   const list = orderByArea(pieces), mesh = new THREE.Mesh(mergeGeometries(list, false), new THREE.MeshBasicMaterial());
   mesh.areaRuns = areaRunsOf(list, reaches);
   return mesh;
@@ -138,8 +140,10 @@ assert.ok(calls / asked < 6, `for ${(calls / asked).toFixed(1)} calls a draw`);
 {
   const shaft = new THREE.CylinderGeometry(1, 1.5, 40, 16, 200).toNonIndexed().translate(100, 25, 100), foot = new THREE.BoxGeometry(4, 5, 4).toNonIndexed().translate(100, 2.5, 100);
   shaft.userData.structureIdx = foot.userData.structureIdx = 7;
-  const away = house(0, -300, -300, 30), list = orderByArea([shaft, away]), runs = areaRunsOf(list, structureReaches([[shaft, away], [foot]]));
+  const away = house(0, -300, -300, 30), list = orderByArea([shaft, away]), runs = areaRunsOf(list, structureReaches([[shaft, away], [foot]], (id) => id === 7));
   const cell = list.indexOf(shaft), box = new THREE.Box3(new THREE.Vector3().fromArray(runs.boxes, cell * 6), new THREE.Vector3().fromArray(runs.boxes, cell * 6 + 3));
+  const plain = areaRunsOf(list, structureReaches([[shaft, away], [foot]], () => false));
+  assert.deepEqual([...plain.boxes].slice(cell * 6, cell * 6 + 6).map((x) => Math.round(x * 10) / 10), [97.5, -1, 97.5, 102.5, 46, 102.5], 'one that comes straight down reaches its foot, not sideways');
   const position = shaft.getAttribute('position'), v = new THREE.Vector3(), down = new THREE.Vector3();
   for (let turn = 0; turn < 16; turn++) for (let lean = 0; lean <= 1.0001; lean += 0.1) {
     const a = turn * Math.PI / 8, axis = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), hinge = new THREE.Vector3(100, 5, 100).add(new THREE.Vector3(-axis.z, 0, axis.x).multiplyScalar(-1.5));
@@ -149,6 +153,15 @@ assert.ok(calls / asked < 6, `for ${(calls / asked).toFixed(1)} calls a draw`);
       v.sub(hinge).applyAxisAngle(axis, lean * Math.PI / 2).add(hinge); if (v.y > 0) assert.ok(box.containsPoint(v), 'a toppling shaft stays in its cell');
     }
   }
+}
+
+// what may go over sideways is what the presentation's topple takes (fx/structureStages.ts), and anything unknown
+{
+  const event = { topY: 20, baseY: 0, dirX: 1, dirZ: 0, stage: 'collapsed' };
+  const kinds = [{ kitPlan: { damage: { shaft: {} } } }, { kitPlan: { damage: {} } }, { kitPlan: undefined }];
+  for (const anatomy of kinds) assert.equal(canTopple(anatomy), structureTopple({ seed: 1, ...anatomy }, event) !== null);
+  assert.ok(canTopple({ kitPlan: { bodies: [kinds[1], kinds[0]] } }), 'a church with its tower');
+  assert.ok(canTopple(null) && canTopple(undefined), 'one never described');
 }
 
 // nothing to gain: one cell, or no more than a call's worth

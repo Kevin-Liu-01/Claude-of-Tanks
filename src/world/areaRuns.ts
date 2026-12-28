@@ -44,15 +44,18 @@ export function orderByArea(pieces: readonly BufferGeometry[]): BufferGeometry[]
   return pieces.map((piece) => ({ piece, place: placeOf(piece) })).sort((a, b) => a.place - b.place).map(({ piece }) => piece);
 }
 
-/** How low and how high each structure (userData.structureIdx) stands, over all its pieces in every bucket. */
-export function structureReaches(lists: Iterable<readonly BufferGeometry[]>): Map<number, { foot: number; top: number }> {
-  const reaches = new Map<number, { foot: number; top: number }>();
+export interface StructureReach { foot: number; top: number; topples: boolean }
+
+/** How low and how high each structure (userData.structureIdx) stands, over all its pieces in every bucket, and whether it
+ * can go over sideways (toppleHinge.ts canTopple). */
+export function structureReaches(lists: Iterable<readonly BufferGeometry[]>, topples: (structureIdx: number) => boolean): Map<number, StructureReach> {
+  const reaches = new Map<number, StructureReach>();
   for (const list of lists) for (const piece of list) {
     const id: unknown = piece.userData.structureIdx;
     if (typeof id !== 'number') continue;
     if (!piece.boundingBox) piece.computeBoundingBox();
     const { min, max } = piece.boundingBox!, reach = reaches.get(id);
-    if (!reach) reaches.set(id, { foot: min.y, top: max.y });
+    if (!reach) reaches.set(id, { foot: min.y, top: max.y, topples: topples(id) });
     else { reach.foot = Math.min(reach.foot, min.y); reach.top = Math.max(reach.top, max.y); }
   }
   return reaches;
@@ -121,9 +124,9 @@ export class AreaRuns {
 
 /**
  * The record of a mesh merged from `pieces` in this order (orderByArea's), or null where nothing could ever be skipped. A
- * structure's cell reaches as far sideways as the structure stands high and down to its foot: a shaft topples, a roof falls.
+ * structure's cell reaches down to its foot (a roof falls), and a shaft's as far sideways as it stands high (it topples).
  */
-export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: ReadonlyMap<number, { foot: number; top: number }>): AreaRuns | null {
+export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: ReadonlyMap<number, StructureReach>): AreaRuns | null {
   const boxes: number[] = [], ends: number[] = [];
   let place = NaN, total = 0;
   for (const piece of pieces) {
@@ -135,7 +138,7 @@ export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: ReadonlyM
     ends[ends.length - 1] = total;
     if (box.isEmpty()) continue;
     const reach = reaches.get(piece.userData.structureIdx as number);
-    const side = PAD_M + (reach ? reach.top - reach.foot : 0), b = boxes.length - 6;
+    const side = PAD_M + (reach?.topples ? reach.top - reach.foot : 0), b = boxes.length - 6;
     boxes[b] = Math.min(boxes[b], box.min.x - side); boxes[b + 3] = Math.max(boxes[b + 3], box.max.x + side);
     boxes[b + 1] = Math.min(boxes[b + 1], (reach ? reach.foot : box.min.y) - PAD_M); boxes[b + 4] = Math.max(boxes[b + 4], box.max.y + PAD_M);
     boxes[b + 2] = Math.min(boxes[b + 2], box.min.z - side); boxes[b + 5] = Math.max(boxes[b + 5], box.max.z + side);

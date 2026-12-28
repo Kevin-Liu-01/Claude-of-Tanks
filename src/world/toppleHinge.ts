@@ -12,6 +12,14 @@ export const TOPPLE_HINGE_M = 1.5;
 /** The share of an open frame's height its standing bays reach. */
 const LATTICE_HINGE_SHARE = 0.5;
 
+/** May any part of this structure go over sideways (its kit plan holds a shaft, its own or a body's: a church's tower)? A
+ * structure without one comes straight down (fx/structureMask.ts); one never described is taken to topple. */
+export function canTopple(anatomy: { readonly kitPlan?: unknown } | null | undefined): boolean {
+  if (!anatomy) return true;
+  const plan = anatomy.kitPlan as { damage?: { shaft?: unknown }; bodies?: ReadonlyArray<{ readonly kitPlan?: unknown }> } | undefined;
+  return !!plan?.damage?.shaft || !!plan?.bodies?.some(canTopple);
+}
+
 /** The hinge (m over the foot) of a toppling structure `heightM` tall: an open frame's (`lattice`) or a shaft's. */
 export function toppleHingeM(heightM: number, lattice: boolean): number {
   return lattice ? heightM * LATTICE_HINGE_SHARE : Math.min(TOPPLE_HINGE_M, heightM * 0.2);

@@ -16,6 +16,7 @@ import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStruct
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
 import { areaRunsOf, orderByArea, structureReaches } from './areaRuns.ts';
+import { canTopple } from './toppleHinge.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
 import { SimplexNoise } from '../engine/simplexFast.ts';
@@ -12278,7 +12279,7 @@ function* propsBuildSteps(
     /** the batches and their cells' instances (updateFineDetail shows a cell's instance by its box) */
     const fineDetail: Array<{ mesh: THREE.BatchedMesh; cells: Array<{ id: number; box: Omit<Cell, 'list' | 'near' | 'far'>; near?: true; far?: true }> }> = [];
     group.userData.fineDetail = fineDetail;
-    const reaches = structureReaches(Object.values(buckets)); // (props-cull-292) how far a falling structure's pieces can reach
+    const reaches = structureReaches(Object.values(buckets), (id) => canTopple(structureDamage.get(id)?.anatomy)); // (props-cull-292) how far a falling structure's pieces can reach
     for (const key of Object.keys(buckets)) {
       if (buckets[key].length === 0) continue;
       if (key === 'curtain') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
