@@ -8,6 +8,7 @@ import { mergePropsMaterialGeometrySteps, PROPS_CONVERSION_BATCH_LIMIT,
   PROPS_CONVERSION_BUDGET_MS } from './propsMaterialGeometry.ts';
 import { setShadowCasterProfile, shadowCasterProfileOf } from '../engine/renderLayers.ts';
 import { bindStructureSpans, tagStructureVertices } from './structureDamageSeam.ts';
+import { areaRunsOf, orderByArea, structureReaches } from './areaRuns.ts';
 // floating-decor-259: the merge's fine-cell bucket sets are geometry.ts's own (props.ts imports them)
 import { DESKTOP_FINE_CELLED_BUCKETS, FINE_CELLED_BUCKETS } from './maps/regional/geometry.ts';
 import { assertNoBuildScopeOpen } from './maps/buildScopes.ts';
@@ -157,7 +158,7 @@ function materialFixture(buckets, events = []) {
   const prepare = new Function('buckets', 'mats', 'group', 'THREE', 'ensureWorldNightEmissionMask',
     'prepareWorldStaticNightFixture', 'mergePropsMaterialGeometrySteps', 'bucketShadowProfile', 'setShadowCasterProfile', 'bindClutterBatch',
     'tagStructureVertices', 'bindStructureSpans', 'structureSpans', 'structureMaterials', 'structureDepthMaterial',
-    'FINE_CELLED_BUCKETS', 'DESKTOP_FINE_CELLED_BUCKETS',
+    'FINE_CELLED_BUCKETS', 'DESKTOP_FINE_CELLED_BUCKETS', 'areaRunsOf', 'orderByArea', 'structureReaches',
     `${mergeCode}\nreturn mergeMaterialBuckets;`)(
     buckets, mats, group, THREE,
     geometry => { events.push(['curtain', geometry]); },
@@ -165,7 +166,7 @@ function materialFixture(buckets, events = []) {
     (sources, key) => mergePropsMaterialGeometrySteps(sources, key, () => 0),
     bucketShadowProfile, setShadowCasterProfile, bindClutterBatch,
     tagStructureVertices, bindStructureSpans, structureSpans, structureMaterials, structureDepthMaterial,
-    FINE_CELLED_BUCKETS, DESKTOP_FINE_CELLED_BUCKETS);
+    FINE_CELLED_BUCKETS, DESKTOP_FINE_CELLED_BUCKETS, areaRunsOf, orderByArea, structureReaches);
   return { group, material, prepare, structureSpans, structureMaterials };
 }
 const wrapperStart = propsSource.indexOf('export async function createPropsAsync(');
@@ -218,9 +219,11 @@ function structureCase() {
   const [stone, wood] = f.group.children;
   const tag = stone.geometry.getAttribute('aDamage');
   assert.ok(tag && tag.array instanceof Uint16Array, 'the structure bucket is tagged');
-  assert.equal(tag.getX(0), 0, 'the crate is no structure');
-  assert.equal(tag.getX(36), 4, 'the wall is structure 3 (+1)');
-  assert.deepEqual(graphLabels(f.structureSpans.get(3).map(s => [s.mesh, s.first, s.count, s.partClass])), graphLabels([[stone, 36, 36, 'wall']]));
+  // (props-cull-292) the pieces lie in the order of their areas, not the bucket's: the span says where the wall went
+  const [span] = f.structureSpans.get(3);
+  assert.equal(tag.getX(36 - span.first), 0, 'the crate is no structure');
+  assert.equal(tag.getX(span.first), 4, 'the wall is structure 3 (+1)');
+  assert.deepEqual(graphLabels(f.structureSpans.get(3).map(s => [s.mesh, s.count, s.partClass])), graphLabels([[stone, 36, 'wall']]));
   assert.ok(stone.customDepthMaterial instanceof THREE.MeshDepthMaterial, 'it casts through a structure depth material');
   assert.ok(wood.geometry.getAttribute('aDamage') === undefined, 'a bucket without a structure is untouched');
   assert.ok(wood.customDepthMaterial === undefined);
@@ -228,8 +231,25 @@ function structureCase() {
   for (const mesh of f.group.children) { setShadowCasterProfile(mesh, null); mesh.geometry.dispose(); }
   f.material.dispose();
 }
+// (props-cull-292) a bucket spread over the map is drawn by areas (areaRuns.ts): the merged mesh carries the record, its
+// casting pieces and its receive-only dressing in meshes of their own, and every structure's span is where its piece lies.
+function areaCase() {
+  const at = (x, z, idx, receiveOnly) => { const g = new THREE.BoxGeometry(4, 3, 4, 12, 12, 12).translate(x, 1.5, z); g.userData.structureIdx = idx; if (receiveOnly) g.userData.receiveOnly = true; return g; };
+  const pieces = Array.from({ length: 24 }, (_, i) => at((i * 7 % 24) * 40 - 480, (i * 5 % 24) * 40 - 480, i, i % 3 === 0));
+  const f = materialFixture({ stone: pieces });
+  const it = f.prepare(); while (!it.next().done) { /* drain */ }
+  assert.deepEqual(f.group.children.map(m => [m.name, m.castShadow, m.areaRuns?.vertices === m.geometry.getAttribute('position').count]),
+    [['props-bucket-stone', true, true], ['props-bucket-stone-detail', false, true]], 'both are drawn by areas');
+  for (const [i, piece] of pieces.entries()) {
+    const [span] = f.structureSpans.get(i), box = new THREE.Box3();
+    for (let v = span.first; v < span.first + span.count; v++) box.expandByPoint(new THREE.Vector3().fromBufferAttribute(span.position, v));
+    assert.ok(box.min.distanceTo(piece.boundingBox.min) < 1e-3 && box.max.distanceTo(piece.boundingBox.max) < 1e-3, `structure ${i}'s span holds its own piece`);
+  }
+  for (const mesh of f.group.children) { setShadowCasterProfile(mesh, null); mesh.geometry.dispose(); }
+  f.material.dispose();
+}
 try {
-  parityCase(); boundedCase(); cleanupCase(); profileCase(); structureCase();
+  parityCase(); boundedCase(); cleanupCase(); profileCase(); structureCase(); areaCase();
   for (const values of [[], [fixture(2, false)], [fixture(2), fixture(4)]]) {
     const before = values.map(receipt);
     if (!values.length) {

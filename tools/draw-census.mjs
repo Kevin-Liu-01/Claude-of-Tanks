@@ -118,11 +118,12 @@ function censusFrames(n, bands = false) {
     const inst = object.isInstancedMesh ? object.count : (geometry?.isInstancedBufferGeometry ? geometry.instanceCount : 1);
     const key = `${pass} ${groupOf(object)} ${label(object)} {${matOf(object.material)}}`;
     const r = rows[key] ??= { calls: 0, draws: 0, instances: 0, triangles: 0 };
-    const before = R.info.render.triangles;
-    r.calls++; if (inst > 0) { r.draws++; r.instances += inst; }
+    const before = R.info.render.triangles, callsBefore = R.info.render.calls;
     const t = totals[pass] ??= { calls: 0, draws: 0 };
-    t.calls++; if (inst > 0) t.draws++;
     const drawn = orig.call(this, camera, sc, geometry, material, object, group);
+    // (props-cull-292) by three's own counter: a merged mesh draws one stretch or several a submission (world/areaRuns.ts)
+    const draws = R.info.render.calls - callsBefore;
+    r.calls++; t.calls++; r.draws += draws; t.draws += draws; if (draws > 0) r.instances += inst;
     r.triangles += R.info.render.triangles - before;
     return drawn;
   };
