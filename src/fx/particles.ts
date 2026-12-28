@@ -274,10 +274,8 @@ attribute vec4 aVL;   // vel.xyz, life
 attribute vec4 aSR;   // size0, size1, rot0, rotVel
 attribute vec4 aC0;   // color0.rgb, gravity (+up)
 attribute vec4 aC1;   // color1.rgb, peakAlpha
-#ifdef FX_CARRY
 attribute vec4 aCV;   // carried velocity: the emitter's motion (m/s), shed at uCarryDrag from the age aCV.w (the shot)
 uniform float uCarryDrag;
-#endif
 uniform float uTime;
 uniform float uDrag;
 uniform float uTiles;
@@ -321,12 +319,11 @@ void main() {
   vSeed = fract( aPB.w * 1.6180339 + aPB.x * 0.0713 + aPB.z * 0.1131 );
   vAge = age;
   vec3 wpos = aPB.xyz + particleDisplace( aVL.xyz, aC0.w, age, uDrag );
-  #ifdef FX_CARRY
-    // a moving muzzle's smoke leaves with the bore's motion and sheds it to still air, then trails (muzzleSmoke policy);
-    // a card born pre-aged (a cloud already formed at the shot) takes the motion from the shot, not from its early birth
-    float carriedAge = max( age - aCV.w, 0.0 );
-    wpos += aCV.xyz * ( ( 1.0 - exp( -uCarryDrag * carriedAge ) ) / uCarryDrag );
-  #endif
+  // a moving muzzle's smoke leaves with the bore's motion and sheds it to still air, then trails (muzzleSmoke policy);
+  // a card born pre-aged (a cloud already formed at the shot) takes the motion from the shot, not from its early birth
+  // (zero in every pool but psmoke)
+  float carriedAge = max( age - aCV.w, 0.0 );
+  wpos += aCV.xyz * ( ( 1.0 - exp( -uCarryDrag * carriedAge ) ) / uCarryDrag );
   // (the car-wreck lane, 233: "fire is round flame sprites") a flame tongue, flagged by a negative end size: it stands
   // upright from its foot, aSR.z times as tall as it is wide, narrowing to its tip, the tip swaying at aSR.w rad/s
   float tongue = step( aSR.y, -1e-6 );
@@ -390,9 +387,18 @@ void main() {
 }
 `;
 
-const PUFF_FRAG_NORMAL = `
+// Every puff pool draws by one program (effects-292): its look is a uniform and its blend is one, so the pools share a
+// render pipeline (Chrome's Metal backend rebuilds them all on a frame that uses more than about 95). The colour goes out
+// premultiplied: a look that covers writes its alpha, a look that adds light writes 0, and the one blend
+// (dst x (1 - alpha) + colour) is then the normal blend for the first and the additive one for the second.
+const PUFF_LOOK = Object.freeze({ smoke: 0, fire: 1, billow: 2, prop: 3, screen: 4 });
+type PuffLook = keyof typeof PUFF_LOOK;
+
+const PUFF_FRAG_PARS = `
 uniform sampler2D uMap;
 uniform float uHeatSmoke;
+uniform float uIntensity;
+uniform float uLook;
 varying vec2 vUv;
 varying vec2 vUvA;
 varying vec2 vUvB;
@@ -401,16 +407,23 @@ varying vec4 vColor;
 varying float vT;
 varying vec2 vShade;
 varying float vSeed;
+varying float vAge;
 ${FOG_PARS_F}
+${TONECAP_GLSL}
 ${SOFT_DEPTH_GLSL}
 ${LIGHT_TINT_PUFF_F}
+void coverWith( vec3 col, float a ) { gl_FragColor = vec4( col * a, a ); }
+void addLight( vec3 col, float a ) { gl_FragColor = vec4( col * a, 0.0 ); }
+`;
+
+const PUFF_SMOKE_LOOK = `
 float pHash( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x ); }
 float pNoise( vec2 p ) {
   vec2 i = floor( p ), f = fract( p );
   f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( pHash( i ), pHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( pHash( i + vec2( 0.0, 1.0 ) ), pHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
 }
-void main() {
+void smokeLook() {
   float tex = mix( texture2D( uMap, vUvA ).a, texture2D( uMap, vUvB ).a, vFMix );
   // edges thin out with age so old puffs wisp away instead of popping
   // (245) a heat-imaging camera sees through a cold puff (uHeatSmoke: its share of the opacity it keeps)
@@ -434,24 +447,12 @@ void main() {
   #ifdef USE_FOG
     col = mix( col, fogColor, fogFactor );
   #endif
-  gl_FragColor = vec4( col, a );
+  coverWith( col, a );
 }
 `;
 
-const PUFF_FRAG_ADDITIVE = `
-uniform sampler2D uMap;
-uniform float uIntensity;
-varying vec2 vUv;
-varying vec2 vUvA;
-varying vec2 vUvB;
-varying float vFMix;
-varying vec4 vColor;
-varying float vT;
-varying vec2 vShade;
-${FOG_PARS_F}
-${TONECAP_GLSL}
-${SOFT_DEPTH_GLSL}
-void main() {
+const PUFF_FIRE_LOOK = `
+void fireLook() {
   float tex = mix( texture2D( uMap, vUvA ).a, texture2D( uMap, vUvB ).a, vFMix );
   // erosion-style dissolve: the alpha threshold rises with age so the noisy
   // texture breaks apart from its thin texels inward — edges churn and burn
@@ -505,7 +506,7 @@ void main() {
   a *= 1.0 - soot * 0.45;
   // HDR push so UnrealBloom catches fire/flash pixels — per-card soft knee
   // keeps a deep additive stack from clipping to a white sheet
-  gl_FragColor = vec4( toneCap( col * uIntensity ) * ( 1.0 - fogFactor ), a );
+  addLight( toneCap( col * uIntensity ) * ( 1.0 - fogFactor ), a );
 }
 `;
 
@@ -516,23 +517,10 @@ void main() {
 // with an erosion-dissolve mask and a blackbody ramp — white-hot pockets
 // inside rolling sooty lobes — so the fireball mass owns a silhouette. The
 // smoke pool draws before, the additive fire/flash pools glow on top.
-const PUFF_FRAG_BILLOW = `
-uniform sampler2D uMap;
-uniform float uIntensity;
-varying vec2 vUv;
-varying vec2 vUvA;
-varying vec2 vUvB;
-varying float vFMix;
-varying vec4 vColor;
-varying float vT;
-varying vec2 vShade;
-varying float vAge;
-${FOG_PARS_F}
-${SOFT_DEPTH_GLSL}
-${LIGHT_TINT_PUFF_F}
-void main() {
+const PUFF_BILLOW_LOOK = `
+void billowLook() {
   float tex = mix( texture2D( uMap, vUvA ).a, texture2D( uMap, vUvB ).a, vFMix );
-  // r2 anti-static: screen-space hash jitter removed (see PUFF_FRAG_ADDITIVE
+  // r2 anti-static: screen-space hash jitter removed (see PUFF_FIRE_LOOK
   // note) — the jitter binarized the erosion front into per-pixel sizzle over
   // the wreck and the ground for the fireball's whole life. Band widened a
   // touch to keep the front torn without it.
@@ -586,7 +574,7 @@ void main() {
   #ifdef USE_FOG
     col = mix( col, fogColor, fogFactor );
   #endif
-  gl_FragColor = vec4( col * uIntensity, a );
+  coverWith( col * uIntensity, a );
 }
 `;
 
@@ -599,22 +587,11 @@ void main() {
 // octaves gate alpha, so every card carries torn billow structure and the
 // cloud reads as one turbulent connected mass — but with NO blackbody ramp:
 // cold grey powder smoke, sun-shaded like the normal pool.
-const PUFF_FRAG_PROP = `
-uniform sampler2D uMap;
-varying vec2 vUv;
-varying vec2 vUvA;
-varying vec2 vUvB;
-varying float vFMix;
-varying vec4 vColor;
-varying float vT;
-varying vec2 vShade;
-${FOG_PARS_F}
-${SOFT_DEPTH_GLSL}
-${LIGHT_TINT_PUFF_F}
-void main() {
+const PUFF_PROP_LOOK = `
+void propLook() {
   float tex = mix( texture2D( uMap, vUvA ).a, texture2D( uMap, vUvB ).a, vFMix );
   // erosion dissolve: threshold rises with age, band widens so late edges go
-  // translucent instead of binarizing (see PUFF_FRAG_ADDITIVE anti-stipple)
+  // translucent instead of binarizing (see PUFF_FIRE_LOOK anti-stipple)
   float er = vT * 0.36;
   float a = smoothstep( er, er + 0.44 + 0.50 * vT, tex ) * vColor.a * softDepthFade();
   if ( a < 0.004 ) discard;
@@ -629,14 +606,14 @@ void main() {
   #ifdef USE_FOG
     col = mix( col, fogColor, fogFactor );
   #endif
-  gl_FragColor = vec4( col, a );
+  coverWith( col, a );
 }
 `;
 
 // Screening smoke uses the same depth/erosion contract with broad internal
 // shading. Continuous local-space noise is stable under camera motion: no
 // screen hash, dithering, ray marching, or extra texture allocation.
-const PUFF_FRAG_SCREEN = PUFF_FRAG_PROP.replace('void main() {', `
+const PUFF_SCREEN_LOOK = PUFF_PROP_LOOK.replace('void propLook() {', `
 float screenHash(vec2 p) {return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float screenNoise(vec2 p) {
   vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
@@ -653,7 +630,7 @@ float screenContact( float minFeather ) {
   float sceneDepthM = -perspectiveDepthToViewZSoft( texture2D( uSceneDepth, suv ).x, uCameraNear, uCameraFar );
   return smoothstep( 0.0, max( clamp( vParticleDepth * 0.005, 0.65, 3.5 ), minFeather ), sceneDepthM - vParticleDepth );
 }
-void main() {`).replace(
+void screenLook() {`).replace(
   // single-line anchors: the build's GLSL minifier (tools/viteGlslMinify.ts) strips line-start indentation from the
   // program, so an anchor spanning an indented line break never matches the built shader
   'float er = vT * 0.36;',
@@ -668,6 +645,16 @@ void main() {`).replace(
   `float folds=.65*screenNoise(p*3.8+vT*.25)+.35*screenNoise(p*8.3-vT*.18);
    vec3 col=fxLit(vColor.rgb,(.54+.40*sun-.16*tex+.32*(folds-.5)));`,
 );
+
+const PUFF_FRAG = `${PUFF_FRAG_PARS}${PUFF_SMOKE_LOOK}${PUFF_FIRE_LOOK}${PUFF_BILLOW_LOOK}${PUFF_PROP_LOOK}${PUFF_SCREEN_LOOK}
+void main() {
+  if ( uLook < 0.5 ) smokeLook();
+  else if ( uLook < 1.5 ) fireLook();
+  else if ( uLook < 2.5 ) billowLook();
+  else if ( uLook < 3.5 ) propLook();
+  else screenLook();
+}
+`;
 
 // --- streak (sparks / ricochet) --------------------------------------------
 
@@ -818,7 +805,7 @@ void main() {
   // burns off from the tip back toward the bore — the surviving bright mass
   // stays welded to the muzzle instead of freezing as a detached mid-cone
   // blob 1.5-2 m downrange while the bore is already dark.
-  // r2 anti-static: screen-space hash jitter removed (see PUFF_FRAG_ADDITIVE)
+  // r2 anti-static: screen-space hash jitter removed (see PUFF_FIRE_LOOK)
   float er = 0.06 + vT * ( 0.45 + 0.75 * vUv.x );
   // 0.28 -> 0.46 band (r5): jet tips dissolved into hard noise speckle at
   // the flash frame edges — wider band keeps the cone ragged but soft
@@ -1217,7 +1204,7 @@ function* makeFlipbookTextureSteps(
   // r5: fire per-texel contrast cut again (0.44/0.72 -> 0.55/0.55) — the
   // erosion smoothstep still binarized the top octave into stipple on 5-7 m
   // destruction cards (r4 "hundreds of dark stipple dots").
-  // prop: high per-texel contrast IS the point — PUFF_FRAG_PROP's wide
+  // prop: high per-texel contrast IS the point — PUFF_PROP_LOOK's wide
   // erosion band dissolves it as translucent billow gradients, never speckle.
   for (let frame = 0; frame < tiles * tiles; frame++) {
     renderFlipbookFrame(frame, profile, warp, churn, img.data);
@@ -1619,7 +1606,7 @@ export function createParticleSystem(
   const uNightFloor = share?.uNightFloor ?? { value: NIGHT_SMOKE_FLOOR };
   // (245) a heat lens sees through cold smoke and dust (effects.ts THERMAL_SMOKE_ALPHA); a smoke screen's own uniform stays 1
   const uHeatSmoke = share?.uHeatSmoke ?? { value: 1 };
-  // Normal-blended media that honour FX_LIGHT_TINT (setLightTintShading).
+  // The media compiled with FX_LIGHT_TINT on demand (setLightTintShading).
   const tintMaterials: THREE.ShaderMaterial[] = [];
   let lateFxUntil = -Infinity;
   let frozen = false;
@@ -1816,19 +1803,22 @@ export function createParticleSystem(
 
   function puffMaterial(
     map: THREE.Texture,
-    additive: boolean,
+    look: PuffLook,
     drag: number,
     intensity: number,
     tiles = 1,
     nearFade: readonly [number, number] = [0.5, 2.2],
+    carryDrag = 1, // (read only where a card carries a velocity: psmoke)
   ): THREE.ShaderMaterial {
     const mat = new THREE.ShaderMaterial({
       vertexShader: PUFF_VERT,
-      fragmentShader: additive ? PUFF_FRAG_ADDITIVE : PUFF_FRAG_NORMAL,
+      fragmentShader: PUFF_FRAG,
       uniforms: Object.assign(fogUniforms(), {
         uTime,
         uMap: { value: map },
+        uLook: { value: PUFF_LOOK[look] },
         uDrag: { value: drag },
+        uCarryDrag: { value: carryDrag },
         uIntensity: { value: intensity },
         uTiles: { value: tiles },
         uSunDirW: { value: sunDirW },
@@ -1844,17 +1834,17 @@ export function createParticleSystem(
       transparent: true,
       depthWrite: false,
       depthTest: true,
-      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+      premultipliedAlpha: true,
       fog: true,
     });
-    if (!additive) { tintMaterials.push(mat); registerLocalLightMaterial(mat); }
+    tintMaterials.push(mat);
+    registerLocalLightMaterial(mat);
     return mat;
   }
 
-  const PUFF_LAYOUT = { aPB: 4, aVL: 4, aSR: 4, aC0: 4, aC1: 4 };
-  /** a puff pool that sheds a carried velocity on its own clock (FX_CARRY): aCV, the emitter's motion and the age it
-   *  starts at */
-  const PUFF_CARRY_LAYOUT = { ...PUFF_LAYOUT, aCV: 4 };
+  /** aCV: the emitter's motion and the age it starts at, shed on its own clock (psmoke); zeros in the other pools, whose
+   *  cards take a carried velocity into their own */
+  const PUFF_LAYOUT = { aPB: 4, aVL: 4, aSR: 4, aC0: 4, aC1: 4, aCV: 4 };
   const PSMOKE_DRAG = 0.9;
   const STREAK_LAYOUT = { aPB: 4, aVL: 4, aWS: 4, aC: 4 };
   const DEBRIS_LAYOUT = { aPB: 4, aVL: 4, aAR: 4, aSG: 4 };
@@ -1862,45 +1852,31 @@ export function createParticleSystem(
 
   const pools: Record<ParticlePoolName, Pool> = {
     smoke: new Pool('smoke', makeQuadGeometry(sizes.smoke),
-      puffMaterial(smokeTex, false, 0.9, 1, 4), PUFF_LAYOUT, sizes.smoke, 'aVL', 3),
+      puffMaterial(smokeTex, 'smoke', 0.9, 1, 4), PUFF_LAYOUT, sizes.smoke, 'aVL', 3),
     fire: new Pool('fire', makeQuadGeometry(sizes.fire),
       // intensity 1.05: hot enough to bloom where sprites overlap without the
       // stacked-additive HDR clipping the fireball core to a featureless sheet.
       // Additive pools carry a longer lens fade (r7 scope flood): a fire card
       // 3 m from the eye is a screen-filling wash, not feedback.
-      puffMaterial(fireTex, true, 1.6, 0.66, 4, [1.2, 4.6]), PUFF_LAYOUT, sizes.fire, 'aVL', 3),
+      puffMaterial(fireTex, 'fire', 1.6, 0.66, 4, [1.2, 4.6]), PUFF_LAYOUT, sizes.fire, 'aVL', 3),
     billow: new Pool('billow', makeQuadGeometry(sizes.billow),
-      // normal-blended fireball body (see PUFF_FRAG_BILLOW): occluding
+      // normal-blended fireball body (see PUFF_BILLOW_LOOK): occluding
       // fire-in-smoke lobes that give the blast a rolling silhouette
-      (() => {
-        const m = puffMaterial(fireTex, false, 1.4, 1.0, 4, [1.2, 4.6]);
-        m.fragmentShader = PUFF_FRAG_BILLOW;
-        return m;
-      })(), PUFF_LAYOUT, sizes.billow, 'aVL', 3),
+      puffMaterial(fireTex, 'billow', 1.4, 1.0, 4, [1.2, 4.6]), PUFF_LAYOUT, sizes.billow, 'aVL', 3),
     psmoke: new Pool('psmoke', makeQuadGeometry(sizes.psmoke),
-      // muzzle propellant mass (see PUFF_FRAG_PROP): erosion-masked cold grey
+      // muzzle propellant mass (see PUFF_PROP_LOOK): erosion-masked cold grey
       // powder smoke — torn billow structure instead of gaussian cotton balls
-      (() => {
-        const m = puffMaterial(propTex, false, PSMOKE_DRAG, 1.0, 4, [0.8, 3.0]);
-        m.fragmentShader = PUFF_FRAG_PROP;
-        // a moving muzzle's propellant sheds the bore's velocity faster than this pool's drag would (muzzleSmoke)
-        m.defines = { ...(m.defines ?? {}), FX_CARRY: '' };
-        m.uniforms.uCarryDrag = { value: shooterCarryDrag('muzzleSmoke', PSMOKE_DRAG) };
-        return m;
-      })(), PUFF_CARRY_LAYOUT, sizes.psmoke, 'aVL', 3),
+      // (a moving muzzle's propellant sheds the bore's velocity faster than this pool's drag would: muzzleSmoke)
+      puffMaterial(propTex, 'prop', PSMOKE_DRAG, 1.0, 4, [0.8, 3.0], shooterCarryDrag('muzzleSmoke', PSMOKE_DRAG)), PUFF_LAYOUT, sizes.psmoke, 'aVL', 3),
     // Dedicated obscurant budget: the cloud cannot evict cannon smoke or fire.
     // Eroded flipbook lobes carry stable billow detail, without screen-space noise.
     screen: new Pool('screen', makeQuadGeometry(sizes.screen),
-      (() => {
-        const m = puffMaterial(propTex, false, .35, 1.0, 4, [.35,1.5]);
-        m.fragmentShader = PUFF_FRAG_SCREEN;
-        return m;
-      })(), PUFF_LAYOUT, sizes.screen, 'aVL', 3),
+      puffMaterial(propTex, 'screen', .35, 1.0, 4, [.35, 1.5]), PUFF_LAYOUT, sizes.screen, 'aVL', 3),
     dust: new Pool('dust', makeQuadGeometry(sizes.dust),
-      puffMaterial(dustTex, false, 1.4, 1, 4), PUFF_LAYOUT, sizes.dust, 'aVL', 3),
+      puffMaterial(dustTex, 'smoke', 1.4, 1, 4), PUFF_LAYOUT, sizes.dust, 'aVL', 3),
     flash: new Pool('flash', makeQuadGeometry(sizes.flash),
       // 1.7: bright enough to bloom without clipping to a featureless sheet
-      puffMaterial(flashTex, true, 0.6, 1.7, 1, [1.2, 4.6]), PUFF_LAYOUT, sizes.flash, 'aVL', 3),
+      puffMaterial(flashTex, 'fire', 0.6, 1.7, 1, [1.2, 4.6]), PUFF_LAYOUT, sizes.flash, 'aVL', 3),
     jet: new Pool('jet', makeQuadGeometry(sizes.jet),
       new THREE.ShaderMaterial({
         vertexShader: JET_VERT,
@@ -1953,7 +1929,7 @@ export function createParticleSystem(
   const poolList = Object.values(pools);
   tintMaterials.push(pools.debris.mesh.material as THREE.ShaderMaterial);
 
-  /** Studio cinematic shading: toggle FX_LIGHT_TINT on the normal-blended media. */
+  /** Studio cinematic shading: toggle FX_LIGHT_TINT on the puffs and the debris (the fire look reads none of it). */
   function setLightTintShading(on: boolean): void {
     for (const mat of tintMaterials) {
       const has = mat.defines !== undefined && 'FX_LIGHT_TINT' in mat.defines;
@@ -2005,15 +1981,15 @@ export function createParticleSystem(
     c1[j] = o.col1[0]; c1[j + 1] = o.col1[1]; c1[j + 2] = o.col1[2]; c1[j + 3] = o.alpha;
     // a carried velocity (a moving muzzle's smoke): kept apart where the pool sheds it on its own clock, else in vel.
     // The emitter moves from now: a card born later leaves from where the emitter will be, and one born pre-aged (a
-    // cloud already formed at the shot) takes the motion from now. Every slot of a carrying pool is rewritten, so a
-    // reused slot never keeps an earlier shot's motion.
-    const carry = o.carry, carried = A.aCV as THREE.InstancedBufferAttribute | undefined;
+    // cloud already formed at the shot) takes the motion from now. Every slot of psmoke, the pool that sheds, is
+    // rewritten, so a reused slot never keeps an earlier shot's motion.
+    const carry = o.carry;
     const bo = o.birthOffset || 0;
     if (carry && bo > 0) {
       pb[j] += carry[0] * bo; pb[j + 1] += carry[1] * bo; pb[j + 2] += carry[2] * bo;
     }
-    if (carried) {
-      const cv = carried.array;
+    if (pool === pools.psmoke) {
+      const cv = A.aCV.array;
       cv[j] = carry ? carry[0] : 0; cv[j + 1] = carry ? carry[1] : 0; cv[j + 2] = carry ? carry[2] : 0;
       cv[j + 3] = carry ? Math.max(0, -bo) : 0;
     } else if (carry) {

@@ -48,6 +48,9 @@ ordinal, never from one stream the take shares; a per-frame consumer runs its ow
 stream when scheduled, and blastRecipes' `C.rand` is the effect's media stream, which
 `fxMediaRng` replays. A new runtime method or outside hook names its scope
 (`FX_STREAM_ENTRIES`); `fxStreams.selftest.mjs` holds the stray draws at 0.
+The seven puff pools draw by one program, one blend and one vertex layout (`PUFF_FRAG`, `PUFF_LOOK`, effects-292),
+so they cost one Metal pipeline a frame: a new puff look is a function there and a `uLook` value, never a second
+shader, define or blending mode; it writes through `coverWith` or `addLight`. `heLookV2.selftest.mjs` holds it.
 A moving source's media trail (track skirt, exhaust) is laid by the distance it
 travels through `trailCadence.ts`, never by a per-call coin toss, and each body is
 sized against that spacing so neighbours overlap (EF.01: deploy 208's random gate
