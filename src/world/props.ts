@@ -15,7 +15,7 @@ import { ensureWorldNightEmissionMask, markWorldWindowPane } from './worldNightE
 import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStructureNightFixture as prepareStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
-import { areaRunsOf, orderByArea, structureReaches } from './areaRuns.ts';
+import { areaRunsOf, structureReaches } from './areaRuns.ts';
 import { canTopple } from './toppleHinge.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
@@ -12307,7 +12307,7 @@ function* propsBuildSteps(
       // (local-fps-266) a regional pane stack's farther faces (geometry.ts PartSink: userData.paneStackLayer) draw in
       // meshes of their own in the bucket's material, each layer a few depth steps behind (paneStack.ts)
       const meshes = unlayered.flatMap(([list, casts, suffix]) => [0, 1, 2].map((layer) =>
-        [orderByArea(list.filter((g) => (g.userData.paneStackLayer ?? 0) === layer), reaches), casts, layer ? `${suffix}-stack${layer}` : suffix, layer] as const));
+        [list.filter((g) => (g.userData.paneStackLayer ?? 0) === layer), casts, layer ? `${suffix}-stack${layer}` : suffix, layer] as const));
       for (const [list, casts, suffix, layer] of meshes) {
         if (!list.length) continue;
         // mergeGeometries requires uniform indexing (ExtrudeGeometry is non-indexed)

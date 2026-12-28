@@ -2,8 +2,9 @@
  * areaRuns.ts (2026-12-28, props-cull-292): a merged mesh drawn only where the camera looks.
  *
  * The props merge every piece of a material over the whole map into one mesh, so one house in view drew every house, in the
- * colour pass and in every shadow cascade. The mesh stays one mesh. Its pieces are laid in the merge by 48 m cells, along a
- * curve that keeps neighbours in place neighbours in the buffer, and this record keeps each cell's box and its vertices.
+ * colour pass and in every shadow cascade. The mesh stays one mesh, its pieces in the order they came: a town is placed house by
+ * house, so neighbours in the buffer are mostly neighbours in place. This record keeps the box and the vertices of each run of
+ * pieces in one 48 m cell. (Not sorted by cell: where two surfaces tie in the depth buffer, far off, the later drawn is seen.)
  * renderLayers.ts asks it at each draw which stretches of the buffer meet the camera then drawing (the player's, a cascade's,
  * a second pane's, the minimap's) and draws those by three's own draw range: same program, same buffers, nothing written.
  *
@@ -18,37 +19,19 @@ export const AREA_GAP_TRIANGLES = 6000;
 const PAD_M = 1;
 
 const vertexCount = (piece: BufferGeometry): number => piece.index?.count ?? piece.getAttribute('position').count;
-const cellOf = (low: number, high: number): number => Math.floor((low + high) / 2 / AREA_CELL_M) + 0x4000;
-
-/** The cell's place along a Hilbert curve over a 32768-cell square. */
-function alongCurve(x: number, y: number): number {
-  let place = 0;
-  for (let s = 0x4000; s > 0; s >>= 1) {
-    const rx = (x & s) > 0 ? 1 : 0, ry = (y & s) > 0 ? 1 : 0;
-    place += s * s * ((3 * rx) ^ ry);
-    if (ry) continue;
-    if (rx) { x = 0x7fff - x; y = 0x7fff - y; }
-    const t = x; x = y; y = t;
-  }
-  return place;
-}
+/** The cell under the middle of a rectangle, as one number. */
+const cellOf = (lowX: number, highX: number, lowZ: number, highZ: number): number =>
+  Math.floor((lowX + highX) / 2 / AREA_CELL_M) * 0x10000 + Math.floor((lowZ + highZ) / 2 / AREA_CELL_M);
 
 export interface StructureReach { foot: number; top: number; low: [x: number, z: number]; high: [x: number, z: number]; topples: boolean }
 type Reaches = ReadonlyMap<number, StructureReach>;
 const reachOf = (piece: BufferGeometry, reaches: Reaches): StructureReach | undefined => reaches.get(piece.userData.structureIdx as number);
 
-/** A piece's cell: its structure's where it belongs to one. Boards and tiles of one building share planes, and where two do
- * the one drawn last is seen: a building's pieces stay together, in the order they came. */
+/** A piece's cell: its structure's where it belongs to one, so a building across a cell's edge is one run. */
 function placeOf(piece: BufferGeometry, reaches: Reaches): number {
   if (!piece.boundingBox) piece.computeBoundingBox();
-  const box = piece.boundingBox!, reach = reachOf(piece, reaches);
-  if (reach) return alongCurve(cellOf(reach.low[0], reach.high[0]), cellOf(reach.low[1], reach.high[1]));
-  return box.isEmpty() ? 0 : alongCurve(cellOf(box.min.x, box.max.x), cellOf(box.min.z, box.max.z));
-}
-
-/** The pieces cell by cell along the curve, in the order they came within a cell. */
-export function orderByArea(pieces: readonly BufferGeometry[], reaches: Reaches): BufferGeometry[] {
-  return pieces.map((piece) => ({ piece, place: placeOf(piece, reaches) })).sort((a, b) => a.place - b.place).map(({ piece }) => piece);
+  const { min, max } = piece.boundingBox!, reach = reachOf(piece, reaches);
+  return reach ? cellOf(reach.low[0], reach.high[0], reach.low[1], reach.high[1]) : cellOf(min.x, max.x, min.z, max.z);
 }
 
 /** Where each structure (userData.structureIdx) stands, how low and how high, over all its pieces in every bucket, and whether it
@@ -131,7 +114,7 @@ export class AreaRuns {
 }
 
 /**
- * The record of a mesh merged from `pieces` in this order (orderByArea's), or null where nothing could ever be skipped. A
+ * The record of a mesh merged from `pieces` in this order, or null where nothing could ever be skipped. A
  * structure's cell reaches down to its foot (a roof falls), and a shaft's as far sideways as it stands high (it topples).
  */
 export function areaRunsOf(pieces: readonly BufferGeometry[], reaches: Reaches): AreaRuns | null {
