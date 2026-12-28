@@ -182,7 +182,7 @@ const water = createShallowWaterSurface(surface.geometry, mask, waves, field.siz
     'the procedural bow foam bar is off inside the window too (it was the last thing that followed the hull)');
   assert.match(probe.fragmentShader, /wave\.x \* uWaterWaveStrength - rippleGrad\.x \* 1\.6/, 'the field slope tilts the normal');
   assert.match(probe.fragmentShader, /rippleGrad \*= \(min\(gl, 0\.45\) \/ max\(gl, 1e-4\)\) \* rippleW;/, 'the slope is capped at a breaking face');
-  assert.equal(routed.mesh.material.customProgramCacheKey(), 'shallow-water-v24-land', 'the program key moved with the fragment (v13: round 66, the FFT ocean; v22: 2026-10-04, the sea\'s shelf and swell; v23: 2026-10-05, the sea\'s second round; v24: 2026-10-24, the sea tied to its own sky)');
+  assert.equal(routed.mesh.material.customProgramCacheKey(), 'shallow-water-v25-land', 'the program key moved with the fragment (v13: round 66, the FFT ocean; v22: 2026-10-04, the sea\'s shelf and swell; v23: 2026-10-05, the sea\'s second round; v24: 2026-10-24, the sea tied to its own sky; v25: 2026-12-27, the caustics dim with the light)');
   // round 47: without a baked bay contour the apron keeps the round-40 ramp; with one, the coast fades past the edge
   assert.equal(probe.uniforms.uOutlandWaterSize.value, 0, 'no contour: size 0 keeps the round-40 ramp');
   assert.match(probe.fragmentShader, /float coast = texture2D\(uOutlandWater, vWaterWorld\.xz \/ uOutlandWaterSize \+ 0\.5\)\.r;/,

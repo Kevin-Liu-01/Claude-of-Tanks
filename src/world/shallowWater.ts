@@ -975,12 +975,17 @@ export function createShallowWaterSurface(
         // longer, whose curvature is a fraction of the capillary ripples that focus real shallow-water caustics.
         // The concentration 1 / (1 + x) has a positive mean over a zero-mean curvature field (it bleached the whole
         // band white); a bounded odd shaping keeps the network — converging bright, diverging dark — energy-neutral.
-        float causticFocus = tanh(-4.5 * oceanBed * causticLap);
+        // (2026-12-27) at 4.5 the shaping sat at its ends nearly everywhere: flat blotches with hard edges, a camouflage;
+        // at 1.4 it follows the curvature, and squared the bright half gathers into soft dapples
+        float causticFocus = tanh(-1.4 * oceanBed * causticLap);
+        if (causticFocus > 0.0) causticFocus *= causticFocus;
         // a real caustic is a bright network over a bed that is barely darker between the lines: the converging half
         // at full weight, the diverging half at a third (the symmetric term read as dark blotches from the chase camera)
         causticFocus = causticFocus > 0.0 ? causticFocus : causticFocus * 0.33;
         float causticGain = uOceanLook.z * causticFineW * smoothstep(0.03, 0.14, oceanBed);
-        vec3 causticSunColor = directionalLights[0].color / max(max(directionalLights[0].color.r, max(directionalLights[0].color.g, directionalLights[0].color.b)), 1e-3);
+        // (2026-12-27) the light's own strength up to a daylight sun's: under the moon the network stood at the sun's, a
+        // hard teal and black camouflage over the dark water
+        vec3 causticSunColor = directionalLights[0].color / max(max(directionalLights[0].color.r, max(directionalLights[0].color.g, directionalLights[0].color.b)), 2.0);
         outgoingLight += causticFocus * causticGain * 0.42 * uWaterShallow * causticSunColor * (1.0 - diffuseColor.a) / max(diffuseColor.a, 0.35);
         if (uWaterDebug > 4.5) oceanDebug = clamp(0.5 + causticFocus * 0.4, 0.0, 1.0);
       }
@@ -993,7 +998,7 @@ export function createShallowWaterSurface(
   };
   if (setup) setup(material, hook);
   else material.onBeforeCompile = hook;
-  material.customProgramCacheKey = () => `shallow-water-v24-${outlandWater?.openings?.length ? 'coast' : 'land'}${paddyQuads.length ? '-paddy' : ''}`;
+  material.customProgramCacheKey = () => `shallow-water-v25-${outlandWater?.openings?.length ? 'coast' : 'land'}${paddyQuads.length ? '-paddy' : ''}`;
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = `shallow_water_${mapId}`;
   mesh.userData.ocean = ocean; // round 66: probes read the field's maps and spectrum through the sheet

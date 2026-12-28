@@ -235,12 +235,12 @@ assert.deepEqual(['low', 'medium', 'high', 'ultra'].map(oceanFrameStride), [2, 2
     assert.ok(probe.vertexShader.includes(line), `vertex: ${line}`);
   for (const line of ['oceanSlope += dv.xy * w;', 'float w = 1.0 - smoothstep(texel * 1.5, texel * 5.0, oceanFootprint);',
     'oceanBed = uOceanDepth * wet * wet * (3.0 - 2.0 * wet);', 'wakeFoam += oceanWhite;',
-    'float causticFocus = tanh(-4.5 * oceanBed * causticLap);',
+    'float causticFocus = tanh(-1.4 * oceanBed * causticLap);',
     'float crest = smoothstep(0.55, 0.95, crestPhase);',
     'return vec2(f.x + 0.5 / uOceanGrid.x, (f.y * uOceanGrid.x + 0.5 + c * uOceanGrid.y) / (uOceanGrid.y * uOceanGrid.z));'])
     assert.ok(probe.fragmentShader.includes(line), `fragment: ${line}`);
   assert.equal((probe.fragmentShader.match(/texture2D\(uWaterWave/g) ?? []).length, 3, 'the normal-map wave keeps its three fetches beside the cascades');
-  assert.equal(sheet.mesh.material.customProgramCacheKey(), 'shallow-water-v24-land'); // v22: 2026-10-04, the sea's shelf and swell; v23: 2026-10-05, the second round; v24: 2026-10-24, the sea tied to its own sky
+  assert.equal(sheet.mesh.material.customProgramCacheKey(), 'shallow-water-v25-land'); // v22: 2026-10-04, the sea's shelf and swell; v23: 2026-10-05, the second round; v24: 2026-10-24, the sea tied to its own sky; v25: 2026-12-27, the caustics dim with the light, soft-edged
   sheet.update(1 / 60);
   assert.equal(field.frames, 1, 'the sheet\'s update runs the transform');
   sheet.setTime(2);
