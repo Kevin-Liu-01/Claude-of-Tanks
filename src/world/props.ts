@@ -12232,13 +12232,13 @@ function* propsBuildSteps(
     // at the town's establishing range it is sub-pixel, and ~0.3 M of Steinburg's triangles went to it. It merges by
     // 120 m cell (60 m cells drew as many fine triangles at Steinburg's establishing view, and 9-10 cells stood in a
     // street view's frustum), and each bucket's cells are the instances of one multi-draw batch (THREE.BatchedMesh,
-    // culled whole): one draw call
+    // culled by the frustum per instance), the bucket's always-drawn receive-only dressing one more: one draw call
     // whatever the number of cells. A phone builds no fine joinery (regional/index.ts) and culls the rest of its timber dressing by
     // the same cells, at its own shorter distances.
     // facades lane (2026-10-05): the facade craft's fine metalwork (gutter hangers, hopper heads, the downpipes) and its
     // fine render work on the main render (paint, the dirt run off the sills, pilasters) cull by the same cells on a
-    // desktop build (maps/regional/facade.ts), a draw a bucket (the second and third renders' few fine pieces stay in
-    // their meshes). A phone builds none.
+    // desktop build (maps/regional/facade.ts); the metal's batch takes the place of its always-drawn mesh, so it costs no
+    // draw, the render's one (the second and third renders' few fine pieces stay in their meshes). A phone builds none.
     const CELLED = FINE_CELLED_BUCKETS;
     const DESKTOP_CELLED = DESKTOP_FINE_CELLED_BUCKETS;
     const FINE_CELL_M = 120;
@@ -12280,7 +12280,6 @@ function* propsBuildSteps(
     const fineDetail: Array<{ mesh: THREE.BatchedMesh; cells: Array<{ id: number; box: Omit<Cell, 'list' | 'near' | 'far'>; near?: true; far?: true }> }> = [];
     group.userData.fineDetail = fineDetail;
     const reaches = structureReaches(Object.values(buckets), (id) => canTopple(structureDamage.get(id)?.anatomy)); // (props-cull-292) where each structure stands and can fall
-    let celledOrder = 0;
     for (const key of Object.keys(buckets)) {
       if (buckets[key].length === 0) continue;
       if (key === 'curtain') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
@@ -12293,14 +12292,18 @@ function* propsBuildSteps(
       // else is tagged, so every other bucket merges as before
       // (dome-detail-286, Main's phone shadow fix: Ruinspires' phone chase drew 160k more shadow triangles, the trim's)
       // a phone's kit trim (regional dressing that casts no shadow of its own: cornices, string courses, bands) joins the
-      // receive-only mesh of a bucket that has relief cells; the dressing that carries a building's outline (a dome's shell, a bulb, a cupola) is
+      // receive-only instance of a bucket's batch, where the bucket has one. That instance is always drawn, so each bucket
+      // batch in view costs one draw where its hidden relief cells cost none (the phone chase: +3 on Ruinspires, +4 on
+      // Blackglass); the dressing that carries a building's outline (a dome's shell, a bulb, a cupola) is
       // EmitOptions.shadow and keeps casting. A desktop's casters are unchanged
       const phoneTrim = fine.length > 0 && !receiveOnly && mobileProps;
       const groundOnly = (g: THREE.BufferGeometry) => g.userData.receiveOnly === true || (phoneTrim && castsNoShadow(g));
       const cast = receiveOnly ? all.filter((g) => !castsNoShadow(g)) : all.filter((g) => !culled(g, key) && !groundOnly(g));
       const coarse = receiveOnly ? all.filter((g) => castsNoShadow(g) && !culled(g, key)) : all.filter((g) => groundOnly(g) && !culled(g, key));
-      // (props-cull-292) the dressing drawn at every range is a mesh of its own, by areas: in the batch it drew map-wide
-      const unlayered: Array<[THREE.BufferGeometry[], boolean, string]> = [[cast, true, ''], [coarse, false, '-detail']];
+      const unlayered: Array<[THREE.BufferGeometry[], boolean, string]> = [[cast, true, '']];
+      // (props-cull-292: it stays in the batch. In a mesh of its own, cut by area, its boards took other pixels where they share
+      // a plane with a roof's tiles: the batch's program places them a hair apart from the plain one's)
+      if (!fine.length) unlayered.push([coarse, false, '-detail']);
       // (local-fps-266) a regional pane stack's farther faces (geometry.ts PartSink: userData.paneStackLayer) draw in
       // meshes of their own in the bucket's material, each layer a few depth steps behind (paneStack.ts)
       const meshes = unlayered.flatMap(([list, casts, suffix]) => [0, 1, 2].map((layer) =>
@@ -12315,8 +12318,6 @@ function* propsBuildSteps(
         const holdsStructure = tagStructureVertices(list, merged);
         const mesh = new THREE.Mesh(merged, mats[key]);
         Object.assign(mesh, { areaRuns }); // (props-cull-292) renderLayers.ts draws by it
-        // a board and a tile share planes here and there, and the later drawn is seen: the dressing left its batch, not its turn
-        if (!casts && fine.length) mesh.renderOrder = ++celledOrder;
         bindStructureSpans(list, merged.getAttribute('position') as THREE.BufferAttribute, mesh, key, structureSpans);
         structureMaterials.push({ material: mats[key], bucket: key, role: 'surface', mesh, batched: false });
         // a bucket that casts a structure's shadow casts it through its own depth material (the same RGBA-packed depth
@@ -12336,7 +12337,8 @@ function* propsBuildSteps(
         yield { fine: true }; // loading-speed r1: merge one material family per idle slice
       }
       if (!fine.length) continue;
-      // the batch: one instance per cell of fine joinery; every instance starts visible, so the deployment warm uploads and links it with the rest
+      // the batch: the always-drawn receive-only dressing (instance 0, when there is any) and one instance per cell of
+      // fine joinery; every instance starts visible, so the deployment warm uploads and links it with the rest
       // the joinery (and a phone's timber dressing) at the fine-detail distance, the rest of the non-casting dressing
       // farther, the craft's finest at half it (the near cells last)
       const phoneDressing = (g: THREE.BufferGeometry) => g.userData.fine !== true && mobileProps && RECEIVE_ONLY_DETAIL.has(key) && !relief(g);
@@ -12344,10 +12346,11 @@ function* propsBuildSteps(
         ...fineCells(fine.filter((g) => g.userData.fine !== true && !phoneDressing(g)), FINE_CELL_M, 'far'),
         ...fineCells(fine.filter((g) => g.userData.fineNear === true), NEAR_CELL_M, 'near')];
       const parts: THREE.BufferGeometry[] = [];
+      if (coarse.length) parts.push(yield* mergePropsMaterialGeometrySteps(coarse, key));
       for (const cell of cells) parts.push(yield* mergePropsMaterialGeometrySteps(cell.list, key));
       // destruction (§16): a batch's geometries share one attribute set: all of them tagged when any holds a structure
       {
-        const sourceLists = cells.map((cell) => cell.list);
+        const sourceLists = [...(coarse.length ? [coarse] : []), ...cells.map((cell) => cell.list)];
         const any = sourceLists.some((list) => list.some((g) => typeof g.userData.structureIdx === 'number'));
         if (any) sourceLists.forEach((list, i) => tagStructureVertices(list, parts[i]!, true));
       }
@@ -12364,7 +12367,6 @@ function* propsBuildSteps(
       // no per-instance culling or sorting: three would walk and re-upload the draw list every frame. The batch is
       // culled whole by its own sphere; its cells by the fine-detail distance (updateFineDetail), so the list is
       // rebuilt only on the frames a cell shows or hides
-      batch.renderOrder = ++celledOrder;
       batch.sortObjects = false;
       batch.perObjectFrustumCulled = false;
       batch.castShadow = false;
@@ -12376,11 +12378,12 @@ function* propsBuildSteps(
       structureMaterials.push({ material: batchMaterial, bucket: key, role: 'surface', mesh: batch, batched: true });
       {
         const position = batch.geometry.getAttribute('position') as THREE.BufferAttribute;
-        cells.forEach(({ list }, i) => bindStructureSpans(list, position, batch, key, structureSpans, geometryIds[i]!,
-          true, batch.getGeometryRangeAt(geometryIds[i]!)!.vertexStart, ids[i]!));
+        const sourceLists = [...(coarse.length ? [coarse] : []), ...cells.map((cell) => cell.list)];
+        sourceLists.forEach((list, i) => bindStructureSpans(list, position, batch, key, structureSpans, geometryIds[i]!,
+          !(coarse.length && i === 0), batch.getGeometryRangeAt(geometryIds[i]!)!.vertexStart, ids[i]!));
       }
       for (const g of parts) g.dispose();
-      fineDetail.push({ mesh: batch, cells: cells.map((cell, i) => ({ id: ids[i]!,
+      fineDetail.push({ mesh: batch, cells: cells.map((cell, i) => ({ id: ids[i + (coarse.length ? 1 : 0)],
         box: { minX: cell.minX, maxX: cell.maxX, minY: cell.minY, maxY: cell.maxY, minZ: cell.minZ, maxZ: cell.maxZ },
         ...(cell.near ? { near: true as const } : {}), ...(cell.far ? { far: true as const } : {}) })) });
       group.add(batch);

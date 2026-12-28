@@ -63,25 +63,24 @@ for (const { mesh, cells } of batches) {
 }
 const timber = batches.find((b) => b.mesh.name === 'props-bucket-structureWood-batch');
 assert.ok(timber, 'the timber dressing is batched');
-// (props-cull-292, re-pinned) the dressing drawn at every range left the batches, where it drew map-wide in one piece: a
-// mesh of its own beside them, by areas (areaRuns.ts). A batch holds its cells and nothing else, so it draws nothing with
-// none of them near
-let turn = 0; // where a board and a tile share a plane the later drawn is seen: each bucket's dressing, then its batch, after the walls
-for (const { mesh, cells } of batches) {
-  assert.equal(mesh.instanceCount, cells.length, `${mesh.name}: its cells alone`);
-  const detail = dressing.group.children.find((o) => o.name === mesh.name.replace(/-batch$/, '-detail'));
-  if (detail) assert.equal(detail.renderOrder, ++turn, `${detail.name}: the turn its dressing had in the batch`);
-  assert.equal(mesh.renderOrder, ++turn, `${mesh.name}: right after its dressing`);
-  if (detail) assert.ok(!detail.castShadow && detail.receiveShadow && !detail.isBatchedMesh, `${detail.name}: receives the sun's shadow and casts none`);
+const always = timber.mesh.instanceCount - timber.cells.length;
+assert.ok(always === 0 || always === 1, 'the batch holds the always-drawn dressing as at most one more instance');
+assert.ok(!dressing.group.children.some((o) => o.name === 'props-bucket-structureWood-detail'), 'no separate draw for the timber dressing beside its batch');
+// a bucket's batch takes the place of its always-drawn dressing mesh (the metalwork's, on a desktop build): no draw beside it
+for (const { mesh } of batches) {
+  const detail = mesh.name.replace(/-batch$/, '-detail');
+  assert.ok(!dressing.group.children.some((o) => o.name === detail), `no separate draw for ${detail} beside its batch`);
 }
-assert.ok(dressing.group.children.some((o) => o.areaRuns), 'the town\'s merged meshes are drawn by areas');
+
+assert.ok(dressing.group.children.some((o) => o.areaRuns), 'the town\'s merged meshes are drawn by areas (areaRuns.ts)');
 
 const camera = new THREE.Vector3();
 const update = (x, y, z) => { camera.set(x, y, z); dressing.updateProps(0, camera); };
 const shown = (b, c) => b.mesh.getVisibleAt(c.id);
-// far above the map: every cell hides
+// far above the map: every cell hides (the always-drawn instance stays)
 update(0, 3000, 0);
 assert.ok(batches.every((b) => b.cells.every((c) => !shown(b, c))), 'a camera 3 km up draws no fine joinery');
+if (always) assert.equal(timber.mesh.getVisibleAt(0), true, 'the always-drawn dressing stays drawn');
 // inside a cell's box: it shows; then straight up from its top until it hides, and back down until it shows
 const cell = timber.cells[0], b = cell.box;
 const cx = (b.minX + b.maxX) / 2, cz = (b.minZ + b.maxZ) / 2;
