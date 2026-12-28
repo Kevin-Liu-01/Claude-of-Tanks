@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2048 | 443.6 |
+| KEEP | 2049 | 443.6 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 702 | 1257.2 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2751 | 1701.1 | 285.5 |
-| After: the default tier | 2048 | 443.6 | 71.7 |
+| Before: every receipt (npm test without the tiers) | 2752 | 1701.2 | 285.5 |
+| After: the default tier | 2049 | 443.6 | 71.7 |
 
 Default tier: 26.1 % of the whole registry's CPU; 48.4 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.1 min pool, 18.4 min browser receipts.
 
@@ -854,7 +854,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2048)
+## KEEP (2049)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -1555,8 +1555,8 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/engine/structureAureole.selftest.mjs` | 2.3 | KEEP | renderer contract, 2.3 s: 2026-10-17 (the SKY lane, 227 SKY-03): a thin deck's aureole — the solids' soft shadow under Whiteout's stratu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.honestSenses.selftest.mjs` | 2.3 | KEEP | game flow, 2.3 s: round 2 (the critic's E5/E6): the scout kite, the no-ram lane and the zone sortie act only on hulls the side s | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/hudFireNotice.selftest.mjs` | 2.3 | KEEP | interface contract, 2.3 s: fire-visible-275: our tank on fire raises one threat condition, kept while scoped, with the fire kit's key lin | default tier (npm test, the release gate; lane mode by its closure) |
-| `tools/census-ledger.selftest.mjs` | 2.3 | KEEP | tool contract, 2.3 s: arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/terrainSplatFold.selftest.mjs` | 2.3 | KEEP | world rule, 2.3 s: ground-290 (2026-12-27): the splat program per map — its fixed terms as constants, its off features out of the | default tier (npm test, the release gate; lane mode by its closure) |
+| `tools/census-ledger.selftest.mjs` | 2.3 | KEEP | tool contract, 2.3 s: arch-24: one writer for the census ledgers (gun junction, roof pockets, barrel alignment): a retired id's row | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/watchdogStageOwners.selftest.mjs` | 2.2 | KEEP | renderer contract, 2.2 s: 2026-11-02 audit R4: the rescue ladder reverts only its own writes (a newer owner's null stands, no retired te | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/game/ai.jockey.selftest.mjs` | 2.2 | KEEP | game flow, 2.2 s: round 3 (the critic's M3/M4): the jockey and the rolling turn — classic stands and pivots as before | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/loadingSurfaceRegistry.selftest.mjs` | 2.2 | KEEP | interface contract, 2.2 s: 2026-10-27 (owner: "lets ensure we have good loadin gstates for everything"): every loading surface registered | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2600,6 +2600,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/lane-reds.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: 267: test:lane's red classes (OWN, INHERITED, FLAKY) and the base results kept by input fingerprint | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/letterbox-bands.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: The letterbox-band judge (tools/letterbox-bands.mjs) on synthetic frames: the bars a contain fit or an overlay | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/technicalDrawingTrace.selftest.mjs` | 0.6 | KEEP | tool contract, 0.6 s: 258: the technical drawings (the ID-buffer trace; the published plates' resolution, fill, overlays and labels) | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/world/sharedVertices.selftest.mjs` | 0.5 | KEEP | world rule, 0.5 s: props-291: the static props' shared vertices, one program a family, aligned pools | default tier (npm test, the release gate; lane mode by its closure) |
 | `server/match/lagCompensationLife.selftest.mjs` | 0.5 | KEEP | match authority, 0.5 s: 2026-11-02 audit M4: a revive is a life boundary for lag compensation's pose history (no rewind into a wreck's | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/app/programOriginWatch.selftest.mjs` | 0.5 | KEEP | site, manual or app contract, 0.5 s: 2026-11-02 audit F2: one shared draw wrapper; any stop order restores it | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/audio/soundCensus.selftest.mjs` | 0.5 | KEEP | audio contract, 0.5 s: sfx-coverage-283: the sound census, every event a player can hear in every mode, derived from the code, has it | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2849,6 +2850,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/mapPhotoSkies.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: every map's sky by the hour: named photographs only, Mars and the Moon their own, no photograph in public/ unu | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/maps/regional/appearance.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: src/world/maps/regional/appearance.selftest.mjs — the look picker's laws (item buildings-270, appearance.ts): | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/paneStackAlloc.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copi | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/world/terrainSplatPrune.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: terrainSplatPrune.ts (2026-10-15, the perf lane): the folded terrain program's provably-off feature blocks lea | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/world/worldBuildPresetClass.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: 2026-11-02 audit R1: a cached world is reused only under its own preset | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/aa-noise-rule.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: tree-breakdown-277: each view's A/A spread beside its delta; under four pairs, inside it or near the bar is in | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/air-support-close-box.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: air-support-close-276 (Kevin 2026-11-23): the close is the Support slot, one control in one box; no standalone | default tier (npm test, the release gate; lane mode by its closure) |
@@ -2872,7 +2874,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/terrain-texture-tiers.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: texture-diet-277: the terrain's tier WebPs match their ledger and sources (tools/terrain-texture-tiers.mjs); b | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/test-audit.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: arch-6: test-audit --check fails whenever --write would change docs/TEST-AUDIT.md (planted missing, extra, rew | default tier (npm test, the release gate; lane mode by its closure) |
 | `tools/timing-gate.selftest.mjs` | 0.1 | KEEP | tool contract, 0.1 s: 277: heavy work outside the lock waits while a timing hold runs (prebuild, test:lane's tanks tier, tank:regen: | default tier (npm test, the release gate; lane mode by its closure) |
-| `src/world/terrainSplatPrune.selftest.mjs` | 0.1 | KEEP | world rule, 0.1 s: terrainSplatPrune.ts (2026-10-15, the perf lane): the folded terrain program's provably-off feature blocks lea | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/docs/featureVideos.selftest.mjs` | 0.0 | KEEP | site, manual or app contract, 0.0 s: docs-refresh-279: the index's feature videos, from the Blob manifest, loading nothing before play | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/engine/gpuResetReport.selftest.mjs` | 0.0 | KEEP | renderer contract, 0.0 s: mobile-gpu-reset-277: one field record per graphics reset (stage, preset, tier, mode, whether it came back) | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/fx/aircraftFxPort.selftest.mjs` | 0.0 | KEEP | effects contract, 0.0 s: aircraft-hit-fire-278: an aircraft in flight is drawn a one-shot burst, never a hull's burning column left in | default tier (npm test, the release gate; lane mode by its closure) |
