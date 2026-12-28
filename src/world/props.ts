@@ -2813,7 +2813,7 @@ function mergeInto(
   carryExteriorChimneyTops(buckets, parts, transform);
 }
 
-type GroundDecalKind = 'dirt' | 'apron' | 'crater' | 'scorch';
+type GroundDecalKind = 'dirt' | 'crater' | 'scorch';
 
 function configureDecalGradient(
   gradient: CanvasGradient,
@@ -2830,29 +2830,11 @@ function configureDecalGradient(
     gradient.addColorStop(0.52, 'rgba(64,50,32,0.88)');
     gradient.addColorStop(0.74, 'rgba(70,56,37,0.55)');
     gradient.addColorStop(1, 'rgba(74,60,40,0)');
-  } else if (kind === 'apron') {
-    gradient.addColorStop(0, 'rgba(112,101,84,0.92)');
-    gradient.addColorStop(0.55, 'rgba(104,93,76,0.88)');
-    gradient.addColorStop(0.82, 'rgba(96,86,70,0.72)');
-    gradient.addColorStop(1, 'rgba(90,80,66,0.55)');
   } else {
     gradient.addColorStop(0, 'rgba(52,42,27,0.94)');
     gradient.addColorStop(0.4, 'rgba(66,53,34,0.82)');
     gradient.addColorStop(0.72, 'rgba(78,64,42,0.5)');
     gradient.addColorStop(1, 'rgba(82,68,45,0)');
-  }
-}
-
-function paintApronGrit(ctx: CanvasRenderingContext2D, size: number): void {
-  const rng = mulberry32(5519);
-  for (let k = 0; k < 260; k++) {
-    const x = rng() * size, y = rng() * size, radius = 0.8 + rng() * 2.6;
-    ctx.fillStyle = rng() < 0.5
-      ? `rgba(84,74,60,${0.10 + rng() * 0.16})`
-      : `rgba(132,121,102,${0.08 + rng() * 0.14})`;
-    ctx.beginPath();
-    ctx.arc(x, y, radius, 0, Math.PI * 2);
-    ctx.fill();
   }
 }
 
@@ -2885,16 +2867,11 @@ function applyDecalRaggedEdge(
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const dx = (x - size / 2) / (size / 2);
     const dy = (y - size / 2) / (size / 2);
-    const radius = kind === 'apron'
-      ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.hypot(dx, dy);
+    const radius = Math.hypot(dx, dy);
     const sample = noise.noise(x * 0.11 + (kind === 'scorch' ? 40 : 0), y * 0.11)
       * 0.5 + 0.5;
-    const edge = kind === 'apron'
-      ? smoothstep(0.66, 0.99, radius + (sample - 0.5) * 0.20)
-      : smoothstep(0.55, 1.0, radius);
-    let alpha = clamp(1 - edge * (kind === 'apron' ? 1.0 + sample * 0.25
-      : 0.4 + sample * 1.1), 0, 1);
-    if (kind === 'apron') alpha *= 1 - smoothstep(0.94, 1.0, radius);
+    const edge = smoothstep(0.55, 1.0, radius);
+    const alpha = clamp(1 - edge * (0.4 + sample * 1.1), 0, 1);
     image.data[(y * size + x) * 4 + 3] *= alpha;
   }
 }
@@ -2937,19 +2914,6 @@ function contactDarkeningMaterial(tex: THREE.Texture): THREE.MeshBasicMaterial {
   return mat;
 }
 
-/**
- * (ground-269, groundSurfaces.ts town floors; the critics' second round on Suzhou Creek: "a dark band along the foot of
- * the wall", "a flat rectangle of a different ground laid round the buildings") the street-row towns' building aprons
- * and courtyard discs were the old town floor — a flat grit decal laid over the ground round every building and in the
- * yards, hiding the table's town floor there. Where the table runs (uGsApron 1) they draw nothing and the floor shows;
- * 0 = the old decal (the A/B's legacy view).
- */
-function apronGroundTableHook(shader: MaterialShader): void {
-  shader.uniforms.uGsApron = { value: 1 };
-  shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <common>', '#include <common>\nuniform float uGsApron;');
-  shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <alphatest_fragment>', 'diffuseColor.a *= 1.0 - uGsApron;\n#include <alphatest_fragment>');
-}
-
 function makeGroundDecalTexture(
   noise: SimplexNoise,
   anisotropy: number,
@@ -2966,7 +2930,6 @@ function makeGroundDecalTexture(
   configureDecalGradient(gradient, kind);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, size, size);
-  if (kind === 'apron') paintApronGrit(ctx, size);
   if (kind === 'crater') paintCraterEjecta(ctx, size);
   const image = ctx.getImageData(0, 0, size, size);
   applyDecalRaggedEdge(image, noise, size, kind);
@@ -10752,42 +10715,6 @@ function* propsBuildSteps(
       geo.computeVertexNormals();
       return geo;
     }
-    // r6 (content_breadth): terrain-conformed ROTATED RECT (building aprons)
-    // — 5x5 vertex grid so the sheet follows the ground; uv spans 0..1 for
-    // the square-falloff apron texture.
-    function conformedRect(
-      cx: number,
-      cz: number,
-      hw: number,
-      hd: number,
-      rot: number,
-    ): THREE.BufferGeometry {
-      const nx = 5, nz = 5;
-      const cosR = Math.cos(rot), sinR = Math.sin(rot);
-      const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-      for (let iz = 0; iz < nz; iz++) {
-        for (let ix = 0; ix < nx; ix++) {
-          const u = ix / (nx - 1), vv = iz / (nz - 1);
-          const lx = (u - 0.5) * 2 * hw, lz = (vv - 0.5) * 2 * hd;
-          const px = cx + lx * cosR + lz * sinR;
-          const pz = cz - lx * sinR + lz * cosR;
-          pos.push(px, heightField.getHeightAt(px, pz) + 0.06, pz);
-          uv.push(u, vv);
-        }
-      }
-      for (let iz = 0; iz < nz - 1; iz++) {
-        for (let ix = 0; ix < nx - 1; ix++) {
-          const a = iz * nx + ix, b = a + 1, c2 = a + nx, d2 = c2 + 1;
-          idx.push(a, c2, b, b, c2, d2);
-        }
-      }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3));
-      geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv), 2));
-      geo.setIndex(idx);
-      geo.computeVertexNormals();
-      return geo;
-    }
     function addDecalMesh(geos: THREE.BufferGeometry[], tex: THREE.Texture, {
       receiveShadow = true,
       groundContact = false,
@@ -10804,16 +10731,14 @@ function* propsBuildSteps(
         roughness: 0.97, metalness: 0,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       });
-      // (ground-269) the street-row towns' aprons give way to the ground-surface table's town floor (apronGroundTableHook)
-      if (decalKind === 'apron') (mat.defines ??= {}).COT_GS_APRON = '';
-      if (receiveShadow && !groundContact) engineCtx.setupShadowMaterial(mat as THREE.MeshStandardMaterial, decalKind === 'apron' ? apronGroundTableHook : null);
+      if (receiveShadow && !groundContact) engineCtx.setupShadowMaterial(mat as THREE.MeshStandardMaterial);
       // (the contact layer's per-ring shares ride its vertex alpha)
       if (geos[0].getAttribute('color')) mat.vertexColors = true;
       const mesh = new THREE.Mesh(mergeGeometries(geos, false), mat);
       // Foundation/contact tint already supplies the small-scale grounding
       // term. Letting the live CSM shade that translucent layer again stacks
       // two darkening systems and makes cascade movement read as a flashing
-      // ground texture. Authored surface decals (craters, aprons, churn) still
+      // ground texture. Authored surface decals (craters, churn) still
       // receive directional shadows; only the contact layer opts out.
       mesh.receiveShadow = receiveShadow;
       mesh.castShadow = false;
@@ -10828,17 +10753,14 @@ function* propsBuildSteps(
     }
     function* collectFoundationDecals(
       dirtDiscs: THREE.BufferGeometry[],
-      apronGeos: THREE.BufferGeometry[],
     ): Generator<PropsBuildSlice, void, void> {
       // (a foundry-donor map keeps every disc at 1.2: its reconform below indexes the discs by building)
       const discs = foundryDonors ? undefined : P.foundationDiscs;
       const discScale = 1.2 * (discs?.scale ?? 1), discNone = discs?.none ?? [];
-      for (const building of buildingFeatures) {
+      // (a street-row town's buildings stand on the ground-surface table's town floor, groundSurfaces.ts)
+      for (const building of P.streetRows ? [] : buildingFeatures) {
         if (building.landmark) continue; // a set piece is grounded by its own plinths
-        if (P.streetRows) {
-          apronGeos.push(conformedRect(building.x, building.z,
-            building.w / 2 + 2.8, building.d / 2 + 2.8, building.rot || 0));
-        } else if (!building.kind || !discNone.includes(building.kind)) {
+        if (!building.kind || !discNone.includes(building.kind)) {
           dirtDiscs.push(conformedDisc(building.x, building.z,
             Math.max(building.w, building.d) * discScale, [0.05, 0.05, 0.05, 0.04], false, FULL_PATCH, CONTACT_STRENGTH.foundation));
         }
@@ -10863,42 +10785,18 @@ function* propsBuildSteps(
         yield { fine: true, progress: false, stage: 'ground-foundation-instances' };
       }
     }
-    function courtyardDecalIsClear(x: number, z: number): boolean {
-      const roadDistance = heightField._roadDist(x, z);
-      if (roadDistance < 7 || roadDistance > 40) return false;
-      const onBuilding = placedB.some((building) =>
-        Math.hypot(x - building.x, z - building.z) < building.rr + 1);
-      return !onBuilding && !noVeg(x, z);
-    }
-    function* collectCourtyardDecals(apronGeos: THREE.BufferGeometry[]): Generator<PropsBuildSlice, void, void> {
-      if (!P.streetRows) return;
-      const crng2 = mulberry32(seed + 771);
-      for (let i = 0, placed = 0; i < 700 && placed < 84; i++) {
-        const x = town.x0 + crng2() * (town.x1 - town.x0);
-        const z = town.z0 + crng2() * (town.z1 - town.z0);
-        if (!courtyardDecalIsClear(x, z)) continue;
-        apronGeos.push(conformedDisc(x, z,
-          4.5 + crng2() * 7.0, [0.04, 0.04, 0.04, 0.03]));
-        placed++;
-        yield { fine: true, progress: false, stage: 'ground-foundation-instances' };
-      }
-    }
     function* placeFoundationDecals(): Generator<PropsBuildSlice, void, void> {
       const dirtDiscs: THREE.BufferGeometry[] = [];
-      const apronGeos: THREE.BufferGeometry[] = [];
       let collected = false;
       try {
-        yield* collectFoundationDecals(dirtDiscs, apronGeos);
-        yield* collectCourtyardDecals(apronGeos);
+        yield* collectFoundationDecals(dirtDiscs);
         collected = true;
       } finally {
         if (!collected) {
           // Only private inputs exist at these checkpoints. Drain every input
           // on IteratorClose without masking the owning build's cancellation.
-          for (const geometries of [dirtDiscs, apronGeos]) {
-            for (const geometry of geometries) {
-              try { geometry.dispose(); } catch (_) { /* continue releasing private inputs */ }
-            }
+          for (const geometry of dirtDiscs) {
+            try { geometry.dispose(); } catch (_) { /* continue releasing private inputs */ }
           }
           lowStones.releasePendingDiscs();
         }
@@ -10909,7 +10807,7 @@ function* propsBuildSteps(
         decalKind: 'ground-contact',
       });
       // (260, the rooms census: the foundations' layers were one 113 ms step of the props build) a checkpoint after each
-      // layer; a build closed at one releases the inputs still private (the scuffs' discs, the aprons')
+      // layer; a build closed at one releases the inputs still private (the scuffs' discs)
       let layered = false;
       try {
         yield { fine: true, progress: false, stage: 'ground-foundation-layers' };
@@ -10918,9 +10816,6 @@ function* propsBuildSteps(
         layered = true;
       } finally {
         if (!layered) {
-          for (const geometry of apronGeos) {
-            try { geometry.dispose(); } catch (_) { /* continue releasing private inputs */ }
-          }
           lowStones.releasePendingDiscs();
         }
       }
@@ -10948,9 +10843,6 @@ function* propsBuildSteps(
           contactGeometry.computeBoundingSphere();
         };
       }
-      addDecalMesh(apronGeos, makeGroundDecalTexture(noi, aniso, 'apron'), {
-        decalKind: 'apron',
-      });
     }
     // craters: scattered shell holes with a raised rim mound. Town maps
     // (P.townCraters) let them pock the streets and squares themselves —

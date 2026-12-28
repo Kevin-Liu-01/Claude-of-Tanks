@@ -715,9 +715,9 @@ const groundCandidate = source.slice(groundStart, groundEnd);
 const groundOriginal = groundCandidate
   .replace('function* placeGroundBlendDecals(): Generator<PropsBuildSlice, void, void>',
     'function placeGroundBlendDecals(): void')
-  .replace(/function\* (collectFoundationDecals|collectCourtyardDecals|placeFoundationDecals|placeBattleScars)(\([\s\S]*?\)): Generator<PropsBuildSlice, void, void>/g,
+  .replace(/function\* (collectFoundationDecals|placeFoundationDecals|placeBattleScars)(\([\s\S]*?\)): Generator<PropsBuildSlice, void, void>/g,
     'function $1$2: void')
-  .replace(/yield\* (collectFoundationDecals|collectCourtyardDecals|placeFoundationDecals|placeBattleScars)\(/g, '$1(')
+  .replace(/yield\* (collectFoundationDecals|placeFoundationDecals|placeBattleScars)\(/g, '$1(')
   .replace(/\n        yield \{ fine: true, progress: false, stage: 'ground-foundation-instances' \};/g, '')
   .replace(/      let collected = false;\n      try \{\n([\s\S]*?)        collected = true;\n      } finally \{[\s\S]*?^      }\n/m,
     (_owner, collection) => collection.replace(/^  /gm, ''))
@@ -738,7 +738,7 @@ function groundFixture(code = groundCandidate, streetRows = true, foundry = fals
   buildings = 1, crushables = 1, stacks = 1, rocks = 0, rejectCourtyards = false, disposeFailureAt = -1,
 } = {}) {
   const group = new THREE.Group(), buckets = { stone: [], baked: [] }, commands = [], randoms = [], textures = [], craterSites = [];
-  const inputs = [], disposedInputs = [], heightQueries = [], privateRandoms = [];
+  const inputs = [], disposedInputs = [], heightQueries = [], privateRandoms = [], scuffReleases = [];
   class InputGeometry extends THREE.BufferGeometry {
     constructor() {
       super();
@@ -802,11 +802,9 @@ function groundFixture(code = groundCandidate, streetRows = true, foundry = fals
     CONTACT_PATCH_RINGS: JSON.parse(/const CONTACT_PATCH_RINGS: readonly number\[\] = (\[[^\]]*\]);/.exec(source)[1]),
     rockBedShades: [],
     // (round 3, rubbleKit.ts LowStones) no crushable low stone here: no scuff to conform, release or lay
-    lowStones: { *collectScuffs() {}, releasePendingDiscs() {}, layScuffs() {} },
+    lowStones: { *collectScuffs() {}, releasePendingDiscs() { scuffReleases.push(1); }, layScuffs() {} },
     // (b44) the contact layer's own material: a multiplicative darkening of the ground (props.ts), sliced with its helper
     contactDarkeningMaterial: contactMaterialFromSource(),
-    // (ground-269) the street-row aprons' hook toward the ground-surface table's town floor (a shader hook: no draw here)
-    apronGroundTableHook: () => {},
     foundryDonors: foundry ? [{ feature: buildingFeatures[0] }] : null,
     // (sealed lane 2026-10-11) a crater clod's drawn footprint for the parked vehicles' seat passes: the fixture runs none
     drawnPlanRecord: () => null, craterClodFootprints: [],
@@ -821,8 +819,8 @@ function groundFixture(code = groundCandidate, streetRows = true, foundry = fals
     + '\nreturn { run: placeGroundBlendDecals, reconform: () => reconformFoundryFoundations?.() };')(...Object.values(dependencies));
   const geometry = geo => ({ index: geo.index ? Array.from(geo.index.array) : null,
     attributes: Object.fromEntries(Object.entries(geo.attributes).map(([name, attr]) => [name, Array.from(attr.array)])) });
-  return { ...api, group, buckets, randoms, commands, buildingFeatures, inputs, disposedInputs, craterSites,
-    foundationCount: buildings + crushables + stacks + rocks + (streetRows && !rejectCourtyards ? 84 : 0),
+  return { ...api, group, buckets, randoms, commands, buildingFeatures, inputs, disposedInputs, craterSites, scuffReleases,
+    foundationCount: (streetRows ? 0 : buildings) + crushables + stacks + rocks,
     kinds: () => group.children.map(mesh => mesh.userData.terrainDecalKind),
     snapshot: () => ({ randoms, privateRandoms, heightQueries, commands, pixels: canvas.pixels, clods: buckets.baked.map(geometry),
       meshes: group.children.map(mesh => ({ geometry: geometry(mesh.geometry), data: mesh.userData,
@@ -861,14 +859,14 @@ for (const [streetRows, foundry, options] of [
     before.run();
     const iterator = after.run();
     advanceFoundationInputs(after, iterator);
-    // (260) a checkpoint after the contact layer and after the scuffs' pool, the aprons still private
+    // (260) a checkpoint after the contact layer and after the scuffs' pool
     for (let k = 0; k < 2; k++) {
       assert.deepEqual(iterator.next(), { done: false, value: { fine: true, progress: false, stage: 'ground-foundation-layers' } });
       assert.deepEqual(after.kinds(), ['ground-contact'], 'the contact layer alone is published');
     }
     assert.deepEqual(iterator.next(), { done: false, value: { fine: true, progress: false, stage: 'ground-foundations' } });
-    assert.deepEqual(after.kinds(), streetRows ? ['ground-contact', 'apron'] : ['ground-contact']);
-    // (b44) the contact layer darkens the ground (a multiplicative, unlit, premultiplied blend); the aprons stay lit
+    assert.deepEqual(after.kinds(), ['ground-contact'], 'a street-row town lays no ground of its own over the town floor');
+    // (b44) the contact layer darkens the ground (a multiplicative, unlit, premultiplied blend)
     for (const mesh of after.group.children) {
       const contact = mesh.userData.terrainDecalKind === 'ground-contact';
       assert.equal(mesh.material.blending === THREE.MultiplyBlending && mesh.material.isMeshBasicMaterial === true, contact,
@@ -930,19 +928,19 @@ for (const cancelAt of ['ground-foundation-layers', 'ground-foundations', 'groun
       assert.equal(h.commands.some(command => command[0] === 'clear'), false);
       assert.equal(f.runtime._buildDetail, undefined, 'cancelled props cannot publish a runtime');
       assert.equal(f.args[0][6].signal.aborted, true);
-      // (260) closed between the layers: the aprons' private discs released
-      if (cancelAt === 'ground-foundation-layers') assert.ok(h.disposedInputs.length > 0, 'the private aprons are released');
+      // (260) closed between the layers: the scuffs' private discs released
+      if (cancelAt === 'ground-foundation-layers') assert.ok(h.scuffReleases.length > 0, 'the private scuffs are released');
     }
     assert.equal(f.events.filter(([event]) => event === 'closed').length, 1);
   } finally { h.dispose(); }
 }
 
-// Cancel at first/last building, last crushable/stack and first/last courtyard.
+// Cancel at first/last building, last crushable/stack and first/last boulder.
 // The real public wrapper closes both delegated collectors, including when an
 // individual disposer throws; no later instance, Canvas command or runtime runs.
 for (const cancelAt of [0, 2, 4, 6, 7, 90]) {
-  const h = groundFixture(groundCandidate, true, false,
-    { buildings: 3, crushables: 2, stacks: 2, disposeFailureAt: cancelAt === 7 ? 0 : -1 });
+  const h = groundFixture(groundCandidate, false, false,
+    { buildings: 3, crushables: 2, stacks: 2, rocks: 84, disposeFailureAt: cancelAt === 7 ? 0 : -1 });
   const iterator = h.run(), f = fixture(iterator), failure = new Error('cancel private foundation'), ticks = [];
   try {
     await assert.rejects(f.run({}, {}, 2002, { props: { wrecks: 0 } }, (done, total) => {
