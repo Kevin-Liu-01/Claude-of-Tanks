@@ -29,7 +29,7 @@ interface SoloBattlePlayer {
   specId: string;
   spec: DamagePanelSpec;
   state: { yaw: number } | null;
-  visual: (DamagePanelVisual & { prewarmBurn?(): void }) | null | undefined;
+  visual: (DamagePanelVisual & { prewarmBurn?(): void; prepareNearHull?(): boolean }) | null | undefined;
   equip?: EquipmentSelection;
 }
 
@@ -257,6 +257,7 @@ export function createSoloBattleStartRuntime({
         player.visual?.prewarmBurn?.();
         ui.damagePanel.setTank(player.spec, player.visual);
         ui.damagePanel.setEquipment(player.equip ?? null);
+        player.visual?.prepareNearHull?.(); // (pipelines-292) before the loading's warms, on a hero lent from the Garage
       }
       ui.hideGarage();
       ui.hideEndOverlay();

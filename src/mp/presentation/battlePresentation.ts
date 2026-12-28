@@ -769,8 +769,7 @@ export function createBattlePresentation({
       const actor = ensureActor(entry, isViewer);
       // (perf-255) its far LOD under the roster's budget, rather than in the first battle frame it stands that far
       const visual = actor.visual as { prepareFarLod?(): boolean; prepareNearHull?(): boolean };
-      if (visual.prepareFarLod) { await yieldWork(); visual.prepareFarLod(); }
-      if (visual.prepareNearHull) { await yieldWork(); visual.prepareNearHull(); } // (pipelines-292) its programs link with the rest
+      for (const prepare of ['prepareFarLod', 'prepareNearHull'] as const) if (visual[prepare]) { await yieldWork(); visual[prepare](); }
       if (progress) onRosterProgress?.((index + 1) / Math.max(1, active.length), entry.specId);
       await yieldWork();
     }

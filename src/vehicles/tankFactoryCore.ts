@@ -30,7 +30,7 @@ import {
   drawnUnder, farWheelsGeometry, noteFarLodBuild, parkDraws,
   type FarHull, type FarWheel,
 } from './farLod.ts';
-import { createNearHull, wholeNearHullFor, type WheelSet } from './nearHullDraw.ts';
+import { createNearHull, wheelPieces, wholeNearHullFor } from './nearHullDraw.ts';
 import { assignCoplanarDepth, coplanarDepthUnits, markingDepthRecords } from './coplanarDepth.ts';
 import { releaseStaticMergeParts } from './staticMergeParts.ts';
 import { combatVisibleObjects, retainCombatLods } from './combatVisibility.ts';
@@ -1517,6 +1517,8 @@ export interface TankVisual {
   /** (pipelines-292) Build the whole near hull draw now, on a vehicle that takes one, and show it beside its parts until
    * the next sync, for the loading's program and draw warms (nearHullDraw.ts prepare); false when it takes none. */
   prepareNearHull?(): boolean;
+  /** (pipelines-292) Run `read` with every part its own draw again (a clone of the vehicle). */
+  asParts?<T>(read: () => T): T;
   setVisible(visible: boolean): void;
   dispose(): void;
 }
@@ -11344,6 +11346,8 @@ export function* createTankRuntimeSteps(
   // (perf-255) the far LOD (farLod.ts): a battle build's stand-ins past FAR_LOD_ENTER_M, built from its own tree the
   // first time it goes that far; the detail they stand in for is parked while they draw, and the gear's runtime rests
   const farLodEnabled = batchStatic && staticDrawMerge === 'dual' && !geometryOnly;
+  // (pipelines-292) a Garage hero lent to battle has no far LOD, but takes the whole near draw: synced with a distance there
+  const wholeNearHull = (): boolean => batchStatic && !geometryOnly && wholeNearHullFor(spec.id);
   let farLod: { hull: FarHull; gear: THREE.Mesh | null; gearParked: THREE.Object3D[]; meshes: THREE.Mesh[];
     draw: FarHullDraw | null; drawTried: boolean; drawn: THREE.Mesh[]; extra: THREE.Mesh[] } | null = null;
   let farLodActive = false;
@@ -11642,50 +11646,11 @@ export function* createTankRuntimeSteps(
     for (const mesh of farLod.extra) mesh.visible = shown.has(mesh);
     farLod.draw?.parkLive(merged);
   };
-  /** (pipelines-292) The wheels a whole near hull draw carries: each end wheel (an instance of its batch, whose matrix the
-   * gear's runtime writes) as a piece of the hull's draw, and the layers that share their places as one instanced draw. */
-  const wheelPieces = (): { ends: FarHullPiece[]; sets: WheelSet[] } => {
-    const ends: FarHullPiece[] = [], sets: WheelSet[] = [];
-    const pieceOf = (object: THREE.Mesh, owner: THREE.Object3D): FarHullPiece => ({ object, material: object.material as THREE.Material,
-      geometry: object.geometry, owner, depth: (object.userData.coplanarDepthOffset ?? 0) as number,
-      ties: (object.userData.coplanarDepthTies ?? 0) as number, live: true, gear: true });
-    const units = P.gear ? (P.gear.__units ?? [P.gear]) : [];
-    for (const unit of units) {
-      const env = GEAR_RUNTIME_ENVS.get(unit);
-      if (!env) continue;
-      const seats = new Map<string, THREE.Object3D>(); // (an end wheel's body and hardware turn as one)
-      for (const { batch, entries } of env.spinnerInstances) {
-        if (batch.parent !== hullG || Array.isArray(batch.material)) continue;
-        for (const { instanceId, x, y, z, r, scaleX } of entries) {
-          const seat = [x, y, z, r, scaleX].join(), owner = seats.get(seat) ?? new THREE.Object3D();
-          seats.set(seat, owner);
-          const range = batch.getGeometryRangeAt(batch.getGeometryIdAt(instanceId))!;
-          const follow = (): void => { batch.getMatrixAt(instanceId, owner.matrixWorld); owner.matrixWorld.premultiply(batch.matrixWorld); };
-          ends.push({ ...pieceOf(batch, owner), range: { start: range.start, count: range.count }, follow });
-        }
-      }
-      const left = env.made.filter(({ im, list }) => im.parent === hullG && !Array.isArray(im.material) && list.length > 0);
-      while (left.length) {
-        const base = left.shift()!, places = base.list.map((entry) => entry.suspensionSource ?? entry);
-        const pieces = [{ ...pieceOf(base.im, hullG), outset: 0 }];
-        for (const layer of [...left]) {
-          const outset = (Math.abs(layer.list[0].x) - Math.abs(base.list[0].x));
-          if (layer.list.length !== base.list.length || layer.list.some((entry, i) => (entry.suspensionSource ?? entry) !== places[i]
-            || entry.y !== base.list[i].y || entry.z !== base.list[i].z || entry.r !== base.list[i].r
-            || Math.abs(entry.x - base.list[i].x - Math.sign(base.list[i].x) * outset) > 1e-9)) continue;
-          left.splice(left.indexOf(layer), 1);
-          pieces.push({ ...pieceOf(layer.im, hullG), outset });
-        }
-        if (pieces.length > 1) sets.push({ instances: base.im, pieces });
-      }
-    }
-    return { ends, sets };
-  };
   // (draw-batching-287) from 30 m to the far LOD, half the parts as one draw (nearHullDraw.ts)
   const nearHull = createNearHull({
     root,
     whole: () => wholeNearHullFor(spec.id),
-    wheels: wheelPieces,
+    wheels: () => wheelPieces((P.gear ? P.gear.__units ?? [P.gear] : []).flatMap((unit) => GEAR_RUNTIME_ENVS.get(unit) ?? []), hullG),
     livePieces() {
       const whole = wholeNearHullFor(spec.id);
       if (whole && farMergeRuns.length) applyFarMerge(false);
@@ -11698,6 +11663,7 @@ export function* createTankRuntimeSteps(
       return pieces;
     },
     adopt(draw) { wrapVehicleGround(draw.mesh, root); disposables.push(draw, draw.material); },
+    drop(draw) { disposables.splice(disposables.indexOf(draw), 2); draw.dispose(); },
   });
   registerFarHullVehicle(root, () => {
     if (farLodActive) showFarLodDraws();
@@ -12374,7 +12340,7 @@ export function* createTankRuntimeSteps(
           if (gearFar !== gearLodActive) setGearLod(gearFar);
           if (!gearFar) nearHull.gearFar(false);
           nearHull.sync(viewDistM, !destroyed && !farLodActive, detailVisible);
-        }
+        } else if (wholeNearHull()) nearHull.sync(viewDistM, !destroyed, detailVisible);
         root.position.copy(renderState.pos);
       };
       syncFromStateAssemblyStage1();
@@ -13152,7 +13118,8 @@ export function* createTankRuntimeSteps(
       if (primed) nearHull.prepare();
       return true;
     },
-    prepareNearHull() { return farLodEnabled && !farLodActive && !destroyed && nearHull.prepare(); },
+    asParts(read) { return nearHull.asParts(read); },
+    prepareNearHull() { return wholeNearHull() && !farLodActive && !destroyed && nearHull.prepare(); },
 
     resetForGaragePresentation() {
       this.resetDestroyed();
@@ -13172,7 +13139,7 @@ export function* createTankRuntimeSteps(
       if (farMergeRuns.length) applyFarMerge(false);
       if (farLodActive) setFarLod(false);
       if (gearLodActive) setGearLod(false);
-      nearHull.stop();
+      if (farLodEnabled) nearHull.stop(); else nearHull.forget();
     },
 
     setVisible(v) { root.visible = v; },

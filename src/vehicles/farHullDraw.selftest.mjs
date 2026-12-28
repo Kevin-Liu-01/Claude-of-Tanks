@@ -382,6 +382,16 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     assert.equal(reused.layer, lease.layer, 'its last user frees it');
     for (const l of [other, third, reused]) l.release();
   }
+  // a map painted again: its lease says so, and the next one copies the new texels into the same layer
+  {
+    const kit = map(128, true), first = leaseLayer(kit, true), at = first.layer * 128 * 128 * 4;
+    assert.equal(first.stale(), false);
+    kit.image.data[0] = 77; kit.needsUpdate = true;
+    assert.ok(first.stale(), 'a repaint is seen');
+    const again = leaseLayer(kit, true);
+    assert.ok(again.layer === first.layer && !again.stale() && hullColorArray().image.data[at] === 77, 'and taken');
+    first.release(); again.release();
+  }
   assert.equal(leaseLayer(map(128, true, 200), true), null, 'a map with alpha keeps its own draw');
   assert.equal(layerable(map(256, true), true), false, 'a map larger than a layer too');
   assert.equal(layerable(map(128, false), true), false, 'and one of the other colour space');
@@ -395,6 +405,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   const { setWholeNearHull } = await import('./farHullDraw.ts');
   const { wholeNearHullFor } = await import('./nearHullDraw.ts');
   const { armorPaintMode } = await import('./materials.ts');
+  const { programVariantOrigin } = await import('../engine/programVariants.ts');
   const id = 't90m';
   await betweenBuilds();
   const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0), visual = build(id, 'high'), root = visual.root;
@@ -430,8 +441,10 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   await at(undefined);
   assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'until the next sync');
   await at(10);
-  const whole = draws(visual, 10), hull = whole.find((mesh) => mesh.name === 'nearHullDraw'), wheels = whole.filter((mesh) => mesh.name === 'nearHullWheels');
-  assert.ok(hull && wheels.length >= 1, 'the whole draw and its wheels show at 10 m');
+  const whole = draws(visual, 10);
+  const nearDraws = (list) => list.filter((mesh) => /^nearHull/.test(mesh.name)).sort((a, b) => a.name.localeCompare(b.name)); // (the hull's first)
+  let [hull, ...wheels] = nearDraws(whole);
+  assert.ok(hull?.name === 'nearHullDraw' && wheels.length >= 1, 'the whole draw and its wheels show at 10 m');
   assert.ok(whole.length * 2 <= parts.length, `half the draws gone (${parts.length} -> ${whole.length})`);
   const drawn = [hull, ...wheels].map((mesh) => farHullDrawOf(mesh)), carried = new Set(drawn.flatMap((draw) => draw.pieces.map((piece) => piece.object)));
   for (const mesh of parts) assert.ok(carried.has(mesh) !== whole.includes(mesh), `${mesh.name}: drawn once`);
@@ -439,7 +452,8 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.ok([...carried].some((mesh) => mesh.parent.isLOD || mesh.parent.parent?.isLOD), 'the parts a level of detail switches are in it');
   // every corner: no clustering, so its triangles are its pieces'
   const count = (g) => (g.index ?? g.getAttribute('position')).count / 3;
-  const draw = drawn[0], plain = draw.pieces.filter((piece) => !piece.follow && !piece.range);
+  let draw = drawn[0];
+  const plain = draw.pieces.filter((piece) => !piece.follow && !piece.range);
   assert.ok(count(hull.geometry) >= plain.reduce((sum, piece) => sum + count(piece.geometry), 0) * 0.98, 'at full detail');
   for (const mesh of wheels) {
     const layers = farHullDrawOf(mesh).pieces.map((piece) => piece.object);
@@ -463,6 +477,18 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   await at(undefined);
   assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'an inspection view draws the parts');
   await at(10);
+  // a clone of the vehicle (the damage panel's plan) is taken of its parts, and the draw stands again after it
+  visual.asParts(() => assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'a clone reads the parts'));
+  assert.deepEqual(sign(draws(visual, 10)), sign(whole), 'and the draw is back');
+  // a camouflage repaint tints the fittings: the draw that copied the old tint is dropped and built again
+  const paint = programVariantOrigin(draw.pieces.find((piece) => piece.object.name === 'hullExternalArmor').material), tint = paint.color.getHex();
+  paint.color.setHex(0x123456);
+  await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw' && mesh !== hull); }, 30_000, { pollMs: 0 });
+  assert.equal(hull.parent, null, 'the old draw is gone');
+  paint.color.setHex(tint);
+  await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw') && draws(visual, 10).length === whole.length; }, 30_000, { pollMs: 0 });
+  [hull, ...wheels] = nearDraws(draws(visual, 10));
+  draw = farHullDrawOf(hull);
   // an edited part goes back to its own draw
   const edited = draw.pieces.find((piece) => piece.object.name === 'hullExternalArmor').object;
   edited.geometry.getAttribute('position').needsUpdate = true;
@@ -476,6 +502,26 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   for (const mesh of [hull, ...wheels]) for (const owned of [mesh.geometry, mesh.material]) owned.addEventListener('dispose', () => ended.add(owned));
   visual.dispose();
   assert.equal(ended.size, 2 * (1 + wheels.length), 'the dispose ends its geometries and materials');
+  // the Garage's hero lent to battle: the parts on the pedestal, the whole draw once the battle syncs it, nothing left of it at home
+  {
+    await betweenBuilds();
+    const hero = createTank(id, null, { camoSeed: 4200, quality: 'ai', staticPreview: true, batchStatic: true, eraVisualBindingReceipt: false });
+    new THREE.Group().add(hero.root);
+    hero.prepareForSimulation();
+    hero.syncFromState(state, 1 / 30);
+    const own = sign(draws(hero, 10));
+    assert.equal(hero.prepareNearHull(), true, 'the battle\'s start builds it');
+    hero.syncFromState(state, 1 / 30, 10);
+    const lent = draws(hero, 10);
+    assert.ok(lent.some((mesh) => mesh.name === 'nearHullDraw') && lent.length * 2 <= own.length, `the lent hero: ${own.length} draws -> ${lent.length}`);
+    hero.resetForGaragePresentation();
+    assert.deepEqual(sign(draws(hero, 10)), own, 'home again it draws its parts');
+    let left = 0;
+    hero.root.traverse((o) => { if (/^nearHull/.test(o.name)) left++; });
+    assert.equal(left, 0, 'and keeps nothing of the draw');
+    hero.dispose();
+    rows.push(`the lent hero: ${own.length} draws -> ${lent.length}`);
+  }
   rows.push(`whole near hull draw: ${id} ${parts.length} draws -> ${whole.length} at 10 m, ${carried.size} parts in ${drawn.length}`);
 }
 // (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran

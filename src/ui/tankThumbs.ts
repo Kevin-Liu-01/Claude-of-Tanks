@@ -49,6 +49,8 @@ interface TopMaskEngineContext {
 
 export interface TankMaskVisual {
   root: THREE.Object3D;
+  /** The vehicle's near draw set aside for the clone (TankVisual.asParts). */
+  asParts?<T>(read: () => T): T;
   dispose(): void;
 }
 
@@ -1274,7 +1276,10 @@ export function prepareTopDownMasks(
   let clonedRoot: THREE.Object3D | null = null;
   let sourceLifetime: MaskSourceLifetime | null = null;
   try {
-    clonedRoot = measureTopMaskStage(trace, 'clone', () => sourceVisual ? cloneMaskSource(sourceVisual.root) : null);
+    clonedRoot = measureTopMaskStage(trace, 'clone', () => {
+      const clone = sourceVisual ? (): THREE.Object3D => cloneMaskSource(sourceVisual.root) : () => null;
+      return sourceVisual?.asParts ? sourceVisual.asParts(clone) : clone();
+    });
     // Watch the original resources, including queued time. Some cloned mesh
     // classes copy geometry, but disposal of their live source still cancels
     // this borrowed-source job instead of reacquiring it on a later pass.

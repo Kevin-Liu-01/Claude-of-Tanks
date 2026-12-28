@@ -8,7 +8,7 @@
 // (pipelines-292) A `whole` one stands from the lens to the far LOD and keeps every corner; the stowage and the rubber join
 // it (their small maps read from shared layers, hullTextureLayers.ts), so do the end wheels, and each set of wheels draws
 // its painted, dark and rubber layers as one instanced draw in the same program.
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
 import { buildHullDrawSteps, farHullRefusal, nearHullDrawEnabled, wholeNearHullAsked, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
 import { HULL_DRAW_BUILD_MS, NEAR_HULL_CELL_M, NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M, claimHullDrawBuild, releaseHullDrawBuild } from './farLod.ts';
@@ -24,12 +24,58 @@ export const wholeNearHullFor = (id: string): boolean => {
 /** One set of wheels: the layers that ride the same places, and the instanced draw that holds them. */
 export interface WheelSet { readonly instances: THREE.InstancedMesh; readonly pieces: FarHullPiece[] }
 
+interface WheelPlace { readonly x: number; readonly y: number; readonly z: number; readonly r: number }
+/** What the wheels' pieces read of a running gear (tankFactoryCore GEAR_RUNTIME_ENVS). */
+interface WheelUnit {
+  readonly spinnerInstances: readonly { readonly batch: THREE.BatchedMesh; readonly entries: readonly (WheelPlace & { readonly instanceId: number; readonly scaleX?: number })[] }[];
+  readonly made: readonly { readonly im: THREE.InstancedMesh; readonly list: readonly (WheelPlace & { readonly suspensionSource?: object | null })[] }[];
+}
+
+/** The wheels a whole draw carries: each end wheel (an instance of its batch, whose matrix the gear's runtime writes) as a
+ * piece of the hull's draw, and the layers that share their places as one instanced draw. */
+export function wheelPieces(units: readonly WheelUnit[], hullG: THREE.Object3D): { ends: FarHullPiece[]; sets: WheelSet[] } {
+  const ends: FarHullPiece[] = [], sets: WheelSet[] = [];
+  const pieceOf = (object: THREE.Mesh, owner: THREE.Object3D): FarHullPiece => ({ object, material: object.material as THREE.Material,
+    geometry: object.geometry, owner, depth: (object.userData.coplanarDepthOffset ?? 0) as number,
+    ties: (object.userData.coplanarDepthTies ?? 0) as number, live: true, gear: true });
+  for (const env of units) {
+    const seats = new Map<string, THREE.Object3D>(); // (an end wheel's body and hardware turn as one)
+    for (const { batch, entries } of env.spinnerInstances) {
+      if (batch.parent !== hullG || Array.isArray(batch.material)) continue;
+      for (const { instanceId, x, y, z, r, scaleX } of entries) {
+        const seat = [x, y, z, r, scaleX].join(), owner = seats.get(seat) ?? new THREE.Object3D();
+        seats.set(seat, owner);
+        const range = batch.getGeometryRangeAt(batch.getGeometryIdAt(instanceId))!;
+        const follow = (): void => { batch.getMatrixAt(instanceId, owner.matrixWorld); owner.matrixWorld.premultiply(batch.matrixWorld); };
+        ends.push({ ...pieceOf(batch, owner), range: { start: range.start, count: range.count }, follow });
+      }
+    }
+    const left = env.made.filter(({ im, list }) => im.parent === hullG && !Array.isArray(im.material) && list.length > 0);
+    while (left.length) {
+      const base = left.shift()!, places = base.list.map((entry) => entry.suspensionSource ?? entry);
+      const pieces = [{ ...pieceOf(base.im, hullG), outset: 0 }];
+      for (const layer of [...left]) {
+        const outset = (Math.abs(layer.list[0].x) - Math.abs(base.list[0].x));
+        if (layer.list.length !== base.list.length || layer.list.some((entry, i) => (entry.suspensionSource ?? entry) !== places[i]
+          || entry.y !== base.list[i].y || entry.z !== base.list[i].z || entry.r !== base.list[i].r
+          || Math.abs(entry.x - base.list[i].x - Math.sign(base.list[i].x) * outset) > 1e-9)) continue;
+        left.splice(left.indexOf(layer), 1);
+        pieces.push({ ...pieceOf(layer.im, hullG), outset });
+      }
+      if (pieces.length > 1) sets.push({ instances: base.im, pieces });
+    }
+  }
+  return { ends, sets };
+}
+
 export interface NearHullPort {
   readonly root: THREE.Object3D;
   /** The vehicle's plain draws at this range, its small battle details among them whether they show now or not. */
   livePieces(): FarHullPiece[];
   /** A draw was built: the vehicle's ground reference round it, and its dispose with the vehicle's. */
   adopt(draw: FarHullDraw): void;
+  /** (pipelines-292) Dispose a draw it adopted. */
+  drop(draw: FarHullDraw): void;
   /** (pipelines-292) Whether the draw is a whole one now. */
   whole(): boolean;
   /** (pipelines-292) A whole draw's wheels: the end wheels' pieces and the other sets. */
@@ -50,6 +96,10 @@ export interface NearHull {
   primed(): boolean;
   /** Give every part its own draw now, and forget a build under way (it read the live parts). */
   stop(): void;
+  /** stop, and dispose what was built (a Garage hero home from battle: its paint may change there). */
+  forget(): void;
+  /** Run `read` with every part its own draw (the damage panel clones the vehicle for its plan). */
+  asParts<T>(read: () => T): T;
   /** The switch moved (`?nearHullDraw`, __FAR_HULL_DEBUG.setNear). */
   refresh(): void;
 }
@@ -109,10 +159,23 @@ export function createNearHull(port: NearHullPort): NearHull {
     show(active);
   };
   const stopBuild = (): void => { steps?.return([]); steps = null; };
+  const stop = (): void => {
+    if (active || primed) show(false);
+    stopBuild();
+    releaseHullDrawBuild(root);
+  };
+  const forget = (): void => {
+    stop();
+    for (const draw of [...draws, ...other.draws]) port.drop(draw);
+    draws = [];
+    tried = false;
+    other = { draws, tried };
+  };
   return {
     sync(viewDistM, allowed, onScreen) {
       at = viewDistM;
       may = allowed;
+      if (draws.some((draw) => draw.stale())) forget();
       const near = stands();
       if (near !== active || primed) show(near);
       if (!near || !onScreen) return;
@@ -133,10 +196,17 @@ export function createNearHull(port: NearHullPort): NearHull {
       primed = draws.length > 0;
       return primed;
     },
-    stop() {
-      if (active || primed) show(false);
-      stopBuild();
-      releaseHullDrawBuild(root);
+    stop,
+    forget,
+    asParts(read) {
+      const was = active, wasPrimed = primed;
+      if (was || wasPrimed) show(false);
+      try { return read(); }
+      finally {
+        if (was) show(true);
+        primed = wasPrimed;
+        if (primed) for (const draw of draws) draw.mesh.visible = true;
+      }
     },
     refresh() {
       if (port.whole() !== whole) {

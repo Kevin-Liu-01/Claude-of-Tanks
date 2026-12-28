@@ -120,6 +120,8 @@ export interface FarHullDraw {
   textures: THREE.Texture[];
   /** Take the live pieces' edits in (cluster the edited piece again, rebuild the draw): once a frame, outside the render. */
   update(): void;
+  /** (pipelines-292) Whether a camouflage repaint changed a colour or a map it copied: it must be built again. */
+  stale(): boolean;
   /** How many times update() rebuilt the draw. */
   readonly rebuilds: number;
   /** (exact) How many objects an edit gave back to their own draws. */
@@ -286,6 +288,7 @@ class MapSets {
     this.of.set(m.map!, set);
     return set;
   }
+  stale(): boolean { return this.leases.some((lease) => lease.stale()); }
   release(): void { for (const lease of this.leases) lease.release(); this.leases.length = 0; }
 }
 
@@ -989,6 +992,8 @@ function* hullDrawSteps(root: THREE.Object3D, pieces: readonly FarHullPiece[], p
   };
   bound();
   const liveSlots = slots.filter((slot) => slot.piece.live);
+  /** Each source material's colour as its pieces' records hold it. */
+  const tints = new Map(slots.map(({ piece }) => programVariantOrigin(piece.material) as SurfaceMaterial).map((m) => [m, m.color.getHex()]));
   let rebuilds = 0;
   const excluded = new Set<PieceSlot>();
   /** (exact) The objects whose pieces an edit gave back to their own draws. */
@@ -1073,6 +1078,7 @@ function* hullDrawSteps(root: THREE.Object3D, pieces: readonly FarHullPiece[], p
     mesh, material, carrier, pieces: carried, fallbacks, left, leftNames, textures: [records],
     get rebuilds() { return rebuilds; },
     update() { takeEdits(false); },
+    stale: () => sets.stale() || [...tints].some(([m, hex]) => m.color.getHex() !== hex),
     parkLive(on) {
       standsIn = on;
       if (on) {

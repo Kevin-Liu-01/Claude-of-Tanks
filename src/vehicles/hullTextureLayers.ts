@@ -7,7 +7,7 @@
 // The painters share their canvases across the fleet, so a layer is keyed by its image and counted by its users.
 import * as THREE from 'three';
 
-interface Layers { readonly texture: THREE.DataArrayTexture; readonly size: number; readonly held: Map<object, { layer: number; users: number }> }
+interface Layers { readonly texture: THREE.DataArrayTexture; readonly size: number; readonly held: Map<object, { layer: number; users: number; version: number }> }
 /** The colour maps (sRGB), 128 px: the stowage's; the data maps (linear), 256 px: the rubber's three. */
 const COLOR = { size: 128, layers: 32, colorSpace: THREE.SRGBColorSpace };
 const DATA = { size: 256, layers: 6, colorSpace: THREE.NoColorSpace };
@@ -30,7 +30,13 @@ const dataLayers = (): Layers => data ??= create(DATA);
 export const hullColorArray = (): THREE.DataArrayTexture => colorLayers().texture;
 export const hullDataArray = (): THREE.DataArrayTexture => dataLayers().texture;
 
-export interface LayerLease { readonly layer: number; readonly tiling: number; release(): void }
+export interface LayerLease {
+  readonly layer: number;
+  readonly tiling: number;
+  /** The map was painted again since (a camouflage repaint draws the kit's canvas anew): lease it again. */
+  stale(): boolean;
+  release(): void;
+}
 
 const sideOf = (map: THREE.Texture): number => {
   const image = map.image as { width?: number; height?: number } | null;
@@ -72,10 +78,11 @@ export function leaseLayer(map: THREE.Texture, srgb: boolean): LayerLease | null
   if (!layerable(map, srgb)) return null;
   const { texture, size, held } = srgb ? colorLayers() : dataLayers(), key = map.image as object, side = sideOf(map);
   let entry = held.get(key);
-  if (!entry) {
+  const version = map.source.version;
+  if (!entry || entry.version < version) {
     const used = new Set([...held.values()].map(({ layer }) => layer));
-    let layer = 0;
-    while (used.has(layer)) layer++;
+    let layer = entry?.layer ?? 0;
+    while (!entry && used.has(layer)) layer++;
     if (layer >= texture.image.depth) return null;
     const texels = texelsOf(map, side);
     if (!texels) return null;
@@ -86,11 +93,15 @@ export function leaseLayer(map: THREE.Texture, srgb: boolean): LayerLease | null
     }
     texture.addLayerUpdate(layer);
     texture.needsUpdate = true;
-    held.set(key, entry = { layer, users: 0 });
+    held.set(key, entry = { layer, users: entry?.users ?? 0, version });
   }
-  const lease = entry;
-  lease.users++;
+  entry.users++;
   let released = false;
-  return { layer: lease.layer, tiling: size / side,
-    release() { if (released) return; released = true; if (--lease.users === 0) held.delete(key); } };
+  return { layer: entry.layer, tiling: size / side, stale: () => map.source.version > version,
+    release() {
+      if (released) return;
+      released = true;
+      const holds = held.get(key);
+      if (holds && --holds.users === 0) held.delete(key);
+    } };
 }
