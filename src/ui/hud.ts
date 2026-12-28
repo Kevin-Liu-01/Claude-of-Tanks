@@ -3398,6 +3398,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     if (touchAmmoOpen) openSurface(ammoRackSurface, shellBox); else closeSurface(ammoRackSurface);
     if (renderedTouchAmmoOpen !== touchAmmoOpen) {
       shellBox.classList.toggle('touch-open', touchAmmoOpen);
+      // (a phone's open rack lies over SCOPE and AUTO AIM, which stand on the layer above: they leave while it is open)
+      document.body.classList.toggle('cot-ammo-open', touchAmmoOpen);
       renderedTouchAmmoOpen = touchAmmoOpen;
     }
     let rank = 0;
@@ -9346,6 +9348,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     // the binoculars held the next battle's tank events until its first frame said otherwise
     events.view('tank');
     document.body.classList.remove('cot-hud-aerial');
+    setTouchAmmoOpen(false);
     wasReloading = false;
     readyPulseT = -1;
     // SHOT-INFO SECTION: lifecycle forwarding (hide the end-of-battle stats card when the HUD leaves the battlefield)

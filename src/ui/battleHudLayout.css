@@ -944,6 +944,9 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - 28px);top:calc(var(--hud-autoaim-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.freelook{left:calc(var(--hud-freelook-x) - 28px);top:calc(var(--hud-freelook-y) - 28px)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook) svg{width:26px;height:26px}
+/* the open ammunition rack reaches left across SCOPE and AUTO AIM: both leave until it closes, so a finger on a shell
+   loads that shell (291.1: HEAT and APFSDS pressed the lock-on and the sight, tools/battle-hud-layout.browser.mjs) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-ammo-open:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim){visibility:hidden}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px);top:calc(var(--hud-ammo-y) - 26px);right:auto;bottom:auto}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shell{height:52px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{display:block;left:0;top:0;right:auto;bottom:auto;width:0;height:0}
