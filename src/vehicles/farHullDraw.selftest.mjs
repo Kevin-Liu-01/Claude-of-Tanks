@@ -598,7 +598,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     }, 30_000, { pollMs: 0 });
     const shown = draws(linking, 10);
     assert.deepEqual(asked, nearDraws(shown).flatMap((mesh) => [[mesh.name, false], [mesh.name, true]]), 'each in both looks');
-    for (const mesh of nearDraws(shown)) assert.notEqual(mesh.material, heat, `${mesh.name}: its own look again`);
+    for (const mesh of nearDraws(shown)) assert.ok(mesh.material !== heat, `${mesh.name}: its own look again`);
     assert.equal(shown.length, whole.length, 'then the whole draw');
     const count = asked.length;
     await settle(linking, state, 10, 4);
