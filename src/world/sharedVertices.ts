@@ -46,22 +46,28 @@ export function* shareVertices(geometry: THREE.BufferGeometry): Generator<void, 
     // (one index an attribute: a stream another geometry already shares by would release only that one)
     const b = attribute.isBufferAttribute && attribute.count === position.count && !indexOf.has(attribute) ? bitsOf(attribute) : null;
     if (!b) return false;
-    bits.push(b);
+    if (attribute !== position) bits.push(b); // (the search compares the position itself)
   }
   const n = position.count, first = bitsOf(position as THREE.BufferAttribute)!.array;
   const slots = n > 0xffff ? new Uint32Array(n) : new Uint16Array(n);
-  for (let i = 0; i < n; i++) {
+  // the window's slots by their position's hash, newest first: `last` a hash's newest slot, `before` the one it followed
+  const last = new Int32Array(64).fill(-1), before = new Int32Array(SHARE_WINDOW + 1);
+  for (let i = 0, p = 0; i < n; i++, p += 3) {
+    const x = first[p], y = first[p + 1], z = first[p + 2], end = Math.max(0, i - SHARE_WINDOW);
+    const hash = Math.imul(x ^ Math.imul(y, 0x9e3779b1) ^ Math.imul(z, 0x85ebca6b), 0x9e3779b1) >>> 26;
     slots[i] = i;
-    const x = first[i * 3], y = first[i * 3 + 1], z = first[i * 3 + 2];
-    search: for (let j = i - 1, end = Math.max(0, i - SHARE_WINDOW); j >= end; j--) {
+    search: for (let j = last[hash]; j >= end; j = before[j % (SHARE_WINDOW + 1)]) {
       if (first[j * 3] !== x || first[j * 3 + 1] !== y || first[j * 3 + 2] !== z) continue;
-      for (const { array, size } of bits) {
-        for (let k = 0; k < size; k++) if (array[j * size + k] !== array[i * size + k]) continue search;
+      for (let b = 0; b < bits.length; b++) {
+        const { array, size } = bits[b], theirs = j * size, own = i * size;
+        for (let k = 0; k < size; k++) if (array[theirs + k] !== array[own + k]) continue search;
       }
       // the copy's own first copy when that is in reach, so a fan of triangles draws one vertex
       slots[i] = i - slots[j] <= SHARE_WINDOW ? slots[j] : j;
       break;
     }
+    before[i % (SHARE_WINDOW + 1)] = last[hash];
+    last[hash] = i;
     if ((i + 1) % SLICE === 0) yield;
   }
   const index = new THREE.BufferAttribute(slots, 1);
