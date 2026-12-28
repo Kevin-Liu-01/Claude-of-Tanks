@@ -68,6 +68,7 @@ import { worldBuildConfig, type BuildMapConfig } from './worldBuildConfig.ts';
 import { loadMapKits } from './worldKits.ts';
 import { startPlannedWreckBakes, type WreckBakePrefetch } from './wreckBakePrefetch.ts';
 import { loadWreckBakeFacts } from './wreckBakeFacts.ts';
+import { shareInBackground } from './sharedVertices.ts';
 import { bakeDeferredWrecks, type DeferredWreckPlan, type DeferredWreckStats } from './deferredWrecks.ts';
 import { startSurfacePaints } from './surfacePaintPrefetch.ts';
 import { splitMinimapWater } from './minimapWaterPatches.ts';
@@ -227,6 +228,7 @@ export interface WorldRuntime {
   /**
    * (wreck-bake-after-reveal-278) Bake the hulks placed from their recorded facts and swap them for their stand-ins
    * (deferredWrecks.ts): called once the battle is shown. Null when this world has none; the same promise again after.
+   * (props-291) The same moment starts the props' shared corners in the background (sharedVertices.ts).
    */
   bakeDeferredWrecks(focus?: [number, number] | null): Promise<DeferredWreckStats | null> | null;
   /** Readiness snapshot only; never performs streaming work. (battle-spikes-253: with the tall grass's near ring.) */
@@ -1139,7 +1141,7 @@ function* assembleWorldSteps(
   // (2026-10-16, the perf lane) every further program variant of a shared props material its own live twin, so a merged
   // bucket and an instanced pool of one material stop re-resolving its program twice a frame (engine/programVariants.ts;
   // the props only: the terrain's and the water's hooks keep their compile's uniform map on the material)
-  let deferredWrecksRun: Promise<DeferredWreckStats | null> | null = null;
+  let deferredWrecksRun: Promise<DeferredWreckStats | null> | null = null, stopSharing: (() => void) | null = null;
   const programVariants = splitProgramVariants(props.group);
   group.userData.programVariants = programVariants;
   if (sliced) group.visible = true;
@@ -1147,6 +1149,7 @@ function* assembleWorldSteps(
     mapId: config.id,
     terrainVariant: config.assaultTrenches ? 'assault-trenches' : null,
     bakeDeferredWrecks(focus) {
+      stopSharing ??= shareInBackground(props.group, getDeviceTier() === 'mobile');
       const plan = props.group.userData.deferredWrecks as DeferredWreckPlan | undefined;
       if (!plan) return null;
       // (the bakes start nearest `focus`, the player's view; else the player's spawn)
@@ -1161,6 +1164,7 @@ function* assembleWorldSteps(
       delete terrain.userData.cancelSourcedTextures;
       unregisterDestructibles();
       vegetation.dispose();
+      stopSharing?.();
       terrain.userData.disposeHinterland?.(); // (2026-11-02 audit R1) a Hinterland still answering attaches nothing now
       // (2026-10-09, the shadows lane) the ground occlusion's worker and texture (structureGroundOcclusion.ts)
       if (groundOcclusion) {

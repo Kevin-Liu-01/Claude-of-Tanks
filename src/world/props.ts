@@ -18,7 +18,6 @@ import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
 import { SimplexNoise } from '../engine/simplexFast.ts';
-import { sharePropsVertices } from './sharedVertices.ts';
 import { alignPoolLayout, applyPlainGrime, applySharedGrime, isGrimeRecipe, whitenPool, type GrimeRecipe } from './propsSurfacePrograms.ts';
 import {
   normalTextureFromHeight as normalFromHeight,
@@ -4666,14 +4665,7 @@ const STRUCTURE_SHELL_WAIT_MS = 15000;
 const BROKEN_VEHICLE_WAIT_MS = 15000;
 
 
-function* propsBuildSteps(...args: Parameters<typeof buildPropsSteps>): ReturnType<typeof buildPropsSteps> {
-  const runtime = yield* buildPropsSteps(...args);
-  // (props-291) the page's build shares its drawn vertices, last, when every attribute is on them (sharedVertices.ts)
-  if (args[6]?.worker) for (const _slice of sharePropsVertices(runtime.group, getDeviceTier() === 'mobile')) yield { fine: true, progress: false, stage: 'share-vertices' };
-  return runtime;
-}
-
-function* buildPropsSteps(
+function* propsBuildSteps(
   heightField: HeightField,
   engineCtx: EngineContext,
   seed: number,

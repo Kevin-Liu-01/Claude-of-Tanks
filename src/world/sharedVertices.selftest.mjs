@@ -4,7 +4,7 @@
 //   node src/world/sharedVertices.selftest.mjs
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { SHARE_WINDOW, sharePropsVertices, shareVertices } from './sharedVertices.ts';
+import { SHARE_WINDOW, shareInBackground, sharePropsVertices, shareVertices } from './sharedVertices.ts';
 import { createPropCrushPresentation } from './propCrushPresentation.ts';
 import { alignPoolLayout, applyPlainGrime, applySharedGrime, isGrimeRecipe, whitenPool } from './propsSurfacePrograms.ts';
 import { clutterLodDefaults, CLUTTER_LOD_ATTRIBUTE } from './maps/clutterKit.ts';
@@ -68,6 +68,52 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
   const lo = Math.min(...index.updateRanges.map((r) => r.start)), hi = Math.max(...index.updateRanges.map((r) => r.start + r.count));
   assert.ok(lo === first && hi === first + count + SHARE_WINDOW, 'only the written slots and the window past them');
   assert.ok(new Set(index.array).size < index.count * 0.75, 'the rest still shares');
+}
+
+// a write while the search is under way (it runs a slice at a time in a live battle): on corners already searched, on the
+// slice's edge and ahead of it
+{
+  const g = soup(500), position = g.getAttribute('position'), steps = shareVertices(g);
+  assert.ok(position.count > 40000, 'a search of several slices');
+  assert.equal(steps.next().done, false); assert.equal(g.index, null, 'nothing is drawn through a half-built index');
+  const slice = 1 << 14;
+  for (const [first, count] of [[300, 120], [slice - 9, 18], [slice + 5000, 60]]) {
+    for (let i = first; i < first + count; i++) position.setY(i, position.getY(i) - 0.01 * i);
+    position.addUpdateRange(first * 3, count * 3); position.needsUpdate = true;
+  }
+  let step = steps.next(); while (!step.done) step = steps.next();
+  assert.equal(step.value, true); assert.equal(strays(g), 0, 'every triangle follows the writes made meanwhile');
+  assert.ok(new Set(g.index.array).size < g.index.count * 0.72 && g.index.updateRanges.length === 0, 'the rest shares; its first upload is whole');
+  // streams that changed under the search: it is left a soup, and its writes upload as they did
+  for (const change of [(q) => q.setAttribute('normal', q.getAttribute('normal').clone()), (q) => q.setAttribute('extra', q.getAttribute('uv').clone()), (q) => q.setIndex([0, 1, 2])]) {
+    const q = soup(500), search = shareVertices(q); search.next(); change(q); const index = q.index;
+    let end = search.next(); while (!end.done) end = search.next();
+    assert.equal(end.value, false); assert.ok(q.index === index && !q.userData.sharedVertices);
+    const at = q.getAttribute('position'), { version } = at; at.needsUpdate = true; assert.equal(at.version, version + 1);
+  }
+}
+
+// the background run: idle callbacks where the page has them, a turn a frame where not, and its cancel
+{
+  const host = globalThis, real = { idle: host.requestIdleCallback, timeout: host.setTimeout };
+  const town = () => { const group = new THREE.Group(); for (let i = 0; i < 3; i++) { const mesh = new THREE.Mesh(soup(500)); mesh.name = `props-bucket-${i}`; group.add(mesh); } return group; };
+  const shared = (group) => group.children.filter((mesh) => mesh.geometry.index).length;
+  try {
+    for (const mode of ['idle', 'busy', 'no idle callback']) {
+      const queue = [], asked = [];
+      host.requestIdleCallback = mode === 'no idle callback' ? undefined : (work, options) => { asked.push(options.timeout); queue.push(work); };
+      if (mode === 'no idle callback') host.setTimeout = (work, ms) => { asked.push(ms); queue.push(work); };
+      const deadline = mode === 'idle' ? { didTimeout: false, timeRemaining: () => 0 } : mode === 'busy' ? { didTimeout: true, timeRemaining: () => 0 } : undefined;
+      const group = town(), cancel = shareInBackground(group, false);
+      assert.equal(shared(group), 0, `${mode}: nothing on the caller's turn`);
+      let turns = 0; while (queue.length) { queue.shift()(deadline); turns++; }
+      assert.equal(shared(group), 3, `${mode}: every mesh in the end`); assert.ok(turns > 1 && asked.every((ms) => ms > 0 && ms <= 50), `${mode}: in turns (${turns})`);
+      for (const mesh of group.children) assert.equal(strays(mesh.geometry), 0);
+      cancel();
+      const left = town(), stop = shareInBackground(left, false); queue.shift()(deadline); stop(); while (queue.length) queue.shift()(deadline);
+      assert.ok(shared(left) < 3, `${mode}: a world let go is searched no further`);
+    }
+  } finally { host.requestIdleCallback = real.idle; host.setTimeout = real.timeout; }
 }
 
 // what it leaves alone
