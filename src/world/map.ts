@@ -1164,7 +1164,6 @@ function* assembleWorldSteps(
       delete terrain.userData.cancelSourcedTextures;
       unregisterDestructibles();
       vegetation.dispose();
-      stopSharing?.();
       terrain.userData.disposeHinterland?.(); // (2026-11-02 audit R1) a Hinterland still answering attaches nothing now
       // (2026-10-09, the shadows lane) the ground occlusion's worker and texture (structureGroundOcclusion.ts)
       if (groundOcclusion) {
@@ -1177,6 +1176,7 @@ function* assembleWorldSteps(
       trackMarks.dispose(); // item 45: the ruts' ring and material
       terrain.userData.disposeWater?.(); // water pass 8: the reactive field's render targets
       horizonPanorama?.dispose(); // the mountains lane: the far panorama's atlas
+      stopSharing?.(); // (props-291) a search still under way
     },
     config,
     heightField,
