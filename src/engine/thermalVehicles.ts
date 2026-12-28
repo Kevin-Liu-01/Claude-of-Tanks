@@ -132,7 +132,8 @@ function installHeatProgram(m:MeshStandardMaterial,rec:HeatRecord,part:number,pi
       shader.fragmentShader=shader.fragmentShader.replace('uniform float uHeatPart;','flat varying float vPieceHeat;').replaceAll('uHeatPart','vPieceHeat');
     }
   };
-  m.customProgramCacheKey=()=> pieces?'thermal-vehicle-v3|pieces':'thermal-vehicle-v3';
+  // (pipelines-292) by the frame array's length too: a whole near hull draw's is longer than a far one's
+  m.customProgramCacheKey=()=> pieces?`thermal-vehicle-v3|pieces${pieces.maxParts}`:'thermal-vehicle-v3';
 }
 const HEAT_PART_NAMES=['hull','running gear','gun'] as const;
 /**

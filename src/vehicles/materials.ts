@@ -2860,6 +2860,13 @@ vec4 cotRubberTexture( sampler2D t, vec2 uv ) {
 	vec4 a = texture( t, uv ), b = texture( t, turned ), mean = texture( t, uv, 16.0 );
 	return mean + ( mix( a, b, w ) - mean ) * inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) );
 }`;
+/** (pipelines-292) The same tile read from layers of an array texture `maps` (hullTextureLayers.ts), as cotRubberLayer. */
+export const brokenTileLayersGlsl = (maps: string): string => RUBBER_TILES_GLSL
+  .replace('cotRubberTexture( sampler2D t, vec2 uv )', 'cotRubberLayer( float layer, vec2 uv )')
+  .replace('texture( t, uv ), b = texture( t, turned ), mean = texture( t, uv, 16.0 )',
+    `texture( ${maps}, vec3( uv, layer ) ), b = texture( ${maps}, vec3( turned, layer ) ), mean = texture( ${maps}, vec3( uv, layer ), 16.0 )`);
+/** Whether a material samples its maps so. */
+export const hasBrokenTile = (material: { defines?: Record<string, unknown> }): boolean => material.defines?.COT_RUBBER_TILES !== undefined;
 /** The rubber's three map chunks, each between the sampler swap and its restore (RUBBER_TILES_GLSL). */
 const RUBBER_TILE_CHUNKS = ['#include <map_fragment>', '#include <roughnessmap_fragment>', '#include <normal_fragment_maps>'] as const;
 // shader-text:end rubber-tiles

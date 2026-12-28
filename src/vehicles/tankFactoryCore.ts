@@ -30,7 +30,7 @@ import {
   drawnUnder, farWheelsGeometry, noteFarLodBuild, parkDraws,
   type FarHull, type FarWheel,
 } from './farLod.ts';
-import { createNearHull } from './nearHullDraw.ts';
+import { createNearHull, wholeNearHullFor, type WheelSet } from './nearHullDraw.ts';
 import { assignCoplanarDepth, coplanarDepthUnits, markingDepthRecords } from './coplanarDepth.ts';
 import { releaseStaticMergeParts } from './staticMergeParts.ts';
 import { combatVisibleObjects, retainCombatLods } from './combatVisibility.ts';
@@ -11312,6 +11312,8 @@ export function* createTankRuntimeSteps(
   // (perf-250) the 'dual' static merge's far copies and the mode the depth hooks read (applyFarMerge)
   let farMergeRuns: FarMergeRun[] = [];
   const farMergeMode = { far: false };
+  /** Whether the vehicle is at the far copies' distance (a whole near hull draw keeps them out there: farMergeMode). */
+  let farMergeDue = false;
   /** Draw each copied run as its far copy or as its parts; a distance-detail run keeps that policy's visibility too. */
   const applyFarMerge = (far: boolean): void => {
     farMergeMode.far = far;
@@ -11455,14 +11457,15 @@ export function* createTankRuntimeSteps(
     return { hull, gear, gearParked, meshes, draw: null, drawTried: false, drawn: meshes, extra: [] };
   };
   /** The plain draws showing now as live pieces of a merged draw. Instanced, batched and skinned draws, the proxies and
-   * `sources` stay out; what else stays out is counted by kind in `outside`. */
-  const livePiecesOf = (sources: ReadonlySet<THREE.Object3D>, outside: Record<string, number>): FarHullPiece[] => {
+   * `sources` stay out; what else stays out is counted by kind in `outside`. `nearOrder` (a whole near hull
+   * draw): in the coplanar order they draw in up close, not the far copies', and on every level of detail. */
+  const livePiecesOf = (sources: ReadonlySet<THREE.Object3D>, outside: Record<string, number>, nearOrder = false): FarHullPiece[] => {
     const livePieces: FarHullPiece[] = [];
     root.traverse((object) => {
       const draw = object as THREE.Mesh & { isInstancedMesh?: boolean; isBatchedMesh?: boolean; isSkinnedMesh?: boolean };
       if (!draw.isMesh || draw.userData.farLod || sources.has(draw) || !draw.parent) return;
       if (draw.userData.authoredShadowProxy || draw.userData.shadowOnly || !draw.layers.isEnabled(0)) return;
-      if (!drawnUnder(draw, root)) return;
+      if (!drawnUnder(draw, root, nearOrder)) return;
       const materials = Array.isArray(draw.material) ? draw.material : [draw.material];
       if (!materials.some((material) => material && material.visible && material.colorWrite !== false)) return;
       if (draw.isInstancedMesh || draw.isBatchedMesh || draw.isSkinnedMesh) {
@@ -11480,8 +11483,9 @@ export function* createTankRuntimeSteps(
       draw.updateMatrix();
       const owner = draw.parent;
       const baked = !isIdentityMatrix(draw.matrix);
-      const depth = (draw.userData.coplanarFarDepthOffset ?? draw.userData.coplanarDepthOffset ?? 0) as number;
-      const ties = (draw.userData.coplanarFarDepthTies ?? draw.userData.coplanarDepthTies ?? 0) as number;
+      const far = nearOrder ? {} : draw.userData;
+      const depth = (far.coplanarFarDepthOffset ?? draw.userData.coplanarDepthOffset ?? 0) as number;
+      const ties = (far.coplanarFarDepthTies ?? draw.userData.coplanarDepthTies ?? 0) as number;
       if (Array.isArray(draw.material)) {
         for (const group of geometry.groups) {
           const material = draw.material[group.materialIndex ?? 0];
@@ -11620,21 +11624,68 @@ export function* createTankRuntimeSteps(
     for (const mesh of farLod.extra) mesh.visible = shown.has(mesh);
     farLod.draw?.parkLive(merged);
   };
+  /** (pipelines-292) The wheels a whole near hull draw carries: each end wheel (an instance of its batch, whose matrix the
+   * gear's runtime writes) as a piece of the hull's draw, and the layers that share their places as one instanced draw. */
+  const wheelPieces = (): { ends: FarHullPiece[]; sets: WheelSet[] } => {
+    const ends: FarHullPiece[] = [], sets: WheelSet[] = [];
+    const pieceOf = (object: THREE.Mesh, owner: THREE.Object3D): FarHullPiece => ({ object, material: object.material as THREE.Material,
+      geometry: object.geometry, owner, depth: (object.userData.coplanarDepthOffset ?? 0) as number,
+      ties: (object.userData.coplanarDepthTies ?? 0) as number, live: true, gear: true });
+    const units = P.gear ? (P.gear.__units ?? [P.gear]) : [];
+    for (const unit of units) {
+      const env = GEAR_RUNTIME_ENVS.get(unit);
+      if (!env) continue;
+      const seats = new Map<string, THREE.Object3D>(); // (an end wheel's body and hardware turn as one)
+      for (const { batch, entries } of env.spinnerInstances) {
+        if (batch.parent !== hullG || Array.isArray(batch.material)) continue;
+        for (const { instanceId, x, y, z, r, scaleX } of entries) {
+          const seat = [x, y, z, r, scaleX].join(), owner = seats.get(seat) ?? new THREE.Object3D();
+          seats.set(seat, owner);
+          const range = batch.getGeometryRangeAt(batch.getGeometryIdAt(instanceId))!;
+          const follow = (): void => { batch.getMatrixAt(instanceId, owner.matrixWorld); owner.matrixWorld.premultiply(batch.matrixWorld); };
+          ends.push({ ...pieceOf(batch, owner), range: { start: range.start, count: range.count }, follow });
+        }
+      }
+      const left = env.made.filter(({ im, list }) => im.parent === hullG && !Array.isArray(im.material) && list.length > 0);
+      while (left.length) {
+        const base = left.shift()!, places = base.list.map((entry) => entry.suspensionSource ?? entry);
+        const pieces = [{ ...pieceOf(base.im, hullG), outset: 0 }];
+        for (const layer of [...left]) {
+          const outset = (Math.abs(layer.list[0].x) - Math.abs(base.list[0].x));
+          if (layer.list.length !== base.list.length || layer.list.some((entry, i) => (entry.suspensionSource ?? entry) !== places[i]
+            || entry.y !== base.list[i].y || entry.z !== base.list[i].z || entry.r !== base.list[i].r
+            || Math.abs(entry.x - base.list[i].x - Math.sign(base.list[i].x) * outset) > 1e-9)) continue;
+          left.splice(left.indexOf(layer), 1);
+          pieces.push({ ...pieceOf(layer.im, hullG), outset });
+        }
+        if (pieces.length > 1) sets.push({ instances: base.im, pieces });
+      }
+    }
+    return { ends, sets };
+  };
   // (draw-batching-287) from 30 m to the far LOD, half the parts as one draw (nearHullDraw.ts)
   const nearHull = createNearHull({
     root,
+    whole: () => wholeNearHullFor(spec.id),
+    wheels: wheelPieces,
     livePieces() {
+      const whole = wholeNearHullFor(spec.id);
+      if (whole && farMergeRuns.length) applyFarMerge(false);
       const shown = mobileDetailsVisible, attached = battleDetailsAttached;
       setBattleDetailsAttached(true);
       if (!shown) for (const record of mobileDetailObjects) record.object.visible = record.baseVisible;
-      const pieces = livePiecesOf(new Set(), {});
+      const pieces = livePiecesOf(new Set(), {}, whole);
       if (!shown) for (const record of mobileDetailObjects) record.object.visible = false;
       setBattleDetailsAttached(attached);
       return pieces;
     },
     adopt(draw) { wrapVehicleGround(draw.mesh, root); disposables.push(draw, draw.material); },
   });
-  registerFarHullVehicle(root, () => { if (farLodActive) showFarLodDraws(); nearHull.refresh(); });
+  registerFarHullVehicle(root, () => {
+    if (farLodActive) showFarLodDraws();
+    nearHull.refresh();
+    if (farMergeRuns.length) applyFarMerge(farMergeDue && !nearHull.whole());
+  });
   /** Show the far stand-ins (building them the first time, one vehicle at a time) or the detail again. */
   const setFarLod = (on: boolean): void => {
     if (on) {
@@ -12277,8 +12328,9 @@ export function* createTankRuntimeSteps(
           // (perf-250) the far copies past FAR_MERGE_ENTER_M of screen-equivalent distance; the parts themselves, the
           // identity build to the byte, nearer, in every inspection context (no distance: the killcam, the Garage, the
           // Studio) and on a wreck
-          const far = viewDistM !== undefined && !destroyed
-            && (farMergeMode.far ? viewDistM >= FAR_MERGE_RETURN_M : viewDistM >= FAR_MERGE_ENTER_M);
+          farMergeDue = viewDistM !== undefined && !destroyed
+            && (farMergeDue ? viewDistM >= FAR_MERGE_RETURN_M : viewDistM >= FAR_MERGE_ENTER_M);
+          const far = farMergeDue && !nearHull.whole();
           if (far !== farMergeMode.far || detailChanged) applyFarMerge(far);
         }
         if (farLodEnabled) {
@@ -12300,7 +12352,9 @@ export function* createTankRuntimeSteps(
           // terms: never in an inspection view or on a wreck
           const gearFar = viewDistM !== undefined && !destroyed
             && (gearLodActive ? viewDistM >= GEAR_LOD_RETURN_M : viewDistM >= GEAR_LOD_ENTER_M);
+          if (gearFar) nearHull.gearFar(true);
           if (gearFar !== gearLodActive) setGearLod(gearFar);
+          if (!gearFar) nearHull.gearFar(false);
           nearHull.sync(viewDistM, !destroyed && !farLodActive, detailVisible);
         }
         root.position.copy(renderState.pos);

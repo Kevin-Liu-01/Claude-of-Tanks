@@ -23,7 +23,7 @@ export function setPieceFrames(mesh: Object3D, of: PieceFrames): void { frames.s
 export function pieceFramesOf(mesh: Object3D): PieceFrames | undefined { return frames.get(mesh); }
 
 /** The frames in a program that still includes three's chunks: position and normal by the piece's owner, a hidden piece out
- * of the clip volume, the piece's heat part in `vPieceHeat`. */
+ * of the clip volume, a wheel layer out from its wheel's plane, the piece's heat part in `vPieceHeat`. */
 export function installPieceFrames(shader: { uniforms: Record<string, unknown>; vertexShader: string }, of: PieceFrames): void {
   Object.assign(shader.uniforms, of.uniforms);
   shader.vertexShader = shader.vertexShader
@@ -38,6 +38,9 @@ mat4 pieceFrame() { return uFarParts[ int( pieceRecord( 2 ).x + 0.5 ) ]; }`)
   objectNormal = mat3( pieceFrame() ) * objectNormal;`)
     .replace('#include <begin_vertex>', `#include <begin_vertex>
   transformed = ( pieceFrame() * vec4( transformed, 1.0 ) ).xyz;
+  #ifdef USE_INSTANCING
+    transformed.x += sign( instanceMatrix[ 3 ].x ) * pieceRecord( 6 ).x;
+  #endif
   vPieceHeat = float( ( int( pieceRecord( 1 ).w + 0.5 ) >> ${HEAT_PART_SHIFT} ) & 3 );`)
     .replace('#include <clipping_planes_vertex>', `#include <clipping_planes_vertex>
   if ( pieceRecord( 3 ).y < 0.5 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );`);
