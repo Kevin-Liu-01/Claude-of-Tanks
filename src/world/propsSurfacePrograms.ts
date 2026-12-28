@@ -1,13 +1,14 @@
 // src/world/propsSurfacePrograms.ts — the props' weathering (moved out of props.ts) and what keeps its programs few (props-291).
 //
-// The structures' surfaces weather by one of four recipes: the plain grime, a kit wall's (rain runs, no blotches), a
-// rendered wall's (the runs, the mends and the bare undercoat) and a tile sheet's (the plain grime, its maps read half a
-// mip softer). Each was a program, and a program is a render pipeline for every vertex layout it draws. Chrome's Metal
-// backend holds a limited number of pipelines: measured on a Mac (tools and logs: the props-291 lane), a frame that uses
-// a few more than about 95 has them built again on every frame, and the GPU process's thread goes from 2.2 ms a frame to
-// 5.2. Urban, Desert and Verdant stood over it at a phone's chase view. So the four are one program (applySharedGrime),
-// the recipe and the bias uniforms: the same arithmetic on the same texels. A pool drawn without an instance tint or
-// without its family's distance tag was a pipeline apart too: alignPoolLayout gives it a neutral one.
+// The structures' surfaces weather by one of five recipes: none (the window dark), the plain grime, a kit wall's (rain
+// runs, no blotches), a rendered wall's (the runs, the mends and the bare undercoat) and a tile sheet's (the plain
+// grime, its maps read half a mip softer). Each was a program, and a program is a render pipeline for every vertex
+// layout it draws. Chrome's Metal backend holds a limited number of pipelines: measured on a Mac (tools and logs: the
+// props-291 lane), a frame that uses a few more than about 95 has them built again on every frame, and the GPU process's
+// thread goes from 2.2 ms a frame to 5.2. Urban, Desert and Verdant stood over it at a phone's chase view. So the five
+// are one program (applySharedGrime), the recipe and the bias uniforms: the same arithmetic on the same texels. A pool
+// drawn without an instance tint or without its family's distance tag was a pipeline apart too: alignPoolLayout gives it
+// a neutral one.
 import * as THREE from 'three';
 import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
 import { CLUTTER_LOD_ATTRIBUTE } from './maps/clutterKit.ts';
@@ -15,9 +16,9 @@ import { VEHICLE_LOD_ATTRIBUTE } from './maps/vehicleFarForm.ts';
 
 type MaterialShader = Parameters<THREE.Material['onBeforeCompile']>[0];
 
-/** The recipe a surface weathers by; `tile` is the plain grime with the tile sheet's bias. */
-export type GrimeRecipe = 'grime' | 'wall' | 'render' | 'tile';
-const RECIPE_VALUE: Readonly<Record<GrimeRecipe, number>> = { grime: 0, tile: 0, wall: 1, render: 2 };
+/** The recipe a surface weathers by; `bare` takes no weather, `tile` is the plain grime with the tile sheet's bias. */
+export type GrimeRecipe = 'bare' | 'grime' | 'wall' | 'render' | 'tile';
+const RECIPE_VALUE: Readonly<Record<GrimeRecipe, number>> = { bare: -1, grime: 0, tile: 0, wall: 1, render: 2 };
 
 /** Whether a program family (props.ts propsProgramFamily) is one of the recipes of the shared program. */
 export function isGrimeRecipe(family: string): family is GrimeRecipe {
@@ -97,7 +98,7 @@ const WALL_GRIME = /* glsl */`
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.175, 0.145, 0.118) * (1.0 + 1.6 * wMid + 1.2 * wFine), wBare);
   }`;
 
-function grime(shader: MaterialShader, grimeTex: THREE.Texture, snowCap: boolean, face: string): void {
+function grime(shader: MaterialShader, grimeTex: THREE.Texture, snowCap: boolean, face: string, when = ''): void {
   shader.uniforms.uGrime = { value: grimeTex };
   shader.vertexShader = mustReplace(shader.vertexShader, '#include <common>',
     '#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;');
@@ -114,7 +115,7 @@ ${worldPositionGlsl('gw', { normal: 'gn' })}
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <common>',
     '#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;\nuniform sampler2D uGrime;');
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <map_fragment>', /* glsl */`#include <map_fragment>
-{
+${when}{
   float gA = texture2D(uGrime, vGrimeW.xz * 0.021 + vGrimeW.y * 0.013).r;
 ${face}
   // r3 terrain_environment: smooth ~25-60 m warm/cool + value drift so
@@ -166,7 +167,7 @@ export function applySharedGrime(shader: MaterialShader, grimeTex: THREE.Texture
   grime(shader, grimeTex, snowCap, `
   if (uPropsRecipe > 0.5) {${WALL_GRIME}
   } else {${PLAIN_GRIME}
-  }`);
+  }`, 'if (uPropsRecipe > -0.5) ');
   shader.uniforms.uPropsRecipe = { value: RECIPE_VALUE[recipe] };
   shader.uniforms.uPropsLodBias = { value: recipe === 'tile' ? ROOF_TILE_LOD_BIAS : 0 };
   shader.fragmentShader = mustReplace(shader.fragmentShader, '#include <common>',

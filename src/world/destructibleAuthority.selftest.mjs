@@ -14,6 +14,7 @@ import * as loose from './loosePropPhysics.ts';
 import { createLoosePropBodies } from './loosePropBodies.ts';
 import { setToppleAxis, settledToppleAngle } from './topple.ts';
 import { registerWorldNightLighting } from './worldNightLighting.ts';
+import { installNightEmissionMask } from '../engine/nightEmissionMaterial.ts';
 import { setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
 import { createAuthorityObstacles } from '../mp/presentation/authorityObstacles.ts';
 import { createPropCrushPresentation } from './propCrushPresentation.ts';
@@ -96,13 +97,13 @@ function fixture(specs = [['crate', 0, 0], ['wallstone', 0, 0], ['barrel', 0, 0]
   bodies.forEach((r, i) => { r.looseIndex = i; });
   const group = new THREE.Group();
   new THREE.Scene().add(group);
-  const mats = Object.fromEntries(['curtain', 'glass', 'structureWood', 'structureMetal', 'structureCanvas']
+  const mats = Object.fromEntries(['curtain', 'dark', 'glass', 'structureWood', 'structureMetal', 'structureCanvas']
     .map(key => [key, new THREE.MeshStandardMaterial()]));
   const events = [];
   seam.setDestroyedEventSink((event) => events.push(event));
   const context = {
     THREE, ...seam, ...loose, createLoosePropBodies, setToppleAxis, settledToppleAngle, setCrushedRecords,
-    registerWorldNightLighting, setWorldNightFixtureActive, mats,
+    registerWorldNightLighting, installNightEmissionMask, setWorldNightFixtureActive, mats,
     // (props-291) the pools with authored lamps wear copies of their family's material: the registration reads those
     fixtureVariants: new Map(['structureWood', 'structureMetal', 'structureCanvas'].map((key) => [key, mats[key]])),
     destructibles: records, dPools: pools, obstacles, looseRecords: bodies, activeLoose: [],
@@ -142,6 +143,8 @@ function fixture(specs = [['crate', 0, 0], ['wallstone', 0, 0], ['barrel', 0, 0]
   assert.equal(mats.curtain.userData.nightEmissionMask, true,
     'the real post-build lighting dependency executes on the fixture owner');
   assert.equal(mats.curtain.userData.nightLightKind, 'window');
+  assert.ok(mats.dark.userData.nightEmissionMask === true && mats.dark.userData.nightLightKind === undefined,
+    'the window dark wears the curtain\'s hook and is no light');
   for (const key of ['glass', 'structureWood', 'structureMetal', 'structureCanvas']) {
     assert.equal(mats[key].userData.nightEmissionMask, undefined,
       'unprepared fixture materials are not accidentally enrolled by registration');

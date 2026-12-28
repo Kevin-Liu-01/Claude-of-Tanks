@@ -11,6 +11,7 @@ import { createRubbleBalance, LowStones, lowStoneProfile, type RubbleHalvesAbout
 import type { OrbitalPlacement } from './maps/marsSettlement.ts';
 import * as THREE from 'three';
 import { configureWorldLampMaterial, registerWorldNightLighting } from './worldNightLighting.ts';
+import { installNightEmissionMask } from '../engine/nightEmissionMaterial.ts';
 import { ensureWorldNightEmissionMask, markWorldWindowPane } from './worldNightEmissionGeometry.ts';
 import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStructureNightFixture as prepareStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -4105,7 +4106,7 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
   const tileBiased = (kind: string) => kind === 'regionalRoof' || (kind === 'roof' && !!regionalArchitecture);
   // the hook a kind wears (installSurfaceShaderHooks), which is all of its code beside three's own parameters
   const propsProgramFamily = (kind: string): string => (tileBiased(kind) ? 'tile' : isKitWall(kind) ? (isRender(kind) ? 'render' : 'wall')
-    : kind === 'dark' || kind === 'glass' ? 'plain'
+    : kind === 'glass' ? 'plain' : kind === 'dark' ? 'bare'
       : kind === 'rock' || kind === 'fieldStone' || kind === 'pole' || kind === 'ballast' || kind === 'fieldMud' ? kind
         : 'grime');
   // (ruinspires-gpu-step-279) the hook a kind's surface wears and its program key: one place for the plain material
@@ -4114,7 +4115,7 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
   // its own program as before, one hook more; untagged geometry reads 0 and is untouched)
   const clutterLodHookFull: MaterialShaderHook = (shader) => { grimeHook(shader); clutterLodHook(shader); };
   const ownHookOf = (materialKind: string): MaterialShaderHook | null =>
-    materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
+    materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
         : materialKind === 'fieldStone' ? fieldStoneHook : materialKind === 'pole' ? poleHook
           : materialKind === 'ballast' ? ballastHook
           : materialKind === 'fieldMud' ? mudHook
@@ -12171,7 +12172,7 @@ function* propsBuildSteps(
     group.userData.fineDetail = fineDetail;
     for (const key of Object.keys(buckets)) {
       if (buckets[key].length === 0) continue;
-      if (key === 'curtain') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
+      if (key === 'curtain' || key === 'dark') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
       if (key === 'glass') prepareWorldStaticNightFixture(buckets[key], mats[key]);
       const all = buckets[key];
       const fine = all.filter((g) => culled(g, key));
@@ -13695,6 +13696,8 @@ function* propsBuildSteps(
     { material: mats.glass, intensity: 2 },
     ...[...fixtureVariants.values()].map((material) => ({ material, intensity: 1.2 })),
   ]);
+  // the window dark draws by the curtain's program: the same hook, its mask zero, so it never lights
+  if (mats.curtain.userData.nightEmissionMask === true) installNightEmissionMask(mats.dark);
   // destruction (§16): every structure's placement as the passes that move buildings left it
   for (const [structureIdx, entry] of structurePlacements) {
     const described = structureDamage.get(structureIdx);
