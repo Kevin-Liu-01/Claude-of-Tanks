@@ -12,13 +12,13 @@ import type { OrbitalPlacement } from './maps/marsSettlement.ts';
 import * as THREE from 'three';
 import { configureWorldLampMaterial, registerWorldNightLighting } from './worldNightLighting.ts';
 import { ensureWorldNightEmissionMask, markWorldWindowPane } from './worldNightEmissionGeometry.ts';
-import { prepareWorldStaticNightFixture, prepareWorldStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
+import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStructureNightFixture as prepareStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
 import { SimplexNoise } from '../engine/simplexFast.ts';
-import { worldPositionGlsl } from '../engine/worldPositionGlsl.ts';
+import { alignPoolLayout, applyPlainGrime, applySharedGrime, isGrimeRecipe, whitenPool, type GrimeRecipe } from './propsSurfacePrograms.ts';
 import {
   normalTextureFromHeight as normalFromHeight,
   textureFromRgbaPixels as toTexture,
@@ -1808,26 +1808,6 @@ function _mustReplace(src: string, anchor: string, replacement: string): string 
   const out = src.replace(anchor, replacement);
   if (out === src) throw new Error(`world/props: shader anchor missing: ${anchor}`);
   return out;
-}
-
-/**
- * (facades lane, round 7, 2026-10-07; the media critics on Steinburg: "an aliasing roof-tile pattern", "a flat checker
- * of tiles") A kit's tile sheet is fine and high in contrast — a course every ~19 texels, its shadow line near black —
- * so at 40–80 m its courses sit near the screen's Nyquist and crawl as the camera moves, anisotropy (8 on a desktop) or
- * not. The roof samples its maps half a mip level softer: no change where the sheet is magnified (a roof close by), a
- * softer course line wherever it is minified. One chunk each, as three writes it, with the bias added.
- */
-const ROOF_TILE_LOD_BIAS = 0.5;
-function applyTileLodBias(shader: MaterialShader, bias: number): void {
-  const b = bias.toFixed(2);
-  const chunk = (name: 'map_fragment' | 'normal_fragment_maps' | 'roughnessmap_fragment' | 'aomap_fragment', sampler: string, uv: string) => {
-    const biased = THREE.ShaderChunk[name].split(`texture2D( ${sampler}, ${uv} )`).join(`texture2D( ${sampler}, ${uv}, ${b} )`);
-    shader.fragmentShader = _mustReplace(shader.fragmentShader, `#include <${name}>`, biased);
-  };
-  chunk('map_fragment', 'map', 'vMapUv');
-  chunk('normal_fragment_maps', 'normalMap', 'vNormalMapUv');
-  chunk('roughnessmap_fragment', 'roughnessMap', 'vRoughnessMapUv');
-  chunk('aomap_fragment', 'aoMap', 'vAoMapUv');
 }
 
 function* makeGrimeTexture(
@@ -4106,98 +4086,12 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
   // Verdant (the owner's favourite village keeps its look).
   // (look-288) and a rendered wall has aged: its grain, the runs under its eaves and sills, a mason's lighter repairs, and
   // the places where the render has come off its darker undercoat — crisp-edged and few, never the clouds and blotches
-  const grimeHook: MaterialShaderHook = (shader) => grimeShader(shader, false);
-  const wallGrimeHook: MaterialShaderHook = (shader) => grimeShader(shader, true);
-  const renderGrimeHook: MaterialShaderHook = (shader) => grimeShader(shader, true, true);
+  // (the plain grime other hooks build on; a surface's own recipe is surfaceHookOf's)
+  const grimeHook: MaterialShaderHook = (shader) => applyPlainGrime(shader, grimeTex, snowCap);
   const isRender = (kind: string) => kind.startsWith('regionalPlaster');
   const wallGrime = !!regionalArchitecture && mapId !== 'verdant' && !kitLegacy(mapId);
   const isKitWall = (kind: string) => wallGrime && (kind === 'regionalPlaster' || kind === 'regionalPlaster2'
     || kind === 'regionalPlaster3' || kind === 'regionalStone' || kind === 'bridgeStone');
-  function grimeShader(shader: MaterialShader, walls: boolean, render = false): void {
-    shader.uniforms.uGrime = { value: grimeTex };
-    shader.vertexShader = _mustReplace(shader.vertexShader, '#include <common>',
-      '#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;');
-    shader.vertexShader = _mustReplace(shader.vertexShader, '#include <worldpos_vertex>', /* glsl */`#include <worldpos_vertex>
-{
-  vec4 gw = vec4(transformed, 1.0);
-  vec3 gn = objectNormal;
-  // (ruinspires-gpu-step-279) worldPositionGlsl: a batched copy (a fracture body in flight) lays its grime where its
-  // plain mesh does, not at its geometry's own origin
-${worldPositionGlsl('gw', { normal: 'gn' })}
-  vGrimeW = gw.xyz;
-  vGrimeN = normalize(mat3(modelMatrix) * gn);
-}`);
-    shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <common>',
-      '#include <common>\nvarying vec3 vGrimeW;\nvarying vec3 vGrimeN;\nuniform sampler2D uGrime;');
-    shader.fragmentShader = _mustReplace(shader.fragmentShader, '#include <map_fragment>', /* glsl */`#include <map_fragment>
-{
-  float gA = texture2D(uGrime, vGrimeW.xz * 0.021 + vGrimeW.y * 0.013).r;
-${walls ? `
-  // (the runs along the wall's own horizontal, so a wall turned 45 degrees streaks as an axis-aligned one does)
-  vec2 gT = normalize(vec2(-vGrimeN.z, vGrimeN.x) + vec2(1e-3, 0.0));
-  float gR = texture2D(uGrime, vec2(dot(vGrimeW.xz, gT) * 0.7, vGrimeW.y * 0.05)).g;
-  diffuseColor.rgb *= 0.95 + gA * 0.10;
-  diffuseColor.rgb *= 1.0 - smoothstep(0.6, 0.92, gR) * 0.07 * (1.0 - abs(vGrimeN.y));${render ? `
-  {
-    vec2 wUv = vec2(dot(vGrimeW.xz, gT), vGrimeW.y);
-    float wSide = 1.0 - smoothstep(0.35, 0.75, abs(vGrimeN.y));
-    float wFine = texture2D(uGrime, wUv * 0.45 + 0.17).r - 0.5;
-    float wMid = texture2D(uGrime, wUv * 0.045 + 0.53).r - 0.5;
-    diffuseColor.rgb *= 1.0 + 0.30 * wFine + 0.55 * wMid;
-    float wRun = texture2D(uGrime, vec2(wUv.x * 0.16, wUv.y * 0.012) + 0.31).g;
-    diffuseColor.rgb *= 1.0 - 0.24 * wSide * smoothstep(0.52, 0.70, wRun) * smoothstep(0.42, 0.62, texture2D(uGrime, wUv * 0.02 + 0.77).b);
-    // the tile's own cells are a twelfth to a thirtieth of it: at a fortieth of a metre a patch is 2-4 m across, and the
-    // grain only frays its edge
-    float wPatch = texture2D(uGrime, wUv * vec2(0.024, 0.031) + 0.37).b + wFine * 0.05;
-    float wMended = wSide * smoothstep(0.640, 0.650, wPatch);
-    float wLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(wLuma), 0.45) * 1.20 + 0.012, wMended * 0.8);
-    float wOff = texture2D(uGrime, wUv * vec2(0.035, 0.029) + 0.71).b + wFine * 0.12;
-    float wBare = wSide * smoothstep(0.690, 0.698, wOff);
-    diffuseColor.rgb *= 1.0 - 0.40 * wSide * smoothstep(0.672, 0.690, wOff) * (1.0 - wBare);
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.175, 0.145, 0.118) * (1.0 + 1.6 * wMid + 1.2 * wFine), wBare);
-  }` : ''}` : `
-  float gB = texture2D(uGrime, vec2(vGrimeW.x + vGrimeW.z, vGrimeW.y * 1.7) * 0.055).g;
-  diffuseColor.rgb *= 0.84 + gA * 0.30;
-  diffuseColor.rgb *= 1.0 - smoothstep(0.58, 0.95, gB) * 0.20;`}
-  // r3 terrain_environment: smooth ~25-60 m warm/cool + value drift so
-  // adjacent buildings stop sharing one identical facade/roof tone (the
-  // "whole town shares 3-4 materials" tell). Low frequency = no seams
-  // across a single wall, but neighbouring houses land on different tints.
-  float gC = texture2D(uGrime, vGrimeW.xz * 0.0058 + vec2(0.31, 0.67)).b;
-  diffuseColor.rgb *= 0.92 + gC * 0.16;
-  diffuseColor.rgb = mix(diffuseColor.rgb,
-    diffuseColor.rgb * (gC > 0.5 ? vec3(1.05, 1.0, 0.93) : vec3(0.95, 0.99, 1.06)),
-    abs(gC - 0.5) * 1.1);
-  // Round 75 weathering law (v7), shared by every props surface:
-  //  - sun fade: upward faces bleach and desaturate a little (roofs, container tops, drum lids)
-  //  - rust: an ORM blue-channel mask (the steel atlas paints one; every other atlas carries zero) mixed toward
-  //    rust with a world-space break-up so two identical panels never rust alike, with runs pulled down the face
-  {
-    float fadeUp = smoothstep(0.55, 0.92, vGrimeN.y) * 0.11;
-    float luma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(luma) * 1.06 + diffuseColor.rgb * 0.06, fadeUp);
-    #ifdef USE_ROUGHNESSMAP
-    float rustMask = texture2D(roughnessMap, vRoughnessMapUv).b;
-    if (rustMask > 0.002) {
-      float runs = texture2D(uGrime, vec2((vGrimeW.x + vGrimeW.z) * 0.9, vGrimeW.y * 0.06)).g;
-      float breakup = 0.55 + 0.45 * texture2D(uGrime, vGrimeW.xz * 0.37 + vGrimeW.y * 0.21).r;
-      float rust = clamp(rustMask * breakup * (0.7 + 0.6 * runs) * (1.0 - 0.5 * max(0.0, vGrimeN.y)), 0.0, 1.0);
-      vec3 rustColor = mix(vec3(0.26, 0.10, 0.04), vec3(0.46, 0.20, 0.07), breakup);
-      diffuseColor.rgb = mix(diffuseColor.rgb, rustColor, rust);
-    }
-    #endif
-  }
-${snowCap ? `
-  // winter: slope-masked snow load on upward faces (clumpy, wind-tailed)
-  {
-    float swN = texture2D(uGrime, vGrimeW.xz * 0.11 + vec2(0.13, 0.71)).r;
-    float sw = smoothstep(0.52, 0.80, vGrimeN.y + (swN - 0.5) * 0.22);
-    sw *= 0.72 + 0.28 * texture2D(uGrime, vGrimeW.xz * 0.031).g;
-    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.795, 0.835, 0.90), sw * 0.88);
-  }` : ''}
-}`);
-  }
   // Round 75 item 6: the boulders' dressing (moss on wet maps, dust on arid ones, the soil skirt everywhere; the scenery
   // lane, 2026-10-04: the map's beds, lichen and varnish, the contact darkening)
   const rockDressing = rockDressingFor(mapId, P.rockSoilTone ?? null, snowCap);
@@ -4244,9 +4138,8 @@ ${snowCap ? `
   const mudShape: THREE.IUniform<THREE.Vector3> = { value: new THREE.Vector3(1.2, 0.66, MUD_SLUMP_M) };
   const mudHook: MaterialShaderHook = (shader) => { grimeHook(shader); applyMudWallHook(shader, mudShape); };
   // (round 7) a kit's tile sheet — the regional roofs' and, on a kit's map, the base roofs' (the same sheet) — half a mip
-  // softer (applyTileLodBias)
+  // softer (propsSurfacePrograms.ts readWithLodBias)
   const tileBiased = (kind: string) => kind === 'regionalRoof' || (kind === 'roof' && !!regionalArchitecture);
-  const roofHook: MaterialShaderHook = (shader) => { grimeHook(shader); applyTileLodBias(shader, ROOF_TILE_LOD_BIAS); };
   // the hook a kind wears (installSurfaceShaderHooks), which is all of its code beside three's own parameters
   const propsProgramFamily = (kind: string): string => (tileBiased(kind) ? 'tile' : isKitWall(kind) ? (isRender(kind) ? 'render' : 'wall')
     : kind === 'dark' || kind === 'glass' ? 'plain'
@@ -4257,17 +4150,26 @@ ${snowCap ? `
   // (props lane A, #2) the baked material also folds a clutter pool's near or far form by distance (clutterKit.ts:
   // its own program as before, one hook more; untagged geometry reads 0 and is untouched)
   const clutterLodHookFull: MaterialShaderHook = (shader) => { grimeHook(shader); clutterLodHook(shader); };
-  const surfaceHookOf = (materialKind: string): MaterialShaderHook | null =>
-    // (round 7) a kit's tile sheet takes the biased roof hook; (round 10) a kit's walls the walls' grime
-    tileBiased(materialKind) ? roofHook : isKitWall(materialKind) ? (isRender(materialKind) ? renderGrimeHook : wallGrimeHook)
-      : materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
+  const ownHookOf = (materialKind: string): MaterialShaderHook | null =>
+    materialKind === 'dark' || materialKind === 'glass' ? null : materialKind === 'rock' ? rockHook
         : materialKind === 'fieldStone' ? fieldStoneHook : materialKind === 'pole' ? poleHook
           : materialKind === 'ballast' ? ballastHook
           : materialKind === 'fieldMud' ? mudHook
           : materialKind === 'baked' ? clutterLodHookFull : grimeHook;
+  // (props-291) the grime family's recipes (the plain grime, (round 10) a kit wall's, a rendered wall's, (round 7) a tile
+  // sheet's half mip) are one program, the recipe its uniform (propsSurfacePrograms.ts)
+  const grimeRecipeOf = (materialKind: string): GrimeRecipe | null => {
+    const family = propsProgramFamily(materialKind);
+    return materialKind !== 'baked' && isGrimeRecipe(family) ? family : null;
+  };
+  const surfaceHookOf = (materialKind: string): MaterialShaderHook | null => {
+    const recipe = grimeRecipeOf(materialKind);
+    return recipe ? (shader) => applySharedGrime(shader, grimeTex, snowCap, recipe) : ownHookOf(materialKind);
+  };
+  const wearsSharedProgram = (materialKind: string): boolean => grimeRecipeOf(materialKind) !== null;
   // (props lane A, #2) the baked material's clutter LOD hook is one hook more than the grime family's: its own key
   const surfaceProgramKeyOf = (materialKind: string): string =>
-    'world-props-' + propsProgramFamily(materialKind) + (materialKind === 'baked' ? CLUTTER_LOD_KEY : '') + '-v8' + (snowCap ? 's' : ''); // round 75: the weathering law
+    'world-props-' + (wearsSharedProgram(materialKind) ? 'surface' : propsProgramFamily(materialKind)) + (materialKind === 'baked' ? CLUTTER_LOD_KEY : '') + '-v8' + (snowCap ? 's' : ''); // round 75: the weathering law
   function installSurfaceShaderHooks(): void {
     for (const [materialKind, material] of Object.entries(mats)) {
       if (materialKind === 'baked') clutterLodDefaults(material);
@@ -4279,12 +4181,22 @@ ${snowCap ? `
       // hook compile one program between them wherever three's own parameters (maps, vertex colours, side, batching)
       // agree, as the hessian and the hay always did: the 10-15 link census had 9 of the 32-34 props programs on
       // Verdant and Urban linking identical code under their kinds' names (the four kit walls, stone and wood, steel and
-      // structure wood...). A biased roof (round 7) and a kit wall (round 10) keep programs of their own, so a map
-      // without a kit never reuses a kit map's. The kind stays readable as userData.propsKind.
+      // structure wood...). The kind stays readable as userData.propsKind.
       material.userData.propsKind = materialKind;
       const key = surfaceProgramKeyOf(materialKind);
       material.customProgramCacheKey = () => key;
     }
+  }
+  /** A copy of a kind's material wearing its hook and program key, kept with the world. */
+  function surfaceVariantOf(kind: string): THREE.MeshStandardMaterial {
+    const variant = mats[kind].clone() as THREE.MeshStandardMaterial;
+    if (kind === 'baked') clutterLodDefaults(variant);
+    engineCtx.setupShadowMaterial(variant, surfaceHookOf(kind));
+    variant.userData.propsKind = kind;
+    const key = surfaceProgramKeyOf(kind);
+    variant.customProgramCacheKey = () => key;
+    retainedSurfaceMaterials.push(variant);
+    return variant;
   }
   /**
    * (ruinspires-gpu-step-279) A props surface material's batching variant: its own copy of the material, wearing the
@@ -4301,13 +4213,7 @@ ${snowCap ? `
     if (!plain || plain.userData.nightLightKind !== undefined) return null;
     let variant = batchVariants.get(kind);
     if (!variant) {
-      variant = plain.clone();
-      if (kind === 'baked') clutterLodDefaults(variant as THREE.MeshStandardMaterial);
-      engineCtx.setupShadowMaterial(variant as THREE.MeshStandardMaterial, surfaceHookOf(kind));
-      variant.userData.propsKind = kind;
-      const key = surfaceProgramKeyOf(kind);
-      variant.customProgramCacheKey = () => key;
-      retainedSurfaceMaterials.push(variant);
+      variant = surfaceVariantOf(kind);
       batchVariants.set(kind, variant);
       batchVariantSet.add(variant);
     }
@@ -4332,9 +4238,9 @@ ${snowCap ? `
       vertexColors: true, roughness: 1, metalness: 0,
     });
     fortConcrete.aoMapIntensity = 0.82;
-    engineCtx.setupShadowMaterial(fortConcrete, grimeHook);
+    engineCtx.setupShadowMaterial(fortConcrete, surfaceHookOf('fortConcrete'));
     fortConcrete.userData.propsKind = 'fortConcrete';
-    fortConcrete.customProgramCacheKey = () => 'world-props-grime-v8' + (snowCap ? 's' : ''); // the grime hook's program
+    fortConcrete.customProgramCacheKey = () => surfaceProgramKeyOf('fortConcrete');
     mats.fortConcrete = fortConcrete;
     retainedSurfaceMaterials.push(fortConcrete);
   }
@@ -4395,7 +4301,10 @@ ${snowCap ? `
     sourcedTexturesReady,
     steelAtlas,
     stoneShape,
-    wallGrimeHook,
+    surfaceHookOf,
+    surfaceProgramKeyOf,
+    surfaceVariantOf,
+    wearsSharedProgram,
     batchVariantOf,
     batchVariantOfKind,
   };
@@ -4817,6 +4726,7 @@ function* propsBuildSteps(
   const group = new THREE.Group();
   group.name = 'props';
   const offerPrograms = (root: THREE.Object3D): void => {
+    if (root.name.startsWith('destructible-') && (root as THREE.InstancedMesh).isInstancedMesh) alignPool(root as THREE.InstancedMesh);
     try { engineCtx.submitBuiltPrograms?.(root); } catch { /* the activation's compile and the first frame remain */ }
   };
   const decorationGroundingReceipts: DecorationGroundingReceipt[] = [];
@@ -4831,7 +4741,7 @@ function* propsBuildSteps(
   const {
     T, adobeWallBucket, brickWalls, ensureSteelAtlas, ensureSteelAtlasSteps, fieldWallBucket, fort, grimeHook, grimeTex,
     mats, mobileProps, mudShape, regionalArchitecture, retainedSurfaceMaterials, rockDressing, snowCap,
-    sourcedTexturesReady, steelAtlas, stoneShape, batchVariantOf, batchVariantOfKind,
+    sourcedTexturesReady, steelAtlas, stoneShape, batchVariantOf, batchVariantOfKind, surfaceHookOf, surfaceProgramKeyOf, surfaceVariantOf, wearsSharedProgram,
   } = yield* buildStructureSurfaces({ mapId, cfg, P, noi, aniso, engineCtx, sourceApplication,
     onRetained: (materials, textures) => registerRetainedObject3DResources(group, { materials, textures }) });
   group.userData.steelAtlas = steelAtlas;
@@ -5488,6 +5398,35 @@ function* propsBuildSteps(
     _quat.setFromEuler(_euler.set(tiltX, yaw, tiltZ, 'YXZ'));
     _mat4.compose(_posv.set(x, y, z), _quat, _scalev.set(sc, sc, sc));
     e.list.push(_mat4.clone());
+  }
+
+  const fixtureVariants = new Map<string, THREE.MeshStandardMaterial>(), colouredVariants = new Map<string, THREE.MeshStandardMaterial>();
+  /** (props-291) A pool in its family's one layout (propsSurfacePrograms.ts), its material under the structure mask the
+   *  buckets of its program wear: a canvas, a hessian or a pillbox's concrete has no bucket, and was a program of its own.
+   *  A pool carries no structure tag (it reads 0: standing), and the empty bucket name asks for the patch and no more. */
+  function alignPool(mesh: THREE.InstancedMesh): void {
+    const kind = (mesh.material as THREE.Material).userData.propsKind as string;
+    const shared = wearsSharedProgram(kind) && (mats[kind] === mesh.material || fixtureVariants.get(kind) === mesh.material);
+    if (shared && whitenPool(mesh.geometry, mesh.material as THREE.MeshStandardMaterial)) {
+      let variant = colouredVariants.get(kind);
+      if (!variant) { colouredVariants.set(kind, variant = surfaceVariantOf(kind)); variant.vertexColors = true; }
+      mesh.material = variant;
+    }
+    alignPoolLayout(mesh);
+    const material = mesh.material as THREE.Material;
+    if (!shared || structureMaterials.some((entry) => entry.material === material)) return;
+    structureMaterials.push({ material, bucket: '', role: 'surface', mesh, batched: false });
+  }
+  /** (props-291) A pool with authored lamps takes a copy of its family's material for them: the emission hook on the shared
+   *  one made a lit program of every bucket and pool that wears it. */
+  function prepareWorldStructureNightFixture(mesh: THREE.InstancedMesh, intact: boolean): void {
+    const kind = (mesh.material as THREE.Material).userData.propsKind as string | undefined;
+    if (intact && kind !== undefined && mats[kind] === mesh.material && hasAuthoredEmission(mesh.geometry)) {
+      let variant = fixtureVariants.get(kind);
+      if (!variant) fixtureVariants.set(kind, variant = surfaceVariantOf(kind));
+      mesh.material = variant;
+    }
+    prepareStructureNightFixture(mesh, intact);
   }
 
   // (facades lane, round 6) the sun a regional kit's roofs weather by: their slopes turned from it grow the moss
@@ -12258,9 +12197,9 @@ function* propsBuildSteps(
       const material = new THREE.MeshStandardMaterial({ map: thatch.albedo, normalMap: thatch.normal,
         roughnessMap: thatch.surface, aoMap: thatch.surface, roughness: 1, metalness: 0 });
       material.aoMapIntensity = 0.82;
-      engineCtx.setupShadowMaterial(material, grimeHook);
+      engineCtx.setupShadowMaterial(material, surfaceHookOf('thatch'));
       material.userData.propsKind = 'thatch';
-      material.customProgramCacheKey = () => 'world-props-grime-v8' + (snowCap ? 's' : ''); // the grime hook's program
+      material.customProgramCacheKey = () => surfaceProgramKeyOf('thatch'); // the straw's program
       mats.thatch = material;
       retainedSurfaceMaterials.push(material);
     }
@@ -13862,9 +13801,7 @@ function* propsBuildSteps(
 
   registerWorldNightLighting(group, mats.curtain, destructibles, mapId, [
     { material: mats.glass, intensity: 2 },
-    { material: mats.structureWood, intensity: 1.2 },
-    { material: mats.structureMetal, intensity: 1.2 },
-    { material: mats.structureCanvas, intensity: 1.2 },
+    ...[...fixtureVariants.values()].map((material) => ({ material, intensity: 1.2 })),
   ]);
   // destruction (§16): every structure's placement as the passes that move buildings left it
   for (const [structureIdx, entry] of structurePlacements) {

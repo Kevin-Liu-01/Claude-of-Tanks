@@ -7,7 +7,8 @@ import { ensureWorldNightEmissionMask } from './worldNightEmissionGeometry.ts';
 
 export const WORLD_FIXTURE_ACTIVE_ATTRIBUTE = 'nightFixtureActive';
 
-function hasAuthoredEmission(geometry: BufferGeometry): boolean {
+/** Whether a geometry's emission mask lights any vertex. */
+export function hasAuthoredEmission(geometry: BufferGeometry): boolean {
   const mask = geometry.getAttribute(NIGHT_EMISSION_ATTRIBUTE);
   if (!mask) return false;
   for (let index = 0; index < mask.count; index++) if (mask.getX(index) > .5) return true;

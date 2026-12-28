@@ -30,6 +30,7 @@ import {
   type BendPlan, type CrushField,
 } from './propCrush.ts';
 import { crumpleBurntVehicle } from './wreckCrumple.ts';
+import { isSharedSoup } from './sharedVertices.ts';
 
 /** A destructible record as this reads it (props.ts DestructibleRecord). */
 interface CrushRecordLike {
@@ -229,9 +230,10 @@ export function createPropCrushPresentation(host: PropCrushHost): PropCrushPrese
     const car = !!host.vehicle?.(rec.kind);
     // a car's long parts (its frame rails, a box's floor, the trims along its edges) cut into bend segments: its copy is
     // its body alone with them (the far form never comes along), the pool's own build untouched
-    const plan = car && src.index ? bendSegments(restArray, src.index.array, (far ? far.indexStart : src.index.count) / 3) : null;
+    const plan = car && src.index && !isSharedSoup(src) ? bendSegments(restArray, src.index.array, (far ? far.indexStart : src.index.count) / 3) : null;
     const bent = plan ? bentCopy(src, plan, restArray.length / 3) : null;
     const geometry = bent ?? src.clone();
+    if (isSharedSoup(src)) geometry.setIndex(null); // (props-291: the press moves and lights each corner of its own)
     if (!bent && far) {
       geometry.setDrawRange(0, far.indexStart);
       if (geometry.getAttribute('aVehicleLod')) geometry.deleteAttribute('aVehicleLod');

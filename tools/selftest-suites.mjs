@@ -3602,6 +3602,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/world/collisionRecordPacking.selftest.mjs',
     // ruinspires-gpu-step-279: one batching variant a props structure surface, shared by the fine-detail and body batches
     'src/world/batchVariant.selftest.mjs',
+    'src/world/sharedVertices.selftest.mjs', // props-291: the static props' shared vertices, one program a family, aligned pools
     'src/world/loosePropPhysics.selftest.mjs',
     'src/world/loosePropBodies.selftest.mjs', // 2026-10-12: the kicked clutter on the one physics engine
     'src/world/collision.selftest.mjs',

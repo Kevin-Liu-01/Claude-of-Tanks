@@ -132,6 +132,7 @@ const vertPars = (holes: boolean): string => /* glsl */ `
 attribute float aDamage;
 uniform highp sampler2D uStructMask;
 uniform float uStructClock;
+uniform float uStructLive;
 ${holes ? `varying vec3 vStructPos;
 flat varying float vStructSid;
 flat varying float vStructHoles;
@@ -152,7 +153,8 @@ vStructRoof = 0.0;` : ''}
   float tag = floor( aDamage + 0.5 );
   bool stageRun = tag > 32767.5;
   int sid = int( stageRun ? tag - 32768.0 : tag ) - 1;
-  if ( sid >= 0 ) {
+  // (props-291) until something falls or is holed every texel reads 0, and nothing below would act on it: no fetch
+  if ( sid >= 0 && uStructLive > 0.5 ) {
     mat4 sw = modelMatrix;
     #ifdef USE_BATCHING
       sw = sw * batchingMatrix;
@@ -343,7 +345,7 @@ gl_FragColor.rgb *= 1.0 - 0.8 * clamp( fxCrack, 0.0, 1.0 );
 export interface StructureMask {
   readonly texture: THREE.DataTexture;
   /** The uniforms every patched material shares. */
-  readonly uniforms: { uStructMask: { value: THREE.Texture }; uStructClock: { value: number } };
+  readonly uniforms: { uStructMask: { value: THREE.Texture }; uStructClock: { value: number }; /** 1 once a texel is written */ uStructLive: { value: number } };
   /** A structure starts coming down at `startS` (fx clock); `settled`: it is gone already. `fall`: its eave height over
    *  the base (m: the roof above it drops and rides the front), footprint half width and depth, yaw (default: the
    *  eaves at 0.8 of the height, the roof's sag even). */
@@ -385,7 +387,7 @@ export function createStructureMask(capacity = 4096, { holes = true }: { holes?:
   texture.minFilter = THREE.NearestFilter;
   texture.generateMipmaps = false;
   texture.needsUpdate = true;
-  const uniforms = { uStructMask: { value: texture as THREE.Texture }, uStructClock: { value: 0 } };
+  const uniforms = { uStructMask: { value: texture as THREE.Texture }, uStructClock: { value: 0 }, uStructLive: { value: 0 } };
   const patched = new WeakSet<THREE.Material>();
   const holeCount = new Uint8Array(capacity);
   const holeNext = new Uint8Array(capacity);
@@ -398,6 +400,7 @@ export function createStructureMask(capacity = 4096, { holes = true }: { holes?:
   texture.onUpdate = () => { wholePending = false; };
   const whole = (): void => { wholePending = true; texture.clearUpdateRanges?.(); texture.needsUpdate = true; };
   const touch = (firstTexel: number, count: number): void => {
+    uniforms.uStructLive.value = 1;
     if (!wholePending) texture.addUpdateRange(firstTexel * 4, count * 4);
     texture.needsUpdate = true;
   };
@@ -411,6 +414,7 @@ export function createStructureMask(capacity = 4096, { holes = true }: { holes?:
       prior?.call(material, shader, renderer);
       shader.uniforms.uStructMask = uniforms.uStructMask;
       shader.uniforms.uStructClock = uniforms.uStructClock;
+      shader.uniforms.uStructLive = uniforms.uStructLive;
       shader.vertexShader = injectAfter(shader.vertexShader, '#include <common>', VERT_PARS)
         .replace('#include <begin_vertex>', `#include <begin_vertex>\n${VERT_BODY}`);
       if (holes) {
@@ -497,6 +501,7 @@ export function createStructureMask(capacity = 4096, { holes = true }: { holes?:
     },
     reset() {
       data.fill(0);
+      uniforms.uStructLive.value = 0;
       holeCount.fill(0);
       holeNext.fill(0);
       whole();
