@@ -215,3 +215,37 @@ export function* bakeSuitOcclusionSteps(root: THREE.Object3D, turretGroups: read
   ms += performance.now() - slice;
   return { draws: seeded.size, vertices, bytes, shaded, meanShade: shaded ? sum / shaded : 0, bakeMs: Math.round(ms) };
 }
+
+/**
+ * (pipelines-292) Take the shade's stream off the draws the suit does not reach: the vertex layout is part of a GPU
+ * pipeline, so a suited vehicle's track bands, rubber and stowage each cost one of their own beside a bare vehicle's.
+ * Without the stream they read the material's 0, the value it held. An owner's draws of one material keep one layout
+ * (a merge groups by it): the stream goes only where none of them is shaded, and every user of the geometry agrees.
+ * `copies` (a dual build's far copies, baked on geometry of their own) answer for themselves: a dual build's parts are
+ * the identity build's to the byte.
+ */
+export function dropUnshadedSuitStreams(root: THREE.Object3D, copies: ReadonlySet<THREE.Object3D> = new Set()): number {
+  const groups = new Map<string, THREE.BufferGeometry[]>(), users = new Map<THREE.BufferGeometry, string[]>();
+  root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry?.getAttribute(SUIT_OCCLUSION_ATTRIBUTE)) return;
+    const key = `${copies.has(mesh) ? mesh.uuid : mesh.parent?.uuid}|${[mesh.material].flat().map((material) => material.uuid).join()}`;
+    const list = groups.get(key);
+    if (list) list.push(mesh.geometry); else groups.set(key, [mesh.geometry]);
+    users.set(mesh.geometry, [...users.get(mesh.geometry) ?? [], key]);
+  });
+  const shaded = new Map<THREE.BufferGeometry, boolean>();
+  const isShaded = (geometry: THREE.BufferGeometry): boolean => {
+    let known = shaded.get(geometry);
+    if (known === undefined) shaded.set(geometry, known = (geometry.getAttribute(SUIT_OCCLUSION_ATTRIBUTE).array as Uint8Array).some((v) => v !== 0));
+    return known;
+  };
+  const kept = new Set([...groups].filter(([, list]) => list.some(isShaded)).map(([key]) => key));
+  let dropped = 0;
+  for (const [geometry, keys] of users) {
+    if (keys.some((key) => kept.has(key))) continue;
+    geometry.deleteAttribute(SUIT_OCCLUSION_ATTRIBUTE);
+    dropped++;
+  }
+  return dropped;
+}

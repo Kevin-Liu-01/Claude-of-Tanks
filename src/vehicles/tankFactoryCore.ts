@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import { installCarvedMuzzleBore, verifyCarvedMuzzleBore } from './carvedMuzzleBore.ts';
 import { vehicleProvenance } from '../authorship.ts';
 import { isBattleShareableMesh, leaseSharedBattleGeometry, shareBattleGeometry } from './battleGeometrySharing.ts';
-import { bakeSuitOcclusionSteps } from './suitOcclusion.ts';
+import { bakeSuitOcclusionSteps, dropUnshadedSuitStreams } from './suitOcclusion.ts';
 import { mergeContiguousStaticRuns, type CoplanarLayerRecord, type FarMergeRun } from './staticDrawMerge.ts';
 import { buildHullDrawSteps, farHullDrawEnabled, farHullRefusal, registerFarHullVehicle, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
 import {
@@ -1274,6 +1274,21 @@ function seedArmorPaintPanels(root: THREE.Object3D): void {
     if (Array.isArray(material) || !material || !position || geometry.getAttribute(ARMOR_PAINT_ZONE_ATTRIBUTE)) return;
     if (armorPaintMode(material) < 1) return;
     geometry.setAttribute(ARMOR_PAINT_ZONE_ATTRIBUTE, new THREE.BufferAttribute(new Int16Array(position.count), 1, false));
+  });
+}
+
+/** (pipelines-292) The dark steel's draws share one program and drew through six vertex layouts, a GPU pipeline each: some
+ * have no UVs (their roughness map reads its corner), and the running gear's steel, which the armour paint leaves alone,
+ * no panel stream. Zeros say the same as a missing stream. (A steel the panels bake gets its own from the bake.) */
+function alignGunmetalStreams(root: THREE.Object3D): void {
+  root.traverse((object) => {
+    if (!isVehicleMesh(object) || isVehicleBatchedMesh(object)) return;
+    const material = object.material, geometry = object.geometry, position = geometry?.getAttribute('position');
+    if (Array.isArray(material) || material?.name !== 'cot:gunmetal' || !position) return;
+    if (!geometry.getAttribute('uv')) geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(position.count * 2), 2));
+    if (armorPaintMode(material) < 1 && !geometry.getAttribute(ARMOR_PAINT_ZONE_ATTRIBUTE)) {
+      geometry.setAttribute(ARMOR_PAINT_ZONE_ATTRIBUTE, new THREE.BufferAttribute(new Int16Array(position.count), 1, false));
+    }
   });
 }
 
@@ -13518,7 +13533,11 @@ export function* createTankRuntimeSteps(
       } else root.userData.suitOcclusion = null;
     }
     const tailShadowBatchFinishedAt = performance.now() - tailWait.ms;
-    if (batchStatic && !geometryOnly) seedArmorPaintPanels(root);
+    if (batchStatic && !geometryOnly) {
+      if (root.userData.suitOcclusion) dropUnshadedSuitStreams(root, new Set(farMergeRuns.map((run) => run.copy)));
+      seedArmorPaintPanels(root);
+      alignGunmetalStreams(root);
+    }
     if (batchStatic && !staticPreview) releaseBattleGeometry=shareBattleGeometry(root);
     // Screen-size LOD (sealed lane round 2): every LOD of the finished visual picks its level by how large the vehicle
     // looks, so the sniper sight (a narrower field of view, cameraRig fov = 60 / zoom) draws a magnified enemy's near

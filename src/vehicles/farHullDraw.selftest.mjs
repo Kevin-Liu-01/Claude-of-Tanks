@@ -384,6 +384,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   const { SHADOW_ONLY_LAYER } = await import('../engine/renderLayers.ts');
   const { setWholeNearHull } = await import('./farHullDraw.ts');
   const { wholeNearHullFor } = await import('./nearHullDraw.ts');
+  const { armorPaintMode } = await import('./materials.ts');
   const id = 't90m';
   await betweenBuilds();
   const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0), visual = build(id, 'high'), root = visual.root;
@@ -393,6 +394,13 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.equal(wholeNearHullFor(id), false);
   await at(10, 2);
   const parts = draws(visual, 10), sign = (list) => list.map((mesh) => mesh.uuid).sort();
+  // the dark steel's draws, plain and instanced, one vertex layout (a layout is a GPU pipeline)
+  {
+    const layouts = new Set();
+    root.traverse((o) => { if (o.isMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal' && armorPaintMode(o.material) < 1) layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal') layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
+    assert.deepEqual([...layouts], ['true,true'], 'the dark steel draws through one layout');
+  }
   setWholeNearHull(null);
   assert.equal(wholeNearHullFor(id), true);
   assert.equal(wholeNearHullFor('m1a2_sepv3'), false, 'the prototype alone');
