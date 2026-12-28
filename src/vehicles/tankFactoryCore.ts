@@ -24,13 +24,13 @@ import { vehicleProvenance } from '../authorship.ts';
 import { isBattleShareableMesh, leaseSharedBattleGeometry, shareBattleGeometry } from './battleGeometrySharing.ts';
 import { bakeSuitOcclusionSteps, dropUnshadedSuitStreams } from './suitOcclusion.ts';
 import { mergeContiguousStaticRuns, type CoplanarLayerRecord, type FarMergeRun } from './staticDrawMerge.ts';
-import { buildHullDrawSteps, farHullDrawEnabled, farHullRefusal, registerFarHullVehicle, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
+import type { FarHullDraw, FarHullPiece } from './farHullDraw.ts';
 import {
   FAR_LOD_ENTER_M, FAR_LOD_PARKED_LAYER, FAR_LOD_RETURN_M, GEAR_LOD_ENTER_M, GEAR_LOD_RETURN_M, HULL_DRAW_BUILD_MS, buildFarHull, claimFarLodBuild, claimHullDrawBuild, releaseHullDrawBuild,
   drawnUnder, farWheelsGeometry, noteFarLodBuild, parkDraws,
   type FarHull, type FarWheel,
 } from './farLod.ts';
-import { createNearHull, wheelPieces, wholeNearHullFor } from './nearHullDraw.ts';
+import { hullDraws, type HullDraws, type NearHull } from './hullDraws.ts';
 import { assignCoplanarDepth, coplanarDepthUnits, markingDepthRecords } from './coplanarDepth.ts';
 import { releaseStaticMergeParts } from './staticMergeParts.ts';
 import { combatVisibleObjects, retainCombatLods } from './combatVisibility.ts';
@@ -11347,7 +11347,7 @@ export function* createTankRuntimeSteps(
   // first time it goes that far; the detail they stand in for is parked while they draw, and the gear's runtime rests
   const farLodEnabled = batchStatic && staticDrawMerge === 'dual' && !geometryOnly;
   // (pipelines-292) a Garage hero lent to battle has no far LOD, but takes the whole near draw: synced with a distance there
-  const wholeNearHull = (): boolean => batchStatic && !geometryOnly && wholeNearHullFor(spec.id);
+  const wholeNearHull = (): boolean => batchStatic && !geometryOnly && hullDraws()?.wholeNearHullFor(spec.id) === true;
   let farLod: { hull: FarHull; gear: THREE.Mesh | null; gearParked: THREE.Object3D[]; meshes: THREE.Mesh[];
     draw: FarHullDraw | null; drawTried: boolean; drawn: THREE.Mesh[]; extra: THREE.Mesh[] } | null = null;
   let farLodActive = false;
@@ -11529,7 +11529,7 @@ export function* createTankRuntimeSteps(
    * other plain draw still showing. What it carries hides or parks while it shows; what it cannot carry keeps its draw,
    * counted.
    */
-  const buildFarHullDrawFor = function* (lod: NonNullable<typeof farLod>): Generator<void, void, void> {
+  const buildFarHullDrawFor = function* (draws: HullDraws, lod: NonNullable<typeof farLod>): Generator<void, void, void> {
     const { hull, gear, gearParked, meshes } = lod;
     root.updateMatrixWorld(true);
     const pieces: FarHullPiece[] = hull.meshes.map((stand) => ({ object: stand, material: stand.material as THREE.Material,
@@ -11557,8 +11557,8 @@ export function* createTankRuntimeSteps(
     let draw: FarHullDraw | null = null;
     let refusal = '';
     try {
-      draw = yield* buildHullDrawSteps(root, [...pieces, ...gearPieces, ...livePieces], FAR_LOD_PARKED_LAYER);
-      if (!draw) refusal = farHullRefusal();
+      draw = yield* draws.buildHullDrawSteps(root, [...pieces, ...gearPieces, ...livePieces], FAR_LOD_PARKED_LAYER);
+      if (!draw) refusal = draws.farHullRefusal();
     } catch (error) {
       refusal = String((error as Error)?.message ?? error).slice(0, 300);
       draw = null;
@@ -11602,10 +11602,10 @@ export function* createTankRuntimeSteps(
   };
   let farDrawSteps: Generator<void, void, void> | null = null;
   /** A frame's share of the far hull draw's build. */
-  const stepFarHullDraw = (lod: NonNullable<typeof farLod>): void => {
+  const stepFarHullDraw = (draws: HullDraws, lod: NonNullable<typeof farLod>): void => {
     const startedAt = performance.now();
     if (!claimHullDrawBuild(root, startedAt)) return;
-    farDrawSteps ??= buildFarHullDrawFor(lod);
+    farDrawSteps ??= buildFarHullDrawFor(draws, lod);
     let done = farDrawSteps.next().done;
     while (!done && performance.now() - startedAt < HULL_DRAW_BUILD_MS) done = farDrawSteps.next().done;
     const record = root.userData.farLod as { drawBuildMs?: number };
@@ -11640,36 +11640,35 @@ export function* createTankRuntimeSteps(
    * the debug switch) the stand-ins as they were. */
   const showFarLodDraws = (): void => {
     if (!farLod) return;
-    const merged = farLod.draw !== null && farHullDrawEnabled();
+    const merged = farLod.draw !== null && hullDraws()?.farHullDrawEnabled() === true;
     const shown = new Set<THREE.Object3D>(merged ? farLod.drawn : farLod.meshes);
     for (const mesh of farLod.meshes) mesh.visible = shown.has(mesh);
     for (const mesh of farLod.extra) mesh.visible = shown.has(mesh);
     farLod.draw?.parkLive(merged);
   };
-  // (draw-batching-287) from 30 m to the far LOD, half the parts as one draw (nearHullDraw.ts)
-  const nearHull = createNearHull({
-    root,
-    whole: () => wholeNearHullFor(spec.id),
-    wheels: () => wheelPieces((P.gear ? P.gear.__units ?? [P.gear] : []).flatMap((unit) => GEAR_RUNTIME_ENVS.get(unit) ?? []), hullG),
-    livePieces() {
-      const whole = wholeNearHullFor(spec.id);
-      if (whole && farMergeRuns.length) applyFarMerge(false);
-      const shown = mobileDetailsVisible, attached = battleDetailsAttached;
-      setBattleDetailsAttached(true);
-      if (!shown) for (const record of mobileDetailObjects) record.object.visible = record.baseVisible;
-      const pieces = livePiecesOf(new Set(), {}, whole);
-      if (!shown) for (const record of mobileDetailObjects) record.object.visible = false;
-      setBattleDetailsAttached(attached);
-      return pieces;
-    },
-    adopt(draw) { wrapVehicleGround(draw.mesh, root); disposables.push(draw, draw.material); },
-    drop(draw) { disposables.splice(disposables.indexOf(draw), 2); draw.dispose(); },
-  });
-  registerFarHullVehicle(root, () => {
-    if (farLodActive) showFarLodDraws();
-    nearHull.refresh();
-    if (farMergeRuns.length) applyFarMerge(farMergeDue && !nearHull.whole());
-  });
+  // (draw-batching-287) from 30 m, half the parts as one draw (nearHullDraw.ts), made at the first sync with a distance
+  let nearHull: NearHull | null = null;
+  const battleDraws = (): HullDraws | null => {
+    const draws = hullDraws();
+    if (draws) nearHull ??= draws.createNearHull({
+      root, hullG, id: spec.id,
+      gears: () => (P.gear ? P.gear.__units ?? [P.gear] : []).flatMap((unit) => GEAR_RUNTIME_ENVS.get(unit) ?? []),
+      livePieces(whole) {
+        if (whole && farMergeRuns.length) applyFarMerge(false);
+        const shown = mobileDetailsVisible, attached = battleDetailsAttached;
+        setBattleDetailsAttached(true);
+        if (!shown) for (const record of mobileDetailObjects) record.object.visible = record.baseVisible;
+        const pieces = livePiecesOf(new Set(), {}, whole);
+        if (!shown) for (const record of mobileDetailObjects) record.object.visible = false;
+        setBattleDetailsAttached(attached);
+        return pieces;
+      },
+      adopt(draw) { wrapVehicleGround(draw.mesh, root); disposables.push(draw, draw.material); },
+      drop(draw) { disposables.splice(disposables.indexOf(draw), 2); draw.dispose(); },
+      switched(whole) { if (farLodActive) showFarLodDraws(); if (farMergeRuns.length) applyFarMerge(farMergeDue && !whole); },
+    });
+    return draws;
+  };
   /** Show the far stand-ins (building them the first time, one vehicle at a time) or the detail again. */
   const setFarLod = (on: boolean): void => {
     if (on) {
@@ -12308,13 +12307,14 @@ export function* createTankRuntimeSteps(
             }
           }
         }
+        const draws = viewDistM === undefined ? null : battleDraws();
         if (farMergeRuns.length) {
           // (perf-250) the far copies past FAR_MERGE_ENTER_M of screen-equivalent distance; the parts themselves, the
           // identity build to the byte, nearer, in every inspection context (no distance: the killcam, the Garage, the
           // Studio) and on a wreck
           farMergeDue = viewDistM !== undefined && !destroyed
             && (farMergeDue ? viewDistM >= FAR_MERGE_RETURN_M : viewDistM >= FAR_MERGE_ENTER_M);
-          const far = farMergeDue && !nearHull.whole();
+          const far = farMergeDue && !nearHull?.whole();
           if (far !== farMergeMode.far || detailChanged) applyFarMerge(far);
         }
         if (farLodEnabled) {
@@ -12323,24 +12323,24 @@ export function* createTankRuntimeSteps(
           const far = viewDistM !== undefined && !destroyed
             && (farLodActive ? viewDistM >= FAR_LOD_RETURN_M : viewDistM >= FAR_LOD_ENTER_M);
           // (the far LOD, its wheel stations too, is built from the parts on the camera's layer)
-          if (far ? !farLodActive : !farLod && viewDistM !== undefined && viewDistM >= GEAR_LOD_ENTER_M) nearHull.stop();
+          if (far ? !farLodActive : !farLod && viewDistM !== undefined && viewDistM >= GEAR_LOD_ENTER_M) nearHull?.stop();
           if (far !== farLodActive) setFarLod(far);
           // (far-hull-273) the one far hull draw: built a slice a frame after the stand-ins (one vehicle at a time), then
           // taking its live pieces' edits in, outside the render
-          if (farLodActive && farLod && farHullDrawEnabled()) {
+          if (farLodActive && farLod && draws?.farHullDrawEnabled()) {
             if (!farLod.drawTried) {
-              stepFarHullDraw(farLod);
+              stepFarHullDraw(draws, farLod);
             } else farLod.draw?.update();
           }
           // (local-fps-265) the wheel stations alone from GEAR_LOD_ENTER_M (back under GEAR_LOD_RETURN_M), under the same
           // terms: never in an inspection view or on a wreck
           const gearFar = viewDistM !== undefined && !destroyed
             && (gearLodActive ? viewDistM >= GEAR_LOD_RETURN_M : viewDistM >= GEAR_LOD_ENTER_M);
-          if (gearFar) nearHull.gearFar(true);
+          if (gearFar) nearHull?.gearFar(true);
           if (gearFar !== gearLodActive) setGearLod(gearFar);
-          if (!gearFar) nearHull.gearFar(false);
-          nearHull.sync(viewDistM, !destroyed && !farLodActive, detailVisible);
-        } else if (wholeNearHull()) nearHull.sync(viewDistM, !destroyed, detailVisible);
+          if (!gearFar) nearHull?.gearFar(false);
+          nearHull?.sync(viewDistM, !destroyed && !farLodActive, detailVisible);
+        } else if (wholeNearHull()) nearHull?.sync(viewDistM, !destroyed, detailVisible);
         root.position.copy(renderState.pos);
       };
       syncFromStateAssemblyStage1();
@@ -12875,7 +12875,7 @@ export function* createTankRuntimeSteps(
       // (perf-255) the wreck captures and restores the detail: never the far stand-ins
       if (farLodActive) setFarLod(false);
       if (gearLodActive) setGearLod(false);
-      nearHull.stop();
+      nearHull?.stop();
       // Battle warm normally prepares these exact maps behind the loading
       // cover. Keep setDestroyed self-contained for screenshots, Studio, and
       // any recovery path that intentionally bypasses the warm coordinator.
@@ -13110,16 +13110,16 @@ export function* createTankRuntimeSteps(
      */
     prepareFarLod() {
       if (!farLodEnabled || farLod || destroyed) return false;
-      const primed = nearHull.primed();
-      nearHull.stop();
+      const primed = nearHull?.primed();
+      nearHull?.stop();
       const startedAt = performance.now();
       farLod = atFarDetail(buildFarLod);
       (root.userData.farLod as { buildMs?: number }).buildMs = Math.round((performance.now() - startedAt) * 10) / 10;
-      if (primed) nearHull.prepare();
+      if (primed) nearHull?.prepare();
       return true;
     },
-    asParts(read) { return nearHull.asParts(read); },
-    prepareNearHull() { return wholeNearHull() && !farLodActive && !destroyed && nearHull.prepare(); },
+    asParts(read) { return nearHull ? nearHull.asParts(read) : read(); },
+    prepareNearHull() { return wholeNearHull() && !farLodActive && !destroyed && !!battleDraws() && nearHull!.prepare(); },
 
     resetForGaragePresentation() {
       this.resetDestroyed();
@@ -13139,7 +13139,7 @@ export function* createTankRuntimeSteps(
       if (farMergeRuns.length) applyFarMerge(false);
       if (farLodActive) setFarLod(false);
       if (gearLodActive) setGearLod(false);
-      if (farLodEnabled) nearHull.stop(); else nearHull.forget();
+      if (farLodEnabled) nearHull?.stop(); else nearHull?.forget();
     },
 
     setVisible(v) { root.visible = v; },

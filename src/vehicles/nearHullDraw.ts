@@ -10,7 +10,7 @@
 // its painted, dark and rubber layers as one instanced draw in the same program.
 import * as THREE from 'three';
 import { SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
-import { buildHullDrawSteps, farHullRefusal, nearHullDrawEnabled, wholeNearHullAsked, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
+import { buildHullDrawSteps, farHullRefusal, nearHullDrawEnabled, registerFarHullVehicle, wholeNearHullAsked, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
 import { HULL_DRAW_BUILD_MS, NEAR_HULL_CELL_M, NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M, claimHullDrawBuild, releaseHullDrawBuild } from './farLod.ts';
 
 /** The vehicles whose near hull draw is whole (the prototype's one); `?wholeNearHull=0` none, `?wholeNearHull=all` every one,
@@ -22,7 +22,7 @@ export const wholeNearHullFor = (id: string): boolean => {
 };
 
 /** One set of wheels: the layers that ride the same places, and the instanced draw that holds them. */
-export interface WheelSet { readonly instances: THREE.InstancedMesh; readonly pieces: FarHullPiece[] }
+interface WheelSet { readonly instances: THREE.InstancedMesh; readonly pieces: FarHullPiece[] }
 
 interface WheelPlace { readonly x: number; readonly y: number; readonly z: number; readonly r: number }
 /** What the wheels' pieces read of a running gear (tankFactoryCore GEAR_RUNTIME_ENVS). */
@@ -33,7 +33,7 @@ interface WheelUnit {
 
 /** The wheels a whole draw carries: each end wheel (an instance of its batch, whose matrix the gear's runtime writes) as a
  * piece of the hull's draw, and the layers that share their places as one instanced draw. */
-export function wheelPieces(units: readonly WheelUnit[], hullG: THREE.Object3D): { ends: FarHullPiece[]; sets: WheelSet[] } {
+function wheelPieces(units: readonly WheelUnit[], hullG: THREE.Object3D): { ends: FarHullPiece[]; sets: WheelSet[] } {
   const ends: FarHullPiece[] = [], sets: WheelSet[] = [];
   const pieceOf = (object: THREE.Mesh, owner: THREE.Object3D): FarHullPiece => ({ object, material: object.material as THREE.Material,
     geometry: object.geometry, owner, depth: (object.userData.coplanarDepthOffset ?? 0) as number,
@@ -70,16 +70,19 @@ export function wheelPieces(units: readonly WheelUnit[], hullG: THREE.Object3D):
 
 export interface NearHullPort {
   readonly root: THREE.Object3D;
+  readonly hullG: THREE.Object3D;
+  /** The vehicle's spec id. */
+  readonly id: string;
+  /** (pipelines-292) Its running gear, for a whole draw's wheels. */
+  gears(): readonly WheelUnit[];
   /** The vehicle's plain draws at this range, its small battle details among them whether they show now or not. */
-  livePieces(): FarHullPiece[];
+  livePieces(whole: boolean): FarHullPiece[];
   /** A draw was built: the vehicle's ground reference round it, and its dispose with the vehicle's. */
   adopt(draw: FarHullDraw): void;
   /** (pipelines-292) Dispose a draw it adopted. */
   drop(draw: FarHullDraw): void;
-  /** (pipelines-292) Whether the draw is a whole one now. */
-  whole(): boolean;
-  /** (pipelines-292) A whole draw's wheels: the end wheels' pieces and the other sets. */
-  wheels(): { ends: FarHullPiece[]; sets: WheelSet[] };
+  /** A switch moved (__FAR_HULL_DEBUG), and whether a whole draw stands in for the parts now. */
+  switched(whole: boolean): void;
 }
 
 export interface NearHull {
@@ -100,13 +103,11 @@ export interface NearHull {
   forget(): void;
   /** Run `read` with every part its own draw (the damage panel clones the vehicle for its plan). */
   asParts<T>(read: () => T): T;
-  /** The switch moved (`?nearHullDraw`, __FAR_HULL_DEBUG.setNear). */
-  refresh(): void;
 }
 
 export function createNearHull(port: NearHullPort): NearHull {
   const { root } = port;
-  let whole = port.whole(), draws: FarHullDraw[] = [], tried = false;
+  let whole = wholeNearHullFor(port.id), draws: FarHullDraw[] = [], tried = false;
   let steps: Generator<void, FarHullDraw[], void> | null = null;
   let active = false, farGear = false, primed = false;
   /** The other kind's draws, kept once built (only the debug switch ever builds both). */
@@ -125,12 +126,12 @@ export function createNearHull(port: NearHullPort): NearHull {
     });
   };
   const buildSteps = function* (): Generator<void, FarHullDraw[], void> {
-    const pieces = port.livePieces().filter((piece) => !piece.deforming);
+    const pieces = port.livePieces(whole).filter((piece) => !piece.deforming);
     if (!whole) {
       const draw = yield* buildHullDrawSteps(root, pieces, SHADOW_ONLY_LAYER, { cell: NEAR_HULL_CELL_M, exact: true, name: 'nearHullDraw' });
       return draw ? [draw] : [];
     }
-    const { ends, sets } = port.wheels(), terms = { cell: 0, exact: true, whole: true };
+    const { ends, sets } = wheelPieces(port.gears(), port.hullG), terms = { cell: 0, exact: true, whole: true };
     const hull = yield* buildHullDrawSteps(root, [...pieces, ...ends], SHADOW_ONLY_LAYER, { ...terms, name: 'nearHullDraw' });
     if (!hull) return [];
     const built = [hull];
@@ -171,6 +172,18 @@ export function createNearHull(port: NearHullPort): NearHull {
     tried = false;
     other = { draws, tried };
   };
+  const stoodIn = (): boolean => whole && active && draws.length > 0 && nearHullDrawEnabled();
+  // a switch moved (`?nearHullDraw`, __FAR_HULL_DEBUG.setNear)
+  registerFarHullVehicle(root, () => {
+    if (wholeNearHullFor(port.id) !== whole) {
+      show(false);
+      stopBuild();
+      [{ draws, tried }, other, whole] = [other, { draws, tried }, !whole];
+      active = stands();
+    }
+    if (active) show(true);
+    port.switched(stoodIn());
+  });
   return {
     sync(viewDistM, allowed, onScreen) {
       at = viewDistM;
@@ -187,7 +200,7 @@ export function createNearHull(port: NearHullPort): NearHull {
       farGear = far;
       if (active) show(true);
     },
-    whole() { return whole && active && draws.length > 0 && nearHullDrawEnabled(); },
+    whole: stoodIn,
     primed() { return primed; },
     prepare() {
       if (!whole || active || !nearHullDrawEnabled()) return false;
@@ -207,15 +220,6 @@ export function createNearHull(port: NearHullPort): NearHull {
         primed = wasPrimed;
         if (primed) for (const draw of draws) draw.mesh.visible = true;
       }
-    },
-    refresh() {
-      if (port.whole() !== whole) {
-        show(false);
-        stopBuild();
-        [{ draws, tried }, other, whole] = [other, { draws, tried }, !whole];
-        active = stands();
-      }
-      if (active) show(true);
     },
   };
 }

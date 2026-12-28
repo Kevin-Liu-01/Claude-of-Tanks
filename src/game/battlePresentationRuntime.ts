@@ -24,6 +24,7 @@ import { tankContactRect } from '../sim/tankContactShape.ts';
 import type { TankPresentationTracker } from './presentationPose.ts';
 import { watchRevealsAll, type GameState } from './stateCore.ts';
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
+import { useBattleHullDraws } from '../vehicles/battleHullDraws.ts';
 import type { HullThrusterPlumes, ThrusterPlumeState } from '../fx/hullThrusterPlumes.ts';
 
 // The mission-attachment visual is battle-only (2026-10-07): its seats read the vehicle auxiliary inventory and weapons
@@ -217,6 +218,7 @@ export function createBattlePresentationRuntime({
   swordMoves = null,
   swordFlare = null,
 }: BattlePresentationRuntimeOptions): BattlePresentationRuntime {
+  useBattleHullDraws(); // (pipelines-292) this is what syncs vehicles with a distance (vehicles/hullDraws.ts)
   // A tank outside a generous camera guard band cannot contribute a visible
   // articulated pose. Keep authoritative state and FX at their existing
   // cadence, but collapse its expensive hierarchy/running-gear presentation

@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 // (279, far-hull-279-fb) The vehicle switches: every define materials.ts copies with a vehicle material
@@ -43,6 +44,9 @@ const { getSpec } = await import('./specs.ts');
 const { createTankState } = await import('../sim/movement.ts');
 const { FAR_LOD_PARKED_LAYER, noteFarLodBuild } = await import('./farLod.ts');
 const { FAR_HULL_MAX_PARTS, RECORD_TEXELS, farHullDrawOf, setFarHullDrawEnabled } = await import('./farHullDraw.ts');
+const { useBattleHullDraws } = await import('./battleHullDraws.ts');
+const { giveHullDraws, hullDraws } = await import('./hullDraws.ts');
+const { staticImportClosure } = await import('../../tools/static-import-closure.mjs');
 
 /** The colour draws a camera on layer 0 would make at `dist` (the visible chain, the LOD level the distance picks). */
 function draws(visual, dist) {
@@ -76,6 +80,43 @@ const settleFar = async (visual, state, dist = 200) => {
 
 const rows = [];
 let samplingSeen = 0;
+// (pipelines-292) the merged draws are the battle's (hullDraws.ts): no page that only builds a vehicle loads their code, the battle's
+// presentation gives them, and until then a vehicle draws its parts and its far LOD's stand-ins; one built before takes them after
+{
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const reached = (entry) => [...staticImportClosure(entry, { root }).keys()].map(String);
+  const holds = (files, name) => files.some((file) => file.endsWith(`src/vehicles/${name}.ts`));
+  const factory = reached('src/vehicles/fleetFactory.ts'), battle = reached('src/game/battlePresentationRuntime.ts');
+  assert.ok(holds(factory, 'tankFactoryCore'), 'the closure reaches the factory');
+  for (const name of ['farHullDraw', 'nearHullDraw', 'hullTextureLayers']) {
+    assert.ok(!holds(factory, name), `the factory does not import ${name}`);
+    assert.ok(holds(battle, name), `the battle's presentation does`);
+  }
+  assert.equal(hullDraws(), null, 'nobody gave the draws yet');
+  await ensureTankBuilder('t90m');
+  noteFarLodBuild(0, 0);
+  const visual = build('t90m'), state = createTankState(getSpec('t90m'), new THREE.Vector3(0, 0, 0), 0);
+  await holdsWithin(async () => { await settle(visual, state, 200, 1); return Boolean(visual.root.userData.farLod); }, 30_000, { pollMs: 0 });
+  await settle(visual, state, 200, 4);
+  assert.ok(draws(visual, 200).some((mesh) => mesh.name === 'farLodHull') && !visual.root.getObjectByName('farLodHullDraw'), 'no draws given: the stand-ins at 200 m');
+  assert.equal(visual.prepareNearHull(), false, 'no draws given: none to prepare');
+  await settle(visual, state, 10);
+  const parts = draws(visual, 10);
+  assert.ok(!parts.some((mesh) => mesh.name === 'nearHullDraw'), 'no draws given: the parts at 10 m');
+  assert.equal(visual.asParts(() => 7), 7, 'no draws given: a clone reads the parts');
+  useBattleHullDraws();
+  assert.ok(visual.prepareNearHull(), 'given: the draw is made on a vehicle built before');
+  await settle(visual, state, 10);
+  assert.ok(draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw') && draws(visual, 10).length < parts.length, 'given: it shows');
+  assert.ok((await settleFar(visual, state)).hullDraw.carried > 0, 'given: the one far draw too');
+  visual.dispose();
+  // control: taken away again, a new vehicle has none
+  giveHullDraws(null);
+  const bare = build('t90m');
+  assert.equal(bare.prepareNearHull(), false, 'control: taken away, none');
+  bare.dispose();
+  useBattleHullDraws();
+}
 // (274) t80u: its paint carries a searchlight lens (the night mask), and still carries the draw
 for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
