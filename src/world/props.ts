@@ -3949,6 +3949,10 @@ export function* buildStructureSurfaces(inputs: StructureSurfaceInputs) {
       map: vehiclePaint.albedo,
       normalMap: vehiclePaint.normal,
       roughnessMap: vehiclePaint.surface,
+      // (the sheet paints no occlusion, so none is applied: with the slot filled an ammo box draws by the other printed
+      // pools' program)
+      aoMap: vehiclePaint.surface,
+      aoMapIntensity: 0,
       vertexColors: true,
       roughness: 0.84,
       metalness: 0.045,
@@ -12612,6 +12616,7 @@ function* propsBuildSteps(
   function vehicleSurfaceMaterial(): typeof mats.vehicle {
     if (vehicleSurface) return vehicleSurface;
     const material = mats.vehicle.clone();
+    material.aoMap = null; // (its own program: no need of the filled slot)
     // (229) and folding a parked vehicle's body to its far form past 120 m (vehicleFarForm.ts; untagged geometry reads 0)
     vehicleLodDefaults(material);
     engineCtx.setupShadowMaterial(material, (shader) => { grimeHook(shader); applyVehicleSurfaceHook(shader); vehicleLodHook(shader); });
