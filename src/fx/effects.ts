@@ -2135,6 +2135,7 @@ function* createFxSteps(
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
+      forceSinglePass: true, // a flat card: only one face is ever in view, so three's second pass drew nothing
     });
     const m = new THREE.Mesh(muzzleRingGeo, mat);
     m.name = 'fx:muzzleRing';
