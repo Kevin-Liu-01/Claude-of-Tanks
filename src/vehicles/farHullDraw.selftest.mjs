@@ -404,7 +404,15 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   setWholeNearHull(null);
   assert.equal(wholeNearHullFor(id), true);
   assert.equal(wholeNearHullFor('m1a2_sepv3'), false, 'the prototype alone');
-  await holdsWithin(async () => { await at(10); return Boolean(root.userData.nearHullDraw); }, 30_000, { pollMs: 0 });
+  // the loading builds it at once and shows it beside its parts for its warms, the far LOD's build between them or not
+  await at(undefined);
+  assert.equal(visual.prepareNearHull(), true);
+  assert.ok(root.userData.nearHullDraw && draws(visual, 10).filter((mesh) => /^nearHull/.test(mesh.name)).length >= 2, 'shown to the warms');
+  for (const mesh of parts) assert.ok(draws(visual, 10).includes(mesh), `${mesh.name}: beside its parts`);
+  visual.prepareFarLod();
+  assert.ok(draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw'), 'the far LOD\'s build leaves it shown');
+  await at(undefined);
+  assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'until the next sync');
   await at(10);
   const whole = draws(visual, 10), hull = whole.find((mesh) => mesh.name === 'nearHullDraw'), wheels = whole.filter((mesh) => mesh.name === 'nearHullWheels');
   assert.ok(hull && wheels.length >= 1, 'the whole draw and its wheels show at 10 m');

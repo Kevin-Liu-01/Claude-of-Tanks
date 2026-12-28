@@ -43,6 +43,11 @@ export interface NearHull {
   gearFar(far: boolean): void;
   /** Whether a whole draw stands in for the parts now (their far copies stay out). */
   whole(): boolean;
+  /** Build a whole draw now and show it beside its parts until the next sync, so the loading's program and draw warms
+   * meet its programs (they stalled the first battle seconds of a first visit); false where there is none to show. */
+  prepare(): boolean;
+  /** Whether prepare's draw still shows beside its parts. */
+  primed(): boolean;
   /** Give every part its own draw now, and forget a build under way (it read the live parts). */
   stop(): void;
   /** The switch moved (`?nearHullDraw`, __FAR_HULL_DEBUG.setNear). */
@@ -53,7 +58,7 @@ export function createNearHull(port: NearHullPort): NearHull {
   const { root } = port;
   let whole = port.whole(), draws: FarHullDraw[] = [], tried = false;
   let steps: Generator<void, FarHullDraw[], void> | null = null;
-  let active = false, farGear = false;
+  let active = false, farGear = false, primed = false;
   /** The other kind's draws, kept once built (only the debug switch ever builds both). */
   let other: { draws: FarHullDraw[]; tried: boolean } = { draws: [], tried: false };
   let at: number | undefined, may = false;
@@ -61,6 +66,7 @@ export function createNearHull(port: NearHullPort): NearHull {
     && (whole || at >= (active ? NEAR_HULL_RETURN_M : NEAR_HULL_ENTER_M));
   const show = (on: boolean): void => {
     active = on;
+    primed = false;
     draws.forEach((draw, i) => {
       const shown = on && nearHullDrawEnabled();
       draw.showGear(!farGear);
@@ -84,12 +90,13 @@ export function createNearHull(port: NearHullPort): NearHull {
     }
     return built;
   };
-  const build = (): void => {
+  /** Build for `budgetMs`; the parts give way once it is done. */
+  const build = (budgetMs = HULL_DRAW_BUILD_MS): void => {
     const startedAt = performance.now();
-    if (!claimHullDrawBuild(root, startedAt)) return;
+    if (!claimHullDrawBuild(root, startedAt) && Number.isFinite(budgetMs)) return;
     steps ??= buildSteps();
     let step = steps.next();
-    while (!step.done && performance.now() - startedAt < HULL_DRAW_BUILD_MS) step = steps.next();
+    while (!step.done && performance.now() - startedAt < budgetMs) step = steps.next();
     if (!step.done) return;
     steps = null;
     tried = true;
@@ -107,7 +114,7 @@ export function createNearHull(port: NearHullPort): NearHull {
       at = viewDistM;
       may = allowed;
       const near = stands();
-      if (near !== active) show(near);
+      if (near !== active || primed) show(near);
       if (!near || !onScreen) return;
       if (!tried && nearHullDrawEnabled()) build();
       for (const draw of draws) draw.update();
@@ -118,8 +125,16 @@ export function createNearHull(port: NearHullPort): NearHull {
       if (active) show(true);
     },
     whole() { return whole && active && draws.length > 0 && nearHullDrawEnabled(); },
+    primed() { return primed; },
+    prepare() {
+      if (!whole || active || !nearHullDrawEnabled()) return false;
+      if (!tried) build(Infinity);
+      for (const draw of draws) { draw.update(); draw.mesh.visible = true; }
+      primed = draws.length > 0;
+      return primed;
+    },
     stop() {
-      if (active) show(false);
+      if (active || primed) show(false);
       stopBuild();
       releaseHullDrawBuild(root);
     },
