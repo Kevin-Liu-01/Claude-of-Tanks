@@ -156,11 +156,20 @@ try {
     const s = window.__DEBUG.game.player?.state;
     return s ? { x: s.pos.x, z: s.pos.z, yaw: s.yaw, gun: s.yaw + (s.turretYaw ?? 0) } : null;
   });
-  /** The next step once the showing one moves on: its id, null when the chapter has ended (no card), undefined on a timeout. */
+  /** The next step once the showing one moves on: its id, null when the chapter has ended (no card for 2 s: a tap on the
+   *  ammunition rack closes the card for a moment), undefined on a timeout. */
   async function waitChange(from, ms) {
     const until = Date.now() + ms;
+    let goneAt = 0;
     for (;;) {
       const now = await stepNow();
+      if (now === null) {
+        goneAt ||= Date.now();
+        if (Date.now() - goneAt > 2_000) return null;
+        await sleep(150);
+        continue;
+      }
+      goneAt = 0;
       if (now !== from) return now;
       if (Date.now() > until) return undefined;
       await sleep(150);

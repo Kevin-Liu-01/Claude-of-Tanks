@@ -281,7 +281,9 @@ const overlaySource = read('src/ui/tutorial/tutorialOverlay.ts');
 assert.match(overlaySource, /prefersReducedMotion\(\) \? STILL_BEAT_MS/, 'under reduced motion the beat\'s check holds still, unmoving');
 assert.ok(!/overflow:auto|overflow-y:auto/.test(css), 'the card never scrolls');
 assert.match(css, /\.cot-tut-card\{[^}]*overflow:hidden;/, 'and its max-height is a box it fits, not a scroll');
-assert.match(overlaySource, /const FIT_LEVELS = \['0', '1', '2', '3', '4'\] as const;/, 'one fit ladder');
+assert.match(overlaySource, /const FIT_LEVELS = \['0', '1', '2', '3', '4', '5'\] as const;/, 'one fit ladder');
+assert.match(overlaySource, /if \(!fits\(\)\) card\.dataset\.over = '';/, 'words past the last step take their room');
+assert.match(css, /\.cot-tut-card\[data-over\]\{max-height:none;\}/, 'past the plan\'s box, so no button is ever cut off (291)');
 
 console.log(`tutorialSteps.selftest: ${TUTORIAL_STEPS.length} Garage and offer steps for ${INPUTS.length} kinds of hands; `
   + `every string in both locales, ${targets.size} targets on their owners, ${media.length} media files (${mediaBytes} bytes, lazy), `

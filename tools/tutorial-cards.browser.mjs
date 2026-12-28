@@ -11,6 +11,8 @@
 //  - a clipped child: any shown element inside the card whose box leaves the card's, the card's parts (head, bar, words,
 //    buttons) lying on each other, or the words running past their own block;
 //  - a card off the screen.
+// On a touch view every training card is read again in the least boxes the battle's plan gives it (guidancePlan.ts; the sight
+// up squeezes it: 291 cut Next off "Read the colours"): 358x96, 246x128 and 200x96 px.
 // It records each card's fit step, natural height and box, and its body's lines; an act card's copy past two lines fails. The desktop 1440x900 and phone 390x844 views shoot every card; the longest card of
 // each view is shot too (<view>-longest.png).
 //
@@ -140,7 +142,7 @@ try {
     await page.waitForFunction(`${readinessExpression('garage')} && !!window.__DEBUG && !!window.__TUTORIAL_START`, { timeout: 600_000, polling: 500 });
     let longest = null;
 
-    const open = async (chapter, index, stepId) => {
+    const open = async (chapter, index, stepId, squeeze = '') => {
       await page.evaluate((c, i) => window.__TUTORIAL_START(c, i), chapter, index);
       const ok = await page.waitForFunction((id) => document.querySelector('.cot-tut.is-open')?.dataset.step === id, { timeout: 30_000, polling: 200 }, stepId)
         .then(() => true, () => false);
@@ -153,19 +155,19 @@ try {
       await sleep(1000);
       const facts = await page.evaluate(readCard);
       if (!facts) { report.errors.push(`${view} ${stepId}: no card to read`); return; }
-      const entry = { view, chapter, ...facts };
+      const entry = { view, chapter, ...(squeeze ? { squeeze } : {}), ...facts };
       const problems = [
         ...(facts.scrollH > facts.clientH + 1 ? [`scrolls (${facts.scrollH} over ${facts.clientH})`] : []),
         ...facts.clipped.map((what) => `clips ${what}`),
         ...(facts.offScreen ? ['off the screen'] : []),
       ];
       // an act card's copy runs at most two lines (the battle goes on under it)
-      if (facts.mode === 'act' && facts.bodyLines > 2) { report.longCopy.push(`${view} ${stepId}: ${facts.bodyLines} lines`); problems.push(`copy runs ${facts.bodyLines} lines`); }
-      if (problems.length) report.misses.push(`${view} ${stepId}: ${problems.join('; ')}`);
-      if (viewport.shoot) { entry.file = `${view}-${stepId}.png`; await page.screenshot({ path: resolve(OUT, entry.file) }); }
-      if (!longest || (facts.naturalH ?? 0) > (longest.naturalH ?? 0)) longest = { chapter, index, stepId, naturalH: facts.naturalH };
+      if (!squeeze && facts.mode === 'act' && facts.bodyLines > 2) { report.longCopy.push(`${view} ${stepId}: ${facts.bodyLines} lines`); problems.push(`copy runs ${facts.bodyLines} lines`); }
+      if (problems.length) report.misses.push(`${view} ${stepId}${squeeze && ` at ${squeeze}`}: ${problems.join('; ')}`);
+      if (viewport.shoot && (!squeeze || problems.length || stepId === 'training.armourTouch')) { entry.file = `${view}-${stepId}${squeeze && `-${squeeze}`}.png`; await page.screenshot({ path: resolve(OUT, entry.file) }); }
+      if (!squeeze && (!longest || (facts.naturalH ?? 0) > (longest.naturalH ?? 0))) longest = { chapter, index, stepId, naturalH: facts.naturalH };
       report.cards.push(entry);
-      console.log(`[cards] ${LOCALE} ${view} ${stepId}: fit ${facts.fit}${facts.layout ? ` ${facts.layout}` : ''} natural ${facts.naturalH} box ${JSON.stringify(facts.box)} max ${facts.maxH}${problems.length ? ` MISS ${problems.join('; ')}` : ''}`);
+      console.log(`[cards] ${LOCALE} ${view} ${stepId}${squeeze && ` at ${squeeze}`}: fit ${facts.fit}${facts.layout ? ` ${facts.layout}` : ''} natural ${facts.naturalH} box ${JSON.stringify(facts.box)} max ${facts.maxH}${problems.length ? ` MISS ${problems.join('; ')}` : ''}`);
     };
 
     // the Garage's cards: the Garage chapter, the offer, the debrief, the tour's stops
@@ -204,6 +206,14 @@ try {
       console.log(`[cards] beat: ${JSON.stringify(report.beat)}`);
     }
     for (let i = 0; i < training.length; i++) await open('training', i, training[i].id);
+    if (viewport.hasTouch) {
+      for (const squeeze of ['358x96', '246x128', '200x96']) {
+        const [w, h] = squeeze.split('x');
+        const sheet = await page.addStyleTag({ content: `body{--hud-guidance-card-width:${w}px!important;--hud-guidance-card-max-h:${h}px!important;}` });
+        for (let i = 0; i < training.length; i++) await open('training', i, training[i].id, squeeze);
+        await sheet.evaluate((node) => node.remove());
+      }
+    }
     // the longest card of this view, shot
     // (a Garage card is gone with the Garage: its still is the one shot above, on the views that shoot)
     if (longest) {

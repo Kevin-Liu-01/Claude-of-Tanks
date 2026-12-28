@@ -20,8 +20,9 @@
  * The card fits (274, Kevin: "the tutorial boxes have overflows and you need to scroll? no no none of that"): it never
  * scrolls and never clips. One pass (fit) measures its words against the box it may fill (its max-height: the screen
  * less the margins, or the battle plan's box) and, while they outgrow it, takes the next step of one ladder: the picture's
- * height shrinks (it keeps its proportions, narrower), a type step smaller, a tighter one, the picture goes, and last the
- * card's own spacing tightens; on a
+ * height shrinks (it keeps its proportions, narrower), a type step smaller, a tighter one, the picture goes, the card's own
+ * spacing tightens, and last its chapter line goes. Words that outgrow even that take the room they need past the box
+ * (data-over): a phone's sight-mode box cut Next off and held the tutorial at "Read the colours" (291). On a
  * short landscape screen a card with a picture lays out in a row. The card's natural height (the full type, no fit) is
  * written to data-natural-h for the battle plan (battleHudLayout.ts), which sizes its box from it.
  *
@@ -104,8 +105,9 @@ const RECHECK_MS = 400;
 /** The least height (px) the picture shrinks to before the type steps down. */
 const MEDIA_MIN_PX = 96;
 /** The fit ladder (tutorial.css data-fit): the full type, a step smaller, a tighter one, the picture gone, and the card's
- *  own spacing at its least (a sight-mode box 4 px short of the tighter type, the fit walk of 2026-11-21). */
-const FIT_LEVELS = ['0', '1', '2', '3', '4'] as const;
+ *  own spacing at its least (a sight-mode box 4 px short of the tighter type, the fit walk of 2026-11-21), and the chapter
+ *  line gone with the buttons on one row (a sight-mode box 20 px short of that, the phone walk of 2026-12-28). */
+const FIT_LEVELS = ['0', '1', '2', '3', '4', '5'] as const;
 /** A token's duration (ms) as the page has it now (1 ms under reduced motion: tokens.css). */
 function tokenMs(name: string): number {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -254,16 +256,23 @@ export function createTutorialOverlay(handlers: OverlayHandlers): TutorialOverla
     return Number.isFinite(value) && value > 0 ? value : window.innerHeight;
   }
 
+  /** What the fit depends on: the window, the box (the battle plan's own value too: past it, data-over lifts the max), the words. */
+  function fitInputs(): string {
+    const style = getComputedStyle(card);
+    return `${window.innerWidth}x${window.innerHeight}|${card.style.cssText}|${style.maxHeight}|${style.getPropertyValue('--hud-guidance-card-max-h')}|${style.width}|${view?.step}|${body.innerHTML.length}|${title.textContent}`;
+  }
+
   /** The card fits its box (see the module comment): the ladder's first step at which its words need no more room. */
   function fit(): void {
     if (!view || leaving) return;
-    const key = `${window.innerWidth}x${window.innerHeight}|${card.style.cssText}|${getComputedStyle(card).maxHeight}|${view.step}|${body.innerHTML.length}|${title.textContent}`;
+    const key = fitInputs();
     if (key === fitKey && card.scrollHeight <= card.clientHeight + 1) return;
     const hasMedia = !media.hidden;
     // a short landscape screen lays a card with a picture out in a row (the picture beside the words)
     const row = hasMedia && window.innerWidth > window.innerHeight * 1.3 && window.innerHeight < 600;
     if ((card.dataset.layout === 'row') !== row) { if (row) card.dataset.layout = 'row'; else delete card.dataset.layout; }
     card.style.removeProperty('--tut-media-h');
+    delete card.dataset.over;
     card.dataset.fit = '0';
     // the natural height (the full type, the picture whole) for the battle plan
     card.dataset.naturalH = String(card.scrollHeight);
@@ -281,7 +290,8 @@ export function createTutorialOverlay(handlers: OverlayHandlers): TutorialOverla
         if (fits()) break;
       }
     }
-    fitKey = `${window.innerWidth}x${window.innerHeight}|${card.style.cssText}|${getComputedStyle(card).maxHeight}|${view.step}|${body.innerHTML.length}|${title.textContent}`;
+    if (!fits()) card.dataset.over = '';
+    fitKey = fitInputs();
   }
 
   /** The blockers round the hole (none while the field stays clear for a battle step the player acts on). */
