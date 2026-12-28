@@ -75,7 +75,7 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
 {
   const g = soup(500), position = g.getAttribute('position'), steps = shareVertices(g);
   assert.ok(position.count > 40000, 'a search of several slices');
-  assert.equal(steps.next().done, false); assert.equal(g.index, null, 'nothing is drawn through a half-built index');
+  assert.equal(steps.next().done, false); assert.ok(g.index === null, 'nothing is drawn through a half-built index');
   const slice = 1 << 14;
   for (const [first, count] of [[300, 120], [slice - 9, 18], [slice + 5000, 60]]) {
     for (let i = first; i < first + count; i++) position.setY(i, position.getY(i) - 0.01 * i);
