@@ -559,7 +559,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     rows.push(`the lent hero: ${own.length} draws -> ${lent.length}`);
   }
   // no frame draws a program that is still linking (a first draw waits for its link inside the frame): the battle links them a step
-  // a frame, each mesh in its own look and in the heat sight's, one mesh and one look at a time, and the parts draw until then
+  // a frame, one draw at a time in its own look and in the heat sight's, and each draw's parts draw until it is ready
   {
     await betweenBuilds();
     const asked = [], heat = new THREE.MeshStandardMaterial({ name: 'heat' });
@@ -583,9 +583,21 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     assert.ok(asked.length > 1 && asked.every(([name, hot]) => name === 'nearHullDraw' && !hot), 'and it is asked again');
     status = { status: 'complete', pending: 0 };
     asked.length = 0;
-    const shown = await settleNear(linking, state);
-    const meshes = nearDraws(shown).map((mesh) => mesh.name);
-    assert.deepEqual(asked.slice(-2 * meshes.length), [...meshes.map((name) => [name, false]), ...meshes.map((name) => [name, true])], 'each in both looks');
+    const own = draws(linking, 10);
+    const first = nearDraws(await settleNear(linking, state)).length, all = nearDraws(whole).length;
+    assert.ok(all > 1 && first === 1, 'the hull alone first: no frame meets two new draws');
+    const staged = draws(linking, 10), took = new Set(farHullDrawOf(nearDraws(staged)[0]).pieces.map((piece) => piece.object));
+    for (const mesh of own) assert.ok(took.has(mesh) !== staged.includes(mesh), `${mesh.name}: drawn once meanwhile`);
+    let seen = first;
+    await holdsWithin(async () => {
+      await settle(linking, state, 10, 1);
+      const now = nearDraws(draws(linking, 10)).length;
+      assert.ok(now <= seen + 1, 'then one more at a time');
+      seen = now;
+      return now === all;
+    }, 30_000, { pollMs: 0 });
+    const shown = draws(linking, 10);
+    assert.deepEqual(asked, nearDraws(shown).flatMap((mesh) => [[mesh.name, false], [mesh.name, true]]), 'each in both looks');
     for (const mesh of nearDraws(shown)) assert.notEqual(mesh.material, heat, `${mesh.name}: its own look again`);
     assert.equal(shown.length, whole.length, 'then the whole draw');
     const count = asked.length;

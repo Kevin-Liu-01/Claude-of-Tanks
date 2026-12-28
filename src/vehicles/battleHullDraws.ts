@@ -12,9 +12,9 @@ export interface HullDrawPrograms {
   heatOf(root: Object3D, mesh: Mesh): Material;
 }
 
-/** One mesh and one look at a time, so a frame submits one program at most: shown and in that look for the step alone. */
-const linkBy = ({ forward, heatOf }: HullDrawPrograms): HullDrawLink => function* (root, meshes) {
-  for (const heat of [false, true]) for (const mesh of meshes) {
+/** One look at a time, so a frame submits one program at most: the mesh shown and in that look for the step alone. */
+const linkBy = ({ forward, heatOf }: HullDrawPrograms): HullDrawLink => function* (root, mesh) {
+  for (const heat of [false, true]) {
     const steps = forward.prepareSceneSteps({ objects: [mesh], strict: true, sliceMs: 2 });
     try {
       for (;;) {

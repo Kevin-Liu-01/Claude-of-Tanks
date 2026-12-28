@@ -283,7 +283,8 @@ swaps a merged draw's material takes its pieces' frames (`engine/pieceFrames.ts`
 The merged draws are the battle's: `game/battlePresentationRuntime.ts` gives them to the
 factory (`hullDraws.ts`, `battleHullDraws.ts`), which imports their types alone, so the
 Gallery loads none of their code. A probe that wants them in Node calls
-`useBattleHullDraws()` first.
+`useBattleHullDraws()` first. A whole near draw shows only once its programs are linked, in the
+battle's frames (`linkBy`): no loading builds or waits for it, and its parts draw until then.
 Damage-edited buffers, ERA, markings, proxies and transparent draws never join the
 far hull. The switch evidence (perf-256) is CPU render pairs on either side of it
 at 165/180/200 m, side and 3/4 views, with silhouette XOR; a narrower probe lens
