@@ -378,6 +378,7 @@ function hullScene() {
   const { getSpec } = await import('../vehicles/specs.ts');
   const { createTankState } = await import('../sim/movement.ts');
   const { createArmorAimOverlay } = await import('./armorAimOverlay.ts');
+  (await import('../vehicles/battleHullDraws.ts')).useBattleHullDraws(); // (pipelines-292) the battle gives the merged far draw
   await ensureTankBuilder('t72b3');
   const spec = getSpec('t72b3');
   const build = () => createTank('t72b3', null, { camoSeed: 7, quality: 'ai', geometryQuality: 'low', batchStatic: true,

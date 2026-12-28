@@ -78,6 +78,14 @@ const settleFar = async (visual, state, dist = 200) => {
   return visual.root.userData.farLod;
 };
 
+/** Step a vehicle at 10 m until its near draw shows (built a slice a frame); its draws then. */
+const settleNear = async (visual, state) => {
+  const near = () => draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw');
+  await holdsWithin(async () => { await settle(visual, state, 10, 1); return near(); }, 30_000, { pollMs: 0 });
+  assert.ok(near(), 'the near draw shows');
+  return draws(visual, 10);
+};
+
 const rows = [];
 let samplingSeen = 0;
 // (pipelines-292) the merged draws are the battle's (hullDraws.ts): no page that only builds a vehicle loads their code, the battle's
@@ -99,21 +107,19 @@ let samplingSeen = 0;
   await holdsWithin(async () => { await settle(visual, state, 200, 1); return Boolean(visual.root.userData.farLod); }, 30_000, { pollMs: 0 });
   await settle(visual, state, 200, 4);
   assert.ok(draws(visual, 200).some((mesh) => mesh.name === 'farLodHull') && !visual.root.getObjectByName('farLodHullDraw'), 'no draws given: the stand-ins at 200 m');
-  assert.equal(visual.prepareNearHull(), false, 'no draws given: none to prepare');
   await settle(visual, state, 10);
   const parts = draws(visual, 10);
   assert.ok(!parts.some((mesh) => mesh.name === 'nearHullDraw'), 'no draws given: the parts at 10 m');
   assert.equal(visual.asParts(() => 7), 7, 'no draws given: a clone reads the parts');
   useBattleHullDraws();
-  assert.ok(visual.prepareNearHull(), 'given: the draw is made on a vehicle built before');
-  await settle(visual, state, 10);
-  assert.ok(draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw') && draws(visual, 10).length < parts.length, 'given: it shows');
+  assert.ok((await settleNear(visual, state)).length < parts.length, 'given: it shows, on a vehicle built before');
   assert.ok((await settleFar(visual, state)).hullDraw.carried > 0, 'given: the one far draw too');
   visual.dispose();
   // control: taken away again, a new vehicle has none
   giveHullDraws(null);
   const bare = build('t90m');
-  assert.equal(bare.prepareNearHull(), false, 'control: taken away, none');
+  await settle(bare, state, 10, 60);
+  assert.ok(!bare.root.getObjectByName('nearHullDraw'), 'control: taken away, none');
   bare.dispose();
   useBattleHullDraws();
 }
@@ -472,17 +478,8 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   setWholeNearHull(null);
   assert.equal(wholeNearHullFor(id), true);
   assert.equal(wholeNearHullFor('m1a2_sepv3'), false, 'the prototype alone');
-  // the loading builds it at once and shows it beside its parts for its warms, the far LOD's build between them or not
-  await at(undefined);
-  assert.equal(visual.prepareNearHull(), true);
-  assert.ok(root.userData.nearHullDraw && draws(visual, 10).filter((mesh) => /^nearHull/.test(mesh.name)).length >= 2, 'shown to the warms');
-  for (const mesh of parts) assert.ok(draws(visual, 10).includes(mesh), `${mesh.name}: beside its parts`);
   visual.prepareFarLod();
-  assert.ok(draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw'), 'the far LOD\'s build leaves it shown');
-  await at(undefined);
-  assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'until the next sync');
-  await at(10);
-  const whole = draws(visual, 10);
+  const whole = await settleNear(visual, state);
   const nearDraws = (list) => list.filter((mesh) => /^nearHull/.test(mesh.name)).sort((a, b) => a.name.localeCompare(b.name)); // (the hull's first)
   let [hull, ...wheels] = nearDraws(whole);
   assert.ok(hull?.name === 'nearHullDraw' && wheels.length >= 1, 'the whole draw and its wheels show at 10 m');
@@ -551,10 +548,8 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     hero.prepareForSimulation();
     hero.syncFromState(state, 1 / 30);
     const own = sign(draws(hero, 10));
-    assert.equal(hero.prepareNearHull(), true, 'the battle\'s start builds it');
-    hero.syncFromState(state, 1 / 30, 10);
-    const lent = draws(hero, 10);
-    assert.ok(lent.some((mesh) => mesh.name === 'nearHullDraw') && lent.length * 2 <= own.length, `the lent hero: ${own.length} draws -> ${lent.length}`);
+    const lent = await settleNear(hero, state);
+    assert.ok(lent.length * 2 <= own.length, `the lent hero: ${own.length} draws -> ${lent.length}`);
     hero.resetForGaragePresentation();
     assert.deepEqual(sign(draws(hero, 10)), own, 'home again it draws its parts');
     let left = 0;
@@ -562,6 +557,42 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     assert.equal(left, 0, 'and keeps nothing of the draw');
     hero.dispose();
     rows.push(`the lent hero: ${own.length} draws -> ${lent.length}`);
+  }
+  // no frame draws a program that is still linking (a first draw waits for its link inside the frame): the battle links them a step
+  // a frame, each mesh in its own look and in the heat sight's, one mesh and one look at a time, and the parts draw until then
+  {
+    await betweenBuilds();
+    const asked = [], heat = new THREE.MeshStandardMaterial({ name: 'heat' });
+    let pending = Infinity, status = { status: 'complete', pending: 0 };
+    useBattleHullDraws({ heatOf: () => heat, forward: { *prepareSceneSteps({ objects: [mesh, ...more] }) {
+      assert.ok(mesh.visible && !more.length, 'one mesh, shown to its link');
+      asked.push([mesh.name, mesh.material === heat]);
+      while (pending > 0) { pending--; yield; assert.ok(mesh.visible && (mesh.material === heat) === asked.at(-1)[1], 'in its look at every step'); }
+      return status;
+    } } });
+    const linking = build(id, 'high');
+    new THREE.Group().add(linking.root);
+    const plain = async (label) => {
+      await settle(linking, state, 10);
+      assert.ok(!draws(linking, 10).some((mesh) => /^nearHull/.test(mesh.name)) && draws(linking, 10).length === parts.length, `${label}: the parts draw`);
+    };
+    await holdsWithin(async () => { await settle(linking, state, 10, 1); return asked.length > 0; }, 30_000, { pollMs: 0 });
+    await plain('linking');
+    [pending, status] = [0, { status: 'incomplete', pending: 1, reason: 'budget' }];
+    await plain('a link that ran out of time');
+    assert.ok(asked.length > 1 && asked.every(([name, hot]) => name === 'nearHullDraw' && !hot), 'and it is asked again');
+    status = { status: 'complete', pending: 0 };
+    asked.length = 0;
+    const shown = await settleNear(linking, state);
+    const meshes = nearDraws(shown).map((mesh) => mesh.name);
+    assert.deepEqual(asked.slice(-2 * meshes.length), [...meshes.map((name) => [name, false]), ...meshes.map((name) => [name, true])], 'each in both looks');
+    for (const mesh of nearDraws(shown)) assert.notEqual(mesh.material, heat, `${mesh.name}: its own look again`);
+    assert.equal(shown.length, whole.length, 'then the whole draw');
+    const count = asked.length;
+    await settle(linking, state, 10, 4);
+    assert.equal(asked.length, count, 'linked once');
+    linking.dispose();
+    useBattleHullDraws();
   }
   rows.push(`whole near hull draw: ${id} ${parts.length} draws -> ${whole.length} at 10 m, ${carried.size} parts in ${drawn.length}`);
 }

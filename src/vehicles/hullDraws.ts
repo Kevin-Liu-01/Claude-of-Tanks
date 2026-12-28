@@ -7,7 +7,7 @@ import type * as Near from './nearHullDraw.ts';
 
 export type { NearHull } from './nearHullDraw.ts';
 export type HullDraws = Pick<typeof Far, 'buildHullDrawSteps' | 'farHullDrawEnabled' | 'farHullRefusal'>
-  & Pick<typeof Near, 'createNearHull' | 'wholeNearHullFor'>;
+  & Pick<typeof Near, 'wholeNearHullFor'> & { createNearHull(port: Near.NearHullPort): Near.NearHull };
 
 let given: HullDraws | null = null;
 export const hullDraws = (): HullDraws | null => given;

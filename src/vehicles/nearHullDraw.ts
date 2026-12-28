@@ -7,7 +7,9 @@
 //
 // (pipelines-292) A `whole` one stands from the lens to the far LOD and keeps every corner; the stowage and the rubber join
 // it (their small maps read from shared layers, hullTextureLayers.ts), so do the end wheels, and each set of wheels draws
-// its painted, dark and rubber layers as one instanced draw in the same program.
+// its painted, dark and rubber layers as one instanced draw in the same program. Its programs are its own, so it links them
+// in the battle's frames too (battleHullDraws.ts) and its parts draw until they are ready: no loading waits for it, and no
+// frame waits for a link.
 import * as THREE from 'three';
 import { SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
 import { buildHullDrawSteps, farHullRefusal, nearHullDrawEnabled, registerFarHullVehicle, wholeNearHullAsked, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
@@ -92,11 +94,6 @@ export interface NearHull {
   gearFar(far: boolean): void;
   /** Whether a whole draw stands in for the parts now (their far copies stay out). */
   whole(): boolean;
-  /** Build a whole draw now and show it beside its parts until the next sync, so the loading's program and draw warms
-   * meet its programs (they stalled the first battle seconds of a first visit); false where there is none to show. */
-  prepare(): boolean;
-  /** Whether prepare's draw still shows beside its parts. */
-  primed(): boolean;
   /** Give every part its own draw now, and forget a build under way (it read the live parts). */
   stop(): void;
   /** stop, and dispose what was built (a Garage hero home from battle: its paint may change there). */
@@ -105,11 +102,18 @@ export interface NearHull {
   asParts<T>(read: () => T): T;
 }
 
-export function createNearHull(port: NearHullPort): NearHull {
+/** Link the programs `meshes` (hidden, in `root`) will draw with, a step a frame; its end says whether they are ready to
+ * draw (false: the vehicle left the scene or the links took too long, ask again). */
+export type HullDrawLink = (root: THREE.Object3D, meshes: readonly THREE.Mesh[]) => Generator<void, boolean, void>;
+
+export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHull {
   const { root } = port;
   let whole = wholeNearHullFor(port.id), draws: FarHullDraw[] = [], tried = false;
   let steps: Generator<void, FarHullDraw[], void> | null = null;
-  let active = false, farGear = false, primed = false;
+  let active = false, farGear = false;
+  let links: ReturnType<HullDrawLink> | null = null;
+  const linked = new WeakSet<FarHullDraw>();
+  const ready = (): boolean => !whole || !link || draws.every((draw) => linked.has(draw));
   /** The other kind's draws, kept once built (only the debug switch ever builds both). */
   let other: { draws: FarHullDraw[]; tried: boolean } = { draws: [], tried: false };
   let at: number | undefined, may = false;
@@ -117,9 +121,8 @@ export function createNearHull(port: NearHullPort): NearHull {
     && (whole || at >= (active ? NEAR_HULL_RETURN_M : NEAR_HULL_ENTER_M));
   const show = (on: boolean): void => {
     active = on;
-    primed = false;
+    const shown = on && nearHullDrawEnabled() && ready();
     draws.forEach((draw, i) => {
-      const shown = on && nearHullDrawEnabled();
       draw.showGear(!farGear);
       draw.mesh.visible = shown && !(i > 0 && farGear); // (every draw after the hull's is a set of wheels)
       draw.parkLive(shown);
@@ -141,13 +144,13 @@ export function createNearHull(port: NearHullPort): NearHull {
     }
     return built;
   };
-  /** Build for `budgetMs`; the parts give way once it is done. */
-  const build = (budgetMs = HULL_DRAW_BUILD_MS): void => {
+  /** Build a slice; the parts give way once it is done (a whole draw: once it is linked too). */
+  const build = (): void => {
     const startedAt = performance.now();
-    if (!claimHullDrawBuild(root, startedAt) && Number.isFinite(budgetMs)) return;
+    if (!claimHullDrawBuild(root, startedAt)) return;
     steps ??= buildSteps();
     let step = steps.next();
-    while (!step.done && performance.now() - startedAt < budgetMs) step = steps.next();
+    while (!step.done && performance.now() - startedAt < HULL_DRAW_BUILD_MS) step = steps.next();
     if (!step.done) return;
     steps = null;
     tried = true;
@@ -159,9 +162,19 @@ export function createNearHull(port: NearHullPort): NearHull {
       vertices: hull.mesh.geometry.getAttribute('position').count, wheelDraws: draws.length - 1 } : { refusal: farHullRefusal() };
     show(active);
   };
-  const stopBuild = (): void => { steps?.return([]); steps = null; };
+  /** One step of the links; the parts give way once they are ready. */
+  const stepLinks = (): void => {
+    links ??= link!(root, draws.map((draw) => draw.mesh));
+    const step = links.next();
+    if (!step.done) return;
+    links = null;
+    if (!step.value) return;
+    for (const draw of draws) linked.add(draw);
+    show(active);
+  };
+  const stopBuild = (): void => { steps?.return([]); links?.return(false); steps = links = null; };
   const stop = (): void => {
-    if (active || primed) show(false);
+    if (active) show(false);
     stopBuild();
     releaseHullDrawBuild(root);
   };
@@ -172,7 +185,7 @@ export function createNearHull(port: NearHullPort): NearHull {
     tried = false;
     other = { draws, tried };
   };
-  const stoodIn = (): boolean => whole && active && draws.length > 0 && nearHullDrawEnabled();
+  const stoodIn = (): boolean => whole && active && draws.length > 0 && nearHullDrawEnabled() && ready();
   // a switch moved (`?nearHullDraw`, __FAR_HULL_DEBUG.setNear)
   registerFarHullVehicle(root, () => {
     if (wholeNearHullFor(port.id) !== whole) {
@@ -190,9 +203,10 @@ export function createNearHull(port: NearHullPort): NearHull {
       may = allowed;
       if (draws.some((draw) => draw.stale())) forget();
       const near = stands();
-      if (near !== active || primed) show(near);
+      if (near !== active) show(near);
       if (!near || !onScreen) return;
       if (!tried && nearHullDrawEnabled()) build();
+      else if (!ready()) stepLinks();
       for (const draw of draws) draw.update();
     },
     gearFar(far) {
@@ -201,25 +215,13 @@ export function createNearHull(port: NearHullPort): NearHull {
       if (active) show(true);
     },
     whole: stoodIn,
-    primed() { return primed; },
-    prepare() {
-      if (!whole || active || !nearHullDrawEnabled()) return false;
-      if (!tried) build(Infinity);
-      for (const draw of draws) { draw.update(); draw.mesh.visible = true; }
-      primed = draws.length > 0;
-      return primed;
-    },
     stop,
     forget,
     asParts(read) {
-      const was = active, wasPrimed = primed;
-      if (was || wasPrimed) show(false);
+      const was = active;
+      if (was) show(false);
       try { return read(); }
-      finally {
-        if (was) show(true);
-        primed = wasPrimed;
-        if (primed) for (const draw of draws) draw.mesh.visible = true;
-      }
+      finally { if (was) show(true); }
     },
   };
 }

@@ -1514,9 +1514,6 @@ export interface TankVisual {
   /** (perf-255) Build the far LOD now (a battle visual streamer's budgeted slice) instead of the first frame the vehicle
    * stands that far; false when it has none or has built it. */
   prepareFarLod?(): boolean;
-  /** (pipelines-292) Build the whole near hull draw now, on a vehicle that takes one, and show it beside its parts until
-   * the next sync, for the loading's program and draw warms (nearHullDraw.ts prepare); false when it takes none. */
-  prepareNearHull?(): boolean;
   /** (pipelines-292) Run `read` with every part its own draw again (a clone of the vehicle). */
   asParts?<T>(read: () => T): T;
   setVisible(visible: boolean): void;
@@ -13110,16 +13107,13 @@ export function* createTankRuntimeSteps(
      */
     prepareFarLod() {
       if (!farLodEnabled || farLod || destroyed) return false;
-      const primed = nearHull?.primed();
       nearHull?.stop();
       const startedAt = performance.now();
       farLod = atFarDetail(buildFarLod);
       (root.userData.farLod as { buildMs?: number }).buildMs = Math.round((performance.now() - startedAt) * 10) / 10;
-      if (primed) nearHull?.prepare();
       return true;
     },
     asParts(read) { return nearHull ? nearHull.asParts(read) : read(); },
-    prepareNearHull() { return wholeNearHull() && !farLodActive && !destroyed && !!battleDraws() && nearHull!.prepare(); },
 
     resetForGaragePresentation() {
       this.resetDestroyed();

@@ -237,7 +237,12 @@ export function dropUnshadedSuitStreams(root: THREE.Object3D, copies: ReadonlySe
   const shaded = new Map<THREE.BufferGeometry, boolean>();
   const isShaded = (geometry: THREE.BufferGeometry): boolean => {
     let known = shaded.get(geometry);
-    if (known === undefined) shaded.set(geometry, known = (geometry.getAttribute(SUIT_OCCLUSION_ATTRIBUTE).array as Uint8Array).some((v) => v !== 0));
+    if (known === undefined) {
+      const array = geometry.getAttribute(SUIT_OCCLUSION_ATTRIBUTE).array;
+      let i = 0;
+      while (i < array.length && array[i] === 0) i++;
+      shaded.set(geometry, known = i < array.length);
+    }
     return known;
   };
   const kept = new Set([...groups].filter(([, list]) => list.some(isShaded)).map(([key]) => key));

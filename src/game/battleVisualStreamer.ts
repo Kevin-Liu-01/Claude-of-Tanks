@@ -16,8 +16,6 @@ interface BattleVisual {
   syncFromState?: (state: object) => void;
   setVisible?: (visible: boolean) => void;
   prewarmBurn?: () => Object3D[] | void;
-  /** (pipelines-292) A vehicle drawn whole near: its draw, shown for the warms below (TankVisual.prepareNearHull). */
-  prepareNearHull?: () => boolean;
   getWreckFallbackMaterial?: () => Material | null;
 }
 
@@ -347,10 +345,6 @@ export function createBattleVisualStreamer<TGame extends { tanks: BattleVisualEn
     // (265) its panels only while the overlay is on: a battle with it off never pays for them (it bakes in the frames'
     // share once switched on)
     if (armorAimOverlay.bakePanels && armorPanelsWanted()) await armorAimOverlay.bakePanels(entity, () => yieldForBudget(true));
-    if (visual.prepareNearHull) {
-      await yieldForBudget();
-      try { visual.prepareNearHull(); } catch { /* it builds in the battle's frames */ }
-    }
     const restoreArmorWarmVisibility = armorAimOverlay.warm();
     try {
       if (options.compilePrograms !== false) forwardProgramWarm.compile(root);
