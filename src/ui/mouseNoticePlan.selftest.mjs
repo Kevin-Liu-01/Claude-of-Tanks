@@ -132,7 +132,7 @@ const pins = [
   [/const sideX = draw\.cx - draw\.magazineHalfW - 7 - textW - unitW;/, R.besideCountdownPx >= 19 + 7 + 50],
   // the chip: under the marker and the column's marks, or over the sight
   [/const AIM_WARNING_CHIP_ABOVE = 14;/, R.chipAbovePx === 14], [/const AIM_WARNING_CHIP_BELOW = 10;/, R.chipBelowPx === 10],
-  [/draw\.warningW = Math\.ceil\(ctx\.measureText\(warning\.text\)\.width \+ warning\.text\.length \* AIM_WARNING_TRACK_PX\) \+ 62;/,
+  [/draw\.warningW = Math\.ceil\(textWidth\(warning\.text, FONT_AIM_WARNING\) \+ warning\.text\.length \* AIM_WARNING_TRACK_PX\) \+ 62;/,
     R.chipHalfWidthPx === 122],
   [/let y = Math\.max\(draw\.cy \+ Math\.max\(62, draw\.radius \+ 24\),/, R.chipMinPx === 62 && R.chipRingPx === 24],
   // (a mouse layout's switch is the 48 px plate; a touch one's views stand two by two, SCOPE_VISION_TOUCH_HALF_H)
