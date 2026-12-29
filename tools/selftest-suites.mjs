@@ -1379,6 +1379,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // occlusion-cull-287: the colour pass's view gate — never a visible draw left out, the shadows and other cameras whole
     'src/engine/viewGate.selftest.mjs',
     'src/engine/opaqueProgramOrder.selftest.mjs',
+    // ground-order-292: the terrain's ground and its rock beds draw after everything opaque they stand behind, and lose depth ties
+    'src/world/groundDrawOrder.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
     // hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copies fail)

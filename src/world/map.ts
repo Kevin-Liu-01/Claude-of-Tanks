@@ -7,6 +7,7 @@ import { createSourcedTextureState, type SourcedTextureResult, type SourcedTextu
 // createMap(engineCtx, { mapId }) — any id from maps/index.ts MAP_IDS.
 
 import * as THREE from 'three';
+import { GROUND_RENDER_ORDER, drawGroundLast } from './groundDrawOrder.ts';
 import {
   createHeightField,
   createHeightFieldAsync,
@@ -153,9 +154,6 @@ interface LayoutDisc {
 }
 
 type WorldHeightField = HeightField;
-
-/** The ground's place in the opaque list: after the default 0, before the overlays' 1. */
-const GROUND_RENDER_ORDER = 0.5;
 
 interface TerrainUserData {
   sourcedTexturesReady?: Promise<SourcedTextureResult[]>;
@@ -672,6 +670,7 @@ function bindRockBeds(terrain: TerrainRoot, propsGroup: THREE.Group): void {
   for (const geometry of beds) {
     const mesh = new THREE.Mesh(geometry, ground);
     mesh.name = 'rock-beds';
+    mesh.renderOrder = GROUND_RENDER_ORDER;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     propsGroup.add(mesh);
@@ -757,10 +756,7 @@ function* assembleWorldSteps(
   // ground lane (2026-10-03): the trees are placed — the terrain draws its forest floor under them and no field there,
   // and the ground tiers built below (the litter, the tall grass) read the same cover
   if (vegetation._woodsMask) terrain.userData.applyWoodsMask?.(vegetation._woodsMask);
-  // ground-store-292: the ground draws after everything else opaque. The opaque sort goes by program (opaqueProgramOrder.ts)
-  // and the ground's program links first, so its costly pixels were shaded behind every building, tank and tree that then
-  // covered them. A half step: the few things of render order 1 and up still follow it.
-  terrain.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material) && m.material.userData.groundClock) m.renderOrder = GROUND_RENDER_ORDER; });
+  drawGroundLast(terrain);
 
   const group = new THREE.Group();
   group.name = 'world-' + config.id;
