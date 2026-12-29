@@ -22,7 +22,7 @@
  * airframe with no round in flight draws nothing.
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import type { SceneLightUniforms } from './sceneLight.ts';
 
 /** How the nose is shaped: a tandem charge's probe, a blunt cap, a seeker's glass dome, a pointed ogive. */
@@ -391,7 +391,7 @@ export function createMissileBodies(light: SceneLightUniforms, capacity: number)
     mesh.visible = false;
     mesh.frustumCulled = false;
     mesh.renderOrder = 25;
-    mesh.layers.set(LATE_FX_LAYER);
+    drawLate(mesh);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     // instance colours from the start: one program for every airframe
     for (let i = 0; i < capacity; i++) mesh.setColorAt(i, white);

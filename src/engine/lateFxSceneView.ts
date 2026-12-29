@@ -1,5 +1,5 @@
 import { Material, Object3D, type Camera, type Scene } from 'three';
-import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { forEachLateObject, LATE_FX_LAYER } from '../fx/layers.ts';
 
 const defaultBeforeRender = Object3D.prototype.onBeforeRender;
 const defaultAfterRender = Object3D.prototype.onAfterRender;
@@ -56,19 +56,35 @@ function canBorrowObject(object: Renderable, camera: Camera): boolean {
   return true;
 }
 
+/** Whether a late object shows in the scene, and not through another late object it hangs on (drawn with that one). */
+function showsIn(object: Renderable, scene: Scene, camera: Camera): boolean {
+  if (!object.visible || !object.layers.test(camera.layers)) return false;
+  for (let up = object.parent; up; up = up.parent) {
+    if (up === scene) return scene.visible;
+    if (!up.visible || up.layers.test(camera.layers)) return false;
+  }
+  return false;
+}
+
 /**
  * Three keys render/light state by scene identity and render-call depth. The
  * FX-only draw must not replace the world's light-count hash with zero lights.
- * This retained view inherits every live scene property and the exact graph;
- * it never reparents objects or owns geometry, materials or GPU resources.
+ * This retained view inherits every live scene property; it never reparents
+ * objects or owns geometry, materials or GPU resources.
+ * (waste-292) Its children are the late layer's objects that show in the scene,
+ * not the scene's: the renderer reads an object's own visibility, layers and
+ * matrix, so it draws the same list without walking the world, the tanks and
+ * the props for it. Nothing between the scene and a late object speaks to the
+ * draw but its visibility: a group, a light or a LOD counts on its own layer.
  */
 export class LateFxSceneView {
   private readonly scene: Scene;
   private readonly view: Scene;
+  private readonly late: Renderable[] = [];
 
   constructor(scene: Scene) {
     this.scene = scene;
-    this.view = Object.create(scene) as Scene;
+    this.view = Object.create(scene, { children: { value: this.late } }) as Scene;
     // Pinned WebGLRenderer only reads scene fields in this path. Its one
     // mutating scene operation must keep the real root receiver and flags,
     // including standalone warming where no source matrix token is available.
@@ -81,12 +97,26 @@ export class LateFxSceneView {
   select(camera: Camera): Scene {
     const scene = this.scene;
     // Custom callbacks receive the exact original scene/receiver through the
-    // original path. Check live visibility/layers: callback installation and
-    // child insertion/removal need no invalidation cache or per-frame scratch.
+    // original path. Read live each frame, over the late layer's own objects:
+    // visibility, layers, callbacks and parents need no invalidation.
     if (camera.layers.mask !== (1 << LATE_FX_LAYER) || scene.background !== null
       || scene.onBeforeRender !== defaultBeforeRender || scene.onAfterRender !== defaultAfterRender
       || (scene.overrideMaterial && !canBorrowMaterials(scene.overrideMaterial))
-      || !canBorrowObject(scene, camera)) return scene;
+      || !this.gather(camera)) return scene;
     return this.view;
+  }
+
+  /** Lists the late objects that show in the scene; false when one must be handed the scene itself. */
+  private gather(camera: Camera): boolean {
+    const { scene, late } = this;
+    late.length = 0;
+    let borrowable = true;
+    forEachLateObject<Renderable>((object) => {
+      if (!borrowable || !showsIn(object, scene, camera)) return;
+      if (canBorrowObject(object, camera)) late.push(object);
+      else borrowable = false;
+    });
+    if (!borrowable) late.length = 0;
+    return borrowable;
   }
 }

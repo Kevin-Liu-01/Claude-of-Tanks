@@ -14,7 +14,7 @@
  */
 import * as THREE from 'three';
 import { LOCAL_LIGHT_GLSL, localLightUniforms, registerLocalLightMaterial } from './localLights.ts';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate, LATE_FX_LAYER } from './layers.ts';
 import { shooterCarryDrag } from './effectAttachments.ts';
 
 type Rng = () => number;
@@ -1961,7 +1961,7 @@ export function createParticleSystem(
     // Opaque debris still belongs to the primary world pass. Every
     // transparent combat card shares the late pass so their established
     // renderOrder relationship remains intact after the layer split.
-    if (key !== 'debris') pool.mesh.layers.set(LATE_FX_LAYER);
+    if (key !== 'debris') drawLate(pool.mesh);
   }
   for (const pool of poolList) group.add(pool.mesh);
 

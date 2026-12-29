@@ -21,7 +21,7 @@
  * first cinematic need and disposes it on exit.
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import { lightTintFromRig } from './sceneLightTint.ts';
 import type { FxCinematicPort } from './effects.ts';
 import {
@@ -397,7 +397,7 @@ export function createStudioCinematics(opts: StudioCinematicsOptions): StudioCin
   const sprites = new THREE.Mesh(spriteGeo, spriteMat);
   sprites.frustumCulled = false; sprites.matrixAutoUpdate = false;
   sprites.renderOrder = 26;
-  sprites.layers.set(LATE_FX_LAYER);
+  drawLate(sprites);
   group.add(sprites);
   const spriteScratch: CineSprite = { x: 0, y: 0, z: 0, size: 1, r: 1, g: 1, b: 1, intensity: 0 };
 

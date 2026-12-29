@@ -31,7 +31,7 @@
  * pooled puffs there).
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import { LOCAL_LIGHT_GLSL, localLightUniforms, registerLocalLightMaterial } from './localLights.ts';
 import { refreshWorldWind, worldWind } from './worldWind.ts';
 
@@ -841,7 +841,7 @@ export function createVolumeMedia(o: VolumeMediaOptions): VolumeMedia {
   mesh.receiveShadow = false;
   // draw order in the late pass: the battle dust (20) and smoke (21) under it, the additive fire (22) over it
   mesh.renderOrder = 21.4;
-  mesh.layers.set(LATE_FX_LAYER);
+  drawLate(mesh);
   mesh.visible = false;
   group.add(mesh);
 

@@ -5,7 +5,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 import { SceneAAPass, SceneAerialPass } from '../src/engine/sceneSourcePass.ts';
 import { LateFxPass } from '../src/engine/post.ts';
-import { LATE_FX_LAYER } from '../src/fx/layers.ts';
+import { drawLate, LATE_FX_LAYER } from '../src/fx/layers.ts';
 
 const WIDTH = 192;
 const HEIGHT = 128;
@@ -89,7 +89,7 @@ function createFixture(renderer, samples, aoEnabled) {
     new THREE.ShaderMaterial({ vertexShader: VERTEX, fragmentShader: FRAGMENT,
       uniforms: { uSceneDepth: softState.uSceneDepth, uSoftViewport: softState.uSoftViewport },
       transparent: true, depthTest: true, depthWrite: false, toneMapped: false }));
-  fx.layers.set(LATE_FX_LAYER);
+  drawLate(fx);
   parent.add(occluder, fx);
   scene.add(backdrop, parent);
   const source = depthTarget(samples);

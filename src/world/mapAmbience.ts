@@ -15,7 +15,7 @@
 // an aerial camera, and near the lens.
 import * as THREE from 'three';
 import { fxClockNow } from '../fx/clock.ts';
-import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { drawLate } from '../fx/layers.ts';
 import { battleLightTintFromRig } from '../fx/sceneLightTint.ts';
 import { sceneWindFor } from './sceneWind.ts';
 import {
@@ -524,7 +524,7 @@ export function createMapAmbience(options: MapAmbienceOptions): MapAmbience {
     mesh.receiveShadow = false;
     // under the pools' smoke: a speck behind a puff is veiled by it
     mesh.renderOrder = -2;
-    mesh.layers.set(LATE_FX_LAYER);
+    drawLate(mesh);
     // the late-FX view may draw it: this callback reads the camera and the renderer, never the scene it is handed
     mesh.userData.lateFxSceneAgnostic = true;
     mesh.onBeforeRender = (renderer, _scene, camera) => frameUpdate(renderer, camera);
