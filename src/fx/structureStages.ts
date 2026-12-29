@@ -638,6 +638,26 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
     if (changed) seam.touchShadows();
   }
 
+  // (waste-292) What flattenRoofFurniture last read of each structure: its enclosure and its spans' position versions (every
+  // writer of a span bumps its bucket's; the world's merged buckets never move). The same versions are the same triangles,
+  // and a second look at them finds nothing: a storey's fall raises up to four events in one tick, 2 to 4 ms a look.
+  const eavesLooks = new Map<number, { enclosure: unknown; versions: Int32Array }>();
+  /** Whether nothing flattenRoofFurniture reads changed since its last look at this structure (this one is noted). A look
+   *  that took something down changed it, so the next one looks again. */
+  function unchangedSinceEavesLook(seam: StructureDamageSeam): boolean {
+    const { spans, anatomy: { enclosure } } = seam;
+    let look = eavesLooks.get(seam.structureIdx), same = true;
+    if (look?.enclosure !== enclosure || look?.versions.length !== spans.length) {
+      eavesLooks.set(seam.structureIdx, look = { enclosure, versions: new Int32Array(spans.length).fill(-1) });
+      same = false;
+    }
+    for (let i = 0; i < spans.length; i++) {
+      const at = spans[i]!.position.version;
+      if (look.versions[i] !== at) { look.versions[i] = at; same = false; }
+    }
+    return same;
+  }
+
   // (perf-240) flattenRoofFurniture's welds: a corner at its world position to the millimetre (millimetreWeld.ts: the
   // string key a corner it replaces was half the roof furniture's time, read again at every section's fall once the roof
   // is down)
@@ -669,6 +689,7 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
   function flattenRoofFurniture(seam: StructureDamageSeam): boolean {
     const a = seam.anatomy;
     if (!a.roof || !a.enclosure || !a.storeys.length) return false;
+    if (unchangedSinceEavesLook(seam)) return false;
     const eaveY = a.roof.eaveY, ridgeY = a.roof.ridgeY;
     const eave = eaveY - 0.15;
     const reachX = a.w / 2 + 1.5, reachZ = a.d / 2 + 1.5;
@@ -697,12 +718,17 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
       const find = (t: number): number => { while (parent[t] !== t) { parent[t] = parent[parent[t]]!; t = parent[t]!; } return t; };
       const drawn = new Uint8Array(n);
       const w = new Float64Array(n * 9);
+      // (waste-292) a triangle wholly under all this reads (a candidate starts within a metre under the eaves, what holds it
+      // reaches 0.8 m under that, a dark top lies in the top storey's upper half) is left out: a part it would join has a
+      // corner down there itself, so it is no candidate either way
+      const under = py + (span.bucket === 'dark' ? Math.min(eaveY - 1.81, topHalf) : eaveY - 1.81);
       weld.begin(n * 3);
       for (let t = 0; t < n; t++) {
         const i = start + t * 3;
         _ta.set(arr[i * 3], arr[i * 3 + 1], arr[i * 3 + 2]).applyMatrix4(_m);
         _tb.set(arr[i * 3 + 3], arr[i * 3 + 4], arr[i * 3 + 5]).applyMatrix4(_m);
         _tc.set(arr[i * 3 + 6], arr[i * 3 + 7], arr[i * 3 + 8]).applyMatrix4(_m);
+        if (_ta.y < under && _tb.y < under && _tc.y < under) continue;
         const k = t * 9;
         w[k] = _ta.x; w[k + 1] = _ta.y; w[k + 2] = _ta.z; w[k + 3] = _tb.x; w[k + 4] = _tb.y; w[k + 5] = _tb.z;
         w[k + 6] = _tc.x; w[k + 7] = _tc.y; w[k + 8] = _tc.z;
@@ -853,7 +879,7 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
     for (const { span, r } of candidates) { let set = pending.get(span); if (!set) pending.set(span, set = new Set()); set.add(r); }
     /** Every sample (body frame, ~0.4 m apart) of triangle `t` of span `ps`: raised into `top`, else lowered into `lowAt`.
      *  (perf-240) Its corners as flattenRoofFurniture read them (ps.w), one specialised loop (the visitor a closure was). */
-    const lowAt = new Map<number, number>();
+    let lowAt = new Map<number, number>();
     const sample = (ps: OverEavesSpan, t: number, raise: boolean): void => {
       const w = ps.w, q = t * 9;
       _ta.set(w[q]!, w[q + 1]!, w[q + 2]!); _tb.set(w[q + 3]!, w[q + 4]!, w[q + 5]!); _tc.set(w[q + 6]!, w[q + 7]!, w[q + 8]!);
@@ -870,11 +896,22 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
         else { const was = lowAt.get(cell); if (was === undefined || y < was) lowAt.set(cell, y); }
       }
     };
-    // what stands round the candidates: every drawn triangle of a part that is none
-    for (const ps of perSpan) {
-      const mine = pending.get(ps.span);
-      for (let t = 0; t < ps.n; t++) if (ps.drawn[t] && !mine?.has(ps.find(t))) sample(ps, t, true);
-    }
+    /** The cells triangle `t` of `ps` may be sampled in, `grow` cells wider: marked in `near`, or whether any is marked. */
+    const near = new Uint8Array(N);
+    const overCells = (ps: OverEavesSpan, t: number, grow: number, mark: boolean): boolean => {
+      const w = ps.w, q = t * 9;
+      let ax = Infinity, bx = -Infinity, az = Infinity, bz = -Infinity;
+      for (let e = q; e < q + 9; e += 3) {
+        const wx = w[e]! - px, wz = w[e + 2]! - pz, mx = wx * c - wz * sn, mz = wx * sn + wz * c;
+        if (mx < ax) ax = mx; if (mx > bx) bx = mx; if (mz < az) az = mz; if (mz > bz) bz = mz;
+      }
+      const i0 = Math.max(0, Math.floor((ax - x0) / CELL) - grow), i1 = Math.min(nx - 1, Math.floor((bx - x0) / CELL) + grow);
+      const k0 = Math.max(0, Math.floor((az - z0) / CELL) - grow), k1 = Math.min(nx - 1, Math.floor((bz - z0) / CELL) + grow);
+      for (let ck = k0; ck <= k1; ck++) for (let ci = i0; ci <= i1; ci++) {
+        if (mark) near[ck * nx + ci] = 1; else if (near[ck * nx + ci]) return true;
+      }
+      return false;
+    };
     // each candidate's own triangles, in triangle order (a pass read its span's every triangle through the root's filter)
     const own = new Map<OverEavesSpan, Map<number, number[]>>();
     for (const ps of perSpan) {
@@ -882,9 +919,26 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
       if (!mine?.size) continue;
       const lists = new Map<number, number[]>();
       for (const r of mine) lists.set(r, []);
-      for (let t = 0; t < ps.n; t++) if (ps.drawn[t]) lists.get(ps.find(t))?.push(t);
+      for (let t = 0; t < ps.n; t++) {
+        const list = ps.drawn[t] ? lists.get(ps.find(t)) : undefined;
+        if (list) { list.push(t); overCells(ps, t, 2, true); }
+      }
       own.set(ps, lists);
     }
+    // what stands round the candidates: every drawn triangle of a part that is none, and that could hold one: high enough (a
+    // candidate starts within a metre under the eaves and is held from 0.8 m under it) and in reach of its cells (waste-292:
+    // the rest, most of a building, was sampled every 0.4 m for tops nothing reads)
+    const holds = eaveY - 1 - 0.8 - 0.01;
+    for (const ps of perSpan) {
+      const mine = pending.get(ps.span);
+      for (let t = 0; t < ps.n; t++) {
+        const k = t * 9;
+        if (!ps.drawn[t] || Math.max(ps.w[k + 1]!, ps.w[k + 4]!, ps.w[k + 7]!) - py < holds || mine?.has(ps.find(t)) || !overCells(ps, t, 0, false)) continue;
+        sample(ps, t, true);
+      }
+    }
+    // each candidate's lowest points by cell, sampled once (a pass sampled each one left again to the same numbers)
+    const lows = new Map<number[], Map<number, number>>();
     for (let pass = 0; pass < 6; pass++) {
       let held = 0;
       for (const ps of perSpan) {
@@ -893,17 +947,20 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
         const lists = own.get(ps)!;
         for (const root of [...mine]) {
           const tris = lists.get(root)!;
-          lowAt.clear();
-          for (let j = 0; j < tris.length; j++) sample(ps, tris[j]!, false);
+          const known = lows.get(tris);
+          if (known) lowAt = known;
+          else {
+            lows.set(tris, lowAt = new Map());
+            for (let j = 0; j < tris.length; j++) sample(ps, tris[j]!, false);
+          }
           let ok = 0;
           for (const [cell, y] of lowAt) {
             const ci = cell % nx, ck = (cell - ci) / nx;
-            let t = -Infinity;
-            for (let dk = -1; dk <= 1; dk++) for (let di = -1; di <= 1; di++) {
-              const ii = ci + di, kk = ck + dk;
-              if (ii >= 0 && kk >= 0 && ii < nx && kk < nx) t = Math.max(t, top[kk * nx + ii]!);
+            let stands = false;
+            for (let kk = Math.max(0, ck - 1); kk <= ck + 1 && kk < nx && !stands; kk++) for (let ii = Math.max(0, ci - 1); ii <= ci + 1 && ii < nx; ii++) {
+              if (top[kk * nx + ii]! >= y - 0.8) { stands = true; break; }
             }
-            if (t >= y - 0.8) ok++;
+            if (stands) ok++;
           }
           // (round 5; the census's fjord #0 fishery, R narrow-back: a 1.4 m beam of its roof's frame 6.6 m up, held over half
           // its cells, hung 40 % held once the roof fell — the slab check calls a quarter less than it was held hanging) held
@@ -2065,6 +2122,7 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
       roofOpened.clear();
       flattened.length = 0;
       flattenedSpans = new WeakSet();
+      eavesLooks.clear();
       falling.length = 0;
       o.scars?.reset();
     },

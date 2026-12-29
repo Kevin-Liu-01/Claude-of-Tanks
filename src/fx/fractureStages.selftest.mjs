@@ -15,6 +15,7 @@ import { ARCHITECTURE_STYLES, buildRegionalParts, regionalKitPlanOf } from '../w
 import { streamFrom } from '../world/maps/regional/geometry.ts';
 import { structureDamageKitChain } from '../world/destructionKit.ts';
 import { createStructureDamageSeam } from '../world/structureDamageSeam.ts';
+import { measureEnclosure } from '../world/structureEnclosure.ts';
 import { createStructureMask, STAGE_RUN_TAG } from './structureMask.ts';
 import { createStructureDebris } from './structureDebris.ts';
 import { createStructureStages } from './structureStages.ts';
@@ -29,12 +30,13 @@ const c = Math.cos(placement.yaw), s = Math.sin(placement.yaw);
 const toWorld = (bx, by, bz) => [placement.x + bx * c + bz * s, placement.y + by, placement.z - bx * s + bz * c];
 const GROUND = placement.y;
 
+const [w, d, h] = [8, 10, 7];
+const cottageParts = (style) => buildRegionalParts(style, { structureId: 'cottage', info: { w, d, h }, bounds: { minX: -w / 2, maxX: w / 2, minZ: -d / 2, maxZ: d / 2, maxY: h },
+  wallBucket: 'stone', rng: streamFrom(7), variant: streamFrom(52), mapId: 'damage', snowCap: false, tier: 'desktop' }, streamFrom(26));
 /** A regional cottage's parts as the world merges them: one geometry a bucket, world space, its spans by part. */
 function house() {
   const style = ARCHITECTURE_STYLES.find((st) => st.id === 'hessian');
-  const [w, d, h] = [8, 10, 7];
-  const parts = buildRegionalParts(style, { structureId: 'cottage', info: { w, d, h }, bounds: { minX: -w / 2, maxX: w / 2, minZ: -d / 2, maxZ: d / 2, maxY: h },
-    wallBucket: 'stone', rng: streamFrom(7), variant: streamFrom(52), mapId: 'damage', snowCap: false, tier: 'desktop' }, streamFrom(26));
+  const parts = cottageParts(style);
   const describe = structureDamageKitChain('cottage', 'hessian').find((k) => k.describe)?.describe;
   const anatomy = describe({ structureIdx: IDX, mapId: 'damage', builder: 'cottage', style: 'hessian', parts, w, d, h, placement,
     massClass: 'house', seed: 11, kitPlan: regionalKitPlanOf(parts) });
@@ -266,6 +268,35 @@ assert.equal(B.left, A.left, 'and leaves the same');
   live.end.forEach((arr, i) => assert.deepEqual(arr, cut.end[i], `a drop started by a new event ends the same (bucket ${i})`));
   H.snapshot().forEach((arr, i) => assert.deepEqual(arr, before[i], `the storey drop: the reset stands bucket ${i} up`));
   console.log(`fractureStages.selftest: a storey dropped ${live.updates} updates after its event, ${(live.worst * 1000).toFixed(2)} mm off its fall`);
+}
+
+// ---- the eaves of a roofless house (waste-292): what the roof carried is looked at once for walls that fall in one tick --
+{
+  const style = ARCHITECTURE_STYLES.find((st) => st.id === 'hessian');
+  const own = { ...H.anatomy, enclosure: measureEnclosure(cottageParts(style), H.anatomy) };
+  assert.ok(own.enclosure, 'the cottage has a drawn enclosure');
+  // the same meshes, each read of their geometry counted (the look over the eaves reads it once a span)
+  let reads = 0;
+  const counted = new Map(H.meshes.map((mesh) => [mesh, Object.defineProperty(mesh.clone(), 'geometry', { get: () => { reads++; return mesh.geometry; } })]));
+  const spans = H.spans.map((span) => ({ ...span, mesh: counted.get(span.mesh) }));
+  const seam = createStructureDamageSeam(IDX, 'cottage', 'hessian', own, spans);
+  const r = rig();
+  r.stages.stage(stageEvent('damaged', 'intact', { sections: true }), seam);
+  const roof = own.roof;
+  r.stages.breach({ ...identity, section: roof.section, sectionKind: 'roof', y0: placement.y + roof.eaveY, y1: placement.y + roof.ridgeY, hole: 255,
+    x: placement.x, y: placement.y + roof.eaveY, z: placement.z, nx: 0, ny: 1, nz: 0, radiusM: 0, munition: 'he', sectionDown: true, storeyDown: false }, seam);
+  r.step(4);
+  const wall = (k) => {
+    const f = st1.faces[k], [x, y, z] = facePoint(f, 0, (st1.y1 - st1.y0) / 2);
+    return { ...identity, section: f.section, sectionKind: 'wall', y0: placement.y + st1.y0, y1: placement.y + st1.y1, hole: 255, x, y, z,
+      nx: f.out[0] * c + f.out[2] * s, ny: 0, nz: -f.out[0] * s + f.out[2] * c, radiusM: 0, munition: 'he', sectionDown: true, storeyDown: false };
+  };
+  const looks = [0, 1, 2].map((k) => { reads = 0; r.stages.breach(wall(k), seam); return reads; });
+  console.log(`fractureStages.selftest: ${looks.join(', ')} spans read for three walls down in one tick`);
+  assert.ok(looks[0] > 0, 'the first wall down looks over the eaves again');
+  assert.equal(looks[1] + looks[2], 0, 'the walls after it in the tick read nothing again');
+  r.stages.reset(); r.fx.reset(); r.mask.reset(); r.debris.reset();
+  H.snapshot().forEach((arr, i) => assert.deepEqual(arr, before[i], `the eaves: the reset stands bucket ${i} up`));
 }
 
 // ---- sections off: rounds break the walls, the collapse brings the house down as its own pieces ----------------------
