@@ -145,4 +145,22 @@ assert.equal(r4.rooms.length, 1, 'a room drawing only its box in the air goes (i
     else assert.equal(ref.deref(), undefined, 'reset: the last structure swept is unreachable through the sweep');
   }
 }
+// (waste-292) the intact reading reads a voxel's samples against its neighbours' only where the owners' boxes in them lie
+// within reach: a slatted wall (24 slats and 6 rails a metre, crowded voxels of many owners) is ready in fewer steps, its
+// clusters as they were
+{
+  const slats = [];
+  for (let i = 0; i < 4; i++) {
+    for (let k = 0; k < 24; k++) slats.push(...box(i * 1.2 + k * 0.045, 0.02, -0.1, i * 1.2 + k * 0.045 + 0.03, 2.4, 0));
+    for (let k = 0; k < 6; k++) slats.push(...box(i * 1.2, 0.3 + k * 0.3, -0.14, i * 1.2 + 1.1, 0.35 + k * 0.3, -0.1));
+  }
+  const wall = bucket('slats', [['trim', [...slats, ...box(1, 2.405, -0.1, 1.2, 2.6, 0)]]]);
+  const crowded = { structureIdx: 9, spans: wall.spans };
+  const reading = createHangingSweep({ originalOf: () => null, groundAt: () => 0, slice: 2048 });
+  let steps = 1;
+  while (!reading.prepare(crowded)) steps++;
+  assert.ok(steps <= 250, `a crowded wall is read in ${steps} steps`);
+  assert.equal(reading.sweep(crowded, none).groups.length, 0, 'and stands as built');
+}
+
 console.log('structureHanging selftest: nothing comes down intact; a hidden roof\'s chimney and ladder come down, a sign stands; a hidden mast\'s sails come down; a loose room and a face\'s loose piece go; a face\'s piece held then not comes down, one held as built stands; a run\'s loose chunk goes alone; a room holds nothing up and is read as drawn — ok');

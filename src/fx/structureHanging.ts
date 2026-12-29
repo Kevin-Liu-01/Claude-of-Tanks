@@ -79,6 +79,28 @@ function weldCorners(mm: Float64Array, join: (a: number, b: number) => void, ski
   }
 }
 
+/** A voxel list's runs of one owner: each run's first entry (and the list's end), and its samples' box (x0..z0, x1..z1). */
+interface VoxelRuns { count: number; at: number[]; box: number[] }
+function voxelRuns(l: readonly number[]): VoxelRuns {
+  const at: number[] = [], box: number[] = [];
+  for (let i = 0, o = -6; i < l.length; i += 5) {
+    const x = l[i]!, y = l[i + 1]!, z = l[i + 2]!;
+    if (!at.length || l[i + 3] !== l[i - 2]) { at.push(i); box.push(x, y, z, x, y, z); o += 6; continue; }
+    if (x < box[o]!) box[o] = x; else if (x > box[o + 3]!) box[o + 3] = x;
+    if (y < box[o + 1]!) box[o + 1] = y; else if (y > box[o + 4]!) box[o + 4] = y;
+    if (z < box[o + 2]!) box[o + 2] = z; else if (z > box[o + 5]!) box[o + 5] = z;
+  }
+  const count = at.length;
+  at.push(l.length);
+  return { count, at, box };
+}
+/** Whether two boxes lie within the root of `d2` of each other: no pair of their samples lies nearer than they do. */
+function boxesWithin(a: readonly number[], i: number, b: readonly number[], j: number, d2: number): boolean {
+  const dx = Math.max(0, a[i]! - b[j + 3]!, b[j]! - a[i + 3]!), dy = Math.max(0, a[i + 1]! - b[j + 4]!, b[j + 1]! - a[i + 4]!);
+  const dz = Math.max(0, a[i + 2]! - b[j + 5]!, b[j + 2]! - a[i + 5]!);
+  return dx * dx + dy * dy + dz * dz <= d2;
+}
+
 interface Part {
   span: number;
   /** Its triangles' first vertices (absolute in the span's attribute). */
@@ -578,33 +600,42 @@ export function createHangingSweep(o: HangingSweepOptions): HangingSweep {
     const find = (i: number): number => { while (parent[i] !== i) { parent[i] = parent[parent[i]!]!; i = parent[i]!; } return i; };
     const grounded = new Uint8Array(P);
     const D2 = JOIN * JOIN;
-    const touch = (p: number, tp: number, q: number, tq: number): void => {
-      const key = p < q ? p * P + q : q * P + p, w = p < q ? tp * 1048576 + tq : tq * 1048576 + tp;
+    /** Two parts touch: joined, and their witnesses' set. */
+    const touch = (p: number, q: number): Set<number> => {
+      const key = p < q ? p * P + q : q * P + p;
       let set = record.pairs.get(key); if (!set) record.pairs.set(key, set = new Set());
-      set.add(w);
       const ra = find(p), rb = find(q); if (ra !== rb) parent[ra] = rb;
+      return set;
     };
     // (a voxel's samples lie in runs of one owner — each owner's put in turn: one witness a sample of the first run)
-    const runEnd = (l: number[], a: number): number => { const o = l[a + 3]; let e = a + 5; while (e < l.length && l[e + 3] === o) e += 5; return e; };
+    // (waste-292) each voxel's runs and their boxes, found once: a voxel is read against its 26 neighbours, and most of its
+    // runs lie past JOIN of most of theirs, which their boxes tell without a pair of samples read
+    const runs = new Map<number[], VoxelRuns>();
+    const runsOf = (l: number[]): VoxelRuns => {
+      let r = runs.get(l);
+      if (!r) runs.set(l, r = voxelRuns(l));
+      return r;
+    };
     // (round 4, third pass; the round-3 critic's frame times: single steps of 12-20 ms) a voxel's pairs read a run pair at a
     // time, a step's share at a time: a crowded voxel (thousands of samples of many owners) no longer holds one step
     function* pairRuns(A: number[], B: number[] | null): Generator<void, void, void> {
-      const same = B === null, L = same ? A : B;
-      for (let a = 0; a < A.length;) {
-        const ae = runEnd(A, a), oa = A[a + 3]!;
-        for (let b = same ? ae : 0; b < L.length;) {
-          const be = runEnd(L, b), ob = L[b + 3]!;
-          if (oa !== ob) for (let i = a; i < ae; i += 5) for (let j = b; j < be; j += 5) {
+      const same = B === null, L = same ? A : B, RA = runsOf(A), RL = same ? RA : runsOf(L);
+      for (let ra = 0; ra < RA.count; ra++) {
+        const a = RA.at[ra]!, ae = RA.at[ra + 1]!, oa = A[a + 3]!;
+        for (let rb = same ? ra + 1 : 0; rb < RL.count; rb++) {
+          const b = RL.at[rb]!, be = RL.at[rb + 1]!, ob = L[b + 3]!;
+          work++;
+          let witnesses: Set<number> | null = null;
+          if (oa !== ob && boxesWithin(RA.box, ra * 6, RL.box, rb * 6, D2)) for (let i = a; i < ae; i += 5) for (let j = b; j < be; j += 5) {
             work++;
             const dx = A[i]! - L[j]!, dy = A[i + 1]! - L[j + 1]!, dz = A[i + 2]! - L[j + 2]!;
             if (dx * dx + dy * dy + dz * dz > D2) continue;
-            touch(oa, A[i + 4]!, ob, L[j + 4]!);
+            witnesses ??= touch(oa, ob);
+            witnesses.add(oa < ob ? A[i + 4]! * 1048576 + L[j + 4]! : L[j + 4]! * 1048576 + A[i + 4]!);
             break;
           }
-          b = be;
           if (work >= SLICE) { work = 0; yield; }
         }
-        a = ae;
       }
     }
     for (const [vk, list] of sm.voxels) {
