@@ -132,7 +132,7 @@ function fixture() {
   const ownKeys = Reflect.ownKeys(view);
   assert.deepEqual(ownKeys, ['children', 'updateMatrixWorld']);
   assert.ok(Object.getPrototypeOf(view) === f.scene);
-  assert.deepEqual(view.children, [f.fx]);
+  assert.deepEqual(view.children.map((o) => o.id), [f.fx.id]);
   assert.ok(f.fx.parent === f.parent);
   assert.equal(graphEvents, 0);
   const newFx = new THREE.Mesh(f.geometry, f.material);
@@ -296,7 +296,7 @@ for (const hook of ['scene-before', 'scene-after', 'object-before', 'object-afte
   f.main.onBeforeRender = () => { throw new Error('main-layer hook inspected'); };
   const view = owner.select(f.camera);
   assert.ok(view !== f.scene);
-  assert.deepEqual(view.children, [f.fx], 'the late object that shows, without its hidden twin');
+  assert.deepEqual(view.children.map((o) => o.id), [f.fx.id], 'the late object that shows, without its hidden twin');
   f.fx.onBeforeRender = () => {};
   assert.ok(owner.select(f.camera) === f.scene, 'layer-zero parent does not hide a late child callback');
   f.fx.onBeforeRender = THREE.Object3D.prototype.onBeforeRender;
