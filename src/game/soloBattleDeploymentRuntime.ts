@@ -689,6 +689,10 @@ export function createSoloBattleDeploymentRuntime(
           requireCurrent(generation);
         };
         const battleVisuals = getBattleVisuals();
+        // (entry-292) the collapse mask re-keys the world's structure materials, so it goes on before this compile, as the
+        // room's and the combat warm's (584055e2a6): patched by the effects' staging below, thirteen linked twice
+        try { options.getFx().prepareWorldMaterials?.(); }
+        catch { /* the effects' staging patches them as before */ }
 
         // 2026-10-15 (the perf lane): the battle's light signature is final here (the night pool stands; the stage above
         // attaches it before any allied submission), so the scene's programs — the world's terrain, vegetation and

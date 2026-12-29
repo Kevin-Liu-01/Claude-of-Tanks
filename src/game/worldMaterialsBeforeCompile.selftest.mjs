@@ -55,4 +55,11 @@ const body = warm.slice(hidden, warm.indexOf('\nfunction', hidden + 10));
 const solo = body.indexOf('context.fx.prepareWorldMaterials?.()');
 assert.ok(solo > 0 && solo < body.indexOf('yield* compileAll(entity.visual.root)') && solo < body.indexOf('yield* compileAll(world.group)'),
   'the solo combat warm patches the world before it compiles it');
-console.log('worldMaterialsBeforeCompile.selftest: the fx patches the world when asked; the MP compile and the solo combat warm ask before they compile it; the probe copy and the impostor bake go with the MP compile; its opening warm draws no shadow pass; its finalShadows warms the post chain');
+
+// (entry-292) and the solo deployment's early scene submission: it went to the driver unpatched, so thirteen prop programs
+// linked there were never drawn and linked again, patched, with the effects
+const deployment = read('./soloBattleDeploymentRuntime.ts');
+const early = deployment.indexOf('options.getFx().prepareWorldMaterials?.()');
+assert.ok(early > 0 && early < deployment.indexOf('compileSceneSteps({ sliceMs: 8, timing: earlySubmission })'),
+  'the solo deployment patches the world before its early submission');
+console.log('worldMaterialsBeforeCompile.selftest: the fx patches the world when asked; the MP compile, the solo deployment and the solo combat warm ask before they compile it; the probe copy and the impostor bake go with the MP compile; its opening warm draws no shadow pass; its finalShadows warms the post chain');
