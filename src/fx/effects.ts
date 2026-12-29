@@ -1,4 +1,5 @@
 import { createAuxiliaryPresentation, type AuxiliaryVisualEntity } from './auxiliaryPresentation.ts';
+import { cadenceFrames } from '../engine/presentationCadence.ts';
 // atmospherics lane: rounds in flight (tracers); (ac130-fx-228) the gunship's rounds and the composer's frozen round
 // draw here too: the pre-October ribbon block is gone
 import { createProjectileTracers, type LensRound } from './projectileTracers.ts';
@@ -5993,7 +5994,7 @@ function* createFxSteps(
     if (ridesLens(lensCarrier, cam.position)) return true;
     lensCarrier = null;
     if (!auxiliaryEntities || --lensScanIn > 0) return false;
-    lensScanIn = LENS_SCAN_FRAMES;
+    lensScanIn = cadenceFrames(LENS_SCAN_FRAMES);
     for (const entity of auxiliaryEntities()) if (ridesLens(entity, cam.position)) { lensCarrier = entity; return true; }
     return false;
   }
@@ -7492,12 +7493,15 @@ function* createFxSteps(
      * @param {object[]} shells live ShellEntity[] (§2.5)
      * @param {THREE.Camera} camera active camera (billboarding is GPU-side; unused)
      * @param {(id:string)=>object|null} [resolveSubject] live entity/actor lookup
+     * @param {object[]} [steppedShells] the simulation's own rounds when `shells` are drawn between two steps
+     *   (app/presentationMotion.ts): the props a round passes through are swept to where it truly is
      */
     update(
       dt: number,
       shells: LiveShell[],
       camera: THREE.Camera,
       resolveSubject: ((id: string) => FxEntity | null) | null = null,
+      steppedShells: LiveShell[] = shells,
     ): void {
       attachWorld();
       resolvePendingHe();
@@ -7555,7 +7559,7 @@ function* createFxSteps(
       updateWreckLight();
       writeLocalLights();
       advanceTimedFx(tickDt);
-      sweepShellsThroughProps(shells);
+      sweepShellsThroughProps(steppedShells);
       // (ac130-barrels-230) the pilot's guns on this frame's lens, before its rounds are drawn from their muzzles
       poseLensGuns(camera, dt);
       holdUnseenRounds(shells, tickDt);

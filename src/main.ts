@@ -107,7 +107,10 @@ import {
 } from './engine/frameScheduler.ts';
 import { createBootLifecycle } from './engine/bootLifecycle.ts';
 import { createViewportRuntime } from './engine/viewportRuntime.ts';
-import { createFrameLoopScheduler, PRESENTATION_MAX_FRAME_RATE } from './engine/frameLoopScheduler.ts';
+import { createFrameLoopScheduler } from './engine/frameLoopScheduler.ts';
+import { createPresentationRate, PRESENTATION_BASE_FRAME_RATE } from './engine/presentationRate.ts';
+import { createPresentationMotion } from './app/presentationMotion.ts';
+import { presentationRatePreference } from './engine/presentationRatePreference.ts';
 import { createGarageFramePacer } from './engine/garageFramePacer.ts';
 import { STRICT_DRAIN_STALL_MS, createForwardProgramWarmOwner, type ForwardProgramCompileTiming } from './engine/programWarm.ts';
 import { renderCoveredComposerWarm, type CoveredComposerWarmTiming } from './engine/coveredComposerWarm.ts';
@@ -3123,7 +3126,9 @@ const soloBattleStart = createSoloBattleStartAccess({
         try { return setupBattle(battle, specId, world, options); } finally { replayRecorder.endSetup(); }
       },
       combatWarm,
-      presentation: battlePresentation,
+      presentation: {
+        primeDeploymentTerrainTiles: battlePresentation.primeDeploymentTerrainTiles, resetSoloPoses: resetSoloPresentation,
+      },
       applyPlayerCamo: (specId: string) => applyCamoPatterns(specId),
       applyRosterCamo: applyCamoPatternsChunked,
     },
@@ -4593,6 +4598,7 @@ const couchOwner = createLazyRuntimeOwner(
     setSpectating: (on) => { setBodyFlag('cot-spectating', 'couch', on); currentHud()?.setCouchView(on); },
     // the split screen (src/app/couchPaneViews.ts): each pane's camera, aim and HUD are made of the page's own parts
     paneViews: {
+      drawnTimeS: () => presentationMotion.drawnTimeS,
       game,
       camera,
       canvas: () => renderer.domElement,
@@ -4702,6 +4708,9 @@ const worldFramePresentation = {
 // stop together and resume together. Never online: a room's battle runs on (the tutorial never runs in one anyway).
 let tutorialHold = false;
 const tutorialHolds = (): boolean => tutorialHold && game.phase === 'battle' && !onlineMatchActive();
+const presentationMotion = createPresentationMotion();
+/** A solo battle's drawn state starts from its first step's own places: hulls, rounds, mode objects. */
+function resetSoloPresentation(): void { battlePresentation.resetSoloPoses(); presentationMotion.reset(); }
 const battleFrame = createBattleFrameRuntime({
   game,
   // the pause menu, a tutorial card that explains, and a solo battle's photo mode all hold the battle still
@@ -4733,7 +4742,8 @@ const battleFrame = createBattleFrameRuntime({
     holdExpired: (heldSeconds: number) => console.warn(`[warm] the countdown's warm hold passed ${Math.round(heldSeconds)} s; rolling out without it`),
   },
   presentation: {
-    captureSoloPose: battlePresentation.captureSoloPoses,
+    // (fps-292) the step's rounds and mode objects beside its hulls: drawn between two steps as they are
+    captureSoloPose: () => { battlePresentation.captureSoloPoses(); presentationMotion.step(game.matchModeState as Parameters<typeof presentationMotion.step>[0], game.player?.aerial); },
     update: battlePresentation.update,
     updateResult: battleResultPresentation.update,
   },
@@ -4805,6 +4815,8 @@ const mainFrame = createMainFrameRuntime({
   networkSession: onlinePump,
   garageFramePacer,
   battleFrame,
+  presentationMotion,
+  isNetworkBattle: onlineMatchActive,
   isBattleLoadCovering: () => battleLoad.covering === true,
   // perf-247: a direct /studio boot draws nothing until its covered entry's own frame (studio.ts) and the boot's end.
   // (2026-10-26, the boot census) Nor does the Garage boot: the hero's switch scheduled a frame as the vehicle stage
@@ -4855,16 +4867,24 @@ const mainFrame = createMainFrameRuntime({
 //     registration order), so the pumped tick samples the fresh press.
 // rAF re-arming is latched (rafQueued) so fallback ticks can never stack
 // extra rAF callbacks for a speed burst when frames come back.
+// (fps-292) live battle frames, and the Garage only while its camera moves: a covered, paused or resting picture holds 60
+const presentationRate = createPresentationRate({
+  wanted: () => presentationRatePreference.get() === 'match',
+  allowed: () => (game.phase === 'battle' ? !battleFrame.receipt.livePaused && !battleEntryLifecycle.renderingCovered
+    && battleLoad.covering !== true : game.phase === 'garage' && showroom.moving),
+  gpuFrameMs: () => post.gpuFrameMs,
+});
 const frameLoop = createFrameLoopScheduler({
   // (replay-fixes-277) a replay film ticks the page itself, one fixed step per film frame: the live loop waits
   tick: (nowMs) => { if (!replayFilmHeld) mainFrame.tick(nowMs); },
   isBootComplete: () => bootComplete,
   hasBackgroundWork: onlineMatchActive,
   backgroundTick: (nowMs) => { onlineMatch.current?.pumpBackground(nowMs); },
-  // The authoritative simulation is fixed at 60 Hz. Presenting the complete
-  // post/shadow pipeline above that rate only doubles GPU work on 120 Hz /
-  // ProMotion displays without creating additional simulation states.
-  maximumFrameRate: PRESENTATION_MAX_FRAME_RATE,
+  // The authoritative simulation is fixed at 60 Hz, and so is the steady grid. (fps-292; Kevin, 2026-12-28: "we can go
+  // above 60 fps yes") On a faster screen a machine with the room draws at the screen's rate; the frames between two
+  // steps draw what moves between them (presentationPose.ts, presentationMotion.ts).
+  maximumFrameRate: PRESENTATION_BASE_FRAME_RATE,
+  presentationRate,
   // A settled, room-free Garage is event-driven. CSS/UI transitions remain
   // browser-owned; the complete Three.js clock wakes for camera motion,
   // vehicle swaps, transition coverage, loading, input, or retained network
@@ -5284,7 +5304,7 @@ const driveTestController = createDriveTestAccess({
     playerShellLog,
     heightField: hfProxy,
     simStep,
-    resetPresentationPoses: battlePresentation.resetSoloPoses,
+    resetPresentationPoses: resetSoloPresentation,
     resetSimAccumulator: battleFrame.resetSimulationAccumulator,
   } satisfies DriveTestControllerOptions),
 });
@@ -5327,7 +5347,7 @@ if (diagnosticsRequested) {
       getBattleVisualPoolStats: () => battleVisualPool.stats(),
       isVehicleMaterial: (material) => material instanceof THREE.Material && isVehicleMaterialRegistered(material),
       getGarageFramePacerStats: () => ({ ...garageFramePacer.stats }),
-      getFrameLoopSchedulerStats: () => ({ ...frameLoop.stats }),
+      getFrameLoopSchedulerStats: () => ({ ...frameLoop.stats, presentation: { ...presentationRate.state } }),
       observeFrameLoopScheduler: (observer) => frameLoop.observeAnimationDecisions(observer),
       getPhaseSceneResidency: () => garagePhasePresentation.diagnostics().scene,
       getGarageGpuResidency: () => garagePhasePresentation.diagnostics().gpu,

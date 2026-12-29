@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "Qualidade gráfica",
   "settings.graphics.view": "Visualização",
   "settings.graphics.foliage": "Folhagem transparente",
+  "settings.graphics.frameRate": "Taxa de quadros",
+  "settings.graphics.frameRateMatch": "Igual à tela",
   "settings.consumableSlot": "Espaço de consumível {n}",
   "settings.preset.auto": "Automático",
   "settings.preset.ultra": "Ultra",

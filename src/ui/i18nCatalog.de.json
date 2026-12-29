@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "Grafikqualität",
   "settings.graphics.view": "Ansicht",
   "settings.graphics.foliage": "Durchsichtiges Blattwerk",
+  "settings.graphics.frameRate": "Bildrate",
+  "settings.graphics.frameRateMatch": "Wie Bildschirm",
   "settings.consumableSlot": "Verbrauchsmaterialplatz {n}",
   "settings.preset.auto": "Automatisch",
   "settings.preset.ultra": "Ultra",

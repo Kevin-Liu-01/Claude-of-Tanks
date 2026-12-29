@@ -28,7 +28,7 @@ assert.ok(texel <= 30, `a texel (${texel.toFixed(1)} m) under a cumulus shadow's
 assert.ok(SPAN_M / 2 >= 3300, 'the square reaches the ring and the far range (3.3 km)');
 assert.ok(EVERY * 14 / 60 < texel / 4, 'between refreshes a strong wind moves the shadows well under a texel');
 assert.match(photo, /gl_FragColor = vec4\( uShade\.z \* smoothstep\( 0\.25, 0\.85, cloud \), 0\.0, 0\.0, 1\.0 \);/, 'undithered: the share itself (no discard)');
-assert.match(photo, /if \(this\.frame\+\+ % SHADE_EVERY !== 0\) return;/, 'refreshed on the schedule');
+assert.match(photo, /if \(\+\+this\.sinceShade < cadenceFrames\(SHADE_EVERY\)\) return;/, 'refreshed on the schedule');
 assert.match(photo, /publishCloudShade\(shared, \{ texture: this\.shadeTarget\.texture, rect: this\.shadeRect, baseM: wanted\.baseM \}, this\.sunDir\);/, 'published when the map is drawn (one frame: map and square agree)');
 assert.match(photo, /if \(shared\.uCotCloudShade\.value\.w !== 0\) publishCloudShade\(shared, null, this\.sunDir\);/, 'dropped when the sky casts none');
 assert.match(photo, /const shared = this\.scene\.userData\.cloudShadeUniforms as CloudShadeUniforms \| undefined;/, 'the scene\'s shared uniforms (lighting.ts)');

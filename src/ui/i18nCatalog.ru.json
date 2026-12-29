@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "Качество графики",
   "settings.graphics.view": "Вид",
   "settings.graphics.foliage": "Прозрачная листва",
+  "settings.graphics.frameRate": "Частота кадров",
+  "settings.graphics.frameRateMatch": "Как у экрана",
   "settings.consumableSlot": "Слот снаряжения {n}",
   "settings.preset.auto": "Авто",
   "settings.preset.ultra": "Ультра",

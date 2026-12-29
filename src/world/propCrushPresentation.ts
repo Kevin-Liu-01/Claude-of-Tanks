@@ -25,6 +25,7 @@
  * planned on the body's own vertices and the cuts follow it. Its burnt palette is calibrated in the game.
  */
 import * as THREE from 'three';
+import { cadenceFrames } from '../engine/presentationCadence.ts';
 import {
   addDent, bendSegments, createCrushField, deformPositions, flatNormals, hullMeetsBox, pressField, sweepPose, vehicleAnatomy,
   type BendPlan, type CrushField,
@@ -725,7 +726,7 @@ export function createPropCrushPresentation(host: PropCrushHost): PropCrushPrese
       // the copies left alone: frozen, culled by their own bounds again
       for (const t of order) {
         if (t.frozen || t.dirty || t.sweep) continue;
-        if (++t.idle < FREEZE_FRAMES) continue;
+        if (++t.idle < cadenceFrames(FREEZE_FRAMES)) continue;
         t.frozen = true;
         t.geometry.computeBoundingBox();
         t.geometry.computeBoundingSphere();

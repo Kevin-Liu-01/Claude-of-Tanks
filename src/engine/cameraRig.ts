@@ -210,6 +210,8 @@ interface CameraInputFrame {
   /** Cursor aim may pan the view at the screen edge (cursorEdgePan.ts): false while the cursor is off the page. */
   cursorPan?: boolean;
   autoAimPoint?: { x: number; y: number; z: number } | null;
+  /** The player's aircraft at the drawn moment (app/presentationMotion.ts); absent, the lens rides the flight's own state. */
+  aerialView?: AerialView | null;
 }
 
 interface CinematicState {

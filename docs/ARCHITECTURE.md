@@ -482,6 +482,8 @@ work, while ordinary boots never create it.
 latch, context-restoration restart, and bounded hidden-pane recovery. Every
 delivery path enters the same frame callback; hidden input or timer rescue can
 never stack a second render loop when animation frames resume.
+`presentationRate.ts` decides whether that loop draws above its 60 Hz grid on a
+faster screen (docs/PERFORMANCE.md).
 
 #### 3.1.2 `lighting.ts`
 ```js

@@ -180,6 +180,10 @@ export const MANUAL_SUITES = Object.freeze({
     // seat-stage, track and seat-action receipts stay default (src/sim/replayFormat.selftest.mjs, src/game/replay/replayTrack.selftest.mjs,
     // src/game/replay/seatActions.selftest.mjs)
     'src/game/replay/replayRoundTrip.selftest.mjs',
+    // fps-292: one solo battle drawn at 60, 120, 144 and 165 a second in a Worker each (47 s of battle, a state digest every
+    // 300 steps), then the input's delay to the drawn hull; the rate's owner and what is drawn between steps stay default
+    // (src/engine/presentationRate.selftest.mjs, src/app/presentationMotion.selftest.mjs)
+    'src/game/frameRateBattle.selftest.mjs',
     // replay-receipts-279 (live 276-278: every Frontline Assault replay stopped at 0:10): each variant mode's battle,
     // 1200 steps recorded on its variant's shard, replayed headless and through the indexer Worker's job, and the
     // control on the Worker's old flat field (about 7 s of user CPU, peak 0.55 GiB under its own 1.5 GiB cap)

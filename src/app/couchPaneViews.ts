@@ -18,6 +18,7 @@
  *   tank is hidden only in its own gunner's sight.
  */
 import { PerspectiveCamera, Vector3, type Object3D } from 'three';
+import { cadenceFrames } from '../engine/presentationCadence.ts';
 import { lodDistanceScale } from '../engine/lodDistanceScale.ts';
 import { createCameraRig, type CameraRig, type CameraRigDeps } from '../engine/cameraRig.ts';
 import { createAimController, type AimController, type AimControllerDependencies } from '../game/aimController.ts';
@@ -85,6 +86,8 @@ export interface CouchPaneViewPorts {
   loadHud(): Promise<{ hud: HudModule; damagePanel: DamagePanelModule }>;
   /** The battle's minimap (the page HUD's plate and the height field it was built on), once built. */
   minimap(): { heightField: Parameters<PaneHud['buildMinimapFromAsset']>[0]; src: string } | null;
+  /** The battle clock at the drawn moment (presentationMotion.ts): the panes' HUDs ease on it. */
+  drawnTimeS?(): number;
   /** A seat's controls (its phone's), or null with no phone. */
   controls(seat: number): CouchSeatControls | null;
   /** The terrain's detail for the other panes' cameras besides seat 1's (map.ts setTerrainDetailFoci); null lets go. */
@@ -393,7 +396,7 @@ function fitPane(view: PaneView, rect: CouchPaneRect): void {
     applyDropped(view);
     view.fitWait = FIT_SETTLE_FRAMES;
   } else {
-    view.fitWait = FIT_RECHECK_FRAMES;
+    view.fitWait = cadenceFrames(FIT_RECHECK_FRAMES);
   }
 }
 
@@ -676,7 +679,7 @@ export function createCouchPaneViews(ports: CouchPaneViewPorts): CouchPaneViews 
               void view.hud.buildMinimapFromAsset(minimap.heightField, minimap.src);
             }
           }
-          view.hudFrame.update(inBattle, false);
+          view.hudFrame.update(inBattle, false, undefined, undefined, ports.drawnTimeS?.());
         }
       }
       const drawStart = performance.now();

@@ -1,12 +1,16 @@
 import type { RuntimeValue } from '../runtimeTypes.ts';
+import { publishPresentationRatio } from './presentationCadence.ts';
+import { PRESENTATION_BASE_FRAME_RATE, type PresentationRate } from './presentationRate.ts';
 
-export const PRESENTATION_MAX_FRAME_RATE = 60;
 export const MAX_CALIBRATED_FRAME_BUDGET_MS = 34;
 
-/** A render governor must not demand a cadence its frame owner cannot deliver. */
+/**
+ * The quality governor's budget: a frame of 60 a second, or longer on a slower screen. The frame loop may draw faster
+ * (presentationRate.ts), and that is never a budget to cut the picture for: the rate falls back first.
+ */
 export function presentationFrameBudgetMs(observedCadenceMs: number): number {
   return Math.min(MAX_CALIBRATED_FRAME_BUDGET_MS,
-    Math.max(1000 / PRESENTATION_MAX_FRAME_RATE, observedCadenceMs));
+    Math.max(1000 / PRESENTATION_BASE_FRAME_RATE, observedCadenceMs));
 }
 
 type FrameCallback = (timestampMs: number) => void;
@@ -71,8 +75,10 @@ interface FrameLoopSchedulerOptions {
   backgroundTick?: ((timestampMs: number) => void) | null;
   /** Watchdog cadence for an otherwise event-driven visible phase. */
   idleIntervalMs?: number;
-  /** Upper bound for presented animation ticks. Simulation remains fixed-step. */
+  /** The steady grid's rate, and the most drawn without a `presentationRate`. Simulation remains fixed-step. */
   maximumFrameRate?: number;
+  /** (fps-292) Who may raise the drawn rate over the steady grid, on a faster screen (presentationRate.ts). */
+  presentationRate?: PresentationRate | null;
   requestFrame?(callback: FrameCallback): number;
   cancelFrame?(id: number): void;
   /** Monotonic callback-entry clock in the same time origin as requestFrame timestamps. */
@@ -136,7 +142,8 @@ export function createFrameLoopScheduler({
   hasBackgroundWork = () => false,
   backgroundTick = null,
   idleIntervalMs = 1000,
-  maximumFrameRate = PRESENTATION_MAX_FRAME_RATE,
+  maximumFrameRate = PRESENTATION_BASE_FRAME_RATE,
+  presentationRate = null,
   requestFrame = (callback) => requestAnimationFrame(callback),
   cancelFrame = (id) => cancelAnimationFrame(id),
   now = () => performance.now(),
@@ -266,6 +273,7 @@ export function createFrameLoopScheduler({
       if (!backgroundSuspended) stats.backgroundSuspensions += 1;
       backgroundSuspended = true;
       nextAnimationTickMs = -Infinity;
+      presentationRate?.interrupted();
       if (diagnostic) diagnostic.state.resetSequence++;
       return;
     }
@@ -285,20 +293,25 @@ export function createFrameLoopScheduler({
         if (!backgroundSuspended) stats.backgroundSuspensions += 1;
         backgroundSuspended = true;
         nextAnimationTickMs = -Infinity;
+        presentationRate?.interrupted();
         if (diagnostic) diagnostic.state.resetSequence++;
         if (observation) recordDecision(observation, timestampMs, entryMs, deadlineBeforeMs, 2);
         return;
       }
       backgroundSuspended = false;
       const admissionMs = animationAdmissionTime(timestampMs, entryMs);
-      if (animationIntervalMs > 0 &&
+      // (fps-292) every callback measures the screen, a rejected one too; a change of rate starts its grid here
+      if (presentationRate?.callback(timestampMs)) nextAnimationTickMs = -Infinity;
+      const raised = presentationRate !== null && presentationRate.ratio > 1;
+      if (raised ? !presentationRate!.admits(timestampMs) : animationIntervalMs > 0 &&
           admissionMs + animationToleranceMs < nextAnimationTickMs) {
         stats.frameRateLimitedCallbacks += 1;
         if (observation) recordDecision(observation, timestampMs, entryMs, deadlineBeforeMs, 1);
         scheduleAnimation();
         return;
       }
-      if (animationIntervalMs > 0) {
+      if (raised) nextAnimationTickMs = timestampMs + presentationRate!.frameMs;
+      else if (animationIntervalMs > 0) {
         if (!Number.isFinite(nextAnimationTickMs)) {
           nextAnimationTickMs = timestampMs + animationIntervalMs;
         } else {
@@ -311,7 +324,11 @@ export function createFrameLoopScheduler({
       }
       stats.animationTicks += 1;
       if (observation) recordDecision(observation, timestampMs, entryMs, deadlineBeforeMs, 0);
-      runTick(timestampMs, admissionMs);
+      if (!presentationRate) { runTick(timestampMs, admissionMs); return; }
+      // what counts frames reads the drawn rate for the length of this tick only (presentationCadence.ts)
+      publishPresentationRatio(presentationRate.ratio);
+      try { runTick(timestampMs, admissionMs); } finally { publishPresentationRatio(1); }
+      presentationRate.drawn(timestampMs, now() - entryMs);
     });
   };
 
@@ -322,6 +339,7 @@ export function createFrameLoopScheduler({
       return;
     }
     frameQueued = true;
+    presentationRate?.interrupted();
     stats.queued = 'idle';
     idleHandle = setDelayed(() => {
       idleHandle = null;
@@ -345,6 +363,7 @@ export function createFrameLoopScheduler({
     if (disposed) return;
     cancelQueued();
     nextAnimationTickMs = -Infinity;
+    presentationRate?.interrupted();
     if (diagnostic) {
       diagnostic.state.restartSequence++;
       diagnostic.state.resetSequence++;
@@ -385,6 +404,7 @@ export function createFrameLoopScheduler({
       if (!backgroundSuspended) stats.backgroundSuspensions += 1;
       backgroundSuspended = true;
       nextAnimationTickMs = -Infinity;
+      presentationRate?.interrupted();
       if (diagnostic) diagnostic.state.resetSequence++;
       cancelQueued();
       runBackgroundTick(true);
@@ -401,6 +421,7 @@ export function createFrameLoopScheduler({
     if (!backgroundSuspended) stats.backgroundSuspensions += 1;
     backgroundSuspended = true;
     nextAnimationTickMs = -Infinity;
+    presentationRate?.interrupted();
     if (diagnostic) diagnostic.state.resetSequence++;
     cancelQueued();
     runBackgroundTick(true);

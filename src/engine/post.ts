@@ -77,12 +77,15 @@ import {
 import {
   adaptiveFrameSeconds,
   AdaptiveQualityPolicy,
+  windowJudgesPicture,
   type AdaptiveQualityAction,
 } from './adaptiveQualityPolicy.ts';
 import {
   MAX_CALIBRATED_FRAME_BUDGET_MS,
   presentationFrameBudgetMs,
 } from './frameLoopScheduler.ts';
+import { cadenceBlend, presentationRatio } from './presentationCadence.ts';
+import { PRESENTATION_BASE_FRAME_RATE } from './presentationRate.ts';
 import { LATE_FX_LAYER } from '../fx/layers.ts';
 import { SceneAAPass, SceneAerialPass, sizeDepthWithTarget } from './sceneSourcePass.ts';
 import { ATMOSPHERE_SKY_GLSL, ATMO_GROUND_KM } from './atmosphere.ts';
@@ -2862,6 +2865,8 @@ export function createPost(
   let dynRingI = 0;
   let dynWinFrames = 0; // evidence window since the last decision
   let dynWinMisses = 0;
+  /** (fps-292) this window held frames drawn at over 60 a second */
+  let dynWinRaised = false;
   let dynBudgetMs = DYN_TARGET_MS;
   let dynBestCadenceMs = MAX_CALIBRATED_FRAME_BUDGET_MS;
   let dynLastDecision = 0;
@@ -2999,11 +3004,12 @@ export function createPost(
     dynClock += dt;
     if (dynClock < DYN_WARMUP_S) return; // boot turbulence: no accounting
     const ms = dt * 1000;
-    dynEma = dynEma === 0 ? ms : dynEma + (ms - dynEma) * 0.06;
+    dynEma = dynEma === 0 ? ms : dynEma + (ms - dynEma) * cadenceBlend(0.06);
     dynRing[dynRingI] = ms;
     dynRingI = (dynRingI + 1) % dynRing.length;
     if (dynRingN < dynRing.length) dynRingN++;
     dynWinFrames++;
+    if (presentationRatio() > 1) dynWinRaised = true;
     if (ms > dynBudgetMs * DYN_MISS_AT) dynWinMisses++;
     if (dynClock - telemetryClock >= 1) {
       telemetryClock = dynClock;
@@ -3041,6 +3047,10 @@ export function createPost(
     dynWinFrames = 0;
     dynWinMisses = 0;
     dynLastDecision = dynClock;
+    renderer.domElement.dataset.fps = windowFps.toFixed(1);
+    const judged = windowJudgesPicture(dynWinRaised, missRatio, windowFps);
+    dynWinRaised = false;
+    if (!judged) { dynEma = 0; return; }
     if (gpuFrameTimerLoad.state === 'failed') gpuFrameTimerRequested = false;
     if (!gpuFrameTimerRequested && scene.children.some((o) => o.userData.matrixTraversalFrozen === true)) {
       gpuFrameTimerRequested = true;
@@ -3051,14 +3061,14 @@ export function createPost(
       frameEmaMs: dynEma,
       frameBudgetMs: dynBudgetMs,
       missedFrameRatio: missRatio,
-      achievedFps: windowFps,
+      // the policy judges against 60: a baseline learned at 120 would read the fall back to 60 as an overload
+      achievedFps: Math.min(windowFps, PRESENTATION_BASE_FRAME_RATE),
       dynamicScaleFloor: dynamicScaleFloor(renderer.getPixelRatio(), preset),
       dynamicScaleHold: dynamicScaleHold(renderer.getPixelRatio(), preset),
       maximumTrim: trimMax(),
       mayRaiseTier: canRecoverAutoTier(),
       gpuFrameMs: gpuFrameTimer?.takeWindow() ?? null,
     });
-    renderer.domElement.dataset.fps = windowFps.toFixed(1);
     renderer.domElement.dataset.fpsBaseline = qualityPolicy.learnedBaselineFps.toFixed(1);
     applyAdaptiveQualityAction(action);
   }
@@ -3078,6 +3088,7 @@ export function createPost(
     dynRingI = 0;
     dynWinFrames = 0;
     dynWinMisses = 0;
+    dynWinRaised = false;
     dynBudgetMs = DYN_TARGET_MS;
     dynBestCadenceMs = MAX_CALIBRATED_FRAME_BUDGET_MS;
     dynLastDecision = dynClock;
@@ -3155,7 +3166,7 @@ export function createPost(
     const current = grade.uniforms.uScope.value;
     grade.uniforms.uScope.value = Math.abs(target - current) < 0.01
       ? target
-      : current + (target - current) * 0.45;
+      : current + (target - current) * cadenceBlend(0.45);
     grade.uniforms.uAspect.value = camera.aspect || (16 / 9);
     grade.uniforms.uSharp.value = grade.uniforms.uScope.value
       * 0.95

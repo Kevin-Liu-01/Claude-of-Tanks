@@ -53,7 +53,7 @@ for (const def of [...VEHICLE_ACTIONS, ...FLIGHT_ACTIONS].filter((entry) => entr
 assert.deepEqual(Object.keys(SETTINGS_OPTION_ICONS).sort(), [
   'aiDifficulty', 'aimSmoothing', 'alarmHeartbeat', 'armorAimOverlay', 'audioConcussion', 'battleTimes',
   'cameraDistance', 'cameraFov', 'cameraFraming', 'cameraHeight', 'cameraShoulder', 'crewCaptions', 'crewVoice',
-  'foliageSeeThrough', 'graphicsQuality', 'hideBattleUi', 'invertY', 'isometricView', 'muteAll', 'padDeadzone', 'padSensitivity', 'rmbMode', 'sensitivity',
+  'foliageSeeThrough', 'frameRate', 'graphicsQuality', 'hideBattleUi', 'invertY', 'isometricView', 'muteAll', 'padDeadzone', 'padSensitivity', 'rmbMode', 'sensitivity',
   'showAllyReload', 'showDebugHud', 'showDirectionalHitValues', 'showEnemyReload', 'showHints', 'showPerfMeter',
   'sniperSensScale', 'volAmbience',
   'volCombat', 'volEngine', 'volMaster', 'volUi', 'volVoice',

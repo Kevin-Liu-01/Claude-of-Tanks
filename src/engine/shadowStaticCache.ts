@@ -40,6 +40,7 @@
  * in place and decides nothing; the telemetry sums its reasons and content kinds.
  */
 import * as THREE from 'three';
+import { cadenceFrames } from './presentationCadence.ts';
 import type { CSM } from 'three/examples/jsm/csm/CSM.js';
 import { shadowCasterCascadesOf, shadowCasterDynamicMaskOf } from './renderLayers.ts';
 import { csmSliceFromM, csmSliceToM } from './renderLayers.ts'; // (the fade law, shadowCascadeFade.ts, through its one import path)
@@ -108,9 +109,10 @@ export function stepCasterMotion(record: CasterMotionRecord, sig: number): 'none
     if (!record.dynamic && record.changedRun >= STATIC_SHADOW_PROMOTE_FRAMES) { record.dynamic = true; return 'promote'; }
     return record.dynamic ? 'none' : 'changed';
   }
-  record.changedRun = 0;
   record.stillRun++;
-  if (record.dynamic && record.stillRun >= STATIC_SHADOW_DEMOTE_FRAMES) { record.dynamic = false; return 'demote'; }
+  // (fps-292) over 60 frames a second a caster moved by the fixed step holds still for the frames between two steps
+  if (record.stillRun >= cadenceFrames(1)) record.changedRun = 0;
+  if (record.dynamic && record.stillRun >= cadenceFrames(STATIC_SHADOW_DEMOTE_FRAMES)) { record.dynamic = false; return 'demote'; }
   return 'none';
 }
 

@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "グラフィック品質",
   "settings.graphics.view": "視点",
   "settings.graphics.foliage": "草木の透過表示",
+  "settings.graphics.frameRate": "フレームレート",
+  "settings.graphics.frameRateMatch": "画面に合わせる",
   "settings.consumableSlot": "消耗品スロット{n}",
   "settings.preset.auto": "自動",
   "settings.preset.ultra": "最高",

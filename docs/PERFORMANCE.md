@@ -20,10 +20,12 @@ scene at a fixed frame rate.
 
 ### Presentation measurements
 
-Battle presentation currently admits at most 60 frames per second on an
-absolute deadline grid; the deterministic simulation remains 60 Hz. A bounded
-early-callback allowance (1.5 ms at this cap) avoids unnecessarily missing a
-display slot. It does not rebase the grid or increase the cap.
+Battle presentation admits 60 frames per second on an absolute deadline grid,
+and up to 165 on a faster screen that a machine keeps up with (Settings >
+Graphics > Frame rate; see the presentation clock below); the deterministic
+simulation remains 60 Hz. A bounded early-callback allowance (1.5 ms on the 60
+grid) avoids unnecessarily missing a display slot. It does not rebase the grid.
+Compare two builds at one setting and one measured rate, never across them.
 
 `tools/perfprobe.mjs` acquisition `perfprobe-submission-v3` measures intervals
 between positive renderer-submission observations. Browser callbacks skipped by
@@ -423,11 +425,33 @@ are reused. At 120 Hz, allocating a new scene-state graph every frame would
 create avoidable garbage collection pressure even if the simulation itself is
 fast.
 
-The browser presentation clock is capped at 60 Hz, matching the authoritative
-simulation. A 120 Hz or ProMotion display therefore cannot submit the complete
-scene, post stack, and near shadow cascades twice for the same simulation
-cadence. The cap advances against the browser timestamp rather than sleeping,
-so non-divisible refresh rates remain phase-correct without accumulating drift.
+The browser presentation clock holds a steady 60 Hz grid, matching the
+authoritative simulation, and may draw above it on a faster screen (fps-292;
+Kevin, 2026-12-28). `src/engine/presentationRate.ts` owns that:
+
+- The rates are the screen's own or an even division of it, at most 165 a second
+  (120 on a 120 or 240 Hz screen, 144 on 144, 165 on 165). A 60 Hz screen is
+  untouched.
+- It climbs one rate at a time after clean windows with room in the frame and on
+  the GPU. When frames are missed it steps down to the next even division of 60
+  or more (144 to 72), then to the 60 grid. Each fall doubles the wait before the
+  next try, from 15 seconds to 8 minutes, so it never beats between two rates.
+- Only a live, uncovered, unpaused battle, or a Garage whose camera moves, may
+  draw above 60. Settings > Graphics > Frame rate chooses "Match screen" (the
+  desktop default) or "60" (the phone and tablet default).
+- Picture quality is never paid for it. The governor keeps its 60 fps budget, its
+  evidence is capped at 60, and a window drawn above 60 that misses frames is not
+  judged (`windowJudgesPicture`): the rate falls first.
+- The simulation still steps 60 times a second. The frames between two steps draw
+  the hulls (`src/game/presentationPose.ts`), rounds, the mode's moving objects,
+  the player's aircraft and the HUD's clock (`src/app/presentationMotion.ts`)
+  between the last two steps.
+- Code that counts drawn frames reads `src/engine/presentationCadence.ts`
+  (`cadenceFrames`, `cadenceKeep`, `cadenceBlend`), so a count keeps its length in
+  seconds. Outside a live tick (films, captures, warms) the ratio is 1.
+
+The grid advances against the browser timestamp rather than sleeping, so
+non-divisible refresh rates remain phase-correct without accumulating drift.
 Real background tabs and unfocused browser windows cancel their outstanding
 animation callback and perform no presentation work. A focused embedded pane
 that reports itself hidden retains the bounded recovery path required for live
@@ -1925,7 +1949,8 @@ frame-budget probe's CPU profile now count `post.lastCompletedFrame.serial`; the
 - No network stack in solo unless explicitly requested.
 - No duplicate tank visual synchronization in one frame.
 - No unbounded catch-up loop after a long pause.
-- No presentation cadence above the 60 Hz simulation clock.
+- No presentation cadence above the 60 Hz simulation clock except through
+  `presentationRate.ts`, and no picture drawn twice for one step when it is.
 - No animation or render work in an unfocused tab/window.
 - No replaceable snapshot backlog.
 - No expensive event burst monopolizing a frame.

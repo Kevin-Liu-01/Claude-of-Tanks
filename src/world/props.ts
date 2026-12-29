@@ -11,6 +11,7 @@ import { createRubbleBalance, LowStones, lowStoneProfile, type RubbleHalvesAbout
 import type { OrbitalPlacement } from './maps/marsSettlement.ts';
 import * as THREE from 'three';
 import { configureWorldLampMaterial, registerWorldNightLighting } from './worldNightLighting.ts';
+import { cadenceFrames, presentationRatio } from '../engine/presentationCadence.ts';
 import { installNightEmissionMask } from '../engine/nightEmissionMaterial.ts';
 import { ensureWorldNightEmissionMask, markWorldWindowPane } from './worldNightEmissionGeometry.ts';
 import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStructureNightFixture as prepareStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
@@ -991,6 +992,9 @@ export interface DestructibleRecord {
    *  draws it from there (propCrushPresentation.ts). */
   _bi?: number;
 }
+
+/** Where a loose prop is drawn: its centre and its turn. */
+interface LoosePose { x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number }
 
 interface LooseDestructibleRecord extends DestructibleRecord {
   looseIndex: number;
@@ -13053,6 +13057,7 @@ function* propsBuildSteps(
   function ensureLooseActive(rec: LooseDestructibleRecord): void {
     if (rec.looseListed) return;
     rec.looseListed = true;
+    looseFrom.delete(rec);
     activeLoose.push(rec);
   }
 
@@ -13424,14 +13429,15 @@ function* propsBuildSteps(
   const _looseQ = new THREE.Quaternion();
   const _looseM = new THREE.Matrix4();
   const _looseR = new THREE.Matrix4();
-  function poseLooseRecord(rec: LooseDestructibleRecord): void {
-    const b = rec.body, pool = dPools.get(rec.kind);
-    if (!b || !pool || !pool.imI) return;
+  function poseLooseRecord(rec: LooseDestructibleRecord, b: LoosePose = rec.body): void {
+    const pool = dPools.get(rec.kind);
+    if (!rec.body || !pool || !pool.imI) return;
     _looseQ.set(b.qx, b.qy, b.qz, b.qw);
     _looseM.makeTranslation(b.x, b.y, b.z);
     _looseR.makeRotationFromQuaternion(_looseQ);
     _looseM.multiply(_looseR);
-    _looseR.makeTranslation(-b.homeX, -(b.homeBaseY + b.height * 0.5), -b.homeZ);
+    const home = rec.body;
+    _looseR.makeTranslation(-home.homeX, -(home.homeBaseY + home.height * 0.5), -home.homeZ);
     _looseM.multiply(_looseR).multiply(pool.mats4[rec.slot]);
     pool.imI.setMatrixAt(rec.slot, _looseM);
     pool.imI.instanceMatrix.needsUpdate = true;
@@ -13450,6 +13456,27 @@ function* propsBuildSteps(
   }
 
   let looseAcc = 0;
+  const emptyLoosePose = (): LoosePose => ({ x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 });
+  const copyLoosePose = (out: LoosePose, at: LoosePose): LoosePose => {
+    out.x = at.x; out.y = at.y; out.z = at.z;
+    out.qx = at.qx; out.qy = at.qy; out.qz = at.qz; out.qw = at.qw;
+    return out;
+  };
+  const looseFrom = new WeakMap<LooseDestructibleRecord, LoosePose>();
+  const _loosePose = emptyLoosePose();
+  const _looseTo = new THREE.Quaternion();
+  function drawLoosePropsBetween(t: number): void {
+    for (const rec of activeLoose) {
+      const from = looseFrom.get(rec), to = rec.body;
+      if (!from) continue;
+      _loosePose.x = from.x + (to.x - from.x) * t;
+      _loosePose.y = from.y + (to.y - from.y) * t;
+      _loosePose.z = from.z + (to.z - from.z) * t;
+      _looseQ.set(from.qx, from.qy, from.qz, from.qw).slerp(_looseTo.set(to.qx, to.qy, to.qz, to.qw), t);
+      _loosePose.qx = _looseQ.x; _loosePose.qy = _looseQ.y; _loosePose.qz = _looseQ.z; _loosePose.qw = _looseQ.w;
+      poseLooseRecord(rec, _loosePose);
+    }
+  }
   function integrateLooseProps(): void {
     let engine = false;
     for (let i = activeLoose.length - 1; i >= 0; i--) {
@@ -13505,8 +13532,11 @@ function* propsBuildSteps(
   function updateLooseProps(dt: number): void {
     if (!activeLoose.length || dt <= 0) return;
     looseAcc = Math.min(0.1, looseAcc + dt);
+    // (fps-292) over 60 frames a second a prop in motion is drawn between its last two steps, as the hulls are; its record
+    // (what rounds, hulls and queries read) stays at the step's own place
     while (looseAcc >= LOOSE_PROP_STEP_S) {
       looseAcc -= LOOSE_PROP_STEP_S;
+      for (const rec of activeLoose) looseFrom.set(rec, copyLoosePose(looseFrom.get(rec) ?? emptyLoosePose(), rec.body));
       // Integrate + collide with static cover first.
       integrateLooseProps();
       // Momentum transfer wakes neighboring sleeping clutter. Active/active
@@ -13514,6 +13544,7 @@ function* propsBuildSteps(
       resolveLoosePropPairs();
       syncAndRetireLooseProps();
     }
+    if (presentationRatio() > 1) drawLoosePropsBetween(looseAcc / LOOSE_PROP_STEP_S);
   }
 
   let animatedTimeS = 0; // round 67: the world clock the moored hulls ride
@@ -13532,7 +13563,7 @@ function* propsBuildSteps(
   function updateFineDetail(cameraPos: THREE.Vector3 | null): void {
     const batches = group.userData.fineDetail as Array<{ mesh: THREE.BatchedMesh; cells: Array<{ id: number; box: { minX: number; maxX: number; minY: number; maxY: number; minZ: number; maxZ: number }; near?: true; far?: true }> }> | undefined;
     if (!batches?.length || !cameraPos) return;
-    if (fineFrames-- <= 0) { fineFar = FINE_DETAIL_M[resolvePresetName()] ?? 90; fineFrames = 60; }
+    if (fineFrames-- <= 0) { fineFar = FINE_DETAIL_M[resolvePresetName()] ?? 90; fineFrames = cadenceFrames(60); }
     for (const { mesh, cells } of batches) for (const { id, box: b, near, far: reach } of cells) {
       const dx = Math.max(b.minX - cameraPos.x, 0, cameraPos.x - b.maxX);
       const dy = Math.max(b.minY - cameraPos.y, 0, cameraPos.y - b.maxY);

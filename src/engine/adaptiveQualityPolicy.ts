@@ -183,6 +183,15 @@ function nextBaselineFps(
  * expensive shading trim -> resolution -> automatic preset tier. Recovery
  * reverses that order so structural image detail returns before GTAO.
  */
+/**
+ * (fps-292; Main, 2026-12-28: "picture quality must never fall because the higher rate was tried") Whether a window may be
+ * judged at all. One that held frames drawn over 60 a second is no evidence against the picture: the rate steps down first
+ * (presentationRate.ts), and the 60 it lands on is judged from a fresh window. A clean one still lets the picture recover.
+ */
+export function windowJudgesPicture(raised: boolean, missedFrameRatio: number, achievedFps: number): boolean {
+  return !raised || (missedFrameRatio <= UP_MISS_MAXIMUM && achievedFps >= 60);
+}
+
 export class AdaptiveQualityPolicy {
   private scale: number;
   private trim = 0;

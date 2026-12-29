@@ -11,6 +11,8 @@
  * probes that bring their own (`paused`).
  */
 
+import { cadenceFrames } from './presentationCadence.ts';
+
 interface TimerGl {
   getExtension(name: string): unknown;
   createQuery(): WebGLQuery | null;
@@ -55,7 +57,8 @@ export function createGpuFrameTimer(gl: TimerGl | null | undefined, { every = 4 
   const sorted = new Float64Array(WINDOW_CAPACITY);
   let windowCount = 0;
   let open: WebGLQuery | null = null;
-  let frame = 0;
+  /** Frames since the last sampled one (`every` counts frames at 60: presentationCadence.ts). */
+  let sinceSample = Infinity;
   let lastMs: number | null = null;
 
   function drop(): void {
@@ -91,7 +94,8 @@ export function createGpuFrameTimer(gl: TimerGl | null | undefined, { every = 4 
         open = null;
       }
       if (failed || this.paused) return;
-      if ((frame++ % stride) !== 0) return;
+      if (++sinceSample < cadenceFrames(stride)) return;
+      sinceSample = 0;
       if (pending.length > 8) return; // results stalled (a hidden tab): do not pile up queries
       try {
         const q = gl!.createQuery();
@@ -122,7 +126,7 @@ export function createGpuFrameTimer(gl: TimerGl | null | undefined, { every = 4 
       drop();
       windowCount = 0;
       lastMs = null;
-      frame = 0;
+      sinceSample = Infinity;
       // a restored context must enable the extension again before its enums are valid
       try { ext = (gl?.getExtension('EXT_disjoint_timer_query_webgl2') as TimerExtension | null) ?? null; } catch { ext = null; }
       failed = !gl || !ext;

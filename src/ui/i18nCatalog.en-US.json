@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "Graphics quality",
   "settings.graphics.view": "View",
   "settings.graphics.foliage": "See-through foliage",
+  "settings.graphics.frameRate": "Frame rate",
+  "settings.graphics.frameRateMatch": "Match screen",
   "settings.consumableSlot": "Consumable slot {n}",
   "settings.preset.auto": "Auto",
   "settings.preset.ultra": "Ultra",

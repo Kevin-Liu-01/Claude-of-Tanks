@@ -1,3 +1,4 @@
+import type { AerialView } from '../sim/aerialCombat.ts';
 import type { ActionId, InputSettings } from './input.ts';
 
 interface Point2 {
@@ -55,6 +56,8 @@ interface PlayerEntity {
 }
 
 export interface CameraFrameInput {
+  /** The player's aircraft at the drawn moment (app/presentationMotion.ts), written by the main frame. */
+  aerialView?: AerialView | null;
   mouseDX: number;
   mouseDY: number;
   /** mobile-controls-283: the phone surfaces' share of mouseDX (touch, the phone controller), which the camera rig keeps

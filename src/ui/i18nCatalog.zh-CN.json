@@ -1295,6 +1295,8 @@
   "settings.graphics.label": "画面质量",
   "settings.graphics.view": "视野",
   "settings.graphics.foliage": "透视植被",
+  "settings.graphics.frameRate": "帧率",
+  "settings.graphics.frameRateMatch": "跟随屏幕",
   "settings.consumableSlot": "消耗品槽位 {n}",
   "settings.preset.auto": "自动",
   "settings.preset.ultra": "极高",

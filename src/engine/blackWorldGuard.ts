@@ -48,6 +48,7 @@
  * error watch after every resolution change (P8: the dropped draws' program, named).
  */
 import * as THREE from 'three';
+import { cadenceFrames } from './presentationCadence.ts';
 import type { Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 import { createNamedHolds, type NamedHold } from './namedHolds.ts';
 import type { RecoveryOutcome } from './contextRecovery.ts';
@@ -894,7 +895,7 @@ function createGuard(initial: BlackWorldGuardPorts): { guard: BlackWorldGuard; u
     cpuBits = bits;
 
     // a verdict point: the probe's queries answered, or a decisive CPU signal held (it needs no probe to be believed)
-    const cpuOnly = (bits & CPU_DECISIVE) !== 0 && frame - lastVerdictFrame >= CPU_VERDICT_FRAMES;
+    const cpuOnly = (bits & CPU_DECISIVE) !== 0 && frame - lastVerdictFrame >= cadenceFrames(CPU_VERDICT_FRAMES);
     // (an unfocused document presents nothing the player sees: no verdict either way; nor a frame drawn while H4's
     // restore has not answered, round 2 U30)
     if ((probeResult || cpuOnly) && focused() && restoreWait !== 'pending') {
@@ -911,7 +912,7 @@ function createGuard(initial: BlackWorldGuardPorts): { guard: BlackWorldGuard; u
     // the next probe: on cadence, or at once while anything looks wrong
     if (!pending && (frame >= nextProbeFrame || bits !== 0 || failStreak > 0 || (incident && !incident.closed))) {
       probeWanted = true;
-      nextProbeFrame = frame + PROBE_EVERY;
+      nextProbeFrame = frame + cadenceFrames(PROBE_EVERY);
     }
   }
 

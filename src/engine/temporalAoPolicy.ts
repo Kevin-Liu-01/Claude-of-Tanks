@@ -1,4 +1,6 @@
-/** Current-frame weight while temporal AO history is valid. */
+import { cadenceBlend, cadenceFrames } from './presentationCadence.ts';
+
+/** Current-frame weight at 60 frames a second while temporal AO history is valid. */
 export const TEMPORAL_AO_CURRENT_WEIGHT = 0.15;
 
 /** Consecutive identical camera frames required before history is retired. */
@@ -9,9 +11,9 @@ export const TEMPORAL_AO_STABLE_FRAMES_BEFORE_SETTLE = 4;
  * but make a genuinely stopped view converge to a byte-stable current frame.
  */
 export function resolveTemporalAoCurrentWeight(stableCameraFrames: number): number {
-  return stableCameraFrames >= TEMPORAL_AO_STABLE_FRAMES_BEFORE_SETTLE
+  return stableCameraFrames >= cadenceFrames(TEMPORAL_AO_STABLE_FRAMES_BEFORE_SETTLE)
     ? 1
-    : TEMPORAL_AO_CURRENT_WEIGHT;
+    : cadenceBlend(TEMPORAL_AO_CURRENT_WEIGHT);
 }
 
 /** Maximum brighter AO history retained over the current sample. */

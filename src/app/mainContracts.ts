@@ -31,6 +31,7 @@ export interface MainFxRuntime extends Omit<
     shells: RuntimeValue[],
     camera: THREE.Camera,
     resolveSubject?: ((id: string) => RuntimeValue) | null,
+    steppedShells?: RuntimeValue[],
   ): void;
 }
 

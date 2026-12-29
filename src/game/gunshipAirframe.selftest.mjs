@@ -131,7 +131,7 @@ const src = (path) => readFileSync(resolve(ROOT, path), 'utf8');
   assert.equal(model.visible, false, 'nor one within its wingspan');
   syncGunshipVisual(anchor.root, pos, 0, 1 / 60, true, new THREE.Vector3(60, 250, 40));
   assert.equal(model.visible, true, 'a camera clear of it sees it');
-  assert.match(src('src/game/battlePresentationRuntime.ts'), /syncGunshipVisual\(visual\.root, state\.pos, state\.yaw, dtFrame \?\? 0, visual\.root\.visible, camera\.position\)/,
+  assert.match(src('src/game/battlePresentationRuntime.ts'), /syncGunshipVisual\(visual\.root, at\.pos, at\.yaw, dtFrame \?\? 0, visual\.root\.visible, camera\.position\)/,
     'the battle passes its camera');
   anchor.dispose();
   // the rig itself (cameraRig.ts), driven: its own-vehicle visibility is what the anchor above passes on
@@ -166,7 +166,7 @@ const src = (path) => readFileSync(resolve(ROOT, path), 'utf8');
     assert.equal(root.visible, true, 'an external pose (the ending, a replay) shows it');
   }
   assert.match(src('src/game/battlePresentationRuntime.ts'),
-    /if \(entity\.aerial\?\.kind === 'gunship'\) syncGunshipVisual\(visual\.root, state\.pos, state\.yaw, dtFrame \?\? 0, visual\.root\.visible, camera\.position\);/,
+    /if \(entity\.aerial\?\.kind === 'gunship'\) syncGunshipVisual\(visual\.root, at\.pos, at\.yaw, dtFrame \?\? 0, visual\.root\.visible, camera\.position\);/,
     "the presentation passes the rig's visibility straight on (the lens is the rig's call), with its camera for the hull test only");
   assert.doesNotMatch(src('src/game/gunshipVisual.ts'), /tankRoot\.visible = false/, "the sync never hides the anchor itself");
   assert.match(src('src/ui/hud.ts'), /flier\?\.aerial\?\.kind !== 'gunship' \|\| flier\.visual\?\.root\?\.visible === false/,

@@ -412,6 +412,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/replay/replayPageOnly.selftest.mjs',
     // replay-system-275: a solo battle recorded and replayed on the page's own step (MANUAL 'sims': a page import and a world)
     'src/game/replay/replayRoundTrip.selftest.mjs',
+    // fps-292: one solo battle drawn at 60, 120, 144 and 165 a second ends on the same steps and states (MANUAL 'sims')
+    'src/game/frameRateBattle.selftest.mjs',
     // replay-receipts-279: every mode with a battlefield variant (Frontline Assault's trenches) replays on its variant,
     // headless and through the indexer Worker's job; the Worker's old flat field drifts at step 600 (MANUAL 'sims')
     'src/game/replay/replayTerrainVariant.selftest.mjs',
@@ -1430,6 +1432,9 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/liveCombatWarm.selftest.mjs',
     'tools/black-world-repro-summary.selftest.mjs',
     'src/engine/frameLoopScheduler.selftest.mjs',
+    // fps-292: the drawn rate over 60 (climb, fall, return, the picture's quality held) and what is drawn between two steps
+    'src/engine/presentationRate.selftest.mjs',
+    'src/app/presentationMotion.selftest.mjs',
     'src/engine/cameraRig.selftest.mjs',
     // photo-mode-271: the battle's photo camera (open in place, radius and ground clamp, framings, lens, roll)
     'src/engine/photoCamera.selftest.mjs',

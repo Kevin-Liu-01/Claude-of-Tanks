@@ -22,6 +22,7 @@ import type { MatchModeWorldPresentation } from '../game/matchModeWorldPresentat
 import type { CameraFrameInput } from '../game/playerFrameInput.ts';
 import type { SniperFillRuntime } from '../game/sniperFillRuntime.ts';
 import type { MatchModePresentationState } from '../sim/matchModes.ts';
+import type { PresentationMotion } from './presentationMotion.ts';
 import type { WorldFramePresentationRuntime } from '../world/worldFramePresentationRuntime.ts';
 import { FRAME_STAGE, frameStages } from '../game/stateCore.ts';
 import type {
@@ -72,6 +73,10 @@ interface MainFrameRuntimeOptions {
   networkSession: { pump(dtSeconds: number, nowMs: number): void };
   garageFramePacer: GarageFramePacer;
   battleFrame: BattleFrameRuntime;
+  /** (fps-292) Rounds and mode objects between two steps, at the hulls' own moment (presentationMotion.ts). */
+  presentationMotion?: PresentationMotion | null;
+  /** A server's snapshots write this battle's mode state. */
+  isNetworkBattle?(): boolean;
   isBattleLoadCovering(): boolean;
   isPresentationRestoreCovering(): boolean;
   isTransitionHoldingSceneForFadeIn(): boolean;
@@ -140,6 +145,8 @@ export function createMainFrameRuntime({
   networkSession,
   garageFramePacer,
   battleFrame,
+  presentationMotion = null,
+  isNetworkBattle = () => false,
   isBattleLoadCovering,
   isPresentationRestoreCovering,
   isTransitionHoldingSceneForFadeIn,
@@ -265,6 +272,7 @@ export function createMainFrameRuntime({
     if (frame.inBattle && !frame.paused && !frame.killcamActive) {
       // (battle-camera-264) Watch's cameras own the frame: the chase's lens shift comes off
       watchOwnsCamera = !!watchFrame?.(dtSeconds);
+      cameraInput.aerialView = presentationMotion?.aerial(game.player?.aerial, frame.presentationAlpha);
       if (watchOwnsCamera) rig.suspendFraming();
       else rig.update(dtSeconds, cameraInput);
     } else if (frame.inBattle && frame.paused && !frame.killcamActive && !watchOwnsCamera) {
@@ -289,23 +297,28 @@ export function createMainFrameRuntime({
     fx: MainFxRuntime | null,
   ): void => {
     const stages = frameStages;
+    // the live battle's drawn moment: the hulls' alpha. A killcam and a result's stage draw what they staged themselves.
+    const motion = frame.inBattle && !frame.killcamActive ? presentationMotion : null;
+    const alpha = motion ? frame.presentationAlpha : 1;
+    const rounds = motion ? motion.rounds(game.shells, alpha) : game.shells;
+    const mode = frame.inBattle ? game.matchModeState as MatchModePresentationState : null;
+    const drawnMode = motion && mode ? motion.mode(mode, alpha, frame.livePaused ? 0 : dtSeconds, isNetworkBattle()) : mode;
+    const drawnTimeS = motion ? motion.timeS(game.timeS, alpha) : game.timeS;
     stages?.stage(FRAME_STAGE.world);
     worldFramePresentation.update(dtSeconds, frame.inBattle, frame.killcamActive);
     stages?.stage(FRAME_STAGE.fx);
     fx?.update(
       frame.livePaused ? 0 : dtSeconds * (frame.killcamActive ? killcam.fxTimeScale : 1),
-      game.shells,
+      rounds,
       camera,
       resolveFxSubject,
+      game.shells,
     );
     stages?.stage(FRAME_STAGE.matchWorld);
-    matchModeWorld.update(
-      frame.inBattle ? game.matchModeState as MatchModePresentationState : null,
-      game.timeS,
-    );
+    matchModeWorld.update(drawnMode, drawnTimeS);
     stages?.stage(FRAME_STAGE.hud);
     // (couch mode's split screen) each pane's HUD is its own and the page's stands down: its frame is not assembled
-    if (!splitHud?.()) battleHudFrame.update(frame.inBattle, frame.killcamActive);
+    if (!splitHud?.()) battleHudFrame.update(frame.inBattle, frame.killcamActive, rounds, drawnMode as typeof game.matchModeState, drawnTimeS);
     stages?.stage(FRAME_STAGE.audio);
     audioListener.update(dtSeconds, frame.inBattle, frame.killcamActive);
   };
