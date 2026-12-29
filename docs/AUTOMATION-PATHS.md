@@ -82,6 +82,7 @@ Through `__DEBUG.startBattle` (no countdown, no cover):
 - `tools/audio-spatial-killcam-probe.mjs`
 - `tools/bot-combat-probe.mjs`
 - `tools/dev-perf-probe.mjs`
+- `tools/frame-rate-motion.browser.mjs`
 - `tools/gunnery_gate.mjs`
 - `tools/ifv-recoil-probe.mjs`
 - `tools/isometric-camera.browser.mjs`

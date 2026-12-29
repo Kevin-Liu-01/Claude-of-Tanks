@@ -26,6 +26,7 @@ import { buildStrikeJetAirframe, type BuiltStrikeJet } from './strikeJetAirframe
 import { buildFighterJetAirframe, type BuiltFighterJet } from './fighterJetAirframe.ts';
 import { gunshipModelRoot, hideGunshipVisual, syncGunshipVisual } from './gunshipVisual.ts';
 import { SUPPORT_STEP_UP_M } from '../sim/structureSupport.ts';
+import { presentationRatio } from '../engine/presentationCadence.ts';
 import { STRIKE_MARK_MAX, clearStrikeMarks, setStrikeMarks, type StrikeMark, type StrikeMarkShape } from '../engine/strikeMarks.ts';
 import { sideColor } from '../ui/objectiveGlyphs.ts';
 import { strikeView } from './strikeViewState.ts';
@@ -406,7 +407,7 @@ export function createAirSupportWorld(root: THREE.Object3D, options: AirSupportW
     if (craft.kind === 'gunship') {
       _p.set(pose.x, pose.y, pose.z);
       // banked into its pylon turn (the run's bank: the left wing down on the mark)
-      syncGunshipVisual(craft.root, _p, pose.yaw, 1 / 60, true, eye, pose.bank, pose.pitch);
+      syncGunshipVisual(craft.root, _p, pose.yaw, 1 / 60 / presentationRatio(), true, eye, pose.bank, pose.pitch);
       const model = gunshipModelRoot(craft.root);
       if (model) { paintTeamTrim(model, side); weatherAirframe(model, sootOf(strike)); craft.streaks.lay(model, t, side); }
       return;

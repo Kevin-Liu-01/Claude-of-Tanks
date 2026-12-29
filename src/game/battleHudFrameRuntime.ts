@@ -128,7 +128,7 @@ export interface BattleHudFrameRuntime<TEntity extends HudTankEntity = HudTankEn
   refreshSpotting(): void;
   redrawFrozen(): void;
   reset(): void;
-  update(inBattle: boolean, killcamActive: boolean): void;
+  update(inBattle: boolean, killcamActive: boolean, rounds?: RuntimeValue[], mode?: HudMatchModeState | null, drawnTimeS?: number): void;
 }
 
 /**
@@ -347,7 +347,10 @@ export function createBattleHudFrameRuntime<TEntity extends HudTankEntity>({
 
   /** The hull this frame owner last reported to the life scope (its seat's life ends when the seat leaves it). */
   let lifeSeat: string | null = null;
-  const update = (inBattle: boolean, killcamActive: boolean): void => {
+  // (fps-292) `rounds`, `mode` and `drawnTimeS` are the drawn moment's (app/presentationMotion.ts): the pointers follow what
+  // the frame shows, and the HUD's own easing runs on the drawn clock. The battle clock its events are stamped on stays.
+  const update = (inBattle: boolean, killcamActive: boolean, rounds: RuntimeValue[] = game.shells,
+    mode: HudMatchModeState | null = game.matchModeState, drawnTimeS = game.timeS): void => {
     // the seat's life edge first (lifeScope.ts), killcam or not: a death seen under the killcam still ends the life
     if (inBattle) {
       const seat = player();
@@ -366,6 +369,9 @@ export function createBattleHudFrameRuntime<TEntity extends HudTankEntity>({
     }
 
     writeFrameInfo(focus);
+    frameInfo.shells = rounds;
+    frameInfo.matchModeState = mode;
+    frameInfo.drawnTimeS = drawnTimeS;
     const localPlayer = player();
     if (localPlayer) aimController.update(frameInfo.aim);
     else if (watched && watch && !watch.flying()) {

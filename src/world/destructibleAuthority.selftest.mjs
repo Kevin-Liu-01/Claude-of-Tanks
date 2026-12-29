@@ -3,6 +3,7 @@
  * the unmodified post-build closure owns hashing, mutation, animation and reset.
  * No browser/canvas/GPU performance claim is made by this test.
  */
+import { cadenceFrames, presentationRatio } from '../engine/presentationCadence.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
@@ -137,6 +138,8 @@ function fixture(specs = [['crate', 0, 0], ['wallstone', 0, 0], ['barrel', 0, 0]
     vehiclePool: null, pendingBroken: [], joinBrokenVehicles() {}, BROKEN_VEHICLE_WAIT_MS: 15000, stealBrokenVehicle: () => false,
     // (the maps lane, 228) the props' stream counters the runtime's tail publishes (the civic receipts read them)
     placementDraws: null, mainDraws: 0,
+    // (fps-292) what counts drawn frames, and a loose prop drawn between its steps over 60
+    presentationRatio, cadenceFrames,
   };
   const runtime = compileFunction(runtimeBody, Object.keys(context),
     { filename: 'props.ts:production-destructible-runtime' })(...Object.values(context));

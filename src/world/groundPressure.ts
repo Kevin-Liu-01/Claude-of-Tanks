@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cadenceFrames } from '../engine/presentationCadence.ts';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { compileFullscreenPrograms } from '../engine/fullscreenProgramWarm.ts';
 import { getDeviceTier } from '../engine/quality.ts';
@@ -305,7 +306,7 @@ export function createGroundPressureField(
       stampsChanged = false;
       if (settled) {
         owedS += frameS;
-        if (++settledFrames < GROUND_PRESSURE_SETTLED_STRIDE) { skippedFrames++; return; }
+        if (++settledFrames < cadenceFrames(GROUND_PRESSURE_SETTLED_STRIDE)) { skippedFrames++; return; }
         payOwedTime();
         return;
       }

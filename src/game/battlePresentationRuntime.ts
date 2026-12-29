@@ -368,8 +368,8 @@ export function createBattlePresentationRuntime({
     return false;
   };
 
-  const syncModeVisual = (entity: TankEntity, dtFrame: number | undefined, active: boolean): boolean => {
-    const state = entity.state as TankState;
+  const syncModeVisual = (entity: TankEntity, dtFrame: number | undefined, active: boolean,
+    at: Pick<PresentedTankState, 'pos' | 'yaw'> = entity.state as TankState): boolean => {
     const visual = entity.visual as TankVisual;
     const energized = syncModeEnergy(entity, dtFrame, active);
     if (syncMissionAttachment) syncMissionAttachment(visual.root,entity.spec,entity.aerial,!!entity.combat?.destroyed,dtFrame ?? 0);
@@ -379,7 +379,7 @@ export function createBattlePresentationRuntime({
     // showed an empty sky. (r2) The rig's own-vehicle visibility says which: its aerial branch hides the gunship pilot's
     // vehicle every lens frame, an external pose shows it (engine/cameraRig.ts applyPlayerVisibility)
     // (r3) and never while the camera is inside its hull (the ending's first beat leaves from the lens)
-    if (entity.aerial?.kind === 'gunship') syncGunshipVisual(visual.root, state.pos, state.yaw, dtFrame ?? 0, visual.root.visible, camera.position);
+    if (entity.aerial?.kind === 'gunship') syncGunshipVisual(visual.root, at.pos, at.yaw, dtFrame ?? 0, visual.root.visible, camera.position);
     else hideGunshipVisual(visual.root);
     return energized;
   };
@@ -454,7 +454,7 @@ export function createBattlePresentationRuntime({
     // A retained player can be the Garage hero; its preview owner already
     // updated this frame. Battle cleanup must not dispose that live effect.
     if (game.phase !== 'garage' || visual !== pedestalVisual) {
-      syncModeVisual(entity, dtFrame, game.phase === 'battle');
+      syncModeVisual(entity, dtFrame, game.phase === 'battle', presented);
       // Sword Tanks (sword-tanks-281): the blade where the barrel was, a casemate's on its roof post at the presented lay
       // (sword-combos-283) swung by the move playing, its slide and roll on the blade, the simulation's offline, the
       // presenter's online

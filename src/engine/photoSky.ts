@@ -17,6 +17,7 @@
  *   - the cloud shade map (cloudShadeMap.ts): the photo's overhead clouds laid on the cloud base, moving with the wind.
  */
 import * as THREE from 'three';
+import { cadenceFrames } from './presentationCadence.ts';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { ATMOSPHERE_SKY_GLSL, ATMO_GROUND_KM, ATMO_LUT_SIZES } from './atmosphere.ts';
 import { publishCloudShade, type CloudShadeUniforms } from './cloudShadeMap.ts';
@@ -288,7 +289,8 @@ export class PhotoSky {
   private time = 0;
   /** The drift and the shade stand still (a capture's hold: tools/sky-hold.mjs). */
   frozen = false;
-  private frame = 0;
+  /** Frames since the cloud shade was drawn (SHADE_EVERY counts frames at 60). */
+  private sinceShade = Infinity;
   private readonly sunDir: THREE.Vector3;
   private hazeTarget: THREE.WebGLRenderTarget | null = null;
   private hazeMaterial: THREE.ShaderMaterial | null = null;
@@ -391,7 +393,7 @@ export class PhotoSky {
     const flow = this.uniforms.uPhotoFlow!.value as THREE.Vector4;
     flow.x = Math.cos(scene.windDeg * DEG) * reach;
     flow.y = Math.sin(scene.windDeg * DEG) * reach;
-    this.frame = 0;
+    this.sinceShade = Infinity;
     if (!loaded && scene.id !== null) this.askLater(scene);
   }
 
@@ -413,7 +415,7 @@ export class PhotoSky {
       PHOTO_SKY_GAIN * (spec.level ?? 1), 1);
     (u.uPhotoFlow!.value as THREE.Vector4).w = spec.disc ? 1 : 0;
     (u.uPhotoMelt!.value as THREE.Vector3).z = spec.blue ?? PHOTO_SKY_BLUE;
-    this.frame = 0;
+    this.sinceShade = Infinity;
   }
 
   /**
@@ -456,7 +458,7 @@ export class PhotoSky {
   /** The drift's clock at an authored instant (s): a film's frames depend on its timeline, never on when they rendered. */
   setTime(seconds: number): void {
     this.time = Math.max(0, seconds);
-    this.frame = 0;
+    this.sinceShade = Infinity;
   }
 
   private updateShade(): void {
@@ -467,7 +469,8 @@ export class PhotoSky {
       if (shared.uCotCloudShade.value.w !== 0) publishCloudShade(shared, null, this.sunDir);
       return;
     }
-    if (this.frame++ % SHADE_EVERY !== 0) return;
+    if (++this.sinceShade < cadenceFrames(SHADE_EVERY)) return;
+    this.sinceShade = 0;
     this.shadeTarget ??= target(SHADE_SIZE, SHADE_SIZE, 'sky:cloud-shade', THREE.RedFormat, THREE.UnsignedByteType, false);
     this.shadeMaterial ??= material('photo-sky-shade', SHADE_FRAGMENT, {
       ...this.uniforms, tPhotoLow: { value: null }, uShade: { value: new THREE.Vector4() }, uShadeFlow: { value: new THREE.Vector4() },

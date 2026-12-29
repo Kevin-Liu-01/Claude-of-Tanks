@@ -98,6 +98,7 @@ import {
 } from './accessibilitySettings.ts';
 import { tokenValue } from './tokens/tokens.ts';
 import { TUTORIAL_ON, readTutorialRecord } from './tutorial/tutorialRecord.ts';
+import { presentationRatePreference } from '../engine/presentationRatePreference.ts';
 import { foliageSeeThrough } from '../world/foliageSeeThrough.ts';
 import { forgetSeenHints, seenHintCount } from './firstUseHintRecord.ts';
 import { battleKeycap, promptFor } from './keyPrompt.ts';
@@ -1434,6 +1435,13 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
     mountSeg(foliageRow, segmented({ label: t('settings.graphics.foliage'), className: 'cot-set-onoff', value: foliageOn(),
       options: [{ value: 'off', label: t('settings.off') }, { value: 'on', label: t('settings.on') }] }),
       foliageOn, (value) => foliageSeeThrough.set(value === 'on'));
+    // fps-292 (the owner, 2026-12-28: "we can go above 60 fps yes"): the drawn rate, the screen's own or 60; the frame loop
+    // reads it on its next frame
+    const rateRow = el('div', 'cot-set-row', view);
+    settingLabel(rateRow, t('settings.graphics.frameRate'), SETTINGS_OPTION_ICONS.frameRate);
+    mountSeg(rateRow, segmented({ label: t('settings.graphics.frameRate'), className: 'cot-set-rate', value: presentationRatePreference.get(),
+      options: [{ value: 'match', label: t('settings.graphics.frameRateMatch') }, { value: '60', label: '60' }] }),
+      () => presentationRatePreference.get(), (value) => presentationRatePreference.set(value === '60' ? '60' : 'match'));
 
     // entry telemetry (2026-09-24): the anonymous load/crash beacon
     // (docs/ENTRY-RESILIENCE.md) is a player choice stored beside the presets.
@@ -2177,6 +2185,7 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
     if (activeTab === 'graphics') {
       stagedPreset = getDeviceTier() === 'mobile' ? 'mobile' : 'auto';
       foliageSeeThrough.set(false);
+      presentationRatePreference.reset();
       renderTab();
       return;
     }

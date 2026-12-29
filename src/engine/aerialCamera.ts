@@ -32,8 +32,9 @@ export function createAerialCamera(camera: THREE.PerspectiveCamera) {
   }
   return {
     get zoom(){return zoom;},
-    update(entity: { id?: string; aerial?: AerialView; input?: { aimPoint?: THREE.Vector3 | null }; visual?: { root: THREE.Object3D } | null }, input: { mouseDX: number; mouseDY: number; wheel: number; shiftPressed?: boolean; cursorAim?: boolean; cursorX?: number; cursorY?: number }, dt: number): boolean {
-      const view=entity.aerial;
+    update(entity: { id?: string; aerial?: AerialView; input?: { aimPoint?: THREE.Vector3 | null }; visual?: { root: THREE.Object3D } | null }, input: { mouseDX: number; mouseDY: number; wheel: number; shiftPressed?: boolean; cursorAim?: boolean; cursorX?: number; cursorY?: number; aerialView?: AerialView | null }, dt: number): boolean {
+      // (fps-292) a solo flight's drawn moment between two steps, else the flight itself
+      const view=entity.aerial?.active?input.aerialView??entity.aerial:entity.aerial;
       if(!view?.active){
         camera.userData.thermalFlight=false;camera.userData.aerialPilotId=null;
         // the lens is left to the view the flight hands back to (cameraRig solves it the same frame): no guessed field of view

@@ -140,6 +140,7 @@ export function createOceanField(
   const patches = new THREE.Vector3(...state.patches);
   const grid = new THREE.Vector4(n, rows, cascades, 0);
   let time = 0, frame = 0, frames = 0, primed = false, disposed = false, mapsWritten = 0;
+  let owedS = 0;
 
   function transform(dt: number): void {
     const previousTarget = gl.getRenderTarget();
@@ -182,9 +183,13 @@ export function createOceanField(
     update(dt) {
       if (disposed || !Number.isFinite(dt) || dt <= 0) return;
       time += Math.min(dt, 0.1);
-      frame++;
-      if (frame % stride !== 0) return;
-      transform(Math.min(dt, 0.1) * stride);
+      // (fps-292) the full field moves on every drawn frame; the halved one also waits out its share of the 60 fps clock, so a
+      // faster loop buys it no more transforms (by time, not presentationCadence.ts: the authority's import graph holds this file)
+      owedS += Math.min(dt, 0.1);
+      if (++frame < stride || (stride > 1 && owedS < (stride - 0.25) / 60)) return;
+      transform(owedS);
+      frame = 0;
+      owedS = 0;
     },
     setTime(t) { if (Number.isFinite(t)) time = Math.max(0, t); },
     compilePrograms() {

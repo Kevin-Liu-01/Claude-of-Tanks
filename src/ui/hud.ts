@@ -1,4 +1,5 @@
 import { isTypingTarget } from './keyboardOwnership.ts';
+import { cadenceBlend, presentationRatio } from '../engine/presentationCadence.ts';
 import { isRapidFireHit } from '../game/weaponHitKind.ts';
 import { hullPointsRemoved } from '../game/hullPointsRemoved.ts';
 import { botCallsign, PLAYER_CALLSIGN } from './botCallsigns.ts';
@@ -226,7 +227,7 @@ interface HudAimView {
 interface HudTankVisual {
   turretTopWorld?(out: THREE.Vector3): void;
   /** (ac130-fx-228 r2) the camera rig hides the player's own vehicle while its lens (a scope, the gunship's gimbal) is the camera */
-  root?: { visible: boolean };
+  root?: { visible: boolean; readonly position?: { readonly x: number; readonly y: number; readonly z: number } };
 }
 
 export interface HudTank {
@@ -296,6 +297,8 @@ export interface HudMatchModeState extends ObjectiveStateView {
 
 export interface HudFrame {
   timeS: number;
+  /** The battle clock at the drawn moment, for the HUD's own easing (app/presentationMotion.ts); absent, `timeS`. */
+  drawnTimeS?: number;
   pingMs?: number;
   mode?: HudMode;
   camera?: THREE.PerspectiveCamera | null;
@@ -2763,7 +2766,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     const now = performance.now();
     if (netLastMs > 0) {
       const dt = Math.min(0.25, (now - netLastMs) / 1000);
-      netEmaDt += (dt - netEmaDt) * 0.08;
+      netEmaDt += (dt - netEmaDt) * cadenceBlend(0.08);
     }
     netLastMs = now;
     netFrames++;
@@ -3702,6 +3705,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   let scopePrevMode: HudMode = 'hidden'; // transition detector for the fade
   let lastCamera: THREE.PerspectiveCamera | null = null;
   let lastTimeS = 0;
+  let lastDrawnS = 0;
   let playerId: string | null = null;
   let smoothRadPx = 40;
   let wasReloading = false; // reload-complete edge detector (ready pulse)
@@ -9497,7 +9501,9 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
 
   function prepareHudFrame(frame: HudFrame): HudFrameUpdateState {
     const state = hudFrameUpdateScratch;
-    state.advancing = frame.timeS !== lastTimeS;
+    // the drawn moment's clock: over 60 frames a second a frame may take no step, and its easing still moves on
+    const drawnTimeS = frame.drawnTimeS ?? frame.timeS;
+    state.advancing = drawnTimeS !== lastDrawnS;
     if (state.advancing) {
       forced = null;
       forcedStill = false;
@@ -9505,7 +9511,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     state.camera = frame.camera ?? null;
     lastCamera = state.camera || lastCamera;
     lastTanksRef = frame.tanks || lastTanksRef;
-    state.dt = Math.max(0, Math.min(0.1, frame.timeS - lastTimeS)) || 1 / 60;
+    state.dt = Math.max(0, Math.min(0.1, drawnTimeS - lastDrawnS)) || 1 / 60 / presentationRatio();
+    lastDrawnS = drawnTimeS;
     lastTimeS = frame.timeS;
     syncConsumableTray(frame.player?.consumables);
     updateConsumableCooldowns(lastTimeS);

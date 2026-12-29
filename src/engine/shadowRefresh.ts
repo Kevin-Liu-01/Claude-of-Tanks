@@ -7,6 +7,8 @@
  * fades. Static Garage scenes still use explicit dormancy in lighting.ts.
  */
 
+import { cadenceFrames } from './presentationCadence.ts';
+
 export const SHADOW_REFRESH_INTERVAL_S = 1 / 60;
 
 /**
@@ -74,7 +76,8 @@ interface ShadowRefreshScheduler {
  * alternate frames. lighting.ts freezes its light pose between renders
  * (applyStableCascadePoses only moves scheduled cascades), so receivers always
  * sample a map that matches the pose they project with; only moving casters
- * at range arrive one frame late. Cascades 0..n-2 stay per-frame.
+ * at range arrive one frame late. Cascades 0..n-2 stay per-frame. (fps-292) The count is of frames at 60: a faster drawn
+ * rate waits as many more, so the outer map renders as often a second.
  */
 export const OUTER_CASCADE_FRAME_DIVISOR = 2;
 
@@ -87,11 +90,12 @@ export function createShadowRefreshScheduler(
   const outerMask = count >= 4 ? 1 << (count - 1) : 0;
   const divisor = Math.max(1, outerDivisor | 0);
   let lastMask = 0;
-  let frame = 0;
+  /** Frames since the outer cascade last rendered; Infinity makes the next one complete. */
+  let sinceOuter = Infinity;
 
   function reset(_resetCadence = false): void {
     lastMask = 0;
-    frame = 0;
+    sinceOuter = Infinity;
   }
 
   /** Reset phase and return a mask that refreshes every cascade now. */
@@ -113,9 +117,10 @@ export function createShadowRefreshScheduler(
     }
     // The first presented frame after a reset or force is always complete, so
     // a re-armed rig never shows a stale outer cascade against fresh inner ones.
-    frame++;
+    sinceOuter++;
     lastMask = fullMask;
-    if (outerMask && divisor > 1 && (frame - 1) % divisor !== 0) lastMask &= ~outerMask;
+    if (outerMask && divisor > 1 && sinceOuter < cadenceFrames(divisor)) lastMask &= ~outerMask;
+    else sinceOuter = 0;
     return lastMask;
   }
 

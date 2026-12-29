@@ -24,6 +24,7 @@
  * `ground` switch the halves for an A/B.
  */
 import { Box3, Frustum, Matrix4, Sphere, Vector3, type Camera, type WebGLRenderer, type InstancedMesh, type Mesh, type Object3D } from 'three';
+import { cadenceFrames } from './presentationCadence.ts';
 import type { ColourPassGate, GatedVehicle } from './colourPassGate.ts';
 import { createTerrainSkyline, type SkylineChunk, type SkylineCylinder, type TerrainSkyline } from './terrainSkyline.ts';
 
@@ -248,7 +249,7 @@ export function createViewGate(groups: readonly Object3D[], terrain: { chunks: r
       bound = { radius: Infinity, top: Infinity, low: 0, age: 0, rigs: [], turns: [] };
       vehicleBounds.set(root, bound);
       measureVehicle(root, bound);
-    } else if (frame - bound.age >= VEHICLE_MEASURE_FRAMES + index % 8) measureVehicle(root, bound);
+    } else if (frame - bound.age >= cadenceFrames(VEHICLE_MEASURE_FRAMES) + index % 8) measureVehicle(root, bound);
     if (!(bound.radius < VEHICLE_MAX_REACH_M) || !(bound.top < VEHICLE_MAX_REACH_M)) return false;
     if (!underSkyline(root, bound)) return false;
     // the rigs as this frame turns them: a turned one shows for the frame that measures it again

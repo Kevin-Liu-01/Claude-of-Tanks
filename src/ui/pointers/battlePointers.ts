@@ -36,6 +36,8 @@ interface PointerTank {
   readonly aerial?: { readonly kind: string; readonly active: boolean; readonly x: number; readonly y: number; readonly z: number } | null;
   readonly state?: { readonly pos: { readonly x: number; readonly y: number; readonly z: number }; readonly yaw: number;
     readonly turretYaw?: number } | null;
+  /** The hull as drawn. */
+  readonly visual?: { readonly root?: { readonly position?: { readonly x: number; readonly y: number; readonly z: number } } | null } | null;
   readonly combat?: { readonly destroyed?: boolean } | null;
   readonly spec?: { readonly dims?: { readonly hullLengthM: number; readonly widthM: number; readonly heightM: number } } | null;
 }
@@ -112,6 +114,7 @@ export function createBattlePointers(groundAt: () => ((x: number, z: number) => 
   /** The player's hull box on the screen (its eight corners projected), or null when a corner is behind the camera. */
   function hullBox(me: PointerTank): ScreenBox | null {
     const state = me.state!;
+    const hull = me.visual?.root?.position ?? state.pos;
     const dims = me.spec?.dims ?? HULL_FALLBACK;
     const halfL = dims.hullLengthM / 2, halfW = dims.widthM / 2;
     const fx = Math.sin(state.yaw), fz = Math.cos(state.yaw);
@@ -119,7 +122,7 @@ export function createBattlePointers(groundAt: () => ((x: number, z: number) => 
     for (const along of [-halfL, halfL]) {
       for (const across of [-halfW, halfW]) {
         for (const up of [0, dims.heightM]) {
-          const at = project({ x: state.pos.x + fx * along + fz * across, y: state.pos.y + up, z: state.pos.z + fz * along - fx * across });
+          const at = project({ x: hull.x + fx * along + fz * across, y: hull.y + up, z: hull.z + fz * along - fx * across });
           if (!at || at.behind) return null;
           x0 = Math.min(x0, at.x); y0 = Math.min(y0, at.y); x1 = Math.max(x1, at.x); y1 = Math.max(y1, at.y);
         }
@@ -138,7 +141,9 @@ export function createBattlePointers(groundAt: () => ((x: number, z: number) => 
       const pos = me?.state?.pos;
       if (!me?.isPlayer || !pos || me.combat?.destroyed || !frame.camera || frame.mode === 'hidden') { clear(); return; }
       camera = frame.camera;
-      const player: WorldPoint = { x: pos.x, y: pos.y, z: pos.z };
+      // the hull as drawn (between two steps), so a mark held to it moves with the picture
+      const at = me.visual?.root?.position ?? pos;
+      const player: WorldPoint = { x: at.x, y: at.y, z: at.z };
 
       // follow: the tutorial's alone
       const follow = guideFollow();

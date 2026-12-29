@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-import { createFrameLoopScheduler, PRESENTATION_MAX_FRAME_RATE,
+import { createFrameLoopScheduler,
   MAX_CALIBRATED_FRAME_BUDGET_MS, presentationFrameBudgetMs } from './frameLoopScheduler.ts';
+import { PRESENTATION_BASE_FRAME_RATE } from './presentationRate.ts';
 import { AdaptiveQualityPolicy } from './adaptiveQualityPolicy.ts';
 
 function createHarness(background = {}) {
@@ -549,7 +550,8 @@ function cadenceEvidence(ticks, earlierCadence = Infinity) {
     dynamicScaleFloor: 0.9, maximumTrim: 0, mayRaiseTier: false } };
 }
 
-assert.equal(PRESENTATION_MAX_FRAME_RATE, 60);
+// (fps-292) 60 is the steady grid and the governor's budget; a faster screen may draw over it (presentationRate.selftest.mjs)
+assert.equal(PRESENTATION_BASE_FRAME_RATE, 60);
 assert.equal(MAX_CALIBRATED_FRAME_BUDGET_MS, 34);
 assert.equal(presentationFrameBudgetMs(0), 1000 / 60);
 assert.equal(presentationFrameBudgetMs(1000 / 120), 1000 / 60);
@@ -604,7 +606,7 @@ assert.equal(new AdaptiveQualityPolicy(1).evaluate(cadenceEvidence(boundedTolera
 for (const refreshHz of [30, 59.94, 60, 75, 90, 119.88, 120, 144, 165, 240]) {
   const timestamps = Array.from({ length: Math.ceil(refreshHz * 120) }, (_, index) => index * 1000 / refreshHz);
   const ticks = deliveredTicks(timestamps);
-  const expectedRate = Math.min(refreshHz, PRESENTATION_MAX_FRAME_RATE);
+  const expectedRate = Math.min(refreshHz, PRESENTATION_BASE_FRAME_RATE);
   const rate = (ticks.length - 1) * 1000 / (ticks.at(-1) - ticks[0]);
   assert.ok(Math.abs(rate - expectedRate) < 0.02, `${refreshHz} Hz must retain its expected capped admission rate: ${rate}`);
   const callbacks = new Set(timestamps);
@@ -626,7 +628,7 @@ for (const refreshHz of [30, 59.94, 60, 75, 90, 119.88, 120, 144, 165, 240]) {
       : lagMode === 'small' || index % 11 !== 0 ? 0.2 : 2.6));
     const result = clockDelivery(raf, entry);
     if (lagMode === 'zero') assert.deepEqual(result.ticks, timestampPolicyTicks(raf, 1.5));
-    const expected = Math.min(refreshHz, PRESENTATION_MAX_FRAME_RATE) * 10;
+    const expected = Math.min(refreshHz, PRESENTATION_BASE_FRAME_RATE) * 10;
     assert.ok(result.ticks.length >= Math.floor(expected) - 1 && result.ticks.length <= Math.ceil(expected) + 1,
       `${refreshHz}/${lagMode}: entry eligibility retains the source-owned long-run cap`);
     assert.equal(new Set(result.ticks).size, result.ticks.length, 'one source callback cannot tick twice');
@@ -846,5 +848,5 @@ assert.notDeepEqual(legacyInputs.ticks, uninterrupted, 'negative control reprodu
 assert.equal(legacyInputs.cancellations, 3, 'each old global Garage callback cancelled the active battle RAF');
 assert.match(postSource, /const DYN_TARGET_MS = presentationFrameBudgetMs\(0\)/);
 assert.match(postSource, /dynBudgetMs = presentationFrameBudgetMs\(dynBestCadenceMs\)/);
-assert.match(mainSource, /maximumFrameRate: PRESENTATION_MAX_FRAME_RATE/);
+assert.match(mainSource, /maximumFrameRate: PRESENTATION_BASE_FRAME_RATE,\n\s*presentationRate,/);
 console.log('frameLoopScheduler.selftest: capped cadence/governor agreement, real overload/recovery, background suspension, and hidden-pane recovery passed');

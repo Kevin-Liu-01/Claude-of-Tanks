@@ -59,6 +59,8 @@ export interface DebugSurfaceDependencies {
   isVehicleMaterial?(material: unknown): boolean;
   getGarageFramePacerStats(): RuntimeValue;
   getFrameLoopSchedulerStats(): RuntimeValue;
+  /** The player's Frame rate setting, for a timing run that compares both in one battle. */
+  setFrameRateChoice(choice: 'match' | '60'): void;
   observeFrameLoopScheduler(observer: FrameLoopDecisionObserver): FrameLoopObservation;
   getPhaseSceneResidency(): RuntimeValue;
   getGarageGpuResidency(): RuntimeValue;
@@ -185,6 +187,7 @@ export function installDebugSurface(
     isVehicleMaterial: (material: unknown): boolean | null => deps.isVehicleMaterial?.(material) ?? null,
     get garageFramePacer() { return deps.getGarageFramePacerStats(); },
     get frameLoopScheduler() { return deps.getFrameLoopSchedulerStats(); },
+    setFrameRateChoice: (choice: 'match' | '60') => deps.setFrameRateChoice(choice),
     observeFrameLoopScheduler: deps.observeFrameLoopScheduler,
     get phaseSceneResidency() { return deps.getPhaseSceneResidency(); },
     get garageGpuResidency() { return deps.getGarageGpuResidency(); },

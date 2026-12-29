@@ -1277,6 +1277,8 @@
   "settings.graphics.label": "Calidad gráfica",
   "settings.graphics.view": "Vista",
   "settings.graphics.foliage": "Follaje transparente",
+  "settings.graphics.frameRate": "Fotogramas por segundo",
+  "settings.graphics.frameRateMatch": "Igual que la pantalla",
   "settings.consumableSlot": "Ranura de consumible {n}",
   "settings.preset.auto": "Automática",
   "settings.preset.ultra": "Ultra",

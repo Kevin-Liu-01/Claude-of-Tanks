@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cadenceFrames } from '../engine/presentationCadence.ts';
 import {AERIAL_RULES} from '../sim/matchRuleset.ts';
 import {droneLaunchHeight,droneFreeFlightBlend,DRONE_SPOOL_S} from '../sim/droneLaunch.ts';
 import { createDroneAttitude, updateDroneAttitude, droneWobblePitch, droneWobbleRoll, droneHoverDrift, droneClimbCharacter, type DroneAttitude } from './droneMotion.ts';
@@ -431,8 +432,8 @@ export function createDronePresentation(parent: THREE.Group, options: DronePrese
         if(!stepReturn(r)){returns.delete(id);if(attitudes.get(id)?.seen!==frame){attitudes.delete(id);launchFrames.delete(id);tracks.delete(id);}}
         else if(r.phase!=='grace'&&attitudes.get(id)?.seen!==frame){attitudes.delete(id);launchFrames.delete(id);tracks.delete(id);}
       }
-      for(const [id,at] of impacted)if(frame-at>DRONE_END_MARK_FRAMES)impacted.delete(id);
-      for(const [id,at] of downed)if(frame-at>DRONE_END_MARK_FRAMES)downed.delete(id);
+      for(const [id,at] of impacted)if(frame-at>cadenceFrames(DRONE_END_MARK_FRAMES))impacted.delete(id);
+      for(const [id,at] of downed)if(frame-at>cadenceFrames(DRONE_END_MARK_FRAMES))downed.delete(id);
       for(const v of variants.values())for(const pool of [v.full,v.lite]){
         if(!pool)continue;
         for(const part of pool.parts)part.count=pool.count;

@@ -58,7 +58,7 @@ export const SETTINGS_ACTION_ICONS = Object.freeze({
   settingsMenu: { id: 'settings' },
 } satisfies Readonly<Record<ActionId, SettingsIconSpec>>);
 
-type SettingsOptionIconKey = keyof InputSettings | 'graphicsQuality' | 'battleTimes' | 'foliageSeeThrough';
+type SettingsOptionIconKey = keyof InputSettings | 'graphicsQuality' | 'battleTimes' | 'foliageSeeThrough' | 'frameRate';
 
 export const SETTINGS_OPTION_ICONS = Object.freeze({
   sensitivity: { id: 'mouse' },
@@ -93,6 +93,7 @@ export const SETTINGS_OPTION_ICONS = Object.freeze({
   graphicsQuality: { id: 'graphics', tone: 'cyan' },
   battleTimes: { id: 'timeDay', tone: 'amber' },
   foliageSeeThrough: { id: 'regionWoodland', tone: 'green' }, // item 259: Graphics › See-through foliage
+  frameRate: { id: 'performance', tone: 'cyan' }, // fps-292: Graphics › Frame rate
   // battle-camera-264: Gameplay › Camera (the chase camera's height, distance, shoulder, framing and lens)
   cameraHeight: { id: 'altitude', tone: 'cyan' },
   cameraDistance: { id: 'zoomOut', tone: 'cyan' },

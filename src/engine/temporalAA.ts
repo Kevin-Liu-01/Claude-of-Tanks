@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { cadenceKeep } from './presentationCadence.ts';
 import { FullScreenQuad, Pass } from 'three/examples/jsm/postprocessing/Pass.js';
 
 // Temporal anti-aliasing (2026-09-12). Owner: "fix shadow flashing from trees
@@ -65,7 +66,8 @@ export function applyProjectionJitter(
 /** History share of the blend: none on a seed frame, less while the camera moves fast. */
 export function resolveTaaHistoryWeight(maxMatrixDelta: number, seed: boolean): number {
   if (seed || !Number.isFinite(maxMatrixDelta)) return 0;
-  return maxMatrixDelta > TAA_MOVING_DELTA ? TAA_HISTORY_WEIGHT_MOVING : TAA_HISTORY_WEIGHT;
+  // (fps-292) a share of 60 frames a second: more, shorter frames keep more each, so the history lasts as long
+  return cadenceKeep(maxMatrixDelta > TAA_MOVING_DELTA ? TAA_HISTORY_WEIGHT_MOVING : TAA_HISTORY_WEIGHT);
 }
 
 export const TAA_RESOLVE_FRAGMENT = /* glsl */`
