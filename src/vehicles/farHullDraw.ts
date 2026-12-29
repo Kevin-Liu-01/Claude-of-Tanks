@@ -32,8 +32,9 @@
 import * as THREE from 'three';
 import { COPLANAR_TIE_NEAR_M, COPLANAR_TIE_UNITS } from './coplanarDepth.ts';
 import { FAR_HULL_CELL_M, clusterGeometry, thinPartCell } from './farLod.ts';
-import { armorPaintMode, farHullVehicleMaterial, vehicleEnvScaleOf, VEHICLE_SUIT_OCCLUSION_ATTRIBUTE,
-  ARMOR_PAINT_ZONE_ATTRIBUTE } from './materials.ts';
+import { armorPaintMode, farHullVehicleMaterial, vehicleEnvScaleOf,
+  VEHICLE_SUIT_OCCLUSION_ATTRIBUTE, ARMOR_PAINT_ZONE_ATTRIBUTE } from './materials.ts';
+import { hullColorArray, hullDataArray, layerable, leaseLayer, type LayerLease } from './hullTextureLayers.ts';
 import { programVariantOrigin } from '../engine/programVariants.ts';
 import { HEAT_PART_SHIFT, PIECE_PROJECTED, heatPartOf, noteVehicleMeshes, setPieceFrames } from '../engine/pieceFrames.ts';
 import { NIGHT_EMISSION_ATTRIBUTE, nightEmissionBaseOf, nightEmissionFragment, nightEmissionSharedUniforms } from '../engine/nightEmissionMaterial.ts';
@@ -62,7 +63,16 @@ const NIGHT_SLOTS = 4;
 /** The vehicle registrations whose programs are one GLSL (materials.ts: createTankMaterials' and the bare hook's). */
 const VEHICLE_FAMILY_RE = /^veh-ambient-floor-v[25]$/;
 /** Texels per piece record. */
-const RECORD_TEXELS = 6;
+export const RECORD_TEXELS = 7;
+/** (pipelines-292) The key suffix of a whole hull draw's material, and the map sets of their own one can read. */
+const WHOLE_HULL_KEY = '|whole-hull-v1';
+const MAP_SETS = 8;
+/** The owners one whole draw can carry. */
+const WHOLE_HULL_MAX_PARTS = 32;
+/** The record's switch bit of a piece that takes no shadow (past the heat part's two). */
+const NO_SHADOW_BIT = 6;
+/** A colour map kept in the data array names its layer past this. */
+const DATA_LAYER = 64;
 
 /** One draw (or one group of a multi-material draw) the far LOD shows. */
 export interface FarHullPiece {
@@ -84,11 +94,20 @@ export interface FarHullPiece {
   /** Its buffer is written by a runtime (the track bands, posed until the far LOD takes over): carried vertex for vertex,
    * so a new pose rewrites its own range of the draw instead of clustering it and rebuilding the draw. */
   deforming?: boolean;
+  /** (pipelines-292) Its owner is no node of the vehicle (an end wheel's instance of its batch): set the owner's world
+   * matrix. Before every draw. */
+  follow?: () => void;
+  /** (pipelines-292) A wheel the far running gear stands in for from GEAR_LOD_ENTER_M (HullDraw.showGear). */
+  gear?: boolean;
+  /** (pipelines-292) A wheel layer: how far it sits out from the instances' own plane (m, away from the hull). */
+  outset?: number;
 }
 
 export interface FarHullDraw {
   mesh: THREE.Mesh;
   material: THREE.Material;
+  /** The vehicle's material the draw's is a copy of. */
+  carrier: THREE.Material;
   /** The pieces the draw carries. */
   pieces: FarHullPiece[];
   /** The draws the far LOD shows that it does not carry, by reason. */
@@ -101,12 +120,16 @@ export interface FarHullDraw {
   textures: THREE.Texture[];
   /** Take the live pieces' edits in (cluster the edited piece again, rebuild the draw): once a frame, outside the render. */
   update(): void;
+  /** (pipelines-292) Whether a camouflage repaint changed a colour or a map it copied: it must be built again. */
+  stale(): boolean;
   /** How many times update() rebuilt the draw. */
   readonly rebuilds: number;
   /** (exact) How many objects an edit gave back to their own draws. */
   readonly evicted: number;
   /** Park the live pieces' draws (the draw stands in for them) or give them back. */
   parkLive(on: boolean): void;
+  /** (pipelines-292) Whether the draw stands in for its `gear` pieces: off, they are out of it and on their own layers. */
+  showGear(on: boolean): void;
   /** (debug, the in-page bisection) Draw the pieces `test` picks their own way again, the rest in the one draw; null
    * puts every piece back. */
   exclude(test: ((piece: FarHullPiece) => boolean) | null): number;
@@ -217,8 +240,9 @@ export function farHullMismatch(material: THREE.Material, carrier: THREE.Materia
 
 /** Why `material` would read otherwise in `carrier`'s program than in its own, or null: a texture that is not the carrier's
  * (its mean stands in for it), the weapon finish (its settled dust alone stands in), a switch the records do not hold. */
-function inexact(material: THREE.Material, carrier: THREE.Material): string | null {
+function inexact(material: THREE.Material, carrier: THREE.Material, layered = false): string | null {
   const m = programVariantOrigin(material) as SurfaceMaterial, c = programVariantOrigin(carrier) as SurfaceMaterial;
+  if (layered && ownSetKind(m, c)) return programOf(m).wear ? 'finish' : null;
   if (m.map && m.map !== c.map) return 'own-map';
   if (m.normalMap && m.normalMap !== c.normalMap) return 'own-normals';
   if ((m.roughnessMap && m.roughnessMap !== c.roughnessMap) || m.metalnessMap || m.bumpMap) return 'own-surface';
@@ -227,6 +251,45 @@ function inexact(material: THREE.Material, carrier: THREE.Material): string | nu
     if (/^COT_/.test(key) && !(key in (c.defines ?? {})) && !(SWITCHES as readonly string[]).includes(key)) return `switch:${key}`;
   }
   return null;
+}
+
+/** (pipelines-292) How a whole hull draw reads `m`'s own maps from the shared layers (hullTextureLayers.ts): a colour map
+ * alone, its other maps the carrier's; or the rubber's three with their broken-up tile. Null: it cannot, or has none. */
+function ownSetKind(m: SurfaceMaterial, c: SurfaceMaterial): 'color' | 'tile' | null {
+  if (!m.map || m.map === c.map || m.metalnessMap || m.bumpMap) return null;
+  if (m.userData.rubberSurface) {
+    return m.normalMap && m.roughnessMap && [m.map, m.normalMap, m.roughnessMap].every((map) => layerable(map, false))
+      && m.normalScale.x === m.normalScale.y ? 'tile' : null;
+  }
+  return layerable(m.map, true) && (!m.normalMap || m.normalMap === c.normalMap) && (!m.roughnessMap || m.roughnessMap === c.roughnessMap)
+    ? 'color' : null;
+}
+
+/** The map sets one whole draw reads, a uniform a set: colour layer (DATA_LAYER on: in the data array), normal layer,
+ * roughness layer, tiling (0: the rubber's broken-up tile). */
+class MapSets {
+  readonly values = Array.from({ length: MAP_SETS }, () => new THREE.Vector4(0, 0, 0, 1));
+  private readonly of = new Map<THREE.Texture, number>();
+  private readonly leases: LayerLease[] = [];
+  /** `material`'s set, taken the first time; -1 with none to read, null when the arrays are full. */
+  take(m: SurfaceMaterial, c: SurfaceMaterial): number | null {
+    const kind = ownSetKind(m, c);
+    if (!kind) return -1;
+    const known = this.of.get(m.map!);
+    if (known !== undefined) return known;
+    const set = this.of.size;
+    if (set >= MAP_SETS) return null;
+    const maps = kind === 'tile' ? [m.map!, m.normalMap!, m.roughnessMap!] : [m.map!];
+    const leases = maps.map((map) => leaseLayer(map, kind === 'color'));
+    if (leases.some((lease) => !lease)) { for (const lease of leases) lease?.release(); return null; }
+    this.leases.push(...leases as LayerLease[]);
+    if (kind === 'tile') this.values[set].set(DATA_LAYER + leases[0]!.layer, leases[1]!.layer, leases[2]!.layer, 0);
+    else this.values[set].set(leases[0]!.layer, 0, 0, leases[0]!.tiling);
+    this.of.set(m.map!, set);
+    return set;
+  }
+  stale(): boolean { return this.leases.some((lease) => lease.stale()); }
+  release(): void { for (const lease of this.leases) lease.release(); this.leases.length = 0; }
 }
 
 /** The carrier: the physical (or standard) vehicle-family material the most triangles draw with, without the finish. */
@@ -269,12 +332,15 @@ interface PieceSurface {
 /** A piece's surface: its tint and its record row (RECORD_TEXELS texels): A (map weight, roughness, metalness, sky-light
  * share), B (roughness-map weight, normal scale, clearcoat, switch bits), C (owner, far depth units, tie units,
  * armour-paint mode), D (specular intensity, shown, weapon dust, weapon grime), E (dust colour, the map's mean green), F
- * (the night lens's emission slot + 1, 0 for none; the part's own emission, a lens's day radiance). */
-function pieceSurface(piece: FarHullPiece, part: number, carrier: SurfaceMaterial, nightSlot: number, heatPart: number): PieceSurface {
+ * (the night lens's emission slot + 1, 0 for none; the part's own emission, a lens's day radiance), G (a wheel layer's
+ * outset from its wheel's plane; the material's colour, which the paint's mean is read with). `set` (pipelines-292): the
+ * own maps it reads from the layers (MapSets), as a map weight of 2 + set. */
+function pieceSurface(piece: FarHullPiece, part: number, carrier: SurfaceMaterial, nightSlot: number, heatPart: number,
+  set = -1, outset = 0): PieceSurface {
   const m = programVariantOrigin(piece.material) as SurfaceMaterial;
   const physical = m.isMeshPhysicalMaterial === true;
-  const ownMap = m.map && m.map !== carrier.map ? textureMeanLinear(m.map) : null;
-  const ownRough = m.roughnessMap && m.roughnessMap !== carrier.roughnessMap ? textureMeanLinear(m.roughnessMap) : null;
+  const ownMap = set < 0 && m.map && m.map !== carrier.map ? textureMeanLinear(m.map) : null;
+  const ownRough = set < 0 && m.roughnessMap && m.roughnessMap !== carrier.roughnessMap ? textureMeanLinear(m.roughnessMap) : null;
   // a metalness map (the weapon steel's) as its mean blue, as three's chunk reads it; the carrier takes none
   const ownMetal = m.metalnessMap ? textureMeanLinear(m.metalnessMap) : null;
   const program = programOf(m);
@@ -285,13 +351,14 @@ function pieceSurface(piece: FarHullPiece, part: number, carrier: SurfaceMateria
   return {
     tint: [m.color.r * (ownMap ? ownMap[0] : 1), m.color.g * (ownMap ? ownMap[1] : 1), m.color.b * (ownMap ? ownMap[2] : 1)],
     record: [
-      m.map && !ownMap ? 1 : 0, m.roughness * (ownRough ? ownRough[1] : 1), m.metalness * (ownMetal ? ownMetal[2] : 1), env,
-      m.roughnessMap && !ownRough ? 1 : 0, m.normalMap && m.normalMap === carrier.normalMap ? m.normalScale.x : 0,
-      physical ? m.clearcoat ?? 0 : 0, switchBits(m) | heatPart << HEAT_PART_SHIFT,
+      set >= 0 ? 2 + set : m.map && !ownMap ? 1 : 0, m.roughness * (ownRough ? ownRough[1] : 1), m.metalness * (ownMetal ? ownMetal[2] : 1), env,
+      m.roughnessMap && !ownRough ? 1 : 0, m.normalMap && (set >= 0 || m.normalMap === carrier.normalMap) ? m.normalScale.x : 0,
+      physical ? m.clearcoat ?? 0 : 0, switchBits(m) | heatPart << HEAT_PART_SHIFT | (piece.object.receiveShadow ? 0 : 1 << NO_SHADOW_BIT),
       part, piece.depth, piece.ties, armorPaintMode(m),
       physical ? m.specularIntensity ?? 1 : 1, 1, wear?.dust ?? 0, wear?.grime ?? 0,
       dust[0] ?? 0, dust[1] ?? 0, dust[2] ?? 0, mapMean ? mapMean[1] : 0.9,
       nightSlot + 1, m.emissive.r * m.emissiveIntensity, m.emissive.g * m.emissiveIntensity, m.emissive.b * m.emissiveIntensity,
+      outset, m.color.r, m.color.g, m.color.b,
     ],
   };
 }
@@ -323,6 +390,43 @@ function rangeGeometry(piece: FarHullPiece): THREE.BufferGeometry {
   return out;
 }
 
+/** (pipelines-292) `source` with each corner that is the same in every attribute, bit for bit, held once. */
+function weldGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  const attributes = Object.entries(source.attributes) as [string, THREE.BufferAttribute][];
+  const count = source.getAttribute('position').count, corners = source.index ? source.index.count : count;
+  const bits = attributes.map(([, { array, itemSize }]) => ({ size: itemSize * array.BYTES_PER_ELEMENT,
+    bytes: new Uint8Array(array.buffer, array.byteOffset, array.byteLength) }));
+  const words = new Uint32Array(source.getAttribute('position').array.slice().buffer);
+  let buckets = 1;
+  while (buckets < count) buckets *= 2;
+  const head = new Int32Array(buckets).fill(-1), next = new Int32Array(count), kept: number[] = [], own = new Int32Array(count).fill(-1);
+  const same = (a: number, b: number): boolean => {
+    for (const { size, bytes } of bits) for (let k = 0, i = a * size, j = b * size; k < size; k++) if (bytes[i + k] !== bytes[j + k]) return false;
+    return true;
+  };
+  const triangles = new Uint32Array(corners);
+  for (let i = 0; i < corners; i++) {
+    const v = source.index ? source.index.getX(i) : i;
+    if (own[v] < 0) {
+      const mixed = Math.imul(words[v * 3] ^ Math.imul(words[v * 3 + 1], 0x9e3779b1) ^ Math.imul(words[v * 3 + 2], 0x85ebca6b), 0x9e3779b1);
+      const bucket = (mixed ^ (mixed >>> 15)) & (buckets - 1);
+      let at = head[bucket];
+      while (at >= 0 && !same(kept[at], v)) at = next[at];
+      if (at < 0) { at = kept.length; kept.push(v); next[at] = head[bucket]; head[bucket] = at; }
+      own[v] = at;
+    }
+    triangles[i] = own[v];
+  }
+  const out = new THREE.BufferGeometry();
+  for (const [name, { array, itemSize, normalized }] of attributes) {
+    const Kind = array.constructor as new (length: number) => THREE.TypedArray, picked = new Kind(kept.length * itemSize);
+    for (let o = 0; o < kept.length; o++) for (let k = 0; k < itemSize; k++) picked[o * itemSize + k] = array[kept[o] * itemSize + k];
+    out.setAttribute(name, new THREE.BufferAttribute(picked, itemSize, normalized));
+  }
+  out.setIndex(new THREE.BufferAttribute(triangles, 1));
+  return out;
+}
+
 /** Whether a piece rides vertex for vertex: a deforming one, whole. */
 const carriedWhole = (piece: FarHullPiece): boolean => piece.deforming === true && !piece.range;
 
@@ -335,7 +439,7 @@ function pieceData(piece: FarHullPiece, cellM: number): THREE.BufferGeometry | n
   if (!piece.live) return piece.geometry;
   if (carriedWhole(piece)) return piece.baked ? piece.geometry.clone().applyMatrix4(piece.object.matrix) : piece.geometry;
   // a shared source (the battle builds' pooled rigid stock, a copied visual's) clusters once while it stands unedited
-  const cell = Math.min(thinPartCell(piece.object) ?? cellM, cellM);
+  const cell = cellM > 0 ? Math.min(thinPartCell(piece.object) ?? cellM, cellM) : 0;
   const local = piece.baked ? piece.object.matrix.elements.map((v) => v.toFixed(6)).join(',') : '';
   const key = `${piece.range ? `${piece.range.start}:${piece.range.count}` : '*'}|${cell}|${versionsOf(piece.geometry).join(',')}|${local}`;
   let entries = CLUSTERED.get(piece.geometry);
@@ -347,7 +451,8 @@ function pieceData(piece: FarHullPiece, cellM: number): THREE.BufferGeometry | n
     if (range === piece.geometry) range = piece.geometry.clone();
     range.applyMatrix4(piece.object.matrix);
   }
-  const clustered = clusterGeometry(range, cell);
+  // (pipelines-292: a cell of 0 keeps every corner)
+  const clustered = cell > 0 ? clusterGeometry(range, cell) : weldGeometry(range);
   if (range !== piece.geometry) range.dispose();
   if (!entries) CLUSTERED.set(piece.geometry, entries = new Map());
   entries.set(key, { data: clustered, users: 1 });
@@ -443,13 +548,13 @@ const posedOnly = (before: readonly number[], after: readonly number[]): boolean
 /** The merged geometry of `slots` (their `first` set here), in compact types: a normal a signed byte a component; the
  * paint a normalized short at half scale; the suit's shade a normalized byte; the armour panel a short; the piece row an
  * unsigned short. */
-function mergedGeometry(slots: PieceSlot[]): THREE.BufferGeometry {
-  const steps = mergedGeometrySteps(slots);
+function mergedGeometry(slots: PieceSlot[], fine: boolean): THREE.BufferGeometry {
+  const steps = mergedGeometrySteps(slots, fine);
   for (;;) { const step = steps.next(); if (step.done) return step.value; }
 }
 
-/** mergedGeometry a piece a step. */
-function* mergedGeometrySteps(slots: PieceSlot[]): Generator<void, THREE.BufferGeometry, void> {
+/** mergedGeometry a piece a step. `fine` (pipelines-292, a draw seen from up close): the normals as shorts. */
+function* mergedGeometrySteps(slots: PieceSlot[], fine: boolean): Generator<void, THREE.BufferGeometry, void> {
   let vertexCount = 0, indexCount = 0;
   for (const slot of slots) {
     slot.first = vertexCount;
@@ -458,7 +563,9 @@ function* mergedGeometrySteps(slots: PieceSlot[]): Generator<void, THREE.BufferG
     vertexCount += slot.data.getAttribute('position').count * times;
     indexCount += (slot.data.index ? slot.data.index.count : slot.data.getAttribute('position').count) * times;
   }
-  const position = new Float32Array(vertexCount * 3), normal = new Int8Array(vertexCount * 3), uv = new Float32Array(vertexCount * 2);
+  const position = new Float32Array(vertexCount * 3), uv = new Float32Array(vertexCount * 2);
+  const normal = fine ? new Int16Array(vertexCount * 3) : new Int8Array(vertexCount * 3);
+  const turned = fine ? (v: number): number => Math.round(Math.max(-1, Math.min(1, v)) * 32767) : snorm;
   // the paint at half scale in a normalized short (the vertex colours' baked dust and light run to 1.4: a byte clamped them)
   const color = new Uint16Array(vertexCount * 3), suitShade = new Uint8Array(vertexCount), panels = new Int16Array(vertexCount);
   const pieceRow = new Uint16Array(vertexCount), nightMask = new Uint8Array(vertexCount);
@@ -485,7 +592,7 @@ function* mergedGeometrySteps(slots: PieceSlot[]): Generator<void, THREE.BufferG
       for (let v = 0; v < count; v++) {
         const o = first + v;
         position[o * 3] = p.getX(v); position[o * 3 + 1] = p.getY(v); position[o * 3 + 2] = p.getZ(v);
-        if (n) { normal[o * 3] = snorm(sign * n.getX(v)); normal[o * 3 + 1] = snorm(sign * n.getY(v)); normal[o * 3 + 2] = snorm(sign * n.getZ(v)); }
+        if (n) { normal[o * 3] = turned(sign * n.getX(v)); normal[o * 3 + 1] = turned(sign * n.getY(v)); normal[o * 3 + 2] = turned(sign * n.getZ(v)); }
         if (t) { uv[o * 2] = t.getX(v); uv[o * 2 + 1] = t.getY(v); }
         color[o * 3] = half(tr * (c ? c.getX(v) : 1)); color[o * 3 + 1] = half(tg * (c ? c.getY(v) : 1)); color[o * 3 + 2] = half(tb * (c ? c.getZ(v) : 1));
         if (suit) suitShade[o] = byte(suit.getX(v));
@@ -548,15 +655,45 @@ interface FarHullUniforms {
   uFarRecords: { value: THREE.DataTexture };
   uFarTie: { value: number };
   uFarUnit: { value: number };
+  /** (a whole draw) The layers its pieces' own maps are read from, and its sets. */
+  uHullColor?: { value: THREE.Texture };
+  uHullData?: { value: THREE.Texture };
+  uHullSets?: { value: THREE.Vector4[] };
 }
 
 const RECORD_VARYINGS = 'flat varying vec4 vFarSurfA;\nflat varying vec4 vFarSurfB;\nflat varying vec4 vFarSurfC;\nflat varying vec4 vFarSurfD;\nflat varying vec4 vFarSurfE;\nflat varying vec4 vFarSurfF;\nvarying float vFarNightMask;\n';
 
+/** (pipelines-292) A whole draw's own maps: a piece whose map weight is 2 + set reads its set's layers;
+ * cotRubberLayer is the rubber's broken tile (materials.ts cotRubberTexture) read from a layer, held to it by the receipt. */
+const mapSetsGlsl = (): string => `uniform sampler2DArray uHullColor;
+uniform sampler2DArray uHullData;
+uniform vec4 uHullSets[ ${MAP_SETS} ];
+float cotRbHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
+float cotRbNoise( vec2 p ) {
+	vec2 i = floor( p ), f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( cotRbHash( i ), cotRbHash( i + vec2( 1.0, 0.0 ) ), f.x ),
+		mix( cotRbHash( i + vec2( 0.0, 1.0 ) ), cotRbHash( i + vec2( 1.0, 1.0 ) ), f.x ), f.y );
+}
+vec4 cotRubberLayer( float layer, vec2 uv ) {
+	float w = smoothstep( 0.2, 0.8, cotRbNoise( uv * 0.43 + 7.3 ) );
+	vec2 turned = mat2( 0.8192, 0.5736, -0.5736, 0.8192 ) * uv * 0.731 + vec2( 0.37, 0.19 );
+	vec4 a = texture( uHullData, vec3( uv, layer ) ), b = texture( uHullData, vec3( turned, layer ) ), mean = texture( uHullData, vec3( uv, layer ), 16.0 );
+	return mean + ( mix( a, b, w ) - mean ) * inversesqrt( w * w + ( 1.0 - w ) * ( 1.0 - w ) );
+}
+#define hullSet uHullSets[ int( vFarSurfA.x - 1.5 ) ]
+bool hullOwn() { return vFarSurfA.x > 1.5; }
+bool hullTile() { return hullOwn() && hullSet.w < 0.5; }
+vec4 hullColor( vec2 uv ) { return hullTile() ? cotRubberLayer( hullSet.x - ${DATA_LAYER}.0, uv ) : texture( uHullColor, vec3( uv * hullSet.w, hullSet.x ) ); }
+vec3 hullMean( vec2 uv ) { return hullTile() ? textureLod( uHullData, vec3( uv, hullSet.x - ${DATA_LAYER}.0 ), 16.0 ).rgb : textureLod( uHullColor, vec3( uv, hullSet.x ), 16.0 ).rgb; }
+`;
+
 /**
  * The far hull's patch, after the carrier's whole chain: the owners' frames per vertex, the clip-space depth offset,
- * the piece records, the switches as branches and the weapon finish's dust and grime.
+ * the piece records, the switches as branches and the weapon finish's dust and grime. `whole` (pipelines-292): each piece's
+ * own maps from the shared layers, the paint's mean by its own colour, and a wheel layer's outset where it is instanced.
  */
-function farHullPatch(uniforms: FarHullUniforms) {
+function farHullPatch(uniforms: FarHullUniforms, whole: boolean) {
   return (shader: { uniforms: Record<string, unknown>; vertexShader: string; fragmentShader: string }): void => {
     Object.assign(shader.uniforms, uniforms, nightEmissionSharedUniforms());
     let vs = shader.vertexShader, fs = shader.fragmentShader;
@@ -565,7 +702,8 @@ function farHullPatch(uniforms: FarHullUniforms) {
     // every model matrix of three's chunks and of the hooks
     vs = replaceExact(vs, /#include <color_vertex>/, '#include <color_vertex>\n\tvColor *= 2.0;', 'color_vertex');
     // the coplanar order (coplanarDepthUnits as a polygon offset of slope factor 0); a hidden piece leaves the clip volume
-    vs = replaceExact(vs, /#include <project_vertex>/, '#include <project_vertex>\n'
+    vs = replaceExact(vs, /#include <project_vertex>/, `${whole
+      ? '#ifdef USE_INSTANCING\n\ttransformed.x += sign( instanceMatrix[ 3 ].x ) * vFarSurfG.x;\n#endif\n\t' : ''}#include <project_vertex>\n`
       + '\tgl_Position.z -= ( vFarSurfC.y + vFarSurfC.z * uFarTie ) * uFarUnit * gl_Position.w;\n'
       + '\tif ( vFarSurfD.y < 0.5 ) gl_Position = vec4( 0.0, 0.0, 2.0, 1.0 );\n\t' + PIECE_PROJECTED, 'project_vertex');
     const main = vs.search(/void\s+main\s*\(\s*\)\s*\{/);
@@ -573,17 +711,19 @@ function farHullPatch(uniforms: FarHullUniforms) {
     const open = vs.indexOf('{', main) + 1;
     const body = expandIncludes(vs.slice(open))
       .replace(/\bmodelViewMatrix\b/g, 'farModelView').replace(/\bnormalMatrix\b/g, 'farNormalMatrix').replace(/\bmodelMatrix\b/g, 'farModel');
+    const varyings = whole ? `${RECORD_VARYINGS}flat varying vec4 vFarSurfG;\n` : RECORD_VARYINGS;
     const texel = (k: number): string => `texelFetch( uFarRecords, ivec2( ${k}, farRow ), 0 )`;
-    vs = `attribute float farPiece;\nattribute float farNightMask;\nuniform highp sampler2D uFarRecords;\nuniform mat4 uFarParts[ ${FAR_HULL_MAX_PARTS} ];\n`
-      + `uniform float uFarTie;\nuniform float uFarUnit;\n${RECORD_VARYINGS}${vs.slice(0, open)}\n`
+    vs = `attribute float farPiece;\nattribute float farNightMask;\nuniform highp sampler2D uFarRecords;\nuniform mat4 uFarParts[ ${uniforms.uFarParts.value.length} ];\n`
+      + `uniform float uFarTie;\nuniform float uFarUnit;\n${varyings}${vs.slice(0, open)}\n`
       + `\tint farRow = int( farPiece + 0.5 );\n`
       + `\tvFarSurfA = ${texel(0)};\n\tvFarSurfB = ${texel(1)};\n\tvFarSurfC = ${texel(2)};\n\tvFarSurfD = ${texel(3)};\n\tvFarSurfE = ${texel(4)};\n\tvFarSurfF = ${texel(5)};\n\tvFarNightMask = farNightMask;\n`
+      + (whole ? `\tvFarSurfG = ${texel(6)};\n` : '')
       + `\tmat4 farModel = modelMatrix * uFarParts[ int( vFarSurfC.x + 0.5 ) ];\n`
       + `\tmat4 farModelView = viewMatrix * farModel;\n`
       + `\tmat3 farNormalMatrix = transpose( inverse( mat3( farModelView ) ) );\n${body}`;
     if (/uniform float uApPaint;/.test(vs)) vs = replaceExact(vs, /uniform float uApPaint;/, '#define uApPaint vFarSurfC.w', 'uApPaint vs');
     // fragment
-    fs = `${RECORD_VARYINGS}bool farSwitch( int bit ) { return ( int( vFarSurfB.w + 0.5 ) & ( 1 << bit ) ) != 0; }\n`
+    fs = `${varyings}${whole ? mapSetsGlsl() : ''}bool farSwitch( int bit ) { return ( int( vFarSurfB.w + 0.5 ) & ( 1 << bit ) ) != 0; }\n`
       + `uniform vec3 uFarNightEmissive[ ${NIGHT_SLOTS} ];\nuniform vec3 uFarNightBase[ ${NIGHT_SLOTS} ];\n`
       + 'uniform vec3 nightEmissionWarm, nightEmissionRed, nightEmissionCool;\n'
       + `uniform float nightEmissionRedLevel, nightEmissionFloorExposure, nightEmissionExposure;\n${fs}`;
@@ -600,7 +740,8 @@ function farHullPatch(uniforms: FarHullUniforms) {
 		}
 	}`, 'emissivemap_fragment');
     fs = expandChunk(fs, 'map_fragment', (chunk) => replaceExact(chunk, /diffuseColor \*= sampledDiffuseColor;/,
-      'diffuseColor *= mix( vec4( 1.0 ), sampledDiffuseColor, vFarSurfA.x );', 'map weight'));
+      `${whole ? 'if ( hullOwn() ) sampledDiffuseColor = hullColor( vMapUv );\n\t' : ''}diffuseColor *= mix( vec4( 1.0 ), sampledDiffuseColor, ${
+        whole ? 'min( vFarSurfA.x, 1.0 )' : 'vFarSurfA.x'} );`, 'map weight'));
     // the weapon finish's settled dust and grime (weaponFinish.ts; its edge wear resolves to nothing at this range)
     fs = replaceExact(fs, /#include <color_fragment>/, `#include <color_fragment>
 	float farWeaponDust = 0.0;
@@ -613,12 +754,12 @@ function farHullPatch(uniforms: FarHullUniforms) {
 	}`, 'color_fragment');
     fs = expandChunk(fs, 'roughnessmap_fragment', (chunk) => `${replaceExact(
       replaceExact(chunk, /float roughnessFactor = roughness;/, 'float roughnessFactor = roughness * vFarSurfA.y;', 'roughness'),
-      /roughnessFactor \*= texelRoughness\.g;/, 'roughnessFactor *= mix( 1.0, texelRoughness.g, vFarSurfB.x );', 'roughness map')}
+      /roughnessFactor \*= texelRoughness\.g;/, `${whole ? 'if ( hullTile() ) texelRoughness = cotRubberLayer( hullSet.z, vRoughnessMapUv );\n\t' : ''}roughnessFactor *= mix( 1.0, texelRoughness.g, vFarSurfB.x );`, 'roughness map')}
 roughnessFactor = mix( roughnessFactor, 0.92, farWeaponDust );`);
     fs = expandChunk(fs, 'metalnessmap_fragment', (chunk) => replaceExact(chunk, /float metalnessFactor = metalness;/,
       'float metalnessFactor = metalness * vFarSurfA.z;', 'metalness'));
     fs = expandChunk(fs, 'normal_fragment_maps', (chunk) => replaceExact(chunk, /mapN\.xy \*= normalScale;/,
-      'mapN.xy *= normalScale * vFarSurfB.y;', 'normal scale'));
+      `${whole ? 'if ( hullTile() ) mapN = cotRubberLayer( hullSet.y, vNormalMapUv ).xyz * 2.0 - 1.0;\n\t' : ''}mapN.xy *= normalScale * vFarSurfB.y;`, 'normal scale'));
     fs = expandChunk(fs, 'lights_physical_fragment', (chunk) => {
       let out = chunk;
       if (/float specularIntensityFactor = specularIntensity;/.test(out)) {
@@ -634,6 +775,13 @@ roughnessFactor = mix( roughnessFactor, 0.92, farWeaponDust );`);
     if (/uniform float uApPaint;/.test(fs)) fs = replaceExact(fs, /uniform float uApPaint;/, '#define uApPaint vFarSurfC.w', 'uApPaint fs');
     // the paint-mean reference reads the map only where the piece takes it
     fs = replaceExact(fs, /(#ifdef USE_MAP\s*\n\s*)(vehRefL = )/, '$1if ( vFarSurfA.x > 0.5 ) $2', 'paint mean');
+    if (whole) {
+      // a part that takes no shadow (the interior fills) among those that do
+      fs = expandChunk(fs, 'lights_pars_begin', (chunk) => replaceExact(chunk, /uniform bool receiveShadow;/,
+        `#define receiveShadow ( !farSwitch( ${NO_SHADOW_BIT} ) )`, 'receiveShadow'));
+      fs = replaceExact(fs, /dot\( textureLod\( map, vMapUv, ([0-9.]+) \)\.rgb \* diffuse,/,
+        'dot( ( hullOwn() ? hullMean( vMapUv ) : textureLod( map, vMapUv, $1 ).rgb ) * vFarSurfG.yzw,', 'paint mean colour');
+    }
     // the switches: field dust, the floors (wheel paint or the hull's), the gear cavity, as branches
     fs = replaceExact(fs, /#if defined\( STANDARD \) && !defined\( COT_NO_FIELD_DUST \)(\s*\n\s*)\{/,
       '#if defined( STANDARD )$1if ( !farSwitch( 2 ) ) {', 'field dust');
@@ -657,6 +805,7 @@ const _mirror = new THREE.Matrix4();
 /** Whether a piece's frame relative to the root (its owner's, times its baked transform) is mirrored. */
 function mirrored(root: THREE.Object3D, piece: FarHullPiece): boolean {
   root.updateMatrixWorld(true);
+  piece.follow?.();
   _mirror.copy(root.matrixWorld).invert().multiply(piece.owner.matrixWorld);
   const det = _mirror.determinant() * (piece.baked ? piece.object.matrix.determinant() : 1);
   return det < 0;
@@ -688,6 +837,13 @@ export interface HullDrawOptions {
   exact?: boolean;
   /** The mesh's name. */
   name?: string;
+  /** (pipelines-292) A draw for every range short of the far LOD: a `cell` of 0 keeps each corner, normals as shorts, and
+   * a part's own small maps read from the shared layers (hullTextureLayers.ts). */
+  whole?: boolean;
+  /** (pipelines-292) One instanced draw of a wheel's layers: `instances` holds its places, the draw stands beside it. */
+  instances?: THREE.InstancedMesh;
+  /** The material whose program draws; the pieces' own by default (pickFarHullCarrier). */
+  carrier?: THREE.Material;
 }
 
 /**
@@ -698,10 +854,23 @@ export interface HullDrawOptions {
  */
 export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHullPiece[], parkLayer: number,
   options: HullDrawOptions = {}): Generator<void, FarHullDraw | null, void> {
-  const cell = options.cell ?? FAR_HULL_CELL_M, exact = options.exact === true;
+  const sets = new MapSets();
+  let draw: FarHullDraw | null = null;
+  try {
+    draw = yield* hullDrawSteps(root, pieces, parkLayer, options, sets);
+    return draw;
+  } finally {
+    if (!draw) sets.release(); // (a build given up half way too)
+  }
+}
+
+function* hullDrawSteps(root: THREE.Object3D, pieces: readonly FarHullPiece[], parkLayer: number,
+  options: HullDrawOptions, sets: MapSets): Generator<void, FarHullDraw | null, void> {
+  const cell = options.cell ?? FAR_HULL_CELL_M, exact = options.exact === true, whole = options.whole === true;
+  const { instances } = options, frame = instances?.parent ?? root, maxParts = whole ? WHOLE_HULL_MAX_PARTS : FAR_HULL_MAX_PARTS;
   lastRefusal = '';
   const fallbacks: Record<string, number> = {};
-  const carrier = pickFarHullCarrier(pieces) as SurfaceMaterial | null;
+  const carrier = programVariantOrigin(options.carrier ?? pickFarHullCarrier(pieces)!) as SurfaceMaterial | null;
   if (!carrier) { lastRefusal = 'no carrier'; return null; }
   const owners: THREE.Object3D[] = [];
   const carried: FarHullPiece[] = [];
@@ -714,12 +883,22 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   };
   // a live draw in several materials is carried whole or not at all (its object parks as one)
   const refused = new Map<THREE.Object3D, string>();
-  const mismatch = (material: THREE.Material): string | null => farHullMismatch(material, carrier) ?? (exact ? inexact(material, carrier) : null);
+  const mismatch = (material: THREE.Material): string | null => farHullMismatch(material, carrier) ?? (exact ? inexact(material, carrier, whole) : null);
   for (const piece of pieces) {
     const reason = mismatch(piece.material);
     if (reason && piece.live) refused.set(piece.object, reason);
   }
+  if (whole) {
+    // (an end wheels' batch is several pieces of several owners: whole or not at all too)
+    const admitted = new Set<THREE.Object3D>();
+    for (const piece of pieces) {
+      if (refused.has(piece.object) || admitted.has(piece.owner)) continue;
+      if (admitted.size >= maxParts) refused.set(piece.object, 'owners'); else admitted.add(piece.owner);
+    }
+  }
   const nightMaterials: THREE.MeshStandardMaterial[] = [];
+  const setOf = (piece: FarHullPiece): number | null =>
+    whole ? sets.take(programVariantOrigin(piece.material) as SurfaceMaterial, carrier) : -1;
   for (const piece of pieces) {
     const reason = mismatch(piece.material) ?? (piece.live ? refused.get(piece.object) ?? null : null);
     if (reason) { leave(piece, reason); continue; }
@@ -728,8 +907,9 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
       if (nightMaterials.length >= NIGHT_SLOTS || !nightEmissionBaseOf(lens)) { leave(piece, 'night-slots'); continue; }
       nightMaterials.push(lens);
     }
+    if (setOf(piece) === null) { leave(piece, 'layers'); continue; }
     if (!owners.includes(piece.owner)) {
-      if (owners.length >= FAR_HULL_MAX_PARTS) { leave(piece, 'owners'); continue; }
+      if (owners.length >= maxParts) { leave(piece, 'owners'); continue; }
       owners.push(piece.owner);
     }
     carried.push(piece);
@@ -739,7 +919,8 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   for (const piece of carried) {
     slots.push({ piece, first: 0, data: pieceData(piece, cell),
     surface: pieceSurface(piece, owners.indexOf(piece.owner), carrier,
-      programOf(piece.material).night ? nightMaterials.indexOf(programVariantOrigin(piece.material) as THREE.MeshStandardMaterial) : -1, heatPartOf(piece.object, root)),
+      programOf(piece.material).night ? nightMaterials.indexOf(programVariantOrigin(piece.material) as THREE.MeshStandardMaterial) : -1, heatPartOf(piece.object, root),
+      setOf(piece) ?? -1, piece.outset ?? 0),
     geometry: piece.geometry, versions: versionsOf(piece.geometry), local: piece.baked ? [...piece.object.matrix.elements] : null,
     flip: mirrored(root, piece) });
     yield;
@@ -749,15 +930,16 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   const records = new THREE.DataTexture(recordData, RECORD_TEXELS, slots.length, THREE.RGBAFormat, THREE.FloatType);
   records.needsUpdate = true;
   const uniforms: FarHullUniforms = {
-    uFarParts: { value: Array.from({ length: FAR_HULL_MAX_PARTS }, () => new THREE.Matrix4()) },
+    uFarParts: { value: Array.from({ length: maxParts }, () => new THREE.Matrix4()) },
     uFarNightEmissive: { value: Array.from({ length: NIGHT_SLOTS }, () => new THREE.Color(0, 0, 0)) },
     // the lenses' day radiance by reference (refreshNightEmissionBase edits it in place)
     uFarNightBase: { value: Array.from({ length: NIGHT_SLOTS }, (_, i) => nightMaterials[i] ? nightEmissionBaseOf(nightMaterials[i])! : new THREE.Color(0, 0, 0)) },
     uFarRecords: { value: records },
     uFarTie: { value: 0 },
     uFarUnit: { value: DEPTH_UNIT_NDC },
+    ...(whole ? { uHullColor: { value: hullColorArray() }, uHullData: { value: hullDataArray() }, uHullSets: { value: sets.values } } : {}),
   };
-  const material = farHullVehicleMaterial(carrier, farHullPatch(uniforms), FAR_HULL_KEY) as SurfaceMaterial | null;
+  const material = farHullVehicleMaterial(carrier, farHullPatch(uniforms, whole), whole ? WHOLE_HULL_KEY : FAR_HULL_KEY) as SurfaceMaterial | null;
   if (!material) { records.dispose(); lastRefusal = 'carrier outside a registration family'; return null; }
   // the records carry what the uniforms did: the uniforms stand at one
   material.color.setRGB(1, 1, 1);
@@ -773,8 +955,14 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   material.emissive?.setRGB(0, 0, 0);
   // (279) the copy holds none of the carrier's switches (farHullVehicleMaterial): the records carry SWITCHES
   material.needsUpdate = true;
-  let geometry = yield* mergedGeometrySteps(slots);
-  const mesh = new THREE.Mesh(geometry, material);
+  let geometry = yield* mergedGeometrySteps(slots, whole);
+  const mesh = instances ? new THREE.InstancedMesh(geometry, material, 0) : new THREE.Mesh(geometry, material);
+  if (instances) {
+    // the places are the wheel layers' own, written once for all of them by the gear's runtime
+    const wheels = mesh as THREE.InstancedMesh;
+    wheels.instanceMatrix = instances.instanceMatrix;
+    wheels.count = instances.count;
+  }
   mesh.name = options.name ?? 'farLodHullDraw';
   mesh.visible = false;
   mesh.castShadow = false;
@@ -782,24 +970,35 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   mesh.userData.farLod = true;
   mesh.userData.farHullDraw = true;
   mesh.matrixAutoUpdate = false;
-  setPieceFrames(mesh, { maxParts: FAR_HULL_MAX_PARTS, uniforms });
+  setPieceFrames(mesh, { maxParts, uniforms });
   noteVehicleMeshes(root);
-  root.add(mesh);
+  frame.add(mesh);
+  const followers = carried.filter((piece) => piece.follow);
   const syncParts = (): void => {
-    _inverseRoot.copy(root.matrixWorld).invert();
+    for (const piece of followers) piece.follow!();
+    _inverseRoot.copy(frame.matrixWorld).invert();
     for (let i = 0; i < owners.length; i++) uniforms.uFarParts.value[i].multiplyMatrices(_inverseRoot, owners[i].matrixWorld);
   };
   const bound = (): void => {
     root.updateMatrixWorld(true);
     syncParts();
     geometry.boundingSphere = farHullBounds(uniforms.uFarParts.value, slots);
+    if (instances) {
+      // round every wheel where it stands now, with room for its travel
+      const wheels = mesh as THREE.InstancedMesh;
+      wheels.computeBoundingSphere();
+      wheels.boundingSphere!.radius += 0.5;
+    }
   };
   bound();
   const liveSlots = slots.filter((slot) => slot.piece.live);
+  /** Each source material's colour as its pieces' records hold it. */
+  const tints = new Map(slots.map(({ piece }) => programVariantOrigin(piece.material) as SurfaceMaterial).map((m) => [m, m.color.getHex()]));
   let rebuilds = 0;
   const excluded = new Set<PieceSlot>();
   /** (exact) The objects whose pieces an edit gave back to their own draws. */
   const evicted = new Set<THREE.Object3D>();
+  let gearShown = true;
   const previous = mesh.onBeforeRender;
   mesh.onBeforeRender = function farHullBeforeRender(renderer, scene, camera, drawnGeometry, drawn, group) {
     previous.call(this, renderer, scene, camera, drawnGeometry, drawn, group);
@@ -813,7 +1012,7 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
     for (let row = 0; row < slots.length; row++) {
       const slot = slots[row];
       if (!slot.piece.live && !excluded.size) continue;
-      const shown = excluded.has(slot) || evicted.has(slot.piece.object) ? 0 : !slot.piece.live || shownUnder(slot.piece.object, root) ? 1 : 0;
+      const shown = excluded.has(slot) || evicted.has(slot.piece.object) || (slot.piece.gear && !gearShown) ? 0 : !slot.piece.live || shownUnder(slot.piece.object, root) ? 1 : 0;
       const at = row * RECORD_TEXELS * 4 + 13;
       if (recordData[at] !== shown) { recordData[at] = shown; moved = true; }
     }
@@ -860,7 +1059,7 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
     if (evicted.size > evictedBefore) for (const [object, mask] of parked) if (evicted.has(object)) object.layers.mask = mask;
     if (!changed) return;
     const old = geometry;
-    geometry = mergedGeometry(slots);
+    geometry = mergedGeometry(slots, whole);
     mesh.geometry = geometry;
     bound();
     old.dispose();
@@ -868,21 +1067,37 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
   };
   const onPanelsBaked = (): void => takeEdits(true);
   (mesh as THREE.Object3D<PanelBakeEvents>).addEventListener(ARMOR_PAINT_ZONE_ATTRIBUTE, onPanelsBaked);
+  const gearObjects = new Set<THREE.Object3D>(liveSlots.filter((slot) => slot.piece.gear).map((slot) => slot.piece.object));
+  const park = (object: THREE.Object3D): void => {
+    if (object.layers.mask === 1 << parkLayer || evicted.has(object) || (!gearShown && gearObjects.has(object))) return;
+    parked.push([object, object.layers.mask]);
+    object.layers.set(parkLayer);
+  };
+  let standsIn = false;
   const draw: FarHullDraw = {
-    mesh, material, pieces: carried, fallbacks, left, leftNames, textures: [records],
+    mesh, material, carrier, pieces: carried, fallbacks, left, leftNames, textures: [records],
     get rebuilds() { return rebuilds; },
     update() { takeEdits(false); },
+    stale: () => sets.stale() || [...tints].some(([m, hex]) => m.color.getHex() !== hex),
     parkLive(on) {
+      standsIn = on;
       if (on) {
         if (parked.length) return;
-        for (const object of liveObjects) {
-          if (object.layers.mask === 1 << parkLayer || evicted.has(object)) continue;
-          parked.push([object, object.layers.mask]);
-          object.layers.set(parkLayer);
-        }
+        for (const object of liveObjects) park(object);
       } else {
         for (const [object, mask] of parked) object.layers.mask = mask;
         parked.length = 0;
+      }
+    },
+    showGear(on) {
+      if (on === gearShown || !gearObjects.size) return;
+      gearShown = on;
+      if (!standsIn) return;
+      if (on) { for (const object of gearObjects) park(object); return; }
+      for (let i = parked.length - 1; i >= 0; i--) {
+        if (!gearObjects.has(parked[i][0])) continue;
+        parked[i][0].layers.mask = parked[i][1];
+        parked.splice(i, 1);
       }
     },
     get evicted() { return evicted.size; },
@@ -912,6 +1127,7 @@ export function* buildHullDrawSteps(root: THREE.Object3D, pieces: readonly FarHu
       for (const slot of liveSlots) releaseData(slot.geometry, slot.data);
       material.dispose();
       records.dispose();
+      sets.release();
     },
   };
   DRAWS.set(mesh, draw);
@@ -943,6 +1159,13 @@ let farHullDrawOn = FAR_HULL_DRAW_QUERY !== '0';
 /** `?nearHullDraw=0` (or `__FAR_HULL_DEBUG.setNear(false)`): no near hull draw; every part draws itself under the far LOD. */
 let nearHullDrawOn = typeof location === 'undefined' || new URLSearchParams(location.search).get('nearHullDraw') !== '0';
 export function nearHullDrawEnabled(): boolean { return nearHullDrawOn; }
+/** (pipelines-292) What `?wholeNearHull` asks for (nearHullDraw.ts wholeNearHullFor). */
+let wholeAsked = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('wholeNearHull') : null;
+export function wholeNearHullAsked(): string | null { return wholeAsked; }
+export function setWholeNearHull(asked: string | null): number {
+  wholeAsked = asked;
+  return applyHullDrawSwitches();
+}
 const FAR_HULL_APPLY = Symbol('farHullApply');
 const farHullVehicles = new Set<WeakRef<THREE.Object3D>>();
 
@@ -981,7 +1204,10 @@ if (typeof window !== 'undefined') {
   (window as unknown as { __FAR_HULL_DEBUG?: unknown }).__FAR_HULL_DEBUG = {
     set: setFarHullDrawEnabled,
     setNear: setNearHullDrawEnabled,
+    setWhole: setWholeNearHull,
     get enabled() { return farHullDrawOn; },
+    /** The merged draw a mesh shows (its pieces, what an edit gave back). */
+    drawOf(mesh: THREE.Object3D): FarHullDraw | undefined { return DRAWS.get(mesh); },
     /** (the in-page bisection) every vehicle's pieces whose material `test` picks drawn their own way; null restores. */
     exclude(test: ((material: THREE.Material, piece: FarHullPiece) => boolean) | null): number {
       let n = 0;

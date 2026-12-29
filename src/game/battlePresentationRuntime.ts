@@ -24,6 +24,7 @@ import { tankContactRect } from '../sim/tankContactShape.ts';
 import type { TankPresentationTracker } from './presentationPose.ts';
 import { watchRevealsAll, type GameState } from './stateCore.ts';
 import { createLazyChunk } from '../lazy/lazyChunk.ts';
+import { useBattleHullDraws, type HullDrawPrograms } from '../vehicles/battleHullDraws.ts';
 import type { HullThrusterPlumes, ThrusterPlumeState } from '../fx/hullThrusterPlumes.ts';
 
 // The mission-attachment visual is battle-only (2026-10-07): its seats read the vehicle auxiliary inventory and weapons
@@ -191,6 +192,8 @@ interface BattlePresentationRuntimeOptions {
   swordMoves?: SwordMovePresenter | null;
   /** (sword-combos-283) The hit streak's flare (fx/swordStreakFlare.ts): advanced by the frame, still while paused. */
   swordFlare?: { update(dtS: number): void } | null;
+  /** (pipelines-292) What links a whole near hull draw's programs before it shows (vehicles/battleHullDraws.ts). */
+  hullDrawPrograms?: HullDrawPrograms;
 }
 
 /** Degrees to radians (a Sword Tanks move's pose is in degrees). */
@@ -216,7 +219,9 @@ export function createBattlePresentationRuntime({
   getLodBias,
   swordMoves = null,
   swordFlare = null,
+  hullDrawPrograms,
 }: BattlePresentationRuntimeOptions): BattlePresentationRuntime {
+  useBattleHullDraws(hullDrawPrograms); // (pipelines-292) this is what syncs vehicles with a distance (vehicles/hullDraws.ts)
   // A tank outside a generous camera guard band cannot contribute a visible
   // articulated pose. Keep authoritative state and FX at their existing
   // cadence, but collapse its expensive hierarchy/running-gear presentation

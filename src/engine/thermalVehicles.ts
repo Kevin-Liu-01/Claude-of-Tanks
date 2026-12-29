@@ -132,7 +132,8 @@ function installHeatProgram(m:MeshStandardMaterial,rec:HeatRecord,part:number,pi
       shader.fragmentShader=shader.fragmentShader.replace('uniform float uHeatPart;','flat varying float vPieceHeat;').replaceAll('uHeatPart','vPieceHeat');
     }
   };
-  m.customProgramCacheKey=()=> pieces?'thermal-vehicle-v3|pieces':'thermal-vehicle-v3';
+  // (pipelines-292) by the frame array's length too: a whole near hull draw's is longer than a far one's
+  m.customProgramCacheKey=()=> pieces?`thermal-vehicle-v3|pieces${pieces.maxParts}`:'thermal-vehicle-v3';
 }
 const HEAT_PART_NAMES=['hull','running gear','gun'] as const;
 /**
@@ -291,6 +292,12 @@ export function createThermalVehicles(){
       }
     },
     invalidateWarm(){warmed=new WeakSet<Object3D>();},
+    /** (pipelines-292) The material `mesh` of `root` draws with in the heat lens, to link before its first draw; its own
+     * while the vehicle has no record (`begin` makes it on the battle's clock) */
+    standIn(root:Object3D,mesh:Mesh):Material {
+      const rec=records.get(root),own=mesh.material as Material;
+      return rec?variant(own,rec,heatPartOf(mesh,root),mesh):own;
+    },
     /** (fx-ir-hull-heat-229) a shot (`shell:fired`): the shooter's gun heats by its calibre at the shot's simulation time */
     noteShot(shooterId:string|null|undefined,timeS:number,caliberMm:number){
       if(!shooterId||!Number.isFinite(timeS))return;

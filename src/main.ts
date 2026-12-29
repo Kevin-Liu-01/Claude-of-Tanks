@@ -2856,6 +2856,7 @@ const battlePresentation = createBattlePresentationRuntime({
   isNetworkMatchActive: onlineMatchActive,
   getPedestalVisual: () => pedestal.current,
   isCinematicActive: () => rig.cinematicActive,
+  hullDrawPrograms: { forward: forwardProgramWarm, heatOf: (root, mesh) => combatWarmComposition.thermalVehicles.standIn(root, mesh) },
 });
 // The opaque deployment transition has one typed owner. main.ts coordinates
 // acquisition and phase changes; this runtime owns the exact shader, shadow,

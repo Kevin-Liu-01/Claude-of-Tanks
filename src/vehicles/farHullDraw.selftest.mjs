@@ -10,6 +10,7 @@
 //   miss, the vertex stage reads the owner's frame for every model matrix, the vehicle switches become branches, the
 //   records drive the paint, roughness, metalness, normal scale, sky light and armour-paint mode;
 // - back near, the build draws what the identity build draws (farLod.selftest holds the rest of the near law);
+// - (pipelines-292) a whole near hull draw: from the lens to the far LOD, every level of detail and the wheels in it;
 // - (battle-growth-281) the vehicle's dispose ends the draw as it is then: its rebuilt geometry, material and records.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -17,6 +18,7 @@ import * as THREE from 'three';
 import { installCanvasFixture } from './canvasFixture.test-support.mjs';
 import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { holdsWithin } from '../../tools/receipt-wait.mjs';
 
 // (279, far-hull-279-fb) The vehicle switches: every define materials.ts copies with a vehicle material
@@ -41,7 +43,10 @@ const { createTank, ensureTankBuilder } = await import('./fleetFactory.ts');
 const { getSpec } = await import('./specs.ts');
 const { createTankState } = await import('../sim/movement.ts');
 const { FAR_LOD_PARKED_LAYER, noteFarLodBuild } = await import('./farLod.ts');
-const { FAR_HULL_MAX_PARTS, farHullDrawOf, setFarHullDrawEnabled } = await import('./farHullDraw.ts');
+const { FAR_HULL_MAX_PARTS, RECORD_TEXELS, farHullDrawOf, setFarHullDrawEnabled } = await import('./farHullDraw.ts');
+const { useBattleHullDraws } = await import('./battleHullDraws.ts');
+const { giveHullDraws, hullDraws } = await import('./hullDraws.ts');
+const { staticImportClosure } = await import('../../tools/static-import-closure.mjs');
 
 /** The colour draws a camera on layer 0 would make at `dist` (the visible chain, the LOD level the distance picks). */
 function draws(visual, dist) {
@@ -61,7 +66,7 @@ function draws(visual, dist) {
   return out;
 }
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 4000);
-const build = (id) => createTank(id, null, { camoSeed: 7, quality: 'ai', geometryQuality: 'low', batchStatic: true,
+const build = (id, geometryQuality = 'low') => createTank(id, null, { camoSeed: 7, quality: 'ai', geometryQuality, batchStatic: true,
   battleDetailLod: true, eraVisualBindingReceipt: false, staticDrawMerge: 'dual' });
 const settle = async (visual, state, dist, frames = 2) => {
   for (let i = 0; i < frames; i++) { visual.syncFromState(state, 1 / 30, dist); await new Promise((r) => setTimeout(r, 20)); }
@@ -73,8 +78,51 @@ const settleFar = async (visual, state, dist = 200) => {
   return visual.root.userData.farLod;
 };
 
+/** Step a vehicle at 10 m until its near draw shows (built a slice a frame); its draws then. */
+const settleNear = async (visual, state) => {
+  const near = () => draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw');
+  await holdsWithin(async () => { await settle(visual, state, 10, 1); return near(); }, 30_000, { pollMs: 0 });
+  assert.ok(near(), 'the near draw shows');
+  return draws(visual, 10);
+};
+
 const rows = [];
 let samplingSeen = 0;
+// (pipelines-292) the merged draws are the battle's (hullDraws.ts): no page that only builds a vehicle loads their code, the battle's
+// presentation gives them, and until then a vehicle draws its parts and its far LOD's stand-ins; one built before takes them after
+{
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const reached = (entry) => [...staticImportClosure(entry, { root }).keys()].map(String);
+  const holds = (files, name) => files.some((file) => file.endsWith(`src/vehicles/${name}.ts`));
+  const factory = reached('src/vehicles/fleetFactory.ts'), battle = reached('src/game/battlePresentationRuntime.ts');
+  assert.ok(holds(factory, 'tankFactoryCore'), 'the closure reaches the factory');
+  for (const name of ['farHullDraw', 'nearHullDraw', 'hullTextureLayers']) {
+    assert.ok(!holds(factory, name), `the factory does not import ${name}`);
+    assert.ok(holds(battle, name), `the battle's presentation does`);
+  }
+  assert.equal(hullDraws(), null, 'nobody gave the draws yet');
+  await ensureTankBuilder('t90m');
+  noteFarLodBuild(0, 0);
+  const visual = build('t90m'), state = createTankState(getSpec('t90m'), new THREE.Vector3(0, 0, 0), 0);
+  await holdsWithin(async () => { await settle(visual, state, 200, 1); return Boolean(visual.root.userData.farLod); }, 30_000, { pollMs: 0 });
+  await settle(visual, state, 200, 4);
+  assert.ok(draws(visual, 200).some((mesh) => mesh.name === 'farLodHull') && !visual.root.getObjectByName('farLodHullDraw'), 'no draws given: the stand-ins at 200 m');
+  await settle(visual, state, 10);
+  const parts = draws(visual, 10);
+  assert.ok(!parts.some((mesh) => mesh.name === 'nearHullDraw'), 'no draws given: the parts at 10 m');
+  assert.equal(visual.asParts(() => 7), 7, 'no draws given: a clone reads the parts');
+  useBattleHullDraws();
+  assert.ok((await settleNear(visual, state)).length < parts.length, 'given: it shows, on a vehicle built before');
+  assert.ok((await settleFar(visual, state)).hullDraw.carried > 0, 'given: the one far draw too');
+  visual.dispose();
+  // control: taken away again, a new vehicle has none
+  giveHullDraws(null);
+  const bare = build('t90m');
+  await settle(bare, state, 10, 60);
+  assert.ok(!bare.root.getObjectByName('nearHullDraw'), 'control: taken away, none');
+  bare.dispose();
+  useBattleHullDraws();
+}
 // (274) t80u: its paint carries a searchlight lens (the night mask), and still carries the draw
 for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
@@ -250,11 +298,24 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
 // that swap a merged draw's material (the thermal sight, a mode's skin) take its pieces' frames.
 {
   const { NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M } = await import('./farLod.ts');
+  // the rubber's broken tile, read from layers, is materials.ts's own to the letter
+  {
+    const tile = (file, name) => {
+      const text = readFileSync(new URL(file, import.meta.url), 'utf8'), at = text.indexOf('float cotRbHash('), end = text.indexOf('}', text.indexOf(`vec4 ${name}(`, at));
+      assert.ok(at > 0 && end > at, `${file}: ${name}`);
+      return text.slice(at, end);
+    };
+    const own = tile('./materials.ts', 'cotRubberTexture'), layered = tile('./farHullDraw.ts', 'cotRubberLayer');
+    assert.equal(layered.replace('cotRubberLayer( float layer,', 'cotRubberTexture( sampler2D t,').replace(/texture\( uHullData, vec3\( (\w+), layer \)/g, 'texture( t, $1'), own, 'the layered tile');
+  }
   const { SHADOW_ONLY_LAYER } = await import('../engine/renderLayers.ts');
   const { programVariantOrigin } = await import('../engine/programVariants.ts');
   const { createThermalVehicles, heatPartOf } = await import('../engine/thermalVehicles.ts');
   const { clearJuggernautVisual, syncTankEnergyVisual } = await import('../game/juggernautVisual.ts');
   const { isImpactDecalSkin } = await import('../fx/impactDecals.ts');
+  const { pieceFramesOf } = await import('../engine/pieceFrames.ts');
+  const { setWholeNearHull } = await import('./farHullDraw.ts');
+  setWholeNearHull('0'); // (the prototype draws a whole one, held below)
   const id = 't90m';
   await betweenBuilds();
   const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0), visual = build(id), root = visual.root;
@@ -292,12 +353,12 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     heat.begin([{ team: 'enemy', visual: { root }, combat: {} }], true, 'ally');
     const shader = { uniforms: {}, vertexShader: THREE.ShaderLib.standard.vertexShader, fragmentShader: THREE.ShaderLib.standard.fragmentShader };
     mesh.material.onBeforeCompile(shader, null);
-    assert.equal(mesh.material.customProgramCacheKey(), 'thermal-vehicle-v3|pieces');
+    assert.equal(mesh.material.customProgramCacheKey(), `thermal-vehicle-v3|pieces${pieceFramesOf(mesh).maxParts}`);
     assert.ok(/transformed = \( pieceFrame\(\) \* vec4\( transformed, 1\.0 \) \)\.xyz;/.test(shader.vertexShader)
       && /objectNormal = mat3\( pieceFrame\(\) \) \* objectNormal;/.test(shader.vertexShader), 'the heat reads the pieces\' frames');
     assert.ok(!/uHeatPart/.test(shader.fragmentShader) && /vPieceHeat > 1\.5/.test(shader.fragmentShader), 'and their own parts');
     const records = shader.uniforms.uFarRecords.value.image.data;
-    draw.pieces.forEach((piece, row) => assert.equal(records[row * 24 + 7] >> 4, heatPartOf(piece.object, root), `${piece.object.name}: its heat part`));
+    draw.pieces.forEach((piece, row) => assert.equal((records[row * RECORD_TEXELS * 4 + 7] >> 4) & 3, heatPartOf(piece.object, root), `${piece.object.name}: its heat part`));
     assert.ok(draw.pieces.some((p) => heatPartOf(p.object, root) === 2), 'a gun piece among them');
     heat.end();
     // a draw built after the sight's first look is hot too
@@ -327,7 +388,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   assert.ok(draw.evicted === 1 && draw.rebuilds === 0 && mesh.geometry === geometry, 'an edit rebuilds nothing');
   assert.equal(edited.layers.mask, 1, 'the edited part draws itself');
   mesh.onBeforeRender(null, null, camera, mesh.geometry, mesh.material, null);
-  draw.pieces.forEach((piece, row) => assert.equal(draw.textures[0].image.data[row * 24 + 13], piece.object === edited ? 0 : piece.object.visible ? 1 : 0, `${piece.object.name}: shown once`));
+  draw.pieces.forEach((piece, row) => assert.equal(draw.textures[0].image.data[row * RECORD_TEXELS * 4 + 13], piece.object === edited ? 0 : piece.object.visible ? 1 : 0, `${piece.object.name}: shown once`));
   // nearer, a wreck, an inspection view: every part its own
   for (const [what, act] of [['nearer', () => nearest(NEAR_HULL_RETURN_M - 1)], ['no distance', () => nearest(undefined)],
     ['far', () => nearest(200)], ['a wreck', async () => { visual.setDestroyed({ ageS: 30 }); await nearest(50); }]]) {
@@ -338,7 +399,214 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     if (what !== 'far') for (const { object } of draw.pieces) assert.notEqual(object.layers.mask, 1 << SHADOW_ONLY_LAYER, `${what}: ${object.name} is given back`);
   }
   visual.dispose();
+  setWholeNearHull(null);
   rows.push(`near hull draw: ${id} ${detail} draws -> ${merged} at 50 m, ${draw.pieces.length} parts in one, thermal, skin and marks kept`);
+}
+// (pipelines-292) the shared layers: a map's own texels, repeated to the layer's size, one layer an image, freed by its last user
+{
+  const { hullColorArray, hullDataArray, layerable, leaseLayer } = await import('./hullTextureLayers.ts');
+  const map = (side, srgb, alpha = 255) => {
+    const texels = new Uint8Array(side * side * 4).map((_, i) => (i % 4 === 3 ? alpha : (i * 7 + side) & 255));
+    const texture = new THREE.DataTexture(texels, side, side);
+    Object.assign(texture, { colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, wrapS: THREE.RepeatWrapping,
+      wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+    return texture;
+  };
+  for (const [side, srgb, array] of [[128, true, hullColorArray()], [64, true, hullColorArray()], [256, false, hullDataArray()]]) {
+    const source = map(side, srgb), lease = leaseLayer(source, srgb), size = array.image.width;
+    assert.equal(lease.tiling, size / side);
+    for (const [x, y] of [[0, 0], [side - 1, 3], [size - 1, size - 1], [size - 5, 9]]) {
+      const at = ((lease.layer * size + y) * size + x) * 4, from = ((y % side) * side + (x % side)) * 4;
+      assert.deepEqual([...array.image.data.subarray(at, at + 4)], [...source.image.data.subarray(from, from + 4)], `${side} px: texel ${x}, ${y}`);
+    }
+    const again = leaseLayer(Object.assign(source.clone(), { image: source.image }), srgb), other = leaseLayer(map(side, srgb), srgb);
+    assert.ok(again.layer === lease.layer && other.layer !== lease.layer, 'one layer an image');
+    lease.release(); lease.release();
+    const third = leaseLayer(map(side, srgb), srgb);
+    assert.notEqual(third.layer, lease.layer, 'a layer with a user left is not given away');
+    again.release();
+    const reused = leaseLayer(map(side, srgb), srgb);
+    assert.equal(reused.layer, lease.layer, 'its last user frees it');
+    for (const l of [other, third, reused]) l.release();
+  }
+  // a map painted again: its lease says so, and the next one copies the new texels into the same layer
+  {
+    const kit = map(128, true), first = leaseLayer(kit, true), at = first.layer * 128 * 128 * 4;
+    assert.equal(first.stale(), false);
+    kit.image.data[0] = 77; kit.needsUpdate = true;
+    assert.ok(first.stale(), 'a repaint is seen');
+    const again = leaseLayer(kit, true);
+    assert.ok(again.layer === first.layer && !again.stale() && hullColorArray().image.data[at] === 77, 'and taken');
+    first.release(); again.release();
+  }
+  assert.equal(leaseLayer(map(128, true, 200), true), null, 'a map with alpha keeps its own draw');
+  assert.equal(layerable(map(256, true), true), false, 'a map larger than a layer too');
+  assert.equal(layerable(map(128, false), true), false, 'and one of the other colour space');
+  assert.equal(layerable(Object.assign(map(128, true), { wrapS: THREE.ClampToEdgeWrapping }), true), false, 'and one that does not repeat');
+}
+// (pipelines-292) the whole near hull draw: it stands from the lens to the far LOD, holds every corner of the parts on
+// every level of detail and the end wheels, and each set of wheels is one instanced draw that rides the wheels' own matrices
+{
+  const { NEAR_HULL_ENTER_M } = await import('./farLod.ts');
+  const { SHADOW_ONLY_LAYER } = await import('../engine/renderLayers.ts');
+  const { setWholeNearHull } = await import('./farHullDraw.ts');
+  const { wholeNearHullFor } = await import('./nearHullDraw.ts');
+  const { armorPaintMode } = await import('./materials.ts');
+  const { programVariantOrigin } = await import('../engine/programVariants.ts');
+  const id = 't90m';
+  await betweenBuilds();
+  const state = createTankState(getSpec(id), new THREE.Vector3(0, 0, 0), 0), visual = build(id, 'high'), root = visual.root;
+  new THREE.Group().add(root);
+  const at = (d, frames = 1) => settle(visual, state, d, frames);
+  setWholeNearHull('0');
+  assert.equal(wholeNearHullFor(id), false);
+  await at(10, 2);
+  const parts = draws(visual, 10), sign = (list) => list.map((mesh) => mesh.uuid).sort();
+  // the dark steel's draws, plain and instanced, one vertex layout (a layout is a GPU pipeline)
+  {
+    const layouts = new Set();
+    root.traverse((o) => { if (o.isMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal' && armorPaintMode(o.material) < 1) layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
+    root.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && !o.isBatchedMesh && o.material?.name === 'cot:gunmetal') layouts.add(['uv', 'apZone'].map((name) => !!o.geometry.getAttribute(name)).join()); });
+    assert.deepEqual([...layouts], ['true,true'], 'the dark steel draws through one layout');
+  }
+  // what the whole draw takes for the rubber's broken tile (the marker its maps come with) is what the rubber draws with
+  {
+    let rubber = 0;
+    root.traverse((o) => { for (const m of [o.material].flat()) if (m?.map) { assert.equal(m.defines?.COT_RUBBER_TILES !== undefined, m.userData.rubberSurface === true, `${o.name}: ${m.name}`); rubber += m.userData.rubberSurface ? 1 : 0; } });
+    assert.ok(rubber > 0, 'some rubber');
+  }
+  setWholeNearHull(null);
+  assert.equal(wholeNearHullFor(id), true);
+  assert.equal(wholeNearHullFor('m1a2_sepv3'), false, 'the prototype alone');
+  visual.prepareFarLod();
+  const whole = await settleNear(visual, state);
+  const nearDraws = (list) => list.filter((mesh) => /^nearHull/.test(mesh.name)).sort((a, b) => a.name.localeCompare(b.name)); // (the hull's first)
+  let [hull, ...wheels] = nearDraws(whole);
+  assert.ok(hull?.name === 'nearHullDraw' && wheels.length >= 1, 'the whole draw and its wheels show at 10 m');
+  assert.ok(whole.length * 2 <= parts.length, `half the draws gone (${parts.length} -> ${whole.length})`);
+  const drawn = [hull, ...wheels].map((mesh) => farHullDrawOf(mesh)), carried = new Set(drawn.flatMap((draw) => draw.pieces.map((piece) => piece.object)));
+  for (const mesh of parts) assert.ok(carried.has(mesh) !== whole.includes(mesh), `${mesh.name}: drawn once`);
+  for (const object of carried) assert.equal(object.layers.mask, 1 << SHADOW_ONLY_LAYER, `${object.name}: off the camera's layer, still on the shadows'`);
+  assert.ok([...carried].some((mesh) => mesh.parent.isLOD || mesh.parent.parent?.isLOD), 'the parts a level of detail switches are in it');
+  // every corner: no clustering, so its triangles are its pieces'
+  const count = (g) => (g.index ?? g.getAttribute('position')).count / 3;
+  let draw = drawn[0];
+  const plain = draw.pieces.filter((piece) => !piece.follow && !piece.range);
+  assert.ok(count(hull.geometry) >= plain.reduce((sum, piece) => sum + count(piece.geometry), 0) * 0.98, 'at full detail');
+  for (const mesh of wheels) {
+    const layers = farHullDrawOf(mesh).pieces.map((piece) => piece.object);
+    let rides = false; // (the layer they are read from can be one the draw leaves out: the rubber, where no canvas can be read)
+    root.traverse((o) => { rides ||= o !== mesh && o.isInstancedMesh && o.instanceMatrix === mesh.instanceMatrix; });
+    assert.ok(rides && layers.length > 1 && layers.every((layer) => layer.count === mesh.count), 'the wheels ride a wheel layer\'s own matrices');
+  }
+  // the gear stage takes the wheels out and gives them back; the far LOD takes the draw's place
+  await at(100, 2);
+  if (root.userData.farLod) assert.ok(!draws(visual, 100).some((mesh) => mesh.name === 'nearHullWheels') || !draws(visual, 100).some((mesh) => mesh.name === 'farLodRunningGear'),
+    'the far wheels or the near ones');
+  await at(NEAR_HULL_ENTER_M, 2);
+  assert.deepEqual(sign(draws(visual, NEAR_HULL_ENTER_M)).length, whole.length, 'and back');
+  // the switch, an inspection view and a wreck: the parts' own draws, exactly
+  setWholeNearHull('0');
+  await at(10);
+  assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'the switch gives every part its draw');
+  setWholeNearHull(null);
+  await at(10);
+  assert.deepEqual(sign(draws(visual, 10)), sign(whole));
+  await at(undefined);
+  assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'an inspection view draws the parts');
+  await at(10);
+  // a clone of the vehicle (the damage panel's plan) is taken of its parts, and the draw stands again after it
+  visual.asParts(() => assert.deepEqual(sign(draws(visual, 10)), sign(parts), 'a clone reads the parts'));
+  assert.deepEqual(sign(draws(visual, 10)), sign(whole), 'and the draw is back');
+  // a camouflage repaint tints the fittings: the draw that copied the old tint is dropped and built again
+  const paint = programVariantOrigin(draw.pieces.find((piece) => piece.object.name === 'hullExternalArmor').material), tint = paint.color.getHex();
+  paint.color.setHex(0x123456);
+  await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw' && mesh !== hull); }, 30_000, { pollMs: 0 });
+  assert.ok(!hull.parent, 'the old draw is gone');
+  paint.color.setHex(tint);
+  await holdsWithin(async () => { await at(10); return draws(visual, 10).some((mesh) => mesh.name === 'nearHullDraw') && draws(visual, 10).length === whole.length; }, 30_000, { pollMs: 0 });
+  [hull, ...wheels] = nearDraws(draws(visual, 10));
+  draw = farHullDrawOf(hull);
+  // an edited part goes back to its own draw
+  const edited = draw.pieces.find((piece) => piece.object.name === 'hullExternalArmor').object;
+  edited.geometry.getAttribute('position').needsUpdate = true;
+  await at(10);
+  assert.ok(draw.evicted === 1 && edited.layers.mask === 1, 'an edited part draws itself');
+  visual.setDestroyed({ ageS: 30 });
+  await at(10);
+  assert.ok(!hull.visible && wheels.every((mesh) => !mesh.visible), 'a wreck draws its parts');
+  for (const object of carried) assert.notEqual(object.layers.mask, 1 << SHADOW_ONLY_LAYER, `a wreck: ${object.name} is given back`);
+  const ended = new Set();
+  for (const mesh of [hull, ...wheels]) for (const owned of [mesh.geometry, mesh.material]) owned.addEventListener('dispose', () => ended.add(owned));
+  visual.dispose();
+  assert.equal(ended.size, 2 * (1 + wheels.length), 'the dispose ends its geometries and materials');
+  // the Garage's hero lent to battle: the parts on the pedestal, the whole draw once the battle syncs it, nothing left of it at home
+  {
+    await betweenBuilds();
+    const hero = createTank(id, null, { camoSeed: 4200, quality: 'ai', staticPreview: true, batchStatic: true, eraVisualBindingReceipt: false });
+    new THREE.Group().add(hero.root);
+    hero.prepareForSimulation();
+    hero.syncFromState(state, 1 / 30);
+    const own = sign(draws(hero, 10));
+    const lent = await settleNear(hero, state);
+    assert.ok(lent.length * 2 <= own.length, `the lent hero: ${own.length} draws -> ${lent.length}`);
+    hero.resetForGaragePresentation();
+    assert.deepEqual(sign(draws(hero, 10)), own, 'home again it draws its parts');
+    let left = 0;
+    hero.root.traverse((o) => { if (/^nearHull/.test(o.name)) left++; });
+    assert.equal(left, 0, 'and keeps nothing of the draw');
+    hero.dispose();
+    rows.push(`the lent hero: ${own.length} draws -> ${lent.length}`);
+  }
+  // no frame draws a program that is still linking (a first draw waits for its link inside the frame): the battle links them a step
+  // a frame, one draw at a time in its own look and in the heat sight's, and each draw's parts draw until it is ready
+  {
+    await betweenBuilds();
+    const asked = [], heat = new THREE.MeshStandardMaterial({ name: 'heat' });
+    let pending = Infinity, status = { status: 'complete', pending: 0 };
+    useBattleHullDraws({ heatOf: () => heat, forward: { *prepareSceneSteps({ objects: [mesh, ...more] }) {
+      assert.ok(mesh.visible && !more.length, 'one mesh, shown to its link');
+      asked.push([mesh.name, mesh.material === heat]);
+      while (pending > 0) { pending--; yield; assert.ok(mesh.visible && (mesh.material === heat) === asked.at(-1)[1], 'in its look at every step'); }
+      return status;
+    } } });
+    const linking = build(id, 'high');
+    new THREE.Group().add(linking.root);
+    const plain = async (label) => {
+      await settle(linking, state, 10);
+      assert.ok(!draws(linking, 10).some((mesh) => /^nearHull/.test(mesh.name)) && draws(linking, 10).length === parts.length, `${label}: the parts draw`);
+    };
+    await holdsWithin(async () => { await settle(linking, state, 10, 1); return asked.length > 0; }, 30_000, { pollMs: 0 });
+    await plain('linking');
+    [pending, status] = [0, { status: 'incomplete', pending: 1, reason: 'budget' }];
+    await plain('a link that ran out of time');
+    assert.ok(asked.length > 1 && asked.every(([name, hot]) => name === 'nearHullDraw' && !hot), 'and it is asked again');
+    status = { status: 'complete', pending: 0 };
+    asked.length = 0;
+    const own = draws(linking, 10);
+    const first = nearDraws(await settleNear(linking, state)).length, all = nearDraws(whole).length;
+    assert.ok(all > 1 && first === 1, 'the hull alone first: no frame meets two new draws');
+    const staged = draws(linking, 10), took = new Set(farHullDrawOf(nearDraws(staged)[0]).pieces.map((piece) => piece.object));
+    for (const mesh of own) assert.ok(took.has(mesh) !== staged.includes(mesh), `${mesh.name}: drawn once meanwhile`);
+    let seen = first;
+    await holdsWithin(async () => {
+      await settle(linking, state, 10, 1);
+      const now = nearDraws(draws(linking, 10)).length;
+      assert.ok(now <= seen + 1, 'then one more at a time');
+      seen = now;
+      return now === all;
+    }, 30_000, { pollMs: 0 });
+    const shown = draws(linking, 10);
+    assert.deepEqual(asked, nearDraws(shown).flatMap((mesh) => [[mesh.name, false], [mesh.name, true]]), 'each in both looks');
+    for (const mesh of nearDraws(shown)) assert.notEqual(mesh.material, heat, `${mesh.name}: its own look again`);
+    assert.equal(shown.length, whole.length, 'then the whole draw');
+    const count = asked.length;
+    await settle(linking, state, 10, 4);
+    assert.equal(asked.length, count, 'linked once');
+    linking.dispose();
+    useBattleHullDraws();
+  }
+  rows.push(`whole near hull draw: ${id} ${parts.length} draws -> ${whole.length} at 10 m, ${carried.size} parts in ${drawn.length}`);
 }
 // (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran
 assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} materials)`);
