@@ -45,7 +45,7 @@ const { createTankState } = await import('../sim/movement.ts');
 const { FAR_LOD_PARKED_LAYER, noteFarLodBuild } = await import('./farLod.ts');
 const { FAR_HULL_MAX_PARTS, RECORD_TEXELS, farHullDrawOf, setFarHullDrawEnabled } = await import('./farHullDraw.ts');
 const { useBattleHullDraws } = await import('./battleHullDraws.ts');
-const { giveHullDraws, hullDraws } = await import('./hullDraws.ts');
+const { giveHullDraws, hullDraws, wholeNearDraws, withWholeNearDraw } = await import('./hullDraws.ts');
 const { staticImportClosure } = await import('../../tools/static-import-closure.mjs');
 
 /** The colour draws a camera on layer 0 would make at `dist` (the visible chain, the LOD level the distance picks). */
@@ -557,6 +557,28 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     assert.equal(left, 0, 'and keeps nothing of the draw');
     hero.dispose();
     rows.push(`the lent hero: ${own.length} draws -> ${lent.length}`);
+  }
+  // (entry-292) a covered load builds it a slice a step, hidden, and a warm's step alone shows it; the battle then builds nothing
+  {
+    await betweenBuilds();
+    const loaded = build(id, 'high'), steps = loaded.prepareNearHull();
+    let slices = 0, step;
+    while (!(step = steps.next()).done) { slices++; assert.ok(!draws(loaded, 10).some((mesh) => /^nearHull/.test(mesh.name)), 'the parts draw meanwhile'); }
+    assert.ok(step.value === true && slices > 1, `built over ${slices} steps`);
+    const near = wholeNearDraws.get(loaded.root);
+    assert.deepEqual(near.map((mesh) => mesh.name), nearDraws(whole).map((mesh) => mesh.name), 'the battle\'s own draws');
+    assert.ok(near.every((mesh) => !mesh.visible), 'hidden');
+    withWholeNearDraw(loaded.root, () => assert.ok(near.every((mesh) => mesh.visible), 'shown to a warm\'s step'));
+    assert.throws(() => withWholeNearDraw(loaded.root, () => { throw new Error('draw'); }), /draw/);
+    assert.ok(near.every((mesh) => !mesh.visible), 'and hidden again, a failed step too');
+    assert.equal(loaded.prepareNearHull().next().value, true, 'asked again it is there already');
+    const shown = nearDraws(await settleNear(loaded, state));
+    assert.ok(shown.every((mesh) => near.includes(mesh)), 'the battle shows those draws');
+    loaded.resetForGaragePresentation();
+    loaded.dispose();
+    const plainOne = build('m1a2_abrams_sepv3');
+    assert.equal(plainOne.prepareNearHull().next().value, false, 'a vehicle without a whole draw has none to build');
+    plainOne.dispose();
   }
   // no frame draws a program that is still linking (a first draw waits for its link inside the frame): the battle links them a step
   // a frame, one draw at a time in its own look and in the heat sight's, and each draw's parts draw until it is ready

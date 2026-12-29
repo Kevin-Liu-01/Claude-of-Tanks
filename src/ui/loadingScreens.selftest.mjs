@@ -683,6 +683,7 @@ async function verifyDeploymentWarmOrder(body) {
     battleLoad: { progress() {} }, requireCurrent: value => assert.equal(value, 7),
     mark() {}, getWorld: () => null, getWarmRender: () => {}, now: () => 0,
     createDeploymentForwardWarmBatches: function* () {},
+    heroNearDrawBatches: function* () {},
     prepareWorldPrograms: async (owner, receipt, yieldBefore, requireCurrent) => {
       assert.strictEqual(owner, options); assert.strictEqual(receipt, trace);
       events.push('world'); await yieldBefore(true); await world.promise;

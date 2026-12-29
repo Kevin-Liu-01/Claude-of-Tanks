@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
 import { buildHullDrawSteps, farHullRefusal, nearHullDrawEnabled, registerFarHullVehicle, wholeNearHullAsked, type FarHullDraw, type FarHullPiece } from './farHullDraw.ts';
+import { wholeNearDraws } from './hullDraws.ts';
 import { HULL_DRAW_BUILD_MS, NEAR_HULL_CELL_M, NEAR_HULL_ENTER_M, NEAR_HULL_RETURN_M, claimHullDrawBuild, releaseHullDrawBuild } from './farLod.ts';
 
 /** The vehicles whose near hull draw is whole (the prototype's one); `?wholeNearHull=0` none, `?wholeNearHull=all` every one,
@@ -94,6 +95,9 @@ export interface NearHull {
   gearFar(far: boolean): void;
   /** Whether a whole draw stands in for the parts now (their far copies stay out). */
   whole(): boolean;
+  /** (entry-292) Build a whole draw a slice a step, for a covered load to draw once: hidden, and its links still the
+   * battle's (cached by then). Its end says whether there is one. */
+  prepare(): Generator<void, boolean, void>;
   /** Give every part its own draw now, and forget a build under way (it read the live parts). */
   stop(): void;
   /** stop, and dispose what was built (a Garage hero home from battle: its paint may change there). */
@@ -145,9 +149,7 @@ export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHul
     return built;
   };
   /** Build a slice; the parts give way once it is done (a whole draw: once it is linked too). */
-  const build = (): void => {
-    const startedAt = performance.now();
-    if (!claimHullDrawBuild(root, startedAt)) return;
+  const build = (startedAt = performance.now()): void => {
     steps ??= buildSteps();
     let step = steps.next();
     while (!step.done && performance.now() - startedAt < HULL_DRAW_BUILD_MS) step = steps.next();
@@ -157,6 +159,7 @@ export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHul
     releaseHullDrawBuild(root);
     draws = step.value;
     for (const draw of draws) port.adopt(draw);
+    if (whole) wholeNearDraws.set(root, draws.map((draw) => draw.mesh));
     const [hull] = draws;
     root.userData.nearHullDraw = hull ? { carried: hull.pieces.length, fallbacks: hull.fallbacks,
       vertices: hull.mesh.geometry.getAttribute('position').count, wheelDraws: draws.length - 1 } : { refusal: farHullRefusal() };
@@ -181,6 +184,7 @@ export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHul
   const forget = (): void => {
     stop();
     for (const draw of [...draws, ...other.draws]) port.drop(draw);
+    wholeNearDraws.delete(root);
     draws = [];
     tried = false;
     other = { draws, tried };
@@ -205,7 +209,8 @@ export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHul
       const near = stands();
       if (near !== active) show(near);
       if (!near || !onScreen) return;
-      if (!tried && nearHullDrawEnabled()) build();
+      const startedAt = performance.now();
+      if (!tried && nearHullDrawEnabled() && claimHullDrawBuild(root, startedAt)) build(startedAt);
       const next = draws.find((draw) => !ready(draw));
       if (next) stepLinks(next);
       for (const draw of draws) draw.update();
@@ -216,6 +221,10 @@ export function createNearHull(port: NearHullPort, link?: HullDrawLink): NearHul
       if (active) show(true);
     },
     whole: stoodIn,
+    *prepare() {
+      while (whole && !tried && nearHullDrawEnabled()) { build(); yield; }
+      return whole && draws.length > 0;
+    },
     stop,
     forget,
     asParts(read) {

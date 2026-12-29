@@ -10,6 +10,7 @@ import {
 import {
   createDeploymentForwardWarmBatches,
   createIsolatedForwardWarmBatches,
+  type DeploymentForwardWarmBatch,
 } from '../engine/deploymentWarm.ts';
 import type { DeploymentShadowWarmOwner } from '../engine/deploymentShadowWarm.ts';
 import type { SceneWatchdogResult } from '../engine/deviceDiag.ts';
@@ -28,6 +29,7 @@ import type { BattleVisualEntity, BattleVisualStreamer, StagedVehicleDraws } fro
 import type { CombatWarmCoordinator } from './combatWarmCoordinator.ts';
 import { prepareDeploymentFxPrograms, type DeploymentFxProgramReceipt } from './deploymentFxPrograms.ts';
 import { loadGunshipAirframe, stageGunshipVisual } from './gunshipVisual.ts';
+import { wholeNearDraws, withWholeNearDraw } from '../vehicles/hullDraws.ts';
 
 type BattleWarmEntity = TerrainWarmOptions['game']['tanks'][number];
 
@@ -290,6 +292,41 @@ function drawGroundOnce(options: SoloBattleDeploymentRuntimeOptions, trace: Depl
     scene: options.scene, root: world, warmRender: options.getWarmRender(), cohortSize: 1, select: linked,
   });
   for (const batch of batches) { trace.groundFirstDrawMs = batch.ms; break; }
+}
+
+/**
+ * (entry-292) The player's whole near draw (vehicles/nearHullDraw.ts), built and its programs submitted here, drawn once
+ * by heroNearDrawBatches. The battle's frames build and link it without a wait (405e26a5ae), but the driver makes a
+ * program's pipeline at its first draw, and on a first visit that one draw held a countdown frame for 288 ms.
+ */
+async function stageHeroNearDraw(options: SoloBattleDeploymentRuntimeOptions, yieldCovered: WorkYielder): Promise<void> {
+  const visual = options.game.player?.visual as (DeploymentEntity['visual'] & { prepareNearHull?(): Generator<void, boolean, void> }) | null | undefined;
+  const root = visual?.root, steps = root && visual?.prepareNearHull?.();
+  if (!steps) return;
+  let built = false;
+  try {
+    for (;;) {
+      const step = steps.next();
+      if (step.done) { built = step.value; break; }
+      await yieldCovered();
+    }
+  } finally { steps.return(false); }
+  if (built) withWholeNearDraw(root, () => {
+    for (const mesh of wholeNearDraws.get(root) ?? []) options.forwardProgramWarm.compile(mesh);
+  });
+}
+
+/** One private draw a step of each mesh of the player's whole near draw, after the links. */
+function* heroNearDrawBatches(options: SoloBattleDeploymentRuntimeOptions): Generator<DeploymentForwardWarmBatch, void, void> {
+  const root = options.game.player?.visual?.root as Object3D | null | undefined;
+  for (const mesh of (root && wholeNearDraws.get(root)) || []) {
+    const batches = createIsolatedForwardWarmBatches({
+      scene: options.scene, root: root!, warmRender: options.getWarmRender(), cohortSize: 1, select: (object) => object === mesh,
+    });
+    const batch = withWholeNearDraw(root!, () => batches.next());
+    batches.return(undefined);
+    if (!batch.done) yield batch.value;
+  }
 }
 
 async function prepareWorldPrograms(
@@ -720,6 +757,9 @@ export function createSoloBattleDeploymentRuntime(
         }
         await guardedCoveredYield(true);
         mark('earlyPrograms');
+        await stageHeroNearDraw(options, guardedCoveredYield);
+        requireCurrent(generation);
+        mark('heroNearDraw');
 
         // (entry-292) Both sides build before any vehicle draws. On a first visit the allies are built in ~4 s and their
         // programs link for another ~8; the allied stream used to stand that wait out on this thread, and the opponents
@@ -849,6 +889,7 @@ export function createSoloBattleDeploymentRuntime(
           await guardedCoveredYield(true);
           requireCurrent(generation);
         }
+        for (const batch of heroNearDrawBatches(options)) { forwardBatches.push(batch); await guardedCoveredYield(true); }
         const forwardBatchMs = forwardBatches.map((batch) => batch.ms);
         trace.deploymentForwardWarm = {
           batches: forwardBatches,

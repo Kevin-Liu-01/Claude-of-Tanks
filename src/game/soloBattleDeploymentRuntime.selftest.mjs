@@ -8,6 +8,7 @@ import { createSoloBattleDeploymentRuntime } from './soloBattleDeploymentRuntime
 import { primeOpeningTerrainPresentation } from './battleWarmRuntime.ts';
 import { createBattleVisualStreamer } from './battleVisualStreamer.ts';
 import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { wholeNearDraws } from '../vehicles/hullDraws.ts';
 
 function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosphere = false,
   night = false, failNight = false, pauseNight = false, cancelCover = false, failCover = false,
@@ -67,7 +68,8 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
     terrain.traverseVisible((object) => { if (object.isMesh && object.layers.mask) drawn.push(object.name); });
     return drawn;
   };
-  const warmRender = Object.assign(() => calls.push(groundLinked === null ? ['warmRender'] : ['warmRender', drawnNow()]), {
+  let compileHook = null, renderHook = null;
+  const warmRender = Object.assign(() => renderHook ? renderHook() : calls.push(groundLinked === null ? ['warmRender'] : ['warmRender', drawnNow()]), {
     *prepareProgramsSteps() {
       // This lifecycle fixture has no native program-cache evidence.
       return { status: 'incomplete', pending: null, reason: 'not-requested' };
@@ -169,7 +171,7 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
       },
     },
     forwardProgramWarm: {
-      compile: () => { throw new Error('deployment must not submit the whole scene atomically'); },
+      compile: (root) => { if (!compileHook || root === scene) throw new Error('deployment must not submit the whole scene atomically'); compileHook(root); },
       compileSceneSteps: function* (options) {
         assert.equal(options.sliceMs, 8);
         // (2026-10-15) the first submission is the early one, once the light signature is final (before the allies)
@@ -369,7 +371,9 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
     releaseAtmosphere,
     releaseWatchdog,
     releasePanel, releaseNight, lamps, lightSignatures,
-    shadow, worldGroup, playerRoot, fxGroup, sourceTarget,
+    shadow, worldGroup, playerRoot, fxGroup, sourceTarget, game,
+    onCompile(hook) { compileHook = hook; },
+    onWarmRender(hook) { renderHook = hook; },
     disposeWarmResources() { sourceTarget.dispose(); for (const resource of warmResources) resource.dispose(); },
     get generation() { return generation; },
     set generation(value) { generation = value; },
@@ -609,6 +613,30 @@ for (const [groundLinked, deferOpponents] of [[true, false], [false, false], [tr
   const between = h.calls.slice(names.indexOf(deferOpponents ? 'allies' : 'vehicleDraws'), names.indexOf('terrain')).filter(([name]) => name === 'warmRender');
   assert.deepEqual(between, groundLinked ? [['warmRender', ['chunk-a']]] : [], groundLinked ? 'one chunk, nothing else' : 'never waits for a link');
   assert.equal(globalThis.__BATTLE_COUNTDOWN_WARM.groundFirstDrawMs === null, !groundLinked);
+  h.disposeWarmResources();
+}
+// (entry-292) the player's whole near draw: built under the cover, its programs submitted, drawn once a mesh after the links,
+// hidden outside those steps
+{
+  const h = createHarness({ linkWaits: true });
+  const root = h.game.player.visual.root, geometry = new THREE.BoxGeometry(), material = new THREE.MeshBasicMaterial();
+  const near = ['nearHullDraw', 'nearHullWheels'].map((name) => Object.assign(new THREE.Mesh(geometry, material), { name, visible: false }));
+  const part = Object.assign(new THREE.Mesh(geometry, material), { name: 'part' });
+  root.add(part, ...near);
+  h.game.player.visual.prepareNearHull = function* () { h.calls.push(['nearSlice']); yield; wholeNearDraws.set(root, near); return true; };
+  h.onCompile((mesh) => h.calls.push(['nearCompile', mesh.name, mesh.visible]));
+  h.onWarmRender(() => {
+    const drawn = root.children.filter((mesh) => mesh.visible && mesh.layers.mask).map((mesh) => mesh.name);
+    if (drawn.some((name) => name.startsWith('near'))) h.calls.push(['nearDraw', ...drawn]);
+  });
+  await h.runtime.warm(Promise.resolve());
+  const names = h.calls.map(([name]) => name);
+  assert.deepEqual(h.calls.filter(([name]) => name === 'nearCompile'), [['nearCompile', 'nearHullDraw', true], ['nearCompile', 'nearHullWheels', true]]);
+  assert.deepEqual(h.calls.filter(([name]) => name === 'nearDraw'), [['nearDraw', 'nearHullDraw'], ['nearDraw', 'nearHullWheels']], 'each alone, once');
+  assert.ok(names.indexOf('nearSlice') < names.indexOf('allies') && names.indexOf('nearCompile') < names.indexOf('allies'), 'submitted before the vehicle builds');
+  assert.ok(names.indexOf('links') < names.indexOf('nearDraw') && names.indexOf('nearDraw') < names.indexOf('reveal'), 'drawn after a link wait, under the cover');
+  assert.ok(near.every((mesh) => !mesh.visible) && part.visible, 'hidden again');
+  geometry.dispose(); material.dispose(); wholeNearDraws.delete(root);
   h.disposeWarmResources();
 }
 // deferOpponentVisuals leaves them to the revealed countdown's warm

@@ -1,4 +1,5 @@
 import { createThermalVehicles } from '../engine/thermalVehicles.ts';
+import { withWholeNearDraw } from '../vehicles/hullDraws.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 import type {
   Object3D,
@@ -187,7 +188,8 @@ export function createCombatWarmComposition({
           let done = false;
           try {
             if (detached) scene.add(root);
-            done = !!steps.next().done;
+            // (entry-292) the player's whole near draw too, where the loading built it: its heat look's first draw
+            done = withWholeNearDraw(root, () => !!steps.next().done);
           } finally { if (detached) scene.remove(root); }
           if (done) break;
           yield;
