@@ -264,17 +264,20 @@ try {
     await page.evaluate(() => { window.__DEBUG.flags.forceFire = true; });
   }
   await page.evaluate(() => window.__CLOCK.hold());
-  // half a second to settle on the synthetic clock (and, with the setting on, for the loop to learn the screen's rate)
-  await page.evaluate((rateHz) => { for (let i = 0; i < rateHz * 3; i++) window.__CLOCK.step(1000 / rateHz); }, hz);
+  // eight seconds on the synthetic clock: the loop learns the screen's rate and climbs to it, one rate at a time (a 144 or a
+  // 165 Hz screen takes two climbs), so the frames read are all at the rate it settles on
+  await page.evaluate((rateHz) => { for (let i = 0; i < rateHz * 8; i++) window.__CLOCK.step(1000 / rateHz); }, hz);
+  const settled = await page.evaluate(() => window.__DEBUG.frameLoopScheduler.presentation);
   const laid = shotSeconds > 0 ? await page.evaluate(layOnGround, { hz }) : null;
   const report = keyPresses > 0 ? await page.evaluate(keyDelay, { hz, presses: keyPresses }) : shotSeconds > 0 ? await page.evaluate(shotCensus, { hz, seconds: shotSeconds })
     : await page.evaluate(census, { hz, frames, wide: process.argv.includes('--census') });
-  report.errors = errors; report.map = map; report.root = root; report.rawShells = rawShells; report.rate = rate; report.laid = laid; report.mode = mode;
+  report.errors = errors; report.map = map; report.root = root; report.rawShells = rawShells; report.rate = rate; report.laid = laid; report.mode = mode; report.settled = settled;
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, JSON.stringify(report));
   report.loop = await page.evaluate(() => window.__DEBUG.frameLoopScheduler);
   writeFileSync(out, JSON.stringify(report));
   console.log('loop', JSON.stringify(report.loop));
+  if (report.loop.presentation.climbs !== settled.climbs || report.loop.presentation.falls !== settled.falls) console.log('the rate changed while the frames were read: no steady reading');
   if (keyPresses > 0) console.log(`hz ${hz} rate ${rate}: key to drawn hull, mean ${report.meanFirstMs} ms to its first move, ${report.meanCentimetreMs} ms to a centimetre, worst first ${report.worstFirstMs} ms`);
   if (shotSeconds > 0) console.log(`laid ${JSON.stringify(laid)}; ${report.rounds.length} rounds, ${report.strikes.length} strikes, errors ${errors.length}`);
   const doubled = (report.rows ?? []).filter((row) => row.alternate > 0.6);
