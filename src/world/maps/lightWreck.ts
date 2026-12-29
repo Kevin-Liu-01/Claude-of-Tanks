@@ -69,8 +69,8 @@ export function lightEdge(material: FractureMaterial, piece: FracturePiece, scor
     const ids = jag.map((j, k) => {
       const s = (k % 2 ? 0.35 : 1) * j.s * sign;
       const p: V3 = [centre[0] + B[0] * j.b + C[0] * j.c + A[0] * s, centre[1] + B[1] * j.b + C[1] * j.c + A[1] * s, centre[2] + B[2] * j.b + C[2] * j.c + A[2] * s];
-      const xk2_black_panther = 0.85 + 0.25 * ((k * 37) % 7) / 7;
-      return out.vertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, colour[0] * xk2_black_panther, colour[1] * xk2_black_panther, colour[2] * xk2_black_panther);
+      const k2 = 0.85 + 0.25 * ((k * 37) % 7) / 7;
+      return out.vertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, colour[0] * k2, colour[1] * k2, colour[2] * k2);
     });
     // the fan winds round +n for the − cap and round −n for the + cap
     const handed = (() => {
