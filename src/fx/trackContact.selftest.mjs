@@ -52,7 +52,7 @@ const DUST_SPRITE_CORE = Number(source.match(/const DUST_SPRITE_CORE = ([0-9.]+)
 const [, DUST_POOL_DRAG, TRAIL_FORMED] = source.match(/const DUST_POOL_DRAG = ([0-9.]+), TRAIL_FORMED = ([0-9.]+);/).map(Number);
 // a trail puff is born formed: its set-back origin assumes the dust pool's own drag
 assert.equal(Number(readFileSync(new URL('./particles.ts', import.meta.url), 'utf8')
-  .match(/puffMaterial\(dustTex, false, ([0-9.]+),/)[1]), DUST_POOL_DRAG, 'bornFormed uses the dust pool drag');
+  .match(/puffMaterial\(dustTex, 'smoke', ([0-9.]+),/)[1]), DUST_POOL_DRAG, 'bornFormed uses the dust pool drag');
 /** Where a puff stands when it shows (its age at the trail's lay: TRAIL_FORMED of its life), particleDisplace's law. */
 function shownAt(puff) {
   const lead = TRAIL_FORMED * puff.life, k = DUST_POOL_DRAG, s = (1 - Math.exp(-k * lead)) / k;

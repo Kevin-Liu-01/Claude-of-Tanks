@@ -129,9 +129,10 @@ function compileSurfaces(fixture) {
       fragmentShader: THREE.ShaderLib.standard.fragmentShader };
     material.onBeforeCompile(shader, null);
     assert.equal(fixture.csm.shaders.get(material), shader);
-    if (kind === 'dark' || kind === 'glass') assert.equal(shader.uniforms.uGrime, undefined);
+    if (kind === 'glass') assert.equal(shader.uniforms.uGrime, undefined);
     else assert.equal(shader.uniforms.uGrime.value, fixture.grimeTex,
       'shader recompilation reuses the original world-owned grime texture');
+    if (kind === 'dark') assert.equal(shader.uniforms.uPropsRecipe.value, -1, 'the window dark takes no weather');
   }
 }
 

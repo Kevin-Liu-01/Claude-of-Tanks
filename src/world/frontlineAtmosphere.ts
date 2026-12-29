@@ -216,6 +216,8 @@ void main() {
   if (a < 0.01) discard;
   gl_FragColor = vec4(col, a);
   #include <fog_fragment>
+  // premultiplied, so one blend draws both: a puff covers what is behind it, a flash (alpha 0) only adds its light
+  gl_FragColor = vec4(gl_FragColor.rgb * a, vKind > 0.5 ? a : 0.0);
 }`;
 
 /** (ac130-fx-228 r3) one round in this many of a front gun's belt is a tracer */
@@ -252,11 +254,11 @@ export function createFrontlineAtmosphere(options: FrontlineAtmosphereOptions): 
   };
   const flashMaterial = new THREE.ShaderMaterial({
     uniforms: spriteUniformsFor(), vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG,
-    transparent: true, depthWrite: false, fog: true, blending: THREE.AdditiveBlending,
+    transparent: true, depthWrite: false, fog: true, premultipliedAlpha: true,
   });
   const flakMaterial = new THREE.ShaderMaterial({
     uniforms: spriteUniformsFor(), vertexShader: SPRITE_VERT, fragmentShader: SPRITE_FRAG,
-    transparent: true, depthWrite: false, fog: true,
+    transparent: true, depthWrite: false, fog: true, premultipliedAlpha: true,
   });
   const aircraftMaterial = new THREE.MeshBasicMaterial({ color: 0x22262b, fog: true });
 

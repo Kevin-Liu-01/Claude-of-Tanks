@@ -748,7 +748,8 @@ assert.equal((propsSource.match(/cls: 'break', mat: 'burlap', contact: 'ob'/g) ?
 // (2026-10-15, the perf lane) a props program is keyed by the family of the hook its material wears (props.ts
 // propsProgramFamily): the hessian and the canvas both wear the grime hook, so they share one program
 // (look-288: the rendered walls wear their own ageing hook, so they are a family of their own)
-assert.match(propsSource, /const propsProgramFamily = \(kind: string\): string => \(tileBiased\(kind\) \? 'tile' : isKitWall\(kind\) \? \(isRender\(kind\) \? 'render' : 'wall'\)\n\s*: kind === 'dark' \|\| kind === 'glass' \? 'plain'\n\s*: kind === 'rock' \|\| kind === 'fieldStone' \|\| kind === 'pole' \|\| kind === 'ballast' \|\| kind === 'fieldMud' \? kind\n\s*: 'grime'\);/,
+// (effects-292: the window dark draws by the curtains' program, so it left the glass's family)
+assert.match(propsSource, /const propsProgramFamily = \(kind: string\): string => \(tileBiased\(kind\) \? 'tile' : isKitWall\(kind\) \? \(isRender\(kind\) \? 'render' : 'wall'\)\n\s*: kind === 'glass' \? 'plain' : kind === 'dark' \? 'bare'\n\s*: kind === 'rock' \|\| kind === 'fieldStone' \|\| kind === 'pole' \|\| kind === 'ballast' \|\| kind === 'fieldMud' \? kind\n\s*: 'grime'\);/,
   'the hessian shares the canvas program (one hook, one family)');
 assert.match(propsSource, /materialKind === 'fieldStone' \? fieldStoneHook : materialKind === 'pole' \? poleHook\s*(?:: materialKind === 'ballast' \? ballastHook\s*)?: materialKind === 'fieldMud' \? mudHook\s*(?:: materialKind === 'baked' \? clutterLodHookFull\s*)?: grimeHook/,
   'the field print has its own hook (wave 48), the telegraph poles theirs (after wave 57), the rail kit\'s ballast its own (the ground lane, wave 234) and the mud print its own (b14); the baked clutter pools fold their near and far forms over the grime (props lane A #2)');

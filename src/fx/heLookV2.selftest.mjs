@@ -131,11 +131,26 @@ assert.match(parts, /pos\.setXYZ\(i, x \* m \* 1\.15, y \* m \* 0\.30, z \* m \*
     share: { uTime: { value: 0 }, uSceneDepth: { value: null }, uSoftViewport: { value: new THREE.Vector2(1, 1) }, uCameraNear: { value: 0.5 },
       uCameraFar: { value: 4000 }, uLightTint: { value: new THREE.Color(1, 1, 1) },
       textures: { smoke: tex(), fire: tex(), prop: tex(), dust: tex(), flash: tex(), jet: tex() } } });
-  const fs = sys.pools.screen.mesh.material.fragmentShader;
+  const program = sys.pools.screen.mesh.material.fragmentShader;
+  // one program and one blend draw every puff pool, each look a branch of its own
+  const puffs = ['smoke', 'dust', 'fire', 'flash', 'billow', 'psmoke', 'screen'].map((name) => sys.pools[name].mesh);
+  const layout = (mesh) => Object.entries(mesh.geometry.attributes).map(([key, a]) => `${key}:${a.itemSize}`).join();
+  for (const mesh of puffs) {
+    assert.equal(mesh.material.fragmentShader, program, `${mesh.name}: the shared fragment stage`);
+    assert.equal(mesh.material.vertexShader, puffs[0].material.vertexShader, `${mesh.name}: the shared vertex stage`);
+    assert.deepEqual(mesh.material.defines, puffs[0].material.defines, `${mesh.name}: the shared defines`);
+    assert.ok(mesh.material.blending === THREE.NormalBlending && mesh.material.premultipliedAlpha, `${mesh.name}: the shared blend`);
+    assert.equal(layout(mesh), layout(puffs[0]), `${mesh.name}: the shared vertex layout`);
+  }
+  assert.deepEqual(puffs.map((mesh) => mesh.material.uniforms.uLook.value), [0, 0, 1, 1, 2, 3, 4], 'each pool its look');
+  const lookOf = (name) => program.slice(program.indexOf(`void ${name}() {`), program.indexOf('\n}\n', program.indexOf(`void ${name}() {`)));
+  assert.ok(lookOf('fireLook').includes('addLight(') && ['smokeLook', 'billowLook', 'propLook', 'screenLook'].every((name) => lookOf(name).includes('coverWith(')),
+    'fire and flash add light, every other look covers');
+  const fs = lookOf('screenLook');
   assert.match(fs, /float lensK = smoothstep\( 1\.5, 10\.0, vParticleDepth \);/, 'the screen card knows the lens');
   assert.match(fs, /\* screenContact\( mix\( 2\.5, 0\.65, smoothstep\( 6\.0, 16\.0, vParticleDepth \) \) \) \* \( 0\.35 \+ 0\.65 \* lensK \);/, 'a soft contact and a thinner medium near the lens');
   assert.doesNotMatch(fs, /softDepthFade\(\);/, 'the screen\'s alpha line was replaced');
-  assert.match(sys.pools.psmoke.mesh.material.fragmentShader, /float er = vT \* 0\.36;\n  float a = smoothstep\( er, er \+ 0\.44 \+ 0\.50 \* vT, tex \) \* vColor\.a \* softDepthFade\(\);/, 'the propellant smoke is untouched');
+  assert.match(lookOf('propLook'), /float er = vT \* 0\.36;\n  float a = smoothstep\( er, er \+ 0\.44 \+ 0\.50 \* vT, tex \) \* vColor\.a \* softDepthFade\(\);/, 'the propellant smoke is untouched');
   const lens = (d) => { const t = Math.min(1, Math.max(0, (d - 1.5) / 8.5)); const k = t * t * (3 - 2 * t); return 0.35 + 0.65 * k; };
   assert.ok(lens(10) === 1 && lens(4) < 0.6 && lens(1.5) === 0.35, 'thin at the lens, the full medium from 10 m');
 }

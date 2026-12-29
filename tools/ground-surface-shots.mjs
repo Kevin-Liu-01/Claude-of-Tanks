@@ -93,7 +93,7 @@ function uniformVariant(variant) {
 }
 
 /** A variant: `base`, or `;`-joined parts — `u:` uniform sets and `hide:<decal kind>[+<kind>]` (the props' ground decals by
- * their userData.terrainDecalKind: 'ground-contact', 'apron', 'crater', …); null when a part does not parse. */
+ * their userData.terrainDecalKind: 'ground-contact', 'scorch', 'churn', …); null when a part does not parse. */
 function parseVariant(variant) {
   const out = { sets: [], hide: [] };
   if (variant === 'base' || variant === 'aa') return out;
