@@ -120,13 +120,14 @@ try {
   const visibleNodes=[special];
   const viewport={height:768,width:1366,addEventListener:(type,fn)=>listeners.set(`viewport:${type}`,fn)};
   // documentElement.clientWidth is the layout viewport a pinch leaves alone
-  // (local-fps-265) the side panels' lane heights live on their own rule (battleHudLayout.ts PANEL_VARS): its style element
-  // as ensureStyle leaves it, the layer order and the layer block holding the one rule
+  // (local-fps-265, waste-292) a variable only a few parts read lives on a rule over those parts (layoutVars.ts): its
+  // style element as ensureStyle leaves it, the layer order and the layer block holding a rule for each set of readers
   const panelProperties=new Map();
-  const panelStyle={tagName:'STYLE',sheet:{cssRules:[{},{cssRules:[{style:{getPropertyValue:key=>panelProperties.get(key)||'',
-    setProperty:(key,value)=>{writes++;panelProperties.set(key,value);},removeProperty:key=>{writes++;panelProperties.delete(key);}}}]}]}};
+  const readerRule={style:{getPropertyValue:key=>panelProperties.get(key)||'',
+    setProperty:(key,value)=>{writes++;panelProperties.set(key,value);},removeProperty:key=>{writes++;panelProperties.delete(key);}}};
+  const panelStyle={tagName:'STYLE',sheet:{cssRules:[{},{cssRules:Array(40).fill(readerRule)}]}};
   globalThis.document={body,head:{},documentElement:{clientWidth:1366},querySelector:()=>null,querySelectorAll:()=>visibleNodes,
-    getElementById:id=>id==='cot-hud-panel-vars'?panelStyle:null};
+    getElementById:id=>id==='cot-hud-layout-vars'?panelStyle:null};
   globalThis.window={innerHeight:768,innerWidth:1366,visualViewport:viewport,document:globalThis.document,
     addEventListener:(type,fn)=>listeners.set(type,fn)};
   globalThis.getComputedStyle=()=>({visibility:'visible'});
@@ -188,11 +189,13 @@ try {
   const before=panelProperties.get('--hud-left-height');
   viewport.height=420;listeners.get('cot:layoutchange')();flush();
   assert.notEqual(panelProperties.get('--hud-left-height'),before,'virtual keyboard changes available space');
-  // (local-fps-265) a body custom property restyles every element under the body: the lane heights only the side panels
-  // read are written on the panels' rule, the rest of the layout on the body as before
-  assert.ok(panelProperties.has('--hud-left-height')&&panelProperties.has('--hud-chat-height'),'the panels\' lane heights are on their rule');
-  assert.equal(properties.has('--hud-left-height')||properties.has('--hud-chat-height'),false,'the body never carries the panels\' lane heights');
-  assert.ok(properties.has('--hud-left-top')&&properties.has('--hud-chat-top')&&!panelProperties.has('--hud-left-top'),'every other lane variable stays on the body');
+  // a body custom property restyles every element under the body: a variable with a few readers is written on their rule
+  // (VAR_READERS), the rest of the layout on the body as before
+  const { VAR_READERS }=await import('./layoutVars.ts');
+  for(const name of ['left-height','chat-height','left-top','kill-left-top','kill-left-height','notice-top','alert-top','alert-width','roster-left-height','right-height'])
+    assert.ok(panelProperties.has(`--hud-${name}`),`--hud-${name} is on its readers' rule`);
+  assert.deepEqual([...properties.keys()].filter(key=>key.slice(6) in VAR_READERS),[],'the body carries no variable that has its own readers');
+  assert.ok(properties.has('--hud-systems-top')&&properties.has('--hud-objective-bottom')&&!panelProperties.has('--hud-systems-top'),'the others stay on the body');
   const late=node({class:'cot-room-chat quiet'});visibleNodes.push(late);
   callbacks.mutation([{type:'childList',target:body}]);
   assert.equal(frames.size,1,'late-added chat/panels still trigger discovery');flush();
@@ -221,16 +224,16 @@ try {
   const mounted={'.cot-si-cardhost':()=>cards,'.cot-ear.r':()=>earRight,'.cot-mp-status.battle':()=>stripMounted?strip:null,
     '.cot-mp-status.battle .cot-mp-strip':()=>stripMounted?stripButton:null,'.cot-net':()=>plateShown?plate:null,'.cot-top':()=>score};
   globalThis.document.querySelector=selector=>mounted[selector]?.()??null;
-  assert.equal(properties.has('--hud-roster-top-right'),false,'no strip, no roster lane variable');
+  assert.equal(panelProperties.has('--hud-roster-top-right'),false,'no strip, no roster lane variable');
   listeners.get('cot-hud-relayout')();assert.equal(frames.size,1,'the strip\'s relayout request schedules one measurement');flush();
-  assert.equal(properties.has('--hud-roster-top-right'),false,'the corner-row strip leaves the enemies roster on its own lane');
+  assert.equal(panelProperties.has('--hud-roster-top-right'),false,'the corner-row strip leaves the enemies roster on its own lane');
   // (the report leaves the feed one row under the roster: REPORT_FEED_ROOM, gauntlet r3)
-  assert.equal(properties.get('--hud-right-top'),'116px','the report budget keeps the default roster start');
+  assert.equal(panelProperties.get('--hud-right-top'),'116px','the report budget keeps the default roster start');
   assert.equal(properties.get('--hud-network-corner-right'),'10px','without the fps/ping plate the strip takes the corner itself');
   plateShown=true;plate.getBoundingClientRect=()=>rect(8,36,1248,1356);
   callbacks.resize();flush();
   assert.equal(properties.get('--hud-network-corner-right'),'106px','the strip, the band\'s next plate, reaches 12 px under a shown fps/ping plate\'s slant, in the same row');
-  assert.equal(properties.has('--hud-roster-top-right'),false);
+  assert.equal(panelProperties.has('--hud-roster-top-right'),false);
   assert.equal(strip.hasAttribute('data-compact'),false,'room for every cell between the score and the plate');
   score.getBoundingClientRect=()=>rect(0,64,300,1120);
   callbacks.resize();flush();
@@ -243,27 +246,27 @@ try {
   assert.equal(strip.hasAttribute('data-compact'),false,'a wide enough row unfolds it');
   strip.getBoundingClientRect=()=>rect(8,360,1066,1356);
   callbacks.resize();flush();
-  assert.equal(properties.get('--hud-roster-top-right'),'366px','the open details reader pushes the roster 6 px below itself');
+  assert.equal(panelProperties.get('--hud-roster-top-right'),'366px','the open details reader pushes the roster 6 px below itself');
   plateShown=false;
   strip.getBoundingClientRect=()=>rect(140,168,20,180);
   listeners.get('cot-hud-relayout')();flush();
-  assert.equal(properties.has('--hud-roster-top-right'),false,'a strip on the left lane (touch portrait) leaves the right roster alone');
-  assert.equal(properties.get('--hud-right-top'),'116px','the report budget returns to the default roster start');
+  assert.equal(panelProperties.has('--hud-roster-top-right'),false,'a strip on the left lane (touch portrait) leaves the right roster alone');
+  assert.equal(panelProperties.get('--hud-right-top'),'116px','the report budget returns to the default roster start');
   // A phone-width mouse window has no roster: the folded strip takes the right lane under the objective, and the
   // right kill feed starts below it.
   body.dataset.cotWidth='phone';mounted['.cot-ear.r']=()=>null;
   viewport.width=390;globalThis.document.documentElement.clientWidth=390;
   strip.getBoundingClientRect=()=>rect(72,100,325,380);
   listeners.get('cot-hud-relayout')();flush();
-  assert.equal(properties.get('--hud-kill-right-top'),'108px','the right feed clears the strip under the 64 px objective');
+  assert.equal(panelProperties.get('--hud-kill-right-top'),'108px','the right feed clears the strip under the 64 px objective');
   assert.equal(properties.get('--hud-network-corner-right'),'10px','the phone lane is not the corner row');
   stripMounted=false;
   listeners.get('cot-hud-relayout')();flush();
-  assert.equal(properties.get('--hud-kill-right-top'),'72px','without the strip the feed returns under the objective');
+  assert.equal(panelProperties.get('--hud-kill-right-top'),'72px','without the strip the feed returns under the objective');
   delete body.dataset.cotWidth;mounted['.cot-ear.r']=()=>earRight;
   viewport.width=1366;globalThis.document.documentElement.clientWidth=1366;
   listeners.get('cot-hud-relayout')();flush();
-  assert.equal(properties.has('--hud-roster-top-right'),false,'the strip\'s dispose removes the variable');
+  assert.equal(panelProperties.has('--hud-roster-top-right'),false,'the strip\'s dispose removes the variable');
   assert.equal(properties.get('--hud-network-corner-right'),'10px','and returns the corner offset');
   const map=node({class:'cot-minimap'});
   globalThis.document.querySelector=selector=>selector==='.cot-minimap'?map:null;

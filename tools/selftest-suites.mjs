@@ -3708,6 +3708,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/uiCanvasCensus.selftest.mjs',
     // a canvas's words and figures as DOM runs over it (the sight's readouts, the glyphs' letters)
     'src/ui/canvasText.selftest.mjs',
+    // (waste-292) the battle layout's variables on rules over the parts that read them, checked against every style sheet
+    'src/ui/layoutVars.selftest.mjs',
     'src/ui/hudKillRibbon.selftest.mjs',
     // 2026-10-25 (owner): the battle's notices on the kit's notice grammar, no stripe or one-sided coloured border
     'src/ui/hudNotices.selftest.mjs',
