@@ -300,7 +300,7 @@ function drawGroundOnce(options: SoloBattleDeploymentRuntimeOptions, trace: Depl
  * program's pipeline at its first draw, and on a first visit that one draw held a countdown frame for 288 ms.
  */
 async function stageHeroNearDraw(options: SoloBattleDeploymentRuntimeOptions, yieldCovered: WorkYielder): Promise<void> {
-  const visual = options.game.player?.visual as (DeploymentEntity['visual'] & { prepareNearHull?(): Generator<void, boolean, void> }) | null | undefined;
+  const visual = options.game.player?.visual as (DeploymentEntity['visual'] & { prepareNearHull?(): Generator<void, boolean, void> | null }) | null | undefined;
   const root = visual?.root, steps = root && visual?.prepareNearHull?.();
   if (!steps) return;
   let built = false;

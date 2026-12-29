@@ -1516,9 +1516,8 @@ export interface TankVisual {
   prepareFarLod?(): boolean;
   /** (pipelines-292) Run `read` with every part its own draw again (a clone of the vehicle). */
   asParts?<T>(read: () => T): T;
-  /** (entry-292) Build the whole near hull draw a slice a step, hidden, on a vehicle that takes one (hullDraws.ts
-   * withWholeNearDraw shows it to a warm); its end says whether there is one. */
-  prepareNearHull?(): Generator<void, boolean, void>;
+  /** (entry-292) Build its whole near hull draw a slice a step, hidden (hullDraws.ts shows it to a warm); null: it takes none. */
+  prepareNearHull?(): Generator<void, boolean, void> | null;
   setVisible(visible: boolean): void;
   dispose(): void;
 }
@@ -13117,10 +13116,7 @@ export function* createTankRuntimeSteps(
       return true;
     },
     asParts(read) { return nearHull ? nearHull.asParts(read) : read(); },
-    *prepareNearHull() {
-      if (!wholeNearHull() || destroyed || farLodActive || !battleDraws()) return false;
-      return yield* nearHull!.prepare();
-    },
+    prepareNearHull: () => wholeNearHull() && !destroyed && !farLodActive && battleDraws() ? nearHull!.prepare() : null,
 
     resetForGaragePresentation() {
       this.resetDestroyed();

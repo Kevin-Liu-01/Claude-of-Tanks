@@ -577,7 +577,7 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
     loaded.resetForGaragePresentation();
     loaded.dispose();
     const plainOne = build('m1a2_abrams_sepv3');
-    assert.equal(plainOne.prepareNearHull().next().value, false, 'a vehicle without a whole draw has none to build');
+    assert.equal(plainOne.prepareNearHull(), null, 'a vehicle without a whole draw has none to build');
     plainOne.dispose();
   }
   // no frame draws a program that is still linking (a first draw waits for its link inside the frame): the battle links them a step
