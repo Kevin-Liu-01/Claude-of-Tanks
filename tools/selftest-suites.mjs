@@ -3202,6 +3202,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/textureUploadStaging.selftest.mjs', // room-stalls-258: a scene's texture uploads one at a time under a frame budget before its draws
     'src/world/simulationProgramWarm.selftest.mjs', // battle-spikes-253: the GPU simulations' programs linked under the cover
     'src/world/propsMaterialGeometry.selftest.mjs',
+    'src/world/areaRuns.selftest.mjs', // props-cull-292: a merged props mesh draws only the areas each camera sees
     'src/world/crushableClutter.selftest.mjs',
     'src/world/smallPropsDestructible.selftest.mjs', // 2026-10-13: the village well, the square's monument and the rail yard's coal break under a hull and a round
     // (the maps lane, 228) the civic-area and pathway kit (world/civic): its plans and generality, every planned map's areas

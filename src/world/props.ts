@@ -16,6 +16,8 @@ import { ensureWorldNightEmissionMask, markWorldWindowPane } from './worldNightE
 import { hasAuthoredEmission, prepareWorldStaticNightFixture, prepareWorldStructureNightFixture as prepareStructureNightFixture, setWorldNightFixtureActive } from './worldNightFixtureInstances.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { mergePropsMaterialGeometrySteps } from './propsMaterialGeometry.ts';
+import { areaRunsOf, structureReaches } from './areaRuns.ts';
+import { canTopple } from './toppleHinge.ts';
 import { CrushableClutter, HiddenSpanPiece, bindClutterBatch, isLooseSurfaceRock } from './crushableClutter.ts';
 import { breakableSmallProp } from './maps/smallPropBreak.ts';
 import { SimplexNoise } from '../engine/simplexFast.ts';
@@ -12174,6 +12176,7 @@ function* propsBuildSteps(
     /** the batches and their cells' instances (updateFineDetail shows a cell's instance by its box) */
     const fineDetail: Array<{ mesh: THREE.BatchedMesh; cells: Array<{ id: number; box: Omit<Cell, 'list' | 'near' | 'far'>; near?: true; far?: true }> }> = [];
     group.userData.fineDetail = fineDetail;
+    const reaches = structureReaches(Object.values(buckets), (id) => canTopple(structureDamage.get(id)?.anatomy)); // (props-cull-292) where each structure stands and can fall
     for (const key of Object.keys(buckets)) {
       if (buckets[key].length === 0) continue;
       if (key === 'curtain' || key === 'dark') for (const geometry of buckets[key]) ensureWorldNightEmissionMask(geometry);
@@ -12195,6 +12198,8 @@ function* propsBuildSteps(
       const cast = receiveOnly ? all.filter((g) => !castsNoShadow(g)) : all.filter((g) => !culled(g, key) && !groundOnly(g));
       const coarse = receiveOnly ? all.filter((g) => castsNoShadow(g) && !culled(g, key)) : all.filter((g) => groundOnly(g) && !culled(g, key));
       const unlayered: Array<[THREE.BufferGeometry[], boolean, string]> = [[cast, true, '']];
+      // (props-cull-292: it stays in the batch. In a mesh of its own, cut by area, its boards took other pixels where they share
+      // a plane with a roof's tiles: the batch's program places them a hair apart from the plain one's)
       if (!fine.length) unlayered.push([coarse, false, '-detail']);
       // (local-fps-266) a regional pane stack's farther faces (geometry.ts PartSink: userData.paneStackLayer) draw in
       // meshes of their own in the bucket's material, each layer a few depth steps behind (paneStack.ts)
@@ -12203,12 +12208,13 @@ function* propsBuildSteps(
       for (const [list, casts, suffix, layer] of meshes) {
         if (!list.length) continue;
         // mergeGeometries requires uniform indexing (ExtrudeGeometry is non-indexed)
-        const profile = bucketShadowProfile(list); // round 79: the pieces' cells, before the merge owns them
+        const profile = bucketShadowProfile(list), areaRuns = areaRunsOf(list, reaches); // round 79: the pieces' cells, before the merge owns them
         const merged = yield* mergePropsMaterialGeometrySteps(list, key);
         bindClutterBatch(list, merged);
         // destruction (§16): the per-vertex structure tag, and where each structure's parts landed
         const holdsStructure = tagStructureVertices(list, merged);
         const mesh = new THREE.Mesh(merged, mats[key]);
+        Object.assign(mesh, { areaRuns }); // (props-cull-292) renderLayers.ts draws by it
         bindStructureSpans(list, merged.getAttribute('position') as THREE.BufferAttribute, mesh, key, structureSpans);
         structureMaterials.push({ material: mats[key], bucket: key, role: 'surface', mesh, batched: false });
         // a bucket that casts a structure's shadow casts it through its own depth material (the same RGBA-packed depth

@@ -1,4 +1,5 @@
 import type { Camera, Object3D, Scene, WebGLRenderer } from 'three';
+import type { AreaRuns } from '../world/areaRuns.ts';
 
 /**
  * Layer reserved for geometry that contributes only to native shadow maps.
@@ -342,7 +343,24 @@ export function routeZeroCountDraws(renderer: WebGLRenderer): void {
     // proxies the detail policy hid, reached here with an empty list: 28 such submissions a frame at Monsoon
     // Ridge's centre-far pose, where the three separate proxies used to be culled before submission.
     if (drawn.isBatchedMesh && drawn._multiDrawCount === 0) return;
-    return direct.call(this, camera, scene, geometry, material, object, group);
+    // (props-cull-292) a merged mesh that knows its areas (world/areaRuns.ts) draws the stretches this camera can see, each a
+    // draw of three's own, so three's counters hold them all. With none in view the colour pass keeps one triangle, as
+    // viewGate.ts found (a missing call made some GPU frames longer); a shadow map takes one only as the mesh's first, so its
+    // depth program links in the loading warm and never in play
+    const { areaRuns } = object as { areaRuns?: AreaRuns | null }, { drawRange } = geometry;
+    if (!areaRuns || group || drawRange.start !== 0 || drawRange.count !== Infinity
+      || (geometry.index ?? geometry.attributes.position).count !== areaRuns.vertices) return direct.call(this, camera, scene, geometry, material, object, group);
+    const runs = areaRuns.select(camera, object.matrixWorld);
+    if (runs < 0) return direct.call(this, camera, scene, geometry, material, object, group);
+    const linked = areaRuns.castOnce;
+    if (!scene) areaRuns.castOnce = true;
+    try {
+      if (runs === 0 && (scene || !linked)) { drawRange.count = 3; direct.call(this, camera, scene, geometry, material, object, group); }
+      for (let i = 0; i < runs; i++) {
+        drawRange.start = areaRuns.starts[i]; drawRange.count = areaRuns.counts[i];
+        direct.call(this, camera, scene, geometry, material, object, group);
+      }
+    } finally { drawRange.start = 0; drawRange.count = Infinity; }
   };
   renderer.renderBufferDirect = routed;
   zeroCountRouted.add(renderer);

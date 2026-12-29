@@ -72,6 +72,8 @@ for (const { mesh } of batches) {
   assert.ok(!dressing.group.children.some((o) => o.name === detail), `no separate draw for ${detail} beside its batch`);
 }
 
+assert.ok(dressing.group.children.some((o) => o.areaRuns), 'the town\'s merged meshes are drawn by areas (areaRuns.ts)');
+
 const camera = new THREE.Vector3();
 const update = (x, y, z) => { camera.set(x, y, z); dressing.updateProps(0, camera); };
 const shown = (b, c) => b.mesh.getVisibleAt(c.id);
