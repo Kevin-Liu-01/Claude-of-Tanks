@@ -2906,6 +2906,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/killcamGround.selftest.mjs',
     'src/fx/impactDecals.selftest.mjs',
     'src/fx/impactDecalSkin.selftest.mjs', // hitbox-fit-274: a hit mark lies on drawn skin or nowhere, never in the air
+    'src/fx/skinRay.selftest.mjs', // waste-292: one ray a mark, the triangles near it alone, and the skin three's Raycaster finds
     'src/fx/impactAtlasPacing.selftest.mjs',
     'src/gallery/catalog.selftest.mjs',
     'tools/vehicle-roster-names.selftest.mjs', // scope-and-names-278: the roster file is current and names what the gallery shows
