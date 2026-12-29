@@ -6,7 +6,7 @@ import { openCaptureHold } from './capture-hold.mjs';
 //        [--note tag] [--no-trend] [--roster random|id1,id2,...]
 //        [--map verdant|desert|winter|urban] [--scene battle|garage] [--breakdown]
 //        [--tier desktop|mobile] [--mobile-preset mobile-low|mobile|mobile-high]
-//        [--fps-target 60|120] [--msaa 0|2|4] [--entry player|sync] [--night]
+//        [--fps-target 60|120] [--frame-rate 60|match] [--msaa 0|2|4] [--entry player|sync] [--night]
 //        [--production] [--dist=/path/to/existing/build] [--early-window] [--native-cadence]
 //        [--camera-input] [--profile-window --out=/absolute/report.json]
 //        [--draw-attribution --out=/absolute/report.json]
@@ -310,6 +310,9 @@ if (!MOBILE_PRESETS.includes(mobilePreset)) {
   console.error(`[perf] unknown --mobile-preset ${mobilePreset} (want ${MOBILE_PRESETS.join('|')})`);
   process.exit(2);
 }
+// (fps-292) the player's Frame rate setting. This probe's callback clock is uncapped, so "Match screen" would draw at up to
+// 165 there: it measures on the 60 grid, as its whole series did, unless asked.
+const frameRate = opt('frame-rate', '60') === 'match' ? 'match' : '60';
 const fpsTarget = Math.max(30, parseFloat(opt('fps-target', '60')) || 60);
 // The synchronous debug entry intentionally skips the loading screen, chunked
 // vehicle bake, combat shader warm-up and visible countdown. It remains useful
@@ -599,13 +602,14 @@ const consoleErrors = [];
 page.on('console', (m) => { if (m.type() === 'error' && !m.text().includes('favicon')) consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
 
-await page.evaluateOnNewDocument((tier, desktopPreset, phonePreset, night) => {
+await page.evaluateOnNewDocument((tier, desktopPreset, phonePreset, night, rate) => {
   try {
+    window.localStorage.setItem('cot.graphics.frameRate.v1', rate);
     if (desktopPreset) window.localStorage.setItem('cot.gfxPreset', desktopPreset);
     if (tier === 'mobile') window.localStorage.setItem('cot.gfxMobilePreset', phonePreset);
     if (night) window.localStorage.setItem('cot.battle.times.v2', JSON.stringify(['night']));
   } catch (_) { /* storage can be blocked in hardened browser contexts */ }
-}, deviceTier, forcePreset, mobilePreset, forceNight);
+}, deviceTier, forcePreset, mobilePreset, forceNight, frameRate);
 
   const navigationAttempts = [];
   // PERF r3 (harness parity): one retry on navigation/ready timeout with the
@@ -1234,6 +1238,7 @@ await page.evaluateOnNewDocument((tier, desktopPreset, phonePreset, night) => {
     deviceTier,
     ...(deviceTier === 'mobile' ? { mobilePreset } : {}),
     fpsTarget,
+    frameRate,
     entry: sceneMode === 'battle' ? entryMode : null,
     scene: sceneMode,
     map: mapId,

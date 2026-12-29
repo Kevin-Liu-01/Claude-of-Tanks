@@ -5348,6 +5348,8 @@ if (diagnosticsRequested) {
       isVehicleMaterial: (material) => material instanceof THREE.Material && isVehicleMaterialRegistered(material),
       getGarageFramePacerStats: () => ({ ...garageFramePacer.stats }),
       getFrameLoopSchedulerStats: () => ({ ...frameLoop.stats, presentation: { ...presentationRate.state } }),
+      // (fps-292) a timing run switches the player's Frame rate inside one battle
+      setFrameRateChoice: (choice: 'match' | '60') => presentationRatePreference.set(choice),
       observeFrameLoopScheduler: (observer) => frameLoop.observeAnimationDecisions(observer),
       getPhaseSceneResidency: () => garagePhasePresentation.diagnostics().scene,
       getGarageGpuResidency: () => garagePhasePresentation.diagnostics().gpu,
