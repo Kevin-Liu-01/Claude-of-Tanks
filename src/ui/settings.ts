@@ -1439,7 +1439,7 @@ export function createSettings(opts: SettingsOptions): SettingsRuntime {
     // reads it on its next frame
     const rateRow = el('div', 'cot-set-row', view);
     settingLabel(rateRow, t('settings.graphics.frameRate'), SETTINGS_OPTION_ICONS.frameRate);
-    mountSeg(rateRow, segmented({ label: t('settings.graphics.frameRate'), value: presentationRatePreference.get(),
+    mountSeg(rateRow, segmented({ label: t('settings.graphics.frameRate'), className: 'cot-set-rate', value: presentationRatePreference.get(),
       options: [{ value: 'match', label: t('settings.graphics.frameRateMatch') }, { value: '60', label: '60' }] }),
       () => presentationRatePreference.get(), (value) => presentationRatePreference.set(value === '60' ? '60' : 'match'));
 

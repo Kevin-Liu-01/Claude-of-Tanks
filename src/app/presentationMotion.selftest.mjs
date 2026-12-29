@@ -2,7 +2,7 @@
 // objects, the player's own aircraft and the battle clock. The simulation's own objects are frozen here: a write throws.
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { createPresentationMotion } from './presentationMotion.ts';
+import { createPresentationMotion, createSoloPoses } from './presentationMotion.ts';
 
 const near = (a, b, tolerance, message) => assert.ok(Math.abs(a - b) <= tolerance, `${message}: ${a} against ${b}`);
 const freeze = (value) => { for (const v of Object.values(value)) if (v && typeof v === 'object') Object.freeze(v); return Object.freeze(value); };
@@ -69,6 +69,12 @@ const mode = (x, extra = {}) => freeze({ ball: freeze({ x, y: 1, z: 0 }), flags:
   motion.reset();
   assert.equal(motion.mode(next, 0.5, STEP, false).ball.x, 0.5, 'a new battle draws nothing of the last one');
   assert.equal(motion.mode(null, 0.5, STEP, false), null);
+  // a field the next state no longer carries is gone from what is drawn
+  motion.step(mode(0, { boss: { id: 'x' } }));
+  const bare = mode(0.1);
+  assert.ok('boss' in motion.mode(mode(0, { boss: { id: 'x' } }), 0.5, STEP, false));
+  motion.step(bare);
+  assert.ok(!('boss' in motion.mode(bare, 0.5, STEP, false)));
 }
 
 // ---- the mode's objects over the network: a server's snapshots at 20 a second drawn as even motion at 120 frames
@@ -111,4 +117,20 @@ const mode = (x, extra = {}) => freeze({ ball: freeze({ x, y: 1, z: 0 }), flags:
   near(motion.drawnTimeS, 10 - 0.75 * STEP, 1e-12, 'kept for the panes');
   assert.equal(motion.timeS(10, 1), 10);
 }
+// ---- a solo step is taken as one, hulls first, and a new battle restarts all of it
+{
+  const calls = [];
+  const aerial = { active: true };
+  let game = { matchModeState: mode(0), player: { aerial } };
+  const motion = { step: (state, air) => calls.push(['step', state, air]), reset: () => calls.push(['reset']) };
+  const poses = createSoloPoses(motion, { captureSoloPoses: () => calls.push(['hulls']), resetSoloPoses: () => calls.push(['hulls reset']) }, () => game);
+  poses.capture();
+  assert.deepEqual(calls.splice(0), [['hulls'], ['step', game.matchModeState, aerial]]);
+  game = { matchModeState: null, player: null };
+  poses.capture();
+  assert.deepEqual(calls.splice(0), [['hulls'], ['step', null, undefined]], 'no mode and no player yet');
+  poses.reset();
+  assert.deepEqual(calls, [['hulls reset'], ['reset']]);
+}
+
 console.log('presentationMotion: rounds, mode objects, the aircraft and the clock are drawn between steps, the simulation unwritten');

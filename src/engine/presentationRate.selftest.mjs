@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { AdaptiveQualityPolicy, windowJudgesPicture } from './adaptiveQualityPolicy.ts';
 import { createFrameLoopScheduler, presentationFrameBudgetMs } from './frameLoopScheduler.ts';
-import { createPresentationRate, presentationRungs, PRESENTATION_BASE_FRAME_RATE, PRESENTATION_MAX_FRAME_RATE,
+import { createPresentationRate, drawsAboveBase, presentationRungs, PRESENTATION_BASE_FRAME_RATE, PRESENTATION_MAX_FRAME_RATE,
   RETURN_WAIT_S } from './presentationRate.ts';
 import { cadenceBlend, cadenceFrames, cadenceKeep, presentationRatio, publishPresentationRatio } from './presentationCadence.ts';
 import { createPresentationRatePreference, PRESENTATION_RATE_STORAGE_KEY } from './presentationRatePreference.ts';
@@ -296,5 +296,12 @@ for (const [hz, workMs, expected, drawnFps = expected] of [[120, 11, 60], [144, 
   assert.equal(governed(fight).lowest, 1);
   assert.ok(governed({ ...fight, ruled: false }).lowest < 1, 'the rule is what holds the picture');
 }
+
+// ---- what may be drawn above 60: a live battle, and the Garage while its camera moves
+assert.equal(drawsAboveBase('battle', false, false), true);
+assert.equal(drawsAboveBase('battle', true, true), false, 'a paused or covered battle holds 60');
+assert.equal(drawsAboveBase('garage', false, true), true);
+assert.equal(drawsAboveBase('garage', false, false), false, 'a resting Garage holds 60');
+assert.equal(drawsAboveBase('results', false, true), false);
 
 console.log('presentationRate: rungs, even pacing at 60 to 240 Hz, falls, returns, counts and the setting pass');

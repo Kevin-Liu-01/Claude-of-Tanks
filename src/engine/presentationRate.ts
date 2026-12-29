@@ -54,7 +54,7 @@ const WINDOW_FRAMES = 256;
 export interface PresentationRateOptions {
   /** The player's choice (presentationRatePreference.ts): false holds 60. */
   wanted(): boolean;
-  /** The phase draws live motion worth more than 60 (main.ts); false returns to 60 with no fall counted. */
+  /** The phase draws live motion worth more than 60 (drawsAboveBase); false returns to 60 with no fall counted. */
   allowed(): boolean;
   /** The last sampled GPU time of a frame, or null without the timer. */
   gpuFrameMs?(): number | null;
@@ -99,6 +99,11 @@ export function presentationRungs(screenHz: number): PresentationRung[] {
     rungs.push({ rate: screenHz / refreshes, refreshes });
   }
   return rungs;
+}
+
+/** Live battle frames, and the Garage only while its camera moves: a covered, paused or resting picture holds 60. */
+export function drawsAboveBase(phase: string, battleHeld: boolean, garageCameraMoving: boolean): boolean {
+  return phase === 'battle' ? !battleHeld : phase === 'garage' && garageCameraMoving;
 }
 
 export function createPresentationRate({ wanted, allowed, gpuFrameMs = () => null }: PresentationRateOptions): PresentationRate {

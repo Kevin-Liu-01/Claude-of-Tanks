@@ -31,7 +31,7 @@ interface Round {
   dead?: boolean;
 }
 interface Point { x: number; y: number; z: number }
-interface Track { from: Point; to: Point; drawn: Point; seen: number }
+interface Track { from: Point; to: Point; drawn: Point; seen: number; of: Point | null; copy: Point }
 
 export interface PresentationMotion {
   /** After each solo step: the mode's state, and the player's own aircraft (its lens rides it). */
@@ -49,6 +49,7 @@ export interface PresentationMotion {
   reset(): void;
 }
 
+const FLAG_NAMES: string[] = [];
 const share = (alpha: number): number => (alpha > 0 ? Math.min(1, alpha) : 0);
 const copyPoint = (out: Point, at: Point): void => { out.x = at.x; out.y = at.y; out.z = at.z; };
 
@@ -62,6 +63,10 @@ export function createPresentationMotion(): PresentationMotion {
   let nowS = 0;
   let lastNowS = 0;
   let drawnState: MatchModePresentationState | null = null;
+  let drawnOf: MatchModePresentationState | null = null;
+  let drawnAir: NonNullable<MatchModePresentationState['air']> | null = null;
+  const drawnFlags: MatchModePresentationState['flags'][number][] = [];
+  const drawnPickups: MatchModePresentationState['pickups'][number][] = [];
   let networkState: MatchModePresentationState | null = null;
   let networkAgeS = 0;
   let networkSpanS = NETWORK_SPAN_MAX_S;
@@ -72,7 +77,7 @@ export function createPresentationMotion(): PresentationMotion {
   const follow = (name: string, at: Point, fromDrawn: boolean): void => {
     let track = tracks.get(name);
     if (!track) {
-      track = { from: { x: 0, y: 0, z: 0 }, to: { x: 0, y: 0, z: 0 }, drawn: { x: 0, y: 0, z: 0 }, seen: 0 };
+      track = { from: { x: 0, y: 0, z: 0 }, to: { x: 0, y: 0, z: 0 }, drawn: { x: 0, y: 0, z: 0 }, seen: 0, of: null, copy: { x: 0, y: 0, z: 0 } };
       tracks.set(name, track);
     } else if (track.seen === turn - 1 && Math.hypot(at.x - track.to.x, at.y - track.to.y, at.z - track.to.z) <= PLACED_M) {
       copyPoint(track.from, fromDrawn ? track.drawn : track.to);
@@ -89,34 +94,52 @@ export function createPresentationMotion(): PresentationMotion {
   const followAll = (mode: MatchModePresentationState, fromDrawn: boolean): void => {
     turn++;
     if (mode.ball) follow('ball', mode.ball, fromDrawn);
-    for (let i = 0; i < mode.flags.length; i++) follow(`flag:${i}`, mode.flags[i]!, fromDrawn);
+    for (let i = 0; i < mode.flags.length; i++) follow(FLAG_NAMES[i] ??= `flag:${i}`, mode.flags[i]!, fromDrawn);
     for (const pickup of mode.pickups) if (pickup.airDrop) follow(pickup.id, pickup, fromDrawn);
     for (const [name, track] of tracks) if (track.seen !== turn) tracks.delete(name);
   };
 
+  // hot-path: every battle frame of a mode with moving objects
   const at = <T extends Point>(name: string, value: T, t: number): T => {
     const track = tracks.get(name);
     if (!track) return value;
     const { from, to, drawn } = track;
+    if (track.of !== value) { track.of = value; track.copy = { x: 0, y: 0, z: 0 }; } // alloc-ok: once for each object the state names
     drawn.x = from.x + (to.x - from.x) * t;
     drawn.y = from.y + (to.y - from.y) * t;
     drawn.z = from.z + (to.z - from.z) * t;
-    return { ...value, x: drawn.x, y: drawn.y, z: drawn.z };
+    Object.assign(track.copy, value); // alloc-ok: writes the kept copy's own fields
+    copyPoint(track.copy, drawn);
+    return track.copy as T;
   };
 
+  // hot-path: every battle frame of a mode with moving objects
   const draw = (state: MatchModePresentationState, t: number): MatchModePresentationState => {
     if (!tracks.size && !state.air) return state;
-    drawnState = Object.assign(drawnState ?? {} as MatchModePresentationState, state);
-    if (state.ball) drawnState.ball = at('ball', state.ball, t);
-    if (state.flags.length) drawnState.flags = state.flags.map((flag, i) => at(`flag:${i}`, flag, t));
-    if (state.pickups.length) drawnState.pickups = state.pickups.map((pickup) => (pickup.airDrop ? at(pickup.id, pickup, t) : pickup));
-    return drawnState;
+    // a new state starts a new copy, so a field it no longer carries is gone; between two steps the copy is kept
+    if (!drawnState || drawnOf !== state) { drawnOf = state; drawnState = {} as MatchModePresentationState; drawnAir = null; } // alloc-ok: once a published state
+    const out = Object.assign(drawnState, state); // alloc-ok: writes the kept copy's own fields
+    if (state.ball) out.ball = at('ball', state.ball, t);
+    if (state.flags.length) {
+      for (let i = 0; i < state.flags.length; i++) drawnFlags[i] = at(FLAG_NAMES[i] ??= `flag:${i}`, state.flags[i]!, t); // alloc-ok: a name once
+      drawnFlags.length = state.flags.length;
+      out.flags = drawnFlags;
+    }
+    if (state.pickups.length) {
+      for (let i = 0; i < state.pickups.length; i++) {
+        const pickup = state.pickups[i]!;
+        drawnPickups[i] = pickup.airDrop ? at(pickup.id, pickup, t) : pickup;
+      }
+      drawnPickups.length = state.pickups.length;
+      out.pickups = drawnPickups;
+    }
+    return out;
   };
 
   const reset = (): void => {
     tracks.clear();
     drawnRounds.length = 0;
-    drawnState = null;
+    drawnState = drawnOf = null;
     flight = null;
     networkState = null;
     wasNetwork = false;
@@ -142,10 +165,10 @@ export function createPresentationMotion(): PresentationMotion {
       for (let i = 0; i < list.length; i++) {
         const round = list[i]!;
         let drawn = copies.get(round);
-        if (!drawn) copies.set(round, drawn = { pos: new Vector3(), prevPos: new Vector3() });
+        if (!drawn) copies.set(round, drawn = { pos: new Vector3(), prevPos: new Vector3() }); // alloc-ok: once a round
         const { pos, prevPos } = drawn;
         // the round's own fields (its velocity, spec and marks are shared, read only), then its drawn place and flight so far
-        Object.assign(drawn, round);
+        Object.assign(drawn, round); // alloc-ok: writes the kept copy's own fields
         drawn.pos = pos;
         drawn.prevPos = prevPos;
         pos.copy(round.pos);
@@ -170,7 +193,10 @@ export function createPresentationMotion(): PresentationMotion {
         const drawn = draw(state, t);
         if (state.air && drawn !== state) {
           const from = nowS - lastNowS;
-          drawn.air = { ...state.air, nowS: from > 0 && from < 0.1 ? state.air.nowS - from * (1 - t) : state.air.nowS };
+          drawnAir ??= {} as NonNullable<MatchModePresentationState['air']>; // alloc-ok: once a published state
+          Object.assign(drawnAir, state.air); // alloc-ok: writes the kept copy's own fields
+          drawnAir.nowS = from > 0 && from < 0.1 ? state.air.nowS - from * (1 - t) : state.air.nowS;
+          drawn.air = drawnAir;
         }
         return drawn;
       }
@@ -192,7 +218,7 @@ export function createPresentationMotion(): PresentationMotion {
       const { from, to, drawn } = flight;
       // a launch from another dock is a placement too
       const t = Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) > PLACED_M ? 1 : share(alpha);
-      Object.assign(drawn, live);
+      Object.assign(drawn, live); // alloc-ok: writes the kept copy's own fields
       drawn.x = from.x + (to.x - from.x) * t;
       drawn.y = from.y + (to.y - from.y) * t;
       drawn.z = from.z + (to.z - from.z) * t;
@@ -203,5 +229,21 @@ export function createPresentationMotion(): PresentationMotion {
     timeS(timeS, alpha) { return clockS = alpha >= 1 ? timeS : Math.max(0, timeS - (1 - share(alpha)) * STEP_S); },
     get drawnTimeS() { return clockS; },
     reset,
+  };
+}
+
+/** The hulls' own two-step poses (game/battlePresentationRuntime.ts). */
+interface HullPoses { captureSoloPoses(): void; resetSoloPoses(): void }
+interface SoloBattle { readonly matchModeState?: unknown; readonly player?: { readonly aerial?: AerialView | null } | null }
+
+/** A solo step's drawn state taken as one, and restarted as one from a battle's first step: hulls, rounds, mode objects. */
+export function createSoloPoses(motion: PresentationMotion, hulls: HullPoses, battle: () => SoloBattle): { capture(): void; reset(): void } {
+  return {
+    capture() {
+      hulls.captureSoloPoses();
+      const { matchModeState, player } = battle();
+      motion.step(matchModeState as MatchModePresentationState | null | undefined, player?.aerial);
+    },
+    reset() { hulls.resetSoloPoses(); motion.reset(); },
   };
 }

@@ -108,8 +108,8 @@ import {
 import { createBootLifecycle } from './engine/bootLifecycle.ts';
 import { createViewportRuntime } from './engine/viewportRuntime.ts';
 import { createFrameLoopScheduler } from './engine/frameLoopScheduler.ts';
-import { createPresentationRate, PRESENTATION_BASE_FRAME_RATE } from './engine/presentationRate.ts';
-import { createPresentationMotion } from './app/presentationMotion.ts';
+import { createPresentationRate, drawsAboveBase, PRESENTATION_BASE_FRAME_RATE } from './engine/presentationRate.ts';
+import { createPresentationMotion, createSoloPoses } from './app/presentationMotion.ts';
 import { presentationRatePreference } from './engine/presentationRatePreference.ts';
 import { createGarageFramePacer } from './engine/garageFramePacer.ts';
 import { STRICT_DRAIN_STALL_MS, createForwardProgramWarmOwner, type ForwardProgramCompileTiming } from './engine/programWarm.ts';
@@ -3126,9 +3126,7 @@ const soloBattleStart = createSoloBattleStartAccess({
         try { return setupBattle(battle, specId, world, options); } finally { replayRecorder.endSetup(); }
       },
       combatWarm,
-      presentation: {
-        primeDeploymentTerrainTiles: battlePresentation.primeDeploymentTerrainTiles, resetSoloPoses: resetSoloPresentation,
-      },
+      presentation: { primeDeploymentTerrainTiles: battlePresentation.primeDeploymentTerrainTiles, resetSoloPoses: () => soloPoses.reset() },
       applyPlayerCamo: (specId: string) => applyCamoPatterns(specId),
       applyRosterCamo: applyCamoPatternsChunked,
     },
@@ -4709,8 +4707,7 @@ const worldFramePresentation = {
 let tutorialHold = false;
 const tutorialHolds = (): boolean => tutorialHold && game.phase === 'battle' && !onlineMatchActive();
 const presentationMotion = createPresentationMotion();
-/** A solo battle's drawn state starts from its first step's own places: hulls, rounds, mode objects. */
-function resetSoloPresentation(): void { battlePresentation.resetSoloPoses(); presentationMotion.reset(); }
+const soloPoses = createSoloPoses(presentationMotion, battlePresentation, () => game);
 const battleFrame = createBattleFrameRuntime({
   game,
   // the pause menu, a tutorial card that explains, and a solo battle's photo mode all hold the battle still
@@ -4742,8 +4739,7 @@ const battleFrame = createBattleFrameRuntime({
     holdExpired: (heldSeconds: number) => console.warn(`[warm] the countdown's warm hold passed ${Math.round(heldSeconds)} s; rolling out without it`),
   },
   presentation: {
-    // (fps-292) the step's rounds and mode objects beside its hulls: drawn between two steps as they are
-    captureSoloPose: () => { battlePresentation.captureSoloPoses(); presentationMotion.step(game.matchModeState as Parameters<typeof presentationMotion.step>[0], game.player?.aerial); },
+    captureSoloPose: soloPoses.capture,
     update: battlePresentation.update,
     updateResult: battleResultPresentation.update,
   },
@@ -4867,11 +4863,10 @@ const mainFrame = createMainFrameRuntime({
 //     registration order), so the pumped tick samples the fresh press.
 // rAF re-arming is latched (rafQueued) so fallback ticks can never stack
 // extra rAF callbacks for a speed burst when frames come back.
-// (fps-292) live battle frames, and the Garage only while its camera moves: a covered, paused or resting picture holds 60
 const presentationRate = createPresentationRate({
   wanted: () => presentationRatePreference.get() === 'match',
-  allowed: () => (game.phase === 'battle' ? !battleFrame.receipt.livePaused && !battleEntryLifecycle.renderingCovered
-    && battleLoad.covering !== true : game.phase === 'garage' && showroom.moving),
+  allowed: () => drawsAboveBase(game.phase, battleFrame.receipt.livePaused || battleEntryLifecycle.renderingCovered
+    || battleLoad.covering === true, showroom.moving),
   gpuFrameMs: () => post.gpuFrameMs,
 });
 const frameLoop = createFrameLoopScheduler({
@@ -5304,7 +5299,7 @@ const driveTestController = createDriveTestAccess({
     playerShellLog,
     heightField: hfProxy,
     simStep,
-    resetPresentationPoses: resetSoloPresentation,
+    resetPresentationPoses: soloPoses.reset,
     resetSimAccumulator: battleFrame.resetSimulationAccumulator,
   } satisfies DriveTestControllerOptions),
 });
