@@ -36,12 +36,14 @@ this deterministic geometry gate; verify the live battle separately as well.
 - Chinese: 1280×720 mouse and 390×844 touch; all other cases use English.
 - States: ordinary HUD, countdown, incoming/outgoing hit reports, combat log,
   simultaneous log/hits, spectator, Settings, sniper, enlarged map,
-  expanded touch ammo, special action, and results.
+  expanded touch ammo (in a jump mode and in Standard, whose seats differ), special action, and results.
 - Allied and enemy kill notifications populate both upper side lanes in every
   battle state. All seven mode objectives are measured against the score,
   minimap, notices and mobile toolbar.
-- The full five-control Gravity/ATGM kit is checked for 44px touch / 32px mouse target heights
-  and one correct action per click, including horizontally scrolled controls.
+- The full Gravity/ATGM kit is checked for 44px touch / 32px mouse target heights and one
+  correct action per click, wherever a layout seats a control: the row, a phone's round move
+  buttons, the left thumb's tray and the toolbar's menu. A control something covers is
+  reported by name.
 - Settings tabs are clicked through; Shift+Tab is checked at the focus boundary.
 - Each case also rotates/resizes with the combat log open and enlarges the map, then
   returns to its original size. Both resized layouts are measured.
@@ -58,6 +60,25 @@ World-space tank names remain attached to their projected vehicles and are
 intentionally excluded from screen-fixed panel collision checks. Full-screen
 modal backdrops intentionally cover the battlefield; their internal regions
 are checked instead. The 3D killcam presentation is not part of this fixture.
+
+### What the layout receipt holds the HUD to (2026-12-29)
+
+On release 291 `tools/battle-hud-layout.browser.mjs` failed 309 of 333 phone checks, so nobody
+saw it report the open ammunition rack under AUTO AIM and SCOPE (fixed in 291.1). Most of its
+rules had fallen behind a decision. Each now follows the one named here:
+
+| Rule | What moved it |
+| --- | --- |
+| The enemy kill row packs to its edge | Not the HUD: Chrome 159 computes `flex-end` as `flow-end`. The receipt compares with the browser's own word for it |
+| Feeds touch the screen's edges; on a short touch landscape they stand 8 px inside that edge's controls | Kevin 2026-11-20, "special sections from left and right" (2576560ffd) |
+| Round controls are weighed as circles, and must be drawn as circles | The thumb arcs, 10 px from circle to circle (mobile-controls-283, 8798cfbb02) |
+| A round control in the window's top-left corner has no seat, and fails | docs/MOBILE-CONTROLS.md, "every control seated, none at the corner" |
+| A phone's jump, Turbo and air spin are pressed as round buttons | phone-jump-274, turbo-spin-275 |
+| The ATGM tile raises `ui:atgmToggle` | The key and the tile ask, the game picks the round (fad5ae0a18) |
+| A small phone's smoke is pressed in the tray | mobile-hpbars-284 |
+| A reload's start, the ATGM's deselection and the suspension's states raise no alert | The notices audit Kevin approved on 2026-11-21 (2a5110ade3) |
+| A damaged module raises no alert | UI-LOCKDOWN B2: the status chip says it |
+| The objective, the score and the detection are found by class | The motion vocabulary added classes to the objective (b5468807bb), so its checks had been skipped |
 
 ## Map and battlefield agreement
 
@@ -453,7 +474,8 @@ the measured free space, and expands again when room becomes available. Open
 chat, damage feedback and the combat readout reserve space before kill feeds
 grow. The browser matrix includes bursts beyond the retained limit. Left feeds touch
 the left edge; enemy kill notices touch the right, with content padding for
-phone display cutouts. Long names truncate before the damage/outcome value.
+phone display cutouts. On a short touch landscape each stands 8 px inside its
+edge's section of controls instead. Long names truncate before the damage/outcome value.
 
 The HUD browser matrix checks silhouette placement, row height, maximum width,
 edge alignment and non-overlap across desktop and phone orientations. Input

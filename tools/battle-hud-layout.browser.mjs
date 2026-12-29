@@ -40,7 +40,7 @@ const cases = [
   ['pseudo-desktop',1920,1080,false,'en-US',{pseudo:true}],['pseudo-laptop',1366,768,false,'en-US',{pseudo:true}],
   ['pseudo-phone',390,844,true,'en-US',{pseudo:true}],['pseudo-landscape',844,390,true,'en-US',{pseudo:true}],
 ];
-const states = ['idle','feed-burst','notifications','countdown','reports','log','chat','combined','spectator','settings','sniper','large-map','ammo-expanded','special','mode-standard','mode-capture_the_flag','mode-zone_control','mode-turbo_ball','mode-endless_horde','mode-frontline_assault','mode-mars','markers','ended'];
+const states = ['idle','feed-burst','notifications','countdown','reports','log','chat','combined','spectator','settings','sniper','large-map','ammo-expanded','ammo-expanded-standard','special','mode-standard','mode-capture_the_flag','mode-zone_control','mode-turbo_ball','mode-endless_horde','mode-frontline_assault','mode-mars','markers','ended'];
 const reports=[];const errors=[];
 // Clipped copy (pseudo and Chinese cases): a text element whose own content overflows a box that hides overflow, or
 // whose text ends outside the nearest ancestor that clips. Only catalog copy counts — pseudo text (accented Latin-1 or
@@ -73,7 +73,7 @@ function clippedText(){
   return found;
 }
 // MOUSE CENTRE NOTICES (desk-notices, 2026-10-16: "Keep desktop centre notices off the crosshair"). On every mouse case
-// the detection, the alert (all 27 kinds; the four longest in every context), the countdown, the medal card and the
+// the detection, the alert (every kind in NOTICE_ALERTS; the four longest in every context), the countdown, the medal card and the
 // revive count are staged with 0 and 3 kill rows, in a kill burst, with 14 v 14 rosters, without an objective and in
 // capture the flag, in the battle sight and the scope, together (an alert during the countdown, the medal and the
 // revive count beside both notices) and with Tab held. The mouse layout must carry its plan (body[data-hud-notice-tiers],
@@ -116,12 +116,13 @@ const cursorCaptured=(page,on)=>page.evaluate(on=>{
 const MAIN_NOTICES = recordMain ? null : JSON.parse(await readFile(new URL('./fixtures/battle-hud-layout.main-notices.json', import.meta.url),'utf8'));
 const mainRecord = {};
 const noticeTable = [];
-// [label, event, payload]: the census's 26 alert kinds (payload tokens resolved in the page).
+// [label, event, payload]: the census's alert kinds (payload tokens resolved in the page). (Three left the list with the
+// notices audit Kevin approved on 2026-11-21, 2a5110ade3: the magazine reload's start, the ATGM's deselection and the
+// suspension's states raise no alert.)
 const NOTICE_ALERTS = [
   ['wave12','mode:wave_cleared',{wave:12,nextWaveInS:30}],['wave123','mode:wave_cleared',{wave:123,nextWaveInS:120}],
   ['ammoEmpty','ammo:empty','self'],['flagDroppedEnemy','mode:flag_dropped','ours'],['flagDroppedAllied','mode:flag_dropped','theirs'],
-  ['reload','ui:magazineReloadStarted',{}],['atgmDeselected','ui:specialActionResult',{kind:'guided_missile',active:false}],
-  ['atgmSelected','ui:specialActionResult',{kind:'guided_missile',active:true}],['suspension','ui:specialActionResult',{kind:'hydropneumatic_aim',active:false}],
+  ['atgmSelected','ui:specialActionResult',{kind:'guided_missile',active:true}],
   ['ammoDepletedNext','ammo:depleted','next'],['allAmmoDepleted','ammo:depleted','all'],['missilesDenied','ui:ammoSelectionDenied',{slot:0,guided:true}],
   ['lineTaken','mode:line_advanced',{line:2,total:3}],['consumablesOff','ui:consumableDenied',{slot:0,reason:'RULESET'}],
   ['readyIn','ui:consumableDenied',{slot:0,reason:'COOLDOWN',remainingS:118}],['ammoAcquired','mode:pickup_collected','pickup'],
@@ -366,9 +367,22 @@ function measure(state){
       const style=tabs||hdr?getComputedStyle(el):null;
       const end=tabs?parseFloat(style.paddingInlineEnd)||0:0;
       const start=hdr?parseFloat(style.paddingInlineStart)||0:0;
-      rects.push({name:el.className,x:r.x+start,y:r.y,right:r.right-end,bottom:r.bottom});
+      const rect={name:el.className,x:r.x+start,y:r.y,right:r.right-end,bottom:r.bottom};
+      // (the thumbs' round controls are measured as the circles they are drawn as; check() holds them to a circle)
+      if(el.classList?.contains('joy')||el.classList?.contains('round'))rect.round=true;
+      rects.push(rect);
     }
     return rects;
+  }
+  // Whether two parts overlap by more than 1 px. The thumb zones seat round controls on arcs, 10 px from circle to circle
+  // (mobile-controls-283, docs/MOBILE-CONTROLS.md; touchHitAreas.ts shapesMeet): their boxes cross at the corners, where
+  // nothing is drawn.
+  function overlap(a,b){
+    if(!a.round&&!b.round)return Math.min(a.right,b.right)-Math.max(a.x,b.x)>1 && Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>1;
+    const [c,o]=a.round?[a,b]:[b,a];
+    const radius=(c.right-c.x)/2,cx=(c.x+c.right)/2,cy=(c.y+c.bottom)/2;
+    if(o.round)return radius+(o.right-o.x)/2-Math.hypot(cx-(o.x+o.right)/2,cy-(o.y+o.bottom)/2)>1;
+    return radius-Math.hypot(Math.max(o.x-cx,0,cx-o.right),Math.max(o.y-cy,0,cy-o.bottom))>1;
   }
   const selectors = state==='settings' ? ['.cot-set-hdr','.cot-set-tabs','.cot-set-body','.cot-set-ftr'] :
     state==='ended' ? ['.es-hero','.es-report','.es-actions'] :
@@ -382,10 +396,10 @@ function measure(state){
   for(let i=0;i<rects.length;i++){
     const a=rects[i];
     if(a.x<-.5||a.y<-.5||a.right>innerWidth+.5||a.bottom>innerHeight+.5)failures.push(`offscreen: ${a.name}`);
-    for(const b of rects.slice(i+1)){
-      if(Math.min(a.right,b.right)-Math.max(a.x,b.x)>1 && Math.min(a.bottom,b.bottom)-Math.max(a.y,b.y)>1)
-        failures.push(`${a.name} overlaps ${b.name}`);
-    }
+    // (a seat the planner could not find leaves the control in the window's corner: docs/MOBILE-CONTROLS.md, "every control
+    // seated, none at the corner")
+    if(a.round&&a.x<1&&a.y<1)failures.push(`${a.name} has no seat: it stands in the top-left corner`);
+    for(const b of rects.slice(i+1))if(overlap(a,b))failures.push(`${a.name} overlaps ${b.name}`);
   }
   if(!rects.length) failures.push('no visible UI checked');
   const ammoTransitions=failures.length?[...document.querySelectorAll('.cot-shell')].map(el=>({
@@ -414,10 +428,34 @@ try {
     page.on('pageerror',error=>errors.push(`${name}: ${error.message}`));
     await page.goto(`${arg('url','http://127.0.0.1:5189')}/tools/fixtures/battle-hud-layout.html?locale=${locale}${pseudo?'&pseudo=1':''}`,{waitUntil:'networkidle'});
     await page.waitForFunction(()=>!!window.__HUD_LAYOUT);
+    // A phone's jump, Turbo and air spin are the touch kit's round buttons (phone-jump-274, turbo-spin-275; the row's tiles
+    // stand down), shown by the event the HUD sends as a battle starts (hud.ts setPreBattleRules). The fixture starts no
+    // battle, so the receipt sends it for each staged mode.
+    if(touch)await page.evaluate(async()=>{
+      const [{isJumpMode},{matchRulesetFor},{normalizeGameMode}]=await Promise.all([import('/src/ui/vehicleControlOrder.ts'),
+        import('/src/sim/matchRuleset.ts'),import('/src/sim/gameModeCatalog.ts')]);
+      const f=window.__HUD_LAYOUT;
+      const moves=()=>{
+        const rules=matchRulesetFor(normalizeGameMode(f.frame.matchModeState?.id));
+        f.bus.emit('ui:jumpAvailable',{on:isJumpMode(rules),turbo:!!rules?.turbo,airSpin:!!rules?.airSpin});
+        window.dispatchEvent(new Event('cot-hud-relayout'));
+      };
+      for(const stage of ['state','roster']){const run=f[stage];f[stage]=(...args)=>{const result=run(...args);moves();return result;};}
+      moves();
+    });
     // Exercise the real DOMTokenList/MutationObserver path. Removing a class
     // which is already absent still produces mutation records in browsers.
     // The HUD does this every battle update; it must not measure layout again.
     await page.waitForTimeout(180);
+    // Presses a control at its centre; one that something covers is an error naming it, and the run goes on.
+    async function press(control,what){
+      try{await control.click({timeout:5000});return true;}
+      catch(error){
+        if(error.name!=='TimeoutError')throw error;
+        errors.push(`${name}: ${what} cannot be pressed (${/<[^>]*class="([^"]*)"[^\n]*intercepts pointer events/.exec(error.message)?.[1]??'no steady place'} is in the way)`);
+        return false;
+      }
+    }
     const idleLayoutReads=await page.evaluate(async()=>{
       const root=document.querySelector('.cot-hud');
       const special=document.querySelector('.cot-special');
@@ -552,14 +590,21 @@ try {
       const result=await page.evaluate(measure,state);
       if(pseudo||locale!=='en-US')result.failures.push(...await page.evaluate(clippedText));
       result.failures.push(...await page.evaluate(markerProblems,state==='markers'));
-      const score=result.rects.find(r=>r.name==='cot-top');
-      // (the objective shows 'stacked' in two rows where its progress wraps)
-      const objective=result.rects.find(r=>r.name.startsWith('cot-mode-status show'));
+      // (parts are found by their classes, not by the whole attribute: since the motion vocabulary, b5468807bb, the objective
+      // carries its motion's classes too, and the Frontline's score its own)
+      const part=(...classes)=>result.rects.find(r=>classes.every(name=>r.name.split(' ').includes(name)));
+      const score=part('cot-top');
+      const objective=part('cot-mode-status','show');
       const plates=await page.evaluate(()=>({score:getComputedStyle(document.querySelector('.cot-top')).clipPath,
         objective:document.querySelector('.cot-mode-status')?getComputedStyle(document.querySelector('.cot-mode-status')).clipPath:'',
-        quiet:!!document.querySelector('.cot-mode-status.quiet')}));
+        quiet:!!document.querySelector('.cot-mode-status.quiet'),
+        // (measure() weighs these as circles, so each must be drawn as one)
+        square:[...document.querySelectorAll('.cot-touch.on .joy,.cot-touch.on .round')].filter(el=>{
+          const r=el.getBoundingClientRect();
+          return r.width>1&&(Math.abs(r.width-r.height)>.5||getComputedStyle(el).borderRadius!=='50%');}).map(el=>el.className)}));
+      for(const name of plates.square)result.failures.push(`${name} is not a circle`);
       // a short landscape's side seat (battleHudLayout.ts OBJECTIVE_COMPACT_H): the compact objective in the map's column
-      const map=result.rects.find(r=>r.name.split(' ').includes('cot-minimap'));
+      const map=part('cot-minimap');
       if(objective&&result.seat==='side'){
         if(!map||Math.abs(objective.x-map.x)>.5||Math.abs(objective.y-map.bottom-4)>.5)
           result.failures.push('the side-seated objective must sit 4px under the map, in its column');
@@ -586,13 +631,25 @@ try {
       if(compactNotices.some(row=>row.height!==26||row.secondary))result.failures.push('damage notices must share the 26px single-line kill design');
       const feedChecks=await page.evaluate(()=>{
         const failures=[];
+        // The feeds touch the screen's edges, but on a short touch landscape: there each stands 8 px inside its edge's
+        // section of thumb controls (Kevin 2026-11-20, "special sections from left and right"; 2576560ffd, battleHudLayout.css
+        // --hud-left-inset, --hud-right-inset). The section is measured here, never read from the layout's own inset.
+        const sections=document.body.matches(".cot-touch-layout[data-cot-height='short']");
+        const boxes=selector=>[...document.querySelectorAll(selector)].filter(el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))
+          .map(el=>el.getBoundingClientRect()).filter(r=>r.width>1);
+        const leftSection=sections?boxes('.cot-touch.on .joy,.cot-touch.on .freelook,.cot-touch.on .quick.tray,.cot-con,.cot-vehicle-controls>[data-control=smoke]'):[];
+        const rightSection=sections?boxes('.cot-vehicle-controls>button:not([data-control=smoke])'):[];
+        const leftEdge=leftSection.length?Math.max(...leftSection.map(r=>r.right))+8:0;
+        const rightEdge=rightSection.length?Math.min(...rightSection.map(r=>r.left))-8:innerWidth;
         for(const el of document.querySelectorAll('.cot-si-toasthost,.cot-kill-lane')){
           if(!el.checkVisibility({checkVisibilityCSS:true}))continue;
           const r=el.getBoundingClientRect();
           // (the hit rows take the left lane's width since gauntlet r5: a lane's 400 px is the bound for both)
           if(r.width>400.5)failures.push('notification feed exceeds its maximum width');
-          if(el.classList.contains('r')?Math.abs(r.right-innerWidth)>.5:Math.abs(r.left)>.5)
-            failures.push('notification feed is indented from the screen edge');
+          const [at,edge]=el.classList.contains('r')?[r.right,rightEdge]:[r.left,leftEdge];
+          if(Math.abs(at-edge)>(sections?1:.5))failures.push(sections
+            ?`notification feed must stand 8px inside its edge's controls (${Math.round(at)}, not ${Math.round(edge)})`
+            :'notification feed is indented from the screen edge');
         }
         for(const toast of document.querySelectorAll('.cot-si-toast')){
           if(!toast.checkVisibility({checkVisibilityCSS:true}))continue;
@@ -628,7 +685,7 @@ try {
 
       if(state.startsWith('mode-')) {
         if(await page.locator('.cot-mode-status button').count())result.failures.push('objective must not contain a Brief button');
-        const detected=result.rects.find(r=>r.name==='cot-sixth on');
+        const detected=part('cot-sixth','on');
         // (the objective is quiet, shown only as the corner's mission plate, where the score says it all: the Standard
         // battle and the Horde, hud.ts; the detection keeps the notice planners' 6 px from it wherever it stands, under the
         // score, beside it in a side seat or in the corner, and may sit under the sight: UI-GAUNTLET's battle row)
@@ -643,18 +700,23 @@ try {
         // and ::after carry --notice-cut, the element itself no clip; hud.ts, hudNotices.selftest.mjs)
         const hexagons=await page.locator('.cot-sixth.on,.cot-alert.show').evaluateAll(nodes=>nodes.map(node=>
           [getComputedStyle(node,'::before').clipPath,getComputedStyle(node,'::after').clipPath]));
-        if(hexagons.length!==2||hexagons.some(layers=>layers.some(shape=>!shape.startsWith('polygon(')||shape.split(',').length!==6)))
+        // (a module damaged is the status chip over the hull plate, never an alert as well: UI-LOCKDOWN B2, hud.ts module:state)
+        if(hexagons.length!==(state==='notifications-damaged'?1:2))result.failures.push(`${hexagons.length} status notices show`);
+        if(hexagons.some(layers=>layers.some(shape=>!shape.startsWith('polygon(')||shape.split(',').length!==6)))
           result.failures.push('status notices must have six-sided outlines');
       }
       if(state!=='settings'&&state!=='ended'){
         const decoration=await page.evaluate(()=>{
           const notice=document.querySelector('.cot-kill-lane.r .cot-kf');
           const style=notice?getComputedStyle(notice):null;
-          return {left:style?.borderLeftWidth,right:style?.borderRightWidth,justify:style?.justifyContent,
+          // (the browser's own word for flex-end: Chrome 159 computes it as 'flow-end')
+          const probe=document.body.appendChild(document.createElement('i'));probe.style.justifyContent='flex-end';
+          const end=getComputedStyle(probe).justifyContent;probe.remove();
+          return {left:style?.borderLeftWidth,right:style?.borderRightWidth,mirrored:style?.justifyContent===end,
             mode:document.querySelector('.cot-mode-status')?.dataset.mode};
         });
         // (one plate ringed all round, never a one-sided coloured border, owner 2026-10-25; the enemy's lane mirrored)
-        if(decoration.left&&(parseFloat(decoration.left)!==parseFloat(decoration.right)||decoration.justify!=='flex-end'))
+        if(decoration.left&&(parseFloat(decoration.left)!==parseFloat(decoration.right)||!decoration.mirrored))
           result.failures.push('enemy kill notice must be one plate, mirrored to its lane');
         if(state.startsWith('mode-')&&decoration.mode!==state.slice(5))
           result.failures.push(`expected objective ${state.slice(5)}, saw ${decoration.mode}`);
@@ -665,7 +727,11 @@ try {
       if(result.failures.length)console.log(`${name}/${state}: ${result.failures.join('; ')}`);
     }
     for(const state of states){
-      await page.evaluate(state=>window.__HUD_LAYOUT.state(state),state);
+      // (the open rack in a jump mode and out of one: the moves' round buttons shift the ammunition, AUTO AIM and SCOPE, and
+      // the rack that lay under those two until 291.1 did so in the ordinary modes' seats)
+      const standardRack=state==='ammo-expanded-standard';
+      if(standardRack&&!touch)continue;
+      await page.evaluate(state=>window.__HUD_LAYOUT.state(state),standardRack?'mode-standard':state);
       // ResizeObserver + its scheduled layout pass, and spectator's enter state.
       if(state==='ended')await page.waitForFunction(()=>
         ['.es-hero','.es-report','.es-actions'].every(selector=>
@@ -684,8 +750,8 @@ try {
         ]);
         await new Promise(requestAnimationFrame);
       });
-      if(state==='ammo-expanded'&&touch){
-        await page.locator('.cot-shell.sel').click();
+      if((state==='ammo-expanded'||standardRack)&&touch){
+        await press(page.locator('.cot-shell.sel'),'the ammunition');
         await page.waitForTimeout(180);
         if(await page.locator('.cot-shell[aria-hidden="true"]').count())errors.push(`${name}: ammo drawer failed to expand`);
       }
@@ -693,7 +759,10 @@ try {
       if(state==='notifications') {
         for(const variant of ['damaged','repaired','empty']) {
           await page.evaluate(variant=>{
-            const {bus,frame}=window.__HUD_LAYOUT;
+            const {bus,frame,hud}=window.__HUD_LAYOUT;
+            // (each from the notices' stage without its alert, the detection, the feeds and the gun limit up: an event of the
+            // shown alert's rung would wait its turn)
+            window.__HUD_LAYOUT.state('mode-mars');frame.aim.gunLimitSpec=true;hud.update(frame);
             if(variant==='empty')bus.emit('ammo:empty',{id:frame.player.id});
             else bus.emit('module:state',{id:frame.player.id,module:'engine',
               state:variant==='damaged'?'red':'yellow',repaired:variant==='repaired'});
@@ -706,15 +775,17 @@ try {
         // The full Gravity + ATGM kit must remain usable after moving to a side lane. On touch the row is whole 44 px tiles
         // that never scroll, and a row that cannot hold them all pages through the rest behind its More tile (UI-06).
         // what the vehicle-action table gives this tank in this mode (src/game/vehicleActions.ts, read as the Garage reads it),
-        // and the event each control raises (hud.ts bindControl)
-        const ACTION_EVENT={jump:'ui:selfRight',suspension:'ui:specialAction',atgm:'ui:shellSelect',reload:'ui:magazineReload',
+        // and the event each control raises (hud.ts bindControl; the ATGM's tile asks for the toggle and the game picks the
+        // round, fad5ae0a18; Turbo and the air spin joined the jump in turbo-spin-275)
+        const ACTION_EVENT={jump:'ui:selfRight',turbo:'ui:turbo',airSpin:'ui:airSpin',suspension:'ui:specialAction',atgm:'ui:atgmToggle',reload:'ui:magazineReload',
           drone:'ui:drone',smoke:'ui:smoke',lights:'ui:lightsToggle',roofGun:'ui:roofGun'};
         const expectedActions=await page.evaluate(async()=>{
           const [{vehicleActionsFor},{isJumpMode},{matchRulesetFor},{normalizeGameMode}]=await Promise.all([
             import('/src/ui/vehicleActionList.ts'),import('/src/ui/vehicleControlOrder.ts'),import('/src/sim/matchRuleset.ts'),
             import('/src/sim/gameModeCatalog.ts')]);
-          const f=window.__HUD_LAYOUT,mode=normalizeGameMode(f.frame.matchModeState?.id);
-          return vehicleActionsFor(f.frame.player.spec,{jump:isJumpMode(matchRulesetFor(mode)),drone:mode==='drone'}).map(a=>a.id);
+          const f=window.__HUD_LAYOUT,mode=normalizeGameMode(f.frame.matchModeState?.id),rules=matchRulesetFor(mode);
+          return vehicleActionsFor(f.frame.player.spec,{jump:isJumpMode(rules),turbo:!!rules?.turbo,airSpin:!!rules?.airSpin,
+            drone:mode==='drone'}).map(a=>a.id);
         });
         await page.evaluate(events=>{
           window.__controlEvents=[];
@@ -722,6 +793,10 @@ try {
         },[...new Set(Object.values(ACTION_EVENT))]);
         const pageCount=await page.evaluate(()=>Number(document.querySelector('.cot-vehicle-controls').dataset.pages)||1);
         let pressed=0;
+        // (a phone's mode moves are the touch kit's round buttons, on the right thumb's arc ahead of the row)
+        if(touch)for(const move of await page.locator('.cot-touch.on .round:is(.jump,.turbo,.air-spin):visible').elementHandles()){
+          if(await press(move,await move.getAttribute('aria-label')))pressed++;
+        }
         for(let index=0;index<pageCount;index++){
           // (the page's tiles taken once: a relayout a press sets off must not shift a re-queried nth tile)
           const buttons=await page.locator('.cot-vehicle-controls > button:visible').elementHandles();
@@ -731,8 +806,7 @@ try {
             if(box.width<44||box.height<(touch?44:32))errors.push(`${name}: vehicle control below touch target minimum`);
             if(touch&&(box.x<-.5||box.x+box.width>width+.5))errors.push(`${name}: vehicle control off the screen`);
             if(await button.evaluate(node=>node.classList.contains('cot-systems-more')))continue;
-            await button.click();
-            pressed++;
+            if(await press(button,`the ${await button.getAttribute('data-control')} control`))pressed++;
           }
           if(touch&&await page.evaluate(()=>{const row=document.querySelector('.cot-vehicle-controls');return row.scrollWidth>row.clientWidth+1;}))
             errors.push(`${name}: the touch row scrolls`);
@@ -744,6 +818,15 @@ try {
           }
         }
         if(pageCount>1)await page.locator('.cot-systems-more').click();
+        // a control reached off the row, after it: its event is expected there
+        const reachedLate=id=>expectedActions.push(...expectedActions.splice(expectedActions.indexOf(id),1));
+        // (mobile-hpbars-284) a small phone folds the smoke into the left thumb's tray: it is reached there
+        if(touch&&await page.locator('.cot-vehicle-controls > [data-control=smoke][data-tray]').count()){
+          const tray=page.locator('.cot-touch .quick.tray'),smoke=page.locator('.cot-vehicle-controls > [data-control=smoke]');
+          if(!await tray.isVisible())errors.push(`${name}: the smoke is folded into a tray that shows no tile`);
+          else if(await press(tray,'the tray')&&await smoke.isVisible()){if(await press(smoke,'the folded smoke'))pressed++;reachedLate('smoke');}
+          else errors.push(`${name}: the folded smoke is not in the open tray`);
+        }
         // (mobile-controls-283) a phone folds the lights into the toolbar's menu: they are reached there, after the row
         const lightsFolded=touch&&expectedActions.includes('lights')&&await page.evaluate(()=>
           document.body.matches(".cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])"));
@@ -753,7 +836,7 @@ try {
           if(await lights.isVisible()){await lights.click();pressed++;}
           else errors.push(`${name}: the folded lights are not in the open menu`);
           await page.locator('.cot-touch .quick.menu').click();
-          expectedActions.push(...expectedActions.splice(expectedActions.indexOf('lights'),1));
+          reachedLate('lights');
         }
         if(pressed!==expectedActions.length)errors.push(`${name}: expected all ${expectedActions.length} vehicle controls (${pressed} reached)`);
         const events=await page.evaluate(()=>window.__controlEvents);
