@@ -73,6 +73,8 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/audio/soundCensus.selftest.mjs': tracked('src/**/*.ts'),
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
+  // (waste-292) no source but fx/layers.ts puts an object on the late layer
+  'src/engine/lateFxSceneView.selftest.mjs': lists('src/**/*.ts'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),
   // ruinspires-gpu-step-279: the census of hand-built world positions reads every source module
   'src/engine/worldPositionGlsl.selftest.mjs': lists('src/**/*.ts'),
