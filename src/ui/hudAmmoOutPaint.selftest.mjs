@@ -51,7 +51,7 @@ function recordingContext(canvas) {
   } : null);
   const push = (step, ...xy) => { path.push(step); for (let i = 0; i < xy.length; i += 2) points.push(at(xy[i], xy[i + 1])); };
   const ctx = {
-    canvas, ops,
+    canvas, ops, fontSets: 0, measured: 0,
     save() { stack.push({ ...state, dash, m }); },
     restore() { const saved = stack.pop(); if (saved) { ({ dash, m } = saved); delete saved.dash; delete saved.m; Object.assign(state, saved); } },
     setLineDash(value) { dash = Array.from(value); }, getLineDash: () => dash.slice(),
@@ -75,7 +75,7 @@ function recordingContext(canvas) {
         box: { x0, y0: py - size * 0.74, x1: x0 + width, y1: py + size * 0.08 } });
     },
     strokeText(text) { ops.push({ op: 'strokeText', text: String(text), style: state.strokeStyle }); },
-    measureText: (text) => ({ width: String(text).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 }),
+    measureText: (text) => (ctx.measured++, { width: String(text).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 }),
     drawImage() { ops.push({ op: 'drawImage' }); },
     createLinearGradient: () => ({ addColorStop() {} }), createRadialGradient: () => ({ addColorStop() {} }),
     createPattern: () => ({}),
@@ -87,7 +87,7 @@ function recordingContext(canvas) {
     scale(x, y) { multiply([x, 0, 0, y, 0, 0]); }, clip() {},
     isPointInPath: () => false, getTransform: () => ({ a: m[0], b: m[1], c: m[2], d: m[3], e: m[4], f: m[5] }),
   };
-  for (const key of CONTEXT_STATE) Object.defineProperty(ctx, key, { get: () => state[key], set: (v) => { state[key] = v; } });
+  for (const key of CONTEXT_STATE) Object.defineProperty(ctx, key, { get: () => state[key], set: (v) => { if (key === 'font') ctx.fontSets++; state[key] = v; } });
   return ctx;
 }
 function styleDeclaration() {
@@ -346,6 +346,23 @@ const DRY_RING = 16;
   assert.notEqual(view.trayCooldown, '0', 'the selected tray slot sweeps its cooldown');
   settle(tank.combat);
   assert.equal(frame(tank).pulse, true, 'the reload ending flashes ready');
+}
+
+// 1a. (waste-292) A sight laid out every frame sets no font on its on-page canvas and measures nothing there: each set
+// brought the page's styles up to date in mid-frame, 0.1 to 0.2 ms of every battle frame.
+{
+  const tank = tankOf('m1a1_abrams_hc');
+  settledFrame(tank);
+  assert.ok(fire(tank));
+  scope = true;
+  frame(tank);
+  let painted = 0;
+  ctx.fontSets = 0; ctx.measured = 0;
+  for (let i = 0; i < 60; i++) if (frame(tank, { advance: DT }).painted) painted++;
+  scope = false;
+  assert.ok(painted > 40, `the reload repaints the sight (${painted} of 60 frames)`);
+  assert.deepEqual([ctx.fontSets, ctx.measured], [0, 0], 'no font set and no text measured on the sight\'s own canvas');
+  settle(tank.combat);
 }
 
 // 1b. Owner 2026-11-20: "when we shoot we should [show] seconds left reloading but when done we can just have a number
