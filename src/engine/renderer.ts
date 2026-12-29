@@ -20,6 +20,7 @@ import { getEntryTelemetry } from '../entry/telemetry.ts';
 import { createGpuResetReport, type GpuResetContext } from './gpuResetReport.ts';
 import { outputResolution, type OutputResolution } from './resolutionPolicy.ts';
 import { routeShadowOnlyLayer } from './renderLayers.ts';
+import { installFrameUniforms } from './frameUniforms.ts';
 import { installOpaqueProgramOrder } from './opaqueProgramOrder.ts';
 import { installContextResourceLifetime } from './contextResourceLifetime.ts';
 
@@ -157,6 +158,8 @@ export function createRenderer(container: HTMLElement): GameRenderer {
   routeShadowOnlyLayer(renderer);
   // (local-fps-266) each render order's opaque draws program by program (opaqueProgramOrder.ts)
   installOpaqueProgramOrder(renderer);
+  // (submit-292) the values that hold still through a render call, sent once to each program (frameUniforms.ts)
+  installFrameUniforms(renderer);
 
   renderer.domElement.dataset.battleCanvas = '';
   container.appendChild(renderer.domElement);

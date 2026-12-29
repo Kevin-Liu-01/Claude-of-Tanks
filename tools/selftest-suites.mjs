@@ -1383,6 +1383,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/engine/opaqueProgramOrder.selftest.mjs',
     // ground-order-292: the terrain's ground and its rock beds draw after everything opaque they stand behind, and lose depth ties
     'src/world/groundDrawOrder.selftest.mjs',
+    // submit-292: a value that holds still through a render call goes to each program once; per-draw values on the list are caught
+    'src/engine/frameUniforms.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
     // hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copies fail)
