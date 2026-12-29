@@ -7,6 +7,7 @@ import { createSourcedTextureState, type SourcedTextureResult, type SourcedTextu
 // createMap(engineCtx, { mapId }) — any id from maps/index.ts MAP_IDS.
 
 import * as THREE from 'three';
+import { GROUND_RENDER_ORDER, drawGroundLast } from './groundDrawOrder.ts';
 import {
   createHeightField,
   createHeightFieldAsync,
@@ -669,6 +670,7 @@ function bindRockBeds(terrain: TerrainRoot, propsGroup: THREE.Group): void {
   for (const geometry of beds) {
     const mesh = new THREE.Mesh(geometry, ground);
     mesh.name = 'rock-beds';
+    mesh.renderOrder = GROUND_RENDER_ORDER;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     propsGroup.add(mesh);
@@ -754,6 +756,7 @@ function* assembleWorldSteps(
   // ground lane (2026-10-03): the trees are placed — the terrain draws its forest floor under them and no field there,
   // and the ground tiers built below (the litter, the tall grass) read the same cover
   if (vegetation._woodsMask) terrain.userData.applyWoodsMask?.(vegetation._woodsMask);
+  drawGroundLast(terrain);
 
   const group = new THREE.Group();
   group.name = 'world-' + config.id;
