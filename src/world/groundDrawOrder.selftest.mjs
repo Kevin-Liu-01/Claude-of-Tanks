@@ -22,9 +22,9 @@ const beds = mesh(ground, GROUND_RENDER_ORDER), walls = [mesh(wall), mesh(wall)]
 const programs = new Map([[ground, 1], [water, 2], [wall, 3]]); // the ground's program links first
 const order = [ring, overlay, walls[0], beds, chunk[0], sheet, walls[1], chunk[1]].map((object, id) => ({ id, object, material: object.material,
   materialVariant: 0, groupOrder: 0, renderOrder: object.renderOrder, z: 8 - id })).sort(programFirstOpaqueSort((m) => programs.get(m))).map((item) => item.object);
-assert.deepEqual(order.slice(0, 3).map((m) => m.material), [water, wall, wall], 'what covers the ground draws first');
+assert.deepEqual(order.slice(0, 3).map((m) => m.material.uuid), [water.uuid, wall.uuid, wall.uuid], 'what covers the ground draws first');
 assert.ok(order.slice(3, 7).every((m) => m.material === ground), 'the ground and the rock beds are one run of one program');
-assert.equal(order[7], overlay, 'an overlay still follows the ground');
+assert.ok(order[7] === overlay, 'an overlay still follows the ground');
 
 const map = readFileSync(new URL('./map.ts', import.meta.url), 'utf8');
 assert.match(map, /\n {2}drawGroundLast\(terrain\);\n/, 'the assembled world draws its ground last');
