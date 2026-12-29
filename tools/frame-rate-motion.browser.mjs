@@ -227,7 +227,7 @@ function shotCensus({ hz, seconds }) {
   return { hz, rounds: [...rounds.values()], strikes, drawn, steps, tracerMesh: !!mesh };
 }
 
-const hold = await openCaptureHold({ label: 'frame-rate-motion', timeoutMs: 60000 });
+const hold = await openCaptureHold({ label: 'frame-rate-motion', lockClass: 'render', timeoutMs: 60000 });
 let server, browser;
 const errors = [];
 try {
