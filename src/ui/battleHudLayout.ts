@@ -1,4 +1,5 @@
 import { layoutViewportSize, settleResponsiveLayout } from './responsiveLayout.ts';
+import { hudQuery as hudQueryIn, hudQueryAll as hudQueryAllIn } from './hudQuery.ts';
 import { ensureStyle } from './styleLayers.ts';
 import {
   mouseAlertBox, mouseMedalWaits, mouseNoticeStackBand, planMouseNotices, type MouseNoticeInput, type MouseNoticePlan, type PlanLane,
@@ -406,48 +407,6 @@ const LEFT_LANE = '.cot-kill-lane.l .cot-kf:not([hidden]),.cot-si-toasthost .cot
 /** What covers the vision switch's seat right of the sight on a mouse layout (critic r9: under about 1200 px wide): a shot
  *  report's host, which takes the pointer over its whole box while it holds a card, and the open combat log. */
 const RIGHT_LANE_COVERS = '.cot-si-cardhost:not(:empty),.cot-si-log.open';
-/** (local-fps-266) The screens the layout's queries never look into. In battle the Garage, the icon sprite and the play
- *  screen held 10,221 of the document's 12,028 elements and every one of a pass's ~30 queries walked them (2.9 ms a query
- *  against 0.14 ms under the HUD root; a pass took 20-25 ms, 21 passes in a 25 s drive). None holds a HUD part; the parts
- *  outside the root (.cot-hints, .cot-medal-toasts, the network strip) are body children of their own. */
-const HUD_QUERY_SKIPS = '.cot-garage,#cot-icon-sprite,.cot-play';
-/** A document stand-in without its body's children (the receipts') is queried whole. */
-function hudHosts(doc: Document): HTMLCollection | null {
-  return doc.body?.children ?? null;
-}
-/** hudQueryAll(selector) less the HUD_QUERY_SKIPS screens, in document order: each body child that is not
- *  one of them, then its matches (Element.querySelectorAll matches against the whole document, so a combinator still
- *  reads the ancestors above it). */
-export function hudQueryAll<E extends Element = Element>(selector: string, doc: Document = document): E[] {
-  const hosts = hudHosts(doc);
-  if (!hosts) return Array.from(doc.querySelectorAll<E>(selector));
-  const out: E[] = [];
-  for (let i = 0; i < hosts.length; i++) {
-    const host = hosts[i];
-    if (host.matches(HUD_QUERY_SKIPS)) continue;
-    if (host.matches(selector)) out.push(host as unknown as E);
-    const found = host.querySelectorAll<E>(selector);
-    for (let k = 0; k < found.length; k++) out.push(found[k]);
-  }
-  return out;
-}
-const hudQueryAllIn = <E extends Element = Element>(selector: string, doc: Document): E[] => hudQueryAll<E>(selector, doc);
-/** hudQuery(selector) less the HUD_QUERY_SKIPS screens: the first match in document order. */
-export function hudQuery<E extends Element = Element>(selector: string, doc: Document = document): E | null {
-  const hosts = hudHosts(doc);
-  if (!hosts) return doc.querySelector<E>(selector);
-  for (let i = 0; i < hosts.length; i++) {
-    const host = hosts[i];
-    if (host.matches(HUD_QUERY_SKIPS)) continue;
-    if (host.matches(selector)) return host as unknown as E;
-    const found = host.querySelector<E>(selector);
-    if (found) return found;
-  }
-  return null;
-}
-
-const hudQueryIn = <E extends Element = Element>(selector: string, doc: Document): E | null => hudQuery<E>(selector, doc);
-
 export function installBattleHudLayout(root: HTMLElement): void {
   // (couch panes, docs/COUCH-MODE.md) the layout's document is its root's: a split-screen pane's HUD lays out in, reads
   // and flags its own pane's document (its bands, its body's flags and variables), never the page's
@@ -1048,7 +1007,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
   function guidanceInput(width: number, height: number, top: number, sight: readonly GuidanceBox[]): GuidanceInput {
     const measure = (selector: string): GuidanceBox[] => {
       const out: GuidanceBox[] = [];
-      for (const node of document.querySelectorAll(selector)) {
+      for (const node of hudQueryAll(selector)) {
         const box = shownBox(node);
         if (box) out.push({ x0: box.left, y0: box.top, x1: box.right, y1: box.bottom });
       }
@@ -1057,7 +1016,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // the card at its natural width: its height there, from the height it has at the width it shows (its words reflow).
     // While its overlay is open but the card measures nothing for a pass (a step's swap, a pause's hide and show), the
     // last size stands: a pass without it set the toasts in the card's own row, and the next put the card back on them.
-    const cardNode = document.querySelector<HTMLElement>(GUIDANCE_CARD);
+    const cardNode = hudQuery<HTMLElement>(GUIDANCE_CARD);
     const acting = cardNode?.closest<HTMLElement>('.cot-tut')?.dataset.mode === 'act';
     const cardWide = Math.min(acting ? GUIDANCE_CARD_ACT_W : GUIDANCE_CARD_W, width - 32);
     const step = cardNode?.closest<HTMLElement>('.cot-tut')?.dataset.step ?? '';
@@ -1075,7 +1034,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
       ? { w: Math.min(420, width - 32), h: toastNodes.reduce((sum, node) => sum + (node as HTMLElement).offsetHeight, 0) + 8 * (toastNodes.length - 1) }
       : null;
     // the caption line (notices-audit-275, ui/captionLine.ts) while it holds a line: its height at its natural width
-    const captionNode = document.querySelector<HTMLElement>('.cot-caption-line');
+    const captionNode = hudQuery<HTMLElement>('.cot-caption-line');
     const captions = captionNode && !captionNode.hidden && captionNode.childElementCount
       ? { w: Math.min(GUIDANCE_CAPTION_W, width - 32), h: captionNode.offsetHeight || 32 } : null;
     return { width, height, top, hard: measure(GUIDANCE_HARD), soft: [...measure(GUIDANCE_SOFT), ...sight],
@@ -1716,7 +1675,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // (combined-arms-276's overlap probe at 390x844: Drone's fifth control took a second column and the six call-ins ran
     // 24 px off the left edge)
     const rackRoom = systemsLeft - 8 - 12;
-    const rackSlots = systemsSlot === 'edge' ? document.querySelectorAll('.cot-strike-rack .strike-slot:not([hidden])').length : 0;
+    const rackSlots = systemsSlot === 'edge' ? hudQueryAll('.cot-strike-rack .strike-slot:not([hidden])').length : 0;
     const rackRows = rackSlots ? Math.ceil(rackSlots / Math.max(1, Math.floor((rackRoom + 3) / (TOUCH_TARGET + 3)))) : 1;
     setBodyVar('--hud-strike-rack-room', rackRows > 1 ? `${rackRoom}px` : '');
     // (air-support-seats-276) with the binoculars up on a touch layout, the call-ins, the readout and CALL are seated by

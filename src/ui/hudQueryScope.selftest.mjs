@@ -1,4 +1,4 @@
-// (local-fps-266) The battle HUD layout's queries skip the screens that hold no HUD part (battleHudLayout.ts hudQueryAll,
+// (local-fps-266) The battle HUD layout's queries skip the screens that hold no HUD part (hudQuery.ts hudQueryAll,
 // hudQuery): in battle the Garage, the icon sprite and the play screen were 10,221 of the document's 12,028 elements, and
 // each of a layout pass's ~30 document queries walked them. Held here on a small tree whose element queries match against
 // the whole document (as Element.querySelectorAll does):
@@ -70,7 +70,7 @@ function page({ decoys = false } = {}) {
   return { body, root, document: { body, querySelectorAll: (s) => root.querySelectorAll(s), querySelector: (s) => root.querySelector(s) } };
 }
 
-const { hudQueryAll, hudQuery } = await import('./battleHudLayout.ts');
+const { hudQueryAll, hudQuery } = await import('./hudQuery.ts');
 const SELECTORS = ['.cot-shell,.cot-con,.cot-minimap', '.cot-touch.on .round,.cot-touch.on .joy', '.cot-vehicle-controls>button',
   '.cot-vehicle-controls>button:not([hidden])', '.cot-hints.show', '.cot-medal-toasts .cot-medal-toast', '.cot-sixth.on,.cot-alert.show',
   '.cot-touch-layout .cot-shell', '.cot-mp-status.battle,.cot-flight-hud', '.cot-watch'];

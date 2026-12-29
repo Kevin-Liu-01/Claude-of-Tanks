@@ -3719,6 +3719,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/battleHudLayout.selftest.mjs',
     // (local-fps-266) the HUD layout's queries skip the Garage, the icon sprite and the play screen, the document's order kept
     'src/ui/hudQueryScope.selftest.mjs',
+    // (waste-292) and whatever searches again and again in battle asks through those queries: no walk of the hidden Garage
+    'src/ui/hudSearchCost.selftest.mjs',
     // 2026-10-16 (desk notices): the mouse centre notices clear the reticle, the instruments and the lanes on every census size.
     'src/ui/mouseNoticePlan.selftest.mjs',
     // r10e: a touch layout's centre notices keep off the reticle's footprint and the HUD's panels

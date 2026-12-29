@@ -16,6 +16,7 @@
 import { hintSeenKey } from './firstUseHintRecord.ts';
 import type { ActionId } from '../game/input.ts';
 import { battleNotices, NOTICE_PRIORITY } from './battleNotices.ts';
+import { hudQuery, hudQueryAll } from './hudQuery.ts';
 import { currentBattleScope } from '../battleScope.ts';
 import { onLifeStart } from '../game/lifeScope.ts';
 import { createHintPolicy, START_DELAY_MS, type HintPolicy } from './firstUseHintPolicy.ts';
@@ -121,8 +122,9 @@ export function createFirstUseHints(host: FirstUseHintsHost) {
   const visible = (selector: string) => !!document.querySelector<HTMLElement>(selector)?.checkVisibility?.();
   const blocked = () => !inBattle || dead || host.watched() || host.input.getSettings().showHints === false
     || document.body.classList.contains('cot-tutorial') || document.body.classList.contains('cot-kc-live')
-    || document.documentElement.hasAttribute('data-cot-scoped') || !!document.querySelector('.cot-tut.is-open');
-  const combat = () => [...document.querySelectorAll<HTMLElement>(COMBAT_SELECTORS)].some((node) => node.checkVisibility?.() !== false);
+    || document.documentElement.hasAttribute('data-cot-scoped') || !!hudQuery('.cot-tut.is-open');
+  // (waste-292: the HUD's own query; over the whole document each step walked the hidden Garage, 1.7 ms)
+  const combat = () => hudQueryAll<HTMLElement>(COMBAT_SELECTORS).some((node) => node.checkVisibility?.() !== false);
 
   /** The repair kit's slot as the tray holds it now (a loadout may move it). */
   const repairAction = (): ActionId | null => {
@@ -165,7 +167,7 @@ export function createFirstUseHints(host: FirstUseHintsHost) {
     const at = now();
     if (shown) {
       // (closed by its time, or by the player's close: gone from the region)
-      const gone = at > shown.until || (at > shown.until - HINTS[shown.id].durationMs + 600 && !document.querySelector(`.cot-first-hint--${shown.id}`));
+      const gone = at > shown.until || (at > shown.until - HINTS[shown.id].durationMs + 600 && !hudQuery(`.cot-first-hint--${shown.id}`));
       if (gone) { const id = shown.id; policy.closed(id, at); takeDown(id, true); }
       else {
         const revision = promptRevision(host.input);

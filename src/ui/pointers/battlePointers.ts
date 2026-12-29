@@ -27,6 +27,7 @@ import {
   type WarnAircraft, type WarnDrone, type WarnMissile, type WarnPointer, type WarnStrike, type WarnTank, type WorldPoint,
 } from './pointerPlan.ts';
 import { GUIDANCE_CARD, GUIDANCE_CONTROLS, GUIDANCE_HARD, TOUCH_NOTICE_OBSTACLES } from '../battleHudLayout.ts';
+import { hudQueryAll } from '../hudQuery.ts';
 
 /** A hull as the HUD's frame carries it (hud.ts HudTank): the fields the sources read. */
 interface PointerTank {
@@ -102,7 +103,9 @@ export function createBattlePointers(groundAt: () => ((x: number, z: number) => 
     if (now - measuredAt < NO_COVER_MS) return noCover;
     measuredAt = now;
     noCover = [];
-    for (const node of document.querySelectorAll(NO_COVER)) {
+    // (waste-292) through the HUD's own query: over the whole document this list walked the hidden Garage too, 11 ms a
+    // search, twice a second while anything was warned of
+    for (const node of hudQueryAll(NO_COVER)) {
       const r = node.getBoundingClientRect();
       if (r.width >= 2 && r.height >= 2) noCover.push({ x0: r.left, y0: r.top, x1: r.right, y1: r.bottom });
     }
