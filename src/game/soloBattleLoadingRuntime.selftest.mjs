@@ -358,7 +358,7 @@ async function runComposed({ fail = '', cancel = '' } = {}) {
     } },
     lighting: { csm: { lights: [] } }, createShell() {},
     getWorld: () => requiredWorld,
-    getBattleVisuals: () => ({ async stream() { if (fail === 'allies') throw new Error('allies failed'); } }),
+    getBattleVisuals: () => ({ async stream() { if (fail === 'allies') throw new Error('allies failed'); }, async drawStaged() {} }),
     getFx: () => fx, getWarmRender: () => warmRender,
     getDeploymentShadowWarm: () => ({ async prime() {} }),
     getEntryLifecycle: () => ({ async primeReveal() {

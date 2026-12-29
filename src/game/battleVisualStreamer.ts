@@ -144,13 +144,26 @@ export interface BattleVisualStreamerOptions<TGame extends { tanks: BattleVisual
   now?: () => number;
 }
 
+/** A staged vehicle's draw warm, run once its programs have linked. */
+interface StagedVehicleDraw {
+  draw: (yieldForBudget: VisualBudgetYield) => Promise<number>;
+  timing: VisualLoadTiming;
+}
+
+/** The draws several streams leave for one drawStaged; the caller owns the list, so a cancelled entry drops it. */
+export type StagedVehicleDraws = StagedVehicleDraw[];
+
 export interface BattleVisualStreamer<Entity extends BattleVisualEntity = BattleVisualEntity> {
   stream(
     predicate: VisualPredicate<Entity> | null,
     yieldForBudget: VisualBudgetYield,
     onProgress?: ((fraction: number) => void) | null,
     initiallyHidden?: boolean,
+    /** Leave the vehicles' draws in this list for a later drawStaged; without it the stream draws them itself. */
+    draws?: StagedVehicleDraws | null,
   ): Promise<number>;
+  /** Wait for the staged programs' links, then draw every staged vehicle once and empty the list. */
+  drawStaged(draws: StagedVehicleDraws, yieldForBudget: VisualBudgetYield): Promise<void>;
   stageRootTextureUploads(
     root: Object3D | null | undefined,
     yieldForBudget?: VisualBudgetYield | null,
@@ -384,11 +397,21 @@ export function createBattleVisualStreamer<TGame extends { tanks: BattleVisualEn
     options: BattleVisualStageOptions = {},
   ): Promise<BattleVisualStageReceipt> => (await stageRoot(entity, yieldForBudget, initiallyHidden, options, false)).receipt;
 
+  const drawStaged = async (draws: StagedVehicleDraws, yieldForBudget: VisualBudgetYield): Promise<void> => {
+    if (!draws.length || !awaitProgramLinks) return;
+    await awaitProgramLinks(yieldForBudget);
+    for (const { draw, timing } of draws.splice(0)) {
+      timing.drawWarmMs = await draw(yieldForBudget);
+      await yieldForBudget();
+    }
+  };
+
   const stream = async (
     predicate: VisualPredicate<Entity> | null,
     yieldForBudget: VisualBudgetYield,
     onProgress: ((fraction: number) => void) | null = null,
     initiallyHidden = false,
+    laterDraws: StagedVehicleDraws | null = null,
   ): Promise<number> => {
     const pending = game.tanks.filter((entity) =>
       !entity.visual && (!predicate || predicate(entity)));
@@ -396,17 +419,11 @@ export function createBattleVisualStreamer<TGame extends { tanks: BattleVisualEn
     await ensureTankBuilders(pending.map((entity) => entity.specId));
     let built = 0;
     const deferDraws = !!awaitProgramLinks && !!drawWarm;
-    const draws: Array<{ draw: (yieldForBudget: VisualBudgetYield) => Promise<number>; timing: VisualLoadTiming }> = [];
+    const draws = laterDraws ?? [];
     for (;;) {
       const next = nextStagedBake(game, predicate);
       if (!next) {
-        if (draws.length && awaitProgramLinks) {
-          await awaitProgramLinks(yieldForBudget);
-          for (const { draw, timing } of draws) {
-            timing.drawWarmMs = await draw(yieldForBudget);
-            await yieldForBudget();
-          }
-        }
+        if (!laterDraws) await drawStaged(draws, yieldForBudget);
         return built;
       }
       const timing: VisualLoadTiming = {
@@ -469,5 +486,5 @@ export function createBattleVisualStreamer<TGame extends { tanks: BattleVisualEn
     }
   };
 
-  return { stream, stageRootTextureUploads, stageBattleVisualReveal };
+  return { stream, drawStaged, stageRootTextureUploads, stageBattleVisualReveal };
 }

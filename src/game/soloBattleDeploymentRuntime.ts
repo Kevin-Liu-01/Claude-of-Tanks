@@ -24,7 +24,7 @@ import type {
   TerrainWarmOptions,
   OpeningTerrainPresentationOptions,
 } from './battleWarmRuntime.ts';
-import type { BattleVisualEntity, BattleVisualStreamer } from './battleVisualStreamer.ts';
+import type { BattleVisualEntity, BattleVisualStreamer, StagedVehicleDraws } from './battleVisualStreamer.ts';
 import type { CombatWarmCoordinator } from './combatWarmCoordinator.ts';
 import { prepareDeploymentFxPrograms, type DeploymentFxProgramReceipt } from './deploymentFxPrograms.ts';
 import { loadGunshipAirframe, stageGunshipVisual } from './gunshipVisual.ts';
@@ -721,6 +721,11 @@ export function createSoloBattleDeploymentRuntime(
         await guardedCoveredYield(true);
         mark('earlyPrograms');
 
+        // (entry-292) Both sides build before any vehicle draws. On a first visit the allies are built in ~4 s and their
+        // programs link for another ~8; the allied stream used to stand that wait out on this thread, and the opponents
+        // built after it with the driver idle. Their builds fill the wait now, and one link wait serves every draw.
+        const opponentsDeferred = options.deferOpponentVisuals?.() === true;
+        const staged: StagedVehicleDraws | null = opponentsDeferred ? null : [];
         await battleVisuals.stream(
           (entity) => (entity as DeploymentEntity).team === 'player',
           guardedCoveredYield,
@@ -728,17 +733,19 @@ export function createSoloBattleDeploymentRuntime(
             0.91 + fraction * 0.02,
             'Preparing allied vehicles',
           ),
+          false,
+          staged,
         );
         requireCurrent(generation);
         mark('allyVisuals');
-        drawGroundOnce(options, trace);
+        if (!staged) drawGroundOnce(options, trace);
 
         // (2026-10-24, transitions-249) Opponents are built here, hidden, under the cover. The deferred warm owner
         // streamed them in the revealed countdown at its 6 ms frame budget, and the count held at 3 until every one was
         // built: 10.1-10.8 s on desktop and 41-44 s on a 4x phone, where the cover builds the same seven in about 3.5 s
         // and 10 s. Hidden opponents still cannot appear in the first revealed frame; the countdown's stream finds them
         // built and releases its hold at once. deferOpponentVisuals keeps them for the countdown.
-        if (options.deferOpponentVisuals?.()) {
+        if (!staged) {
           trace.enemyVisualsDeferred = true;
         } else {
           await battleVisuals.stream(
@@ -746,11 +753,18 @@ export function createSoloBattleDeploymentRuntime(
             guardedCoveredYield,
             (fraction) => battleLoad.progress(0.93 + fraction * 0.035, 'Painting vehicles'),
             true,
+            staged,
           );
           trace.enemyVisualsDeferred = false;
         }
         requireCurrent(generation);
         mark('enemyVisuals');
+        if (staged) {
+          await battleVisuals.drawStaged(staged, guardedCoveredYield);
+          requireCurrent(generation);
+          drawGroundOnce(options, trace);
+          mark('vehicleDraws');
+        }
 
         battleLoad.progress(0.965, 'Warming suspension terrain');
         await battleWarm.warmBattleTerrainTiles({

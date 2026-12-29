@@ -267,7 +267,7 @@ function createFixture(mode, host) {
       warmFirstFrame: async () => ({ passes: 1 }) },
     lighting: { csm: { lights: [] } },
     createShell: () => ({ pos: new Vector3(), prevPos: new Vector3() }),
-    getWorld: () => ({ group: worldRoot }), getBattleVisuals: () => ({ stream: async () => {} }),
+    getWorld: () => ({ group: worldRoot }), getBattleVisuals: () => ({ stream: async () => {}, drawStaged: async () => {} }),
     getFx: () => currentFx, getWarmRender: () => currentWarmer,
     getDeploymentShadowWarm: () => ({ prime: async () => ({}) }),
     getEntryLifecycle: () => ({ primeReveal: async () => { events.push('reveal'); }, coverRendering() {} }),

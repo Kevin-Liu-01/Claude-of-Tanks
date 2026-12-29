@@ -146,7 +146,7 @@ function createFixture(failure) {
     lighting: { csm: { lights: [] } },
     createShell: () => ({ pos: new Vector3(), prevPos: new Vector3() }),
     getWorld: () => ({ group: worldRoot }),
-    getBattleVisuals: () => ({ stream: async () => {} }),
+    getBattleVisuals: () => ({ stream: async () => {}, drawStaged: async () => {} }),
     getFx: () => fx,
     getWarmRender: () => warmRender,
     getDeploymentShadowWarm: () => ({ prime: async () => ({}) }),

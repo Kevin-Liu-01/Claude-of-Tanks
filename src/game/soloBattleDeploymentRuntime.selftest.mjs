@@ -245,7 +245,8 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
     createShell: () => {},
     getWorld: () => ({ group: worldGroup }),
     getBattleVisuals: () => streamedCadence?.create(game, scene) ?? ({
-      stream: async (predicate, _yield, onProgress, hidden) => {
+      stream: async (predicate, _yield, onProgress, hidden, draws) => {
+        assert.equal(Array.isArray(draws), !deferOpponents, 'both sides leave their draws to one list, unless the opponents wait for the countdown');
         const entity = hidden ? game.tanks[1] : game.tanks[0];
         assert.equal(predicate(entity), true);
         calls.push([hidden ? 'enemies' : 'allies']);
@@ -261,6 +262,7 @@ function createHarness({ failAllies = false, failAtmosphere = false, pauseAtmosp
         compile();
         return 1;
       },
+      drawStaged: async () => { calls.push(['vehicleDraws']); },
       stageRootTextureUploads: async () => ({ textures: 0, totalMs: 0 }),
       stageBattleVisualReveal: async () => {},
     }),
@@ -582,8 +584,9 @@ for (const failPost of [false, true]) for (const watchdog of ['healthy', 'black'
   assert.ok(!h.calls.some(([name]) => name === 'reveal' || name === 'watchdogSettled'));
   h.disposeWarmResources();
 }
-assert.ok(order.indexOf('allies') < order.indexOf('enemies') && order.indexOf('enemies') < order.indexOf('terrain'),
-  'hidden opponents stream under the cover, after the allies and before the terrain grid (transitions-249)');
+assert.ok(order.indexOf('allies') < order.indexOf('enemies') && order.indexOf('enemies') < order.indexOf('vehicleDraws')
+  && order.indexOf('vehicleDraws') < order.indexOf('terrain'),
+  'hidden opponents stream under the cover, after the allies and before the terrain grid (transitions-249); every vehicle draws once both sides are built (entry-292)');
 // transitions-249: the queued links are awaited between tasks before the shadow warm and before the post warm
 {
   const h = createHarness({ linkWaits: true });
@@ -596,12 +599,14 @@ assert.ok(order.indexOf('allies') < order.indexOf('enemies') && order.indexOf('e
   assert.equal(globalThis.__BATTLE_COUNTDOWN_WARM.deploymentLinkWaitMs.length, 2);
   h.disposeWarmResources();
 }
-// (ground-290) the ground's own program draws one chunk between the allied and the enemy builds, once it has linked
-for (const groundLinked of [true, false]) {
-  const h = createHarness({ groundLinked, terrainPrograms: 'complete' });
+// (ground-290) the ground's own program draws one chunk once it has linked: after the vehicles' draws, whose link wait it
+// follows (entry-292), or between the allies and the countdown's deferred opponents
+for (const [groundLinked, deferOpponents] of [[true, false], [false, false], [true, true]]) {
+  const h = createHarness({ groundLinked, deferOpponents, terrainPrograms: 'complete' });
   await h.runtime.warm(Promise.resolve());
   const names = h.calls.map(([name]) => name);
-  const between = h.calls.slice(names.indexOf('allies'), names.indexOf('enemies')).filter(([name]) => name === 'warmRender');
+  assert.equal(names.includes('vehicleDraws'), !deferOpponents);
+  const between = h.calls.slice(names.indexOf(deferOpponents ? 'allies' : 'vehicleDraws'), names.indexOf('terrain')).filter(([name]) => name === 'warmRender');
   assert.deepEqual(between, groundLinked ? [['warmRender', ['chunk-a']]] : [], groundLinked ? 'one chunk, nothing else' : 'never waits for a link');
   assert.equal(globalThis.__BATTLE_COUNTDOWN_WARM.groundFirstDrawMs === null, !groundLinked);
   h.disposeWarmResources();

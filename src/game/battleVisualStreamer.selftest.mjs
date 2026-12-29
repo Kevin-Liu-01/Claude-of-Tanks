@@ -409,4 +409,45 @@ for (const mode of ['current', 'pooled', 'malformed']) {
   assert.deepEqual(attachedAtYield, [], 'no hidden opponent stays attached across a yield between steps');
   assert.ok(ents.every((ent) => ent.visual.root.parent === null), 'both hidden opponents detached after their draws');
 }
+// (entry-292) streams given a draw list leave their draws in it: both sides build and submit first, and one link wait
+// serves every draw. A stream without a list is unchanged (above). A cancelled drawing leaves nothing for the next battle
+{
+  const scene = new THREE.Scene();
+  const order = [];
+  const ents = ['ally', 'foe-1', 'foe-2'].map((specId) => ({ specId }));
+  const next = (predicate) => ents.find((e) => !e.visual && predicate(e));
+  const streamer = createBattleVisualStreamer({ game: { tanks: ents }, scene,
+    renderer: { initTexture() {} }, anisotropy: 1,
+    async ensureTankBuilders() {},
+    nextStagedBake(_game, predicate) { const ent = next(predicate); return ent ? { ent, quality: 'ai' } : null; },
+    *ensureStagedVisualsSteps(_game, _count, predicate) {
+      const ent = next(predicate);
+      yield;
+      const root = new THREE.Group();
+      root.name = ent.specId;
+      scene.add(root);
+      ent.visual = { root, setVisible(visible) { root.visible = visible; }, prewarmBurn() {} };
+      order.push(`build ${ent.specId}`);
+      return true;
+    },
+    getSpec() { return {}; }, async prebakeSharedTextures() {},
+    armorAimOverlay: { prime() {}, warm() { return () => {}; } },
+    forwardProgramWarm: { compile() {} },
+    drawWarm(root) { order.push(`draw ${root.name} ${root.parent === scene && root.visible}`); },
+    async awaitProgramLinks(yieldForBudget) { order.push('links'); await yieldForBudget(true); },
+  });
+  const draws = [];
+  const ally = (ent) => ent.specId === 'ally';
+  await streamer.stream(ally, async () => {}, null, false, draws);
+  await streamer.stream((ent) => !ally(ent), async () => {}, null, true, draws);
+  assert.deepEqual(order, ['build ally', 'build foe-1', 'build foe-2'], 'nothing waits on a link while a vehicle is unbuilt');
+  assert.equal(draws.length, 3);
+  await streamer.drawStaged(draws, async () => {});
+  assert.deepEqual(order.slice(3), ['links', 'draw ally true', 'draw foe-1 true', 'draw foe-2 true'], 'one link wait, then every draw');
+  assert.equal(draws.length, 0, 'the list is spent');
+  assert.ok(ents[0].visual.root.parent === scene && !ents[1].visual.root.parent && !ents[2].visual.root.parent,
+    'the ally stays, the hidden opponents are detached again');
+  await streamer.drawStaged(draws, async () => {});
+  assert.equal(order.length, 7, 'an empty list neither waits nor draws');
+}
 console.log('battleVisualStreamer.selftest: cooperative construction, exact iterator/non-await/wait receipts, cancellation, default compile, exact uploads, hidden reveal and player deferral passed');
