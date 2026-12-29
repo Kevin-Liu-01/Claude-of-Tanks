@@ -334,7 +334,7 @@ const CRACK_CLUMPS_MAX = 3;
 const CRACKS_PER_UPDATE = 1;
 /** Work units an update spends by default (WORK_* below). */
 const WORK_UNITS = 3600;
-const WORK_SORT = 1, WORK_CUT = 3, WORK_BODY = 240, WORK_REDRAW = 320;
+const WORK_SORT = 1, WORK_CUT = 3, WORK_CLIP = 0.5, WORK_PACK = 0.25, WORK_BODY = 240, WORK_REDRAW = 320;
 /** A body still this long (s) may bake early to make room in the fracture's share of the pool for a new round's body. */
 const SHARE_STILL_S = 0.5;
 const BAKE_AGE_S = 30;
@@ -586,8 +586,6 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
   }
 
   /** Take face `f`: its triangles flattened in their buckets (kept for the reset) and drawn again from its cells. */
-  /** Triangles a slice of a face's cut takes between its budget checks. */
-  const CUT_SLICE = 160;
   /** The current update's work units left (advanceWork sets them; Infinity for a flush). */
   let units = 0;
   /**
@@ -626,14 +624,11 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       let g = draw.groups.get(material);
       if (!g) { g = { material, layout, cells: new Map(), core: new Map(), skin: new Map() }; draw.groups.set(material, g); }
       const tris = soup.length / (3 * layout.stride);
-      while (job.tri < tris) {
-        const to = Math.min(tris, job.tri + CUT_SLICE);
-        cutIntoCells(grid, soup, layout.stride, g.cells, job.tri, to);
-        units -= (to - job.tri) * WORK_CUT;
-        job.tri = to;
-        if (job.tri < tris && units <= 0) return false;
+      if (job.tri < tris) {
+        job.tri = cutIntoCells(grid, soup, layout.stride, g.cells, job.tri);
+        if (units <= 0) return false;
       }
-      packGroup(draw, g);
+      if (!packGroup(draw, g)) return false;
       job.m++;
       job.tri = 0;
       if (job.m < job.materials.length && units <= 0) return false;
@@ -654,6 +649,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
     live.faces.set(f, draw);
     // drawn at once (a face out of its bucket must stand in the same frame)
     redraw(live, draw);
+    units -= WORK_REDRAW;
     o.onRedrawn?.(live.seam, grid.storey, grid.faceIndex, true);
     return true;
   }
@@ -719,16 +715,25 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
 
   // ---- cutting a soup between a face's cells ------------------------------------------------------------------------
   type Poly = Float64Array[];
+  /** The vertices a triangle's cut makes, kept for the next triangle's (each is read out before then: emitPoly copies). */
+  let made: Float64Array[] = [], madeN = 0;
+  const vertexOf = (stride: number): Float64Array => {
+    let v = made[madeN];
+    if (!v || v.length !== stride) v = made[madeN] = new Float64Array(stride);
+    madeN++;
+    return v;
+  };
   function clip(poly: Poly, nx: number, ny: number, nz: number, d: number, front: Poly, back: Poly): void {
     front.length = 0; back.length = 0;
     const count = poly.length, stride = poly[0].length;
+    units -= WORK_CLIP;
     for (let i = 0; i < count; i++) {
       const a = poly[i], b = poly[(i + 1) % count];
       const sa = nx * a[0] + ny * a[1] + nz * a[2] - d, sb = nx * b[0] + ny * b[1] + nz * b[2] - d;
       if (sa >= 0) front.push(a); else back.push(a);
       if ((sa >= 0) !== (sb >= 0)) {
         const t = sa / (sa - sb);
-        const v = new Float64Array(stride);
+        const v = vertexOf(stride);
         for (let k = 0; k < stride; k++) v[k] = a[k] + (b[k] - a[k]) * t;
         const l = Math.hypot(v[3], v[4], v[5]) || 1;
         v[3] /= l; v[4] /= l; v[5] /= l;
@@ -742,13 +747,16 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       for (const v of [a, poly[i], poly[i + 1]]) for (let k = 0; k < v.length; k++) list.push(v[k]);
     }
   }
-  function cutIntoCells(grid: FaceGrid, soup: number[], stride: number, cells: Map<number, number[]>, from = 0, to = Infinity): void {
+  /** A face's triangles from `from` on cut between its cells, until all are or the update's units are spent; the next one.
+   *  (waste-292) Charged by the cuts made: a wall drawn as a few triangles crosses every cell of its face, and 160 of them
+   *  were up to 50 ms of one frame. */
+  function cutIntoCells(grid: FaceGrid, soup: number[], stride: number, cells: Map<number, number[]>, from: number): number {
     const rows = grid.rowY.length - 1;
     const oy = grid.origin[1];
     const ux = grid.u[0], uz = grid.u[2];
     const ou = grid.origin[0] * ux + grid.origin[2] * uz;
     const front: Poly = [], back: Poly = [];
-    const tris = Math.min(to, soup.length / (3 * stride));
+    const tris = soup.length / (3 * stride);
     const listOf = (cell0: number): number[] => {
       // (a gable's void cells over its sloping edges hold nothing: what reaches into one stands with the face)
       // (destruction-slabs 227 round 3: a gable's apex and the slivers of its edge over the sampled outline stood in the sky
@@ -782,6 +790,9 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       return c;
     };
     for (let t = from; t < tris; t++) {
+      if (units <= 0 && t > from) return t;
+      units -= WORK_CUT;
+      madeN = 0;
       const base = t * 3 * stride;
       // the triangle's extent on the face (height, and u along it)
       let yMin = Infinity, yMax = -Infinity, uMin = Infinity, uMax = -Infinity;
@@ -805,7 +816,8 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
           }
         }
       }
-      const poly0: Poly = [0, 1, 2].map((k) => Float64Array.from(soup.slice(base + k * stride, base + (k + 1) * stride)));
+      const poly0: Poly = [vertexOf(stride), vertexOf(stride), vertexOf(stride)];
+      for (let k = 0; k < 3; k++) for (let j = 0; j < stride; j++) poly0[k]![j] = soup[base + k * stride + j]!;
       // the face's own rectangle: what reaches past its foot, its head or its ends (a plinth's lip, an eave's board, a
       // corner's trim) stays standing with the face, never with a cell
       let poly: Poly | null = poly0;
@@ -874,6 +886,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
         }
       }
     }
+    return tris;
   }
 
   // ---- what stands: one mesh a material, the reveals and recesses ---------------------------------------------------
@@ -946,10 +959,13 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
   }
   /** Rebuild a face's standing meshes from its cells. */
   /** A face group's cut triangles packed by cell into its core and its skin (typed: a redraw copies them whole), and each
-   *  cell's depth bounds widened to what it carries. */
-  function packGroup(draw: FaceDraw, fg: FaceGroup): void {
+   *  cell's depth bounds widened to what it carries; false when the update's units ran out first (the rest next time). */
+  function packGroup(draw: FaceDraw, fg: FaceGroup): boolean {
     const g = draw.grid, stride = fg.layout.stride;
     for (const [cell, list] of fg.cells) {
+      if (units <= 0) return false;
+      units -= (list.length / (stride * 3)) * WORK_PACK;
+      fg.cells.delete(cell);
       if (cell < 0) { fg.core.set(cell, Float32Array.from(list)); continue; }
       let skinN = 0;
       const isSkin = new Uint8Array(list.length / (stride * 3));
@@ -974,7 +990,7 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       if (core.length) fg.core.set(cell, core);
       if (skin.length) fg.skin.set(cell, skin);
     }
-    fg.cells.clear();
+    return true;
   }
 
   /** Rebuild a face's standing meshes from its packed cells (typed copies; the per-vertex work only where a cell sags or
