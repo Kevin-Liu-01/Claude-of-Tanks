@@ -1379,6 +1379,8 @@ export const SELFTEST_SUITES = Object.freeze({
     // occlusion-cull-287: the colour pass's view gate — never a visible draw left out, the shadows and other cameras whole
     'src/engine/viewGate.selftest.mjs',
     'src/engine/opaqueProgramOrder.selftest.mjs',
+    // submit-292: a value that holds still through a render call goes to each program once; per-draw values on the list are caught
+    'src/engine/frameUniforms.selftest.mjs',
     // local-fps-266: a regional window's farther faces (its pane behind the frame, the dark behind the pane) layered behind
     'src/world/paneStack.selftest.mjs',
     // hover-build-280 (card B): the pane-stack test's scratch bounded per input triangle (reverted and per-call copies fail)
