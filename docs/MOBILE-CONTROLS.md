@@ -70,13 +70,17 @@ and a touch in the 6 px gap between two column keys goes to the nearer.
 A phone (`[data-cot-width='phone']` or a short landscape) seats its controls round the two places the thumbs rest: the
 stick bottom-left and FIRE bottom-right. `src/ui/touchThumbZones.ts` plans the seats; `battleHudLayout.ts` measures the
 screen and hands the plan to the CSS as custom properties (`--hud-ammo-x/-y`, `--hud-scope-x/-y`, `--hud-jump-x/-y`, a
-consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
+consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout; held either way,
+the speedometer stands over the stick, clear of FREE LOOK beside it.
 
 - **The right thumb's arc.** From FIRE's top round, sweeping left, ring after ring, in the order the thumb wants them
   nearest: the mode's moves (rocket jump, Turbo, air spin), one seat kept for a mode's heavy move (Sword Tanks), then the
   ammunition, AUTO AIM and SCOPE. A part a mode hides leaves no hole; the ones after it close up.
 - **The left thumb's arc.** From the stick's top round toward its right: FREE LOOK, then the consumables, then the smoke.
 - **The systems** (ATGM, reload, roof gun, drone) stand in the right edge's column on top of the right thumb's cluster.
+  Where the cluster leaves them no row under the toolbar (844x300 in a jump mode, 568x320, 568x256), they stand in one
+  row beside the toolbar's menu button instead, and Support's dock beside them: the row ran under the menu button and
+  the roof gun could not be pressed.
 - **Rare switches fold away.** The lights are a button in the phone's toolbar menu, next to sound, graphics and settings,
   shown when the tank has lights. Tablets and desktops keep the lights tile.
 - Every seat keeps a 10 px gap from every other seat, from both thumbs' rests and from the instruments (map, hull plate,
@@ -98,14 +102,29 @@ consumable's `--hud-seat-x/-y`, ...). Tablets keep their layout.
      tile (toward the screen's middle, then up, down, outward), else the nearest row that fits; it never enters the
      strip.
 
+  At 667x375 the speedometer leaves too, for the alert's band under the sight.
+
   FREE LOOK and the first consumable never fold. Where FREE LOOK's hit box fits nowhere, it keeps its seat alone (568x256).
   The left arc tries whole rings first, as before, and rings 4 px apart only where whole rings do not hold the kit, so a
   window with room keeps its seats (844x390 is unchanged).
 
+- **Every button has a seat.** Where the arcs leave one out, or put one in the alert's band between the sight and the hull
+  plate, the planner tries again, in this order, and takes the first try that holds the whole kit in the right thumb's
+  170 px:
+  1. The arcs, round the alert's band.
+  2. The right thumb's kit packed anywhere in its reach. The open ammunition's row stays off the stick, the instruments
+     and the moves, and the left kit goes round it.
+  3. The same with 44 px buttons and the midline 16 px further left (320x568 always, 568x256 in a jump mode).
+
+  Before 2026-12-29 a control with no seat stood in the screen's top-left corner: at 320x568, 360x640, 568x256 and
+  568x320, a jump button, SCOPE, AUTO AIM or the ammunition.
+
 `src/ui/touchThumbZones.selftest.mjs` checks these rules on four phone screens and four kits (standard, Turbo Ball, Sword
 Tanks, drone). It checks the strip, the open tray and the yields at 375x667, 390x844, 568x320, 844x390, 568x290 and
 568x256 (every control seated, none at the corner, none overlapping), that 844x390 keeps head's plan, and one height
-each side of each yield's threshold:
+each side of each yield's threshold. At 320x568, 360x640, 375x667, 568x256, 568x320, 667x375 and 844x300, with and
+without the jump modes' three moves, it checks that every control is seated, clear of the instruments, the alert's band
+and the open ammunition, and which of them take the 44 px kit or the row beside the menu button. The thresholds:
 
 | Yield | Window family | Kept from |
 | --- | --- | --- |

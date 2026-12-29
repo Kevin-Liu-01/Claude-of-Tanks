@@ -409,5 +409,16 @@ console.log(`guidancePlan.selftest: PASS (${Object.keys(FURNITURE.sizes).length}
   const short = eventSeat(844, 390, 180, EVENT_SEAT.touch, [button, panel], shortRing, TOUCH_COMPACT_ALERT);
   assert.ok(!shortRing.some((r) => short.y0 < r.y1 && short.y1 > r.y0), `never on the sight (${JSON.stringify(short)})`);
   assert.ok(short.y1 <= button.y0, 'and over nothing it could keep off');
+  // a small phone (battleHudLayout.ts's `small`), its lane reserved but empty: the band over the lane where the seat's own
+  // height fits, else the alert's one line in what is left, and the old least covered band only where neither is
+  const tinyRing = [box(284 - 48, 160 - 48, 284 + 48, 160 + 48)], tinyHead = box(177, 0, 391, 48), tinyFoot = box(120, 216, 480, 320);
+  const oneRow = { w: 214, h: 24 }, overlaps = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+  const small = { top: 48, bottom: 114, row: oneRow }, at = (extra, fixed) => eventSeat(568, 320, 114, EVENT_SEAT.touch, fixed, extra.ring, TOUCH_COMPACT_ALERT, extra.small);
+  const over = at({ ring: tinyRing, small }, [tinyHead, tinyFoot]);
+  assert.ok(over.y1 - over.y0 >= TOUCH_COMPACT_ALERT.h && over.y0 >= 48 && over.y1 <= 112, `the band over the lane (${JSON.stringify(over)})`);
+  const crowded = [tinyHead, tinyFoot, box(200, 84, 368, 110)], row = at({ ring: tinyRing, small }, crowded);
+  assert.equal(row.y1 - row.y0, oneRow.h, `one line where the two do not fit (${JSON.stringify(row)})`);
+  assert.ok(![...crowded, ...tinyRing].some((b) => overlaps(row, b)), 'the one line covers nothing');
+  assert.ok([...crowded, ...tinyRing].some((b) => overlaps(at({ ring: tinyRing, small: null }, crowded), b)), 'control: without the small phone\'s seats the alert covers a control');
 }
 console.log('guidancePlan.selftest: the notice lanes\' places (the condition lane, the event seat, its compact width, its fallback off the sight)');

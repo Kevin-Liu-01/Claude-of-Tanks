@@ -696,6 +696,13 @@ body:not(.cot-touch-layout) .cot-aim-warning{font-size:var(--battle-fs-13);lette
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-net{top:auto;right:auto;left:max(14px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 2px);box-sizing:border-box;width:88px;height:20px;min-height:20px;padding:0;justify-content:center}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-net .ping{display:none}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-touch .joy{bottom:calc(env(safe-area-inset-bottom) + 24px)}
+/* a tablet held sideways seats the speedometer over the stick, as one held upright does, and FREE LOOK beside the stick:
+   the two shared the place beside it since FREE LOOK came in 283, one drawn inside the other (layout receipt 2026-12-29).
+   A split view 520 to 767 px wide has its second FIRE over the stick: there FREE LOOK stands beside that one, their hit
+   boxes 10 px apart. */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-orientation='landscape']:not([data-cot-width='phone'],[data-cot-width='compact'],[data-cot-height='short']) .cot-drive{
+  left:max(14px,env(safe-area-inset-left));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 150px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-orientation='landscape'][data-cot-width='compact']:not([data-cot-height='short']) .cot-touch .freelook{left:94px;bottom:calc(env(safe-area-inset-bottom) + 163px)}
 
 
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-spectating .cot-net{top:var(--hud-fps-top,8px);bottom:auto}
@@ -785,7 +792,7 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[d
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices] .cot-sixth{justify-content:start}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices] .cot-alert.show{transform:translate(-50%,0)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='notice-compact'] .cot-sixth{width:136px;font-size:var(--battle-fs-11)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-compact'] .cot-alert{box-sizing:border-box;width:136px;max-width:136px;font-size:var(--battle-fs-11);line-height:1.2;padding:var(--s1) var(--s2);gap:var(--s1);min-height:28px;text-align:left}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-compact'] .cot-alert{box-sizing:border-box;width:var(--hud-touch-alert-w,136px);max-width:var(--hud-touch-alert-w,136px);font-size:var(--battle-fs-11);line-height:1.2;padding:var(--s1) var(--s2);gap:var(--s1);min-height:28px;text-align:left}
 /* (the tiniest landscapes, up to 340 px tall, where no place clears both: one 24 px row, the alert on one line in the
    detection's place while it shows, the detection under it: touchNoticePlan oneRow, the layout receipt at 568x256 and,
    where the parked chip beside the objective met the alert, 568x320) */
@@ -804,11 +811,18 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[d
 @media (max-height:299px) and (orientation:landscape),(max-width:340px) and (orientation:portrait),(max-height:550px),(max-width:480px){
   body[data-cot-battle-layout][data-cot-width][data-cot-height]:is(.cot-touch-layout:not([data-touch-notices]),:not(.cot-touch-layout)) .cot-alert{--notice-art:none;--notice-art-room:0px}
 }
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='one-row'] :is(.cot-sixth,.cot-alert){height:24px;min-height:0;padding-block:0}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='one-row'] .cot-alert{width:max-content;max-width:var(--hud-touch-alert-w,248px);white-space:nowrap}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='one-row'] .cot-sixth{height:24px;min-height:0;padding-block:0}
+/* (the alert's own seat one line tall, where no place holds its two: a longer line ends in an ellipsis) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-row'] .cot-alert{height:24px;min-height:0;padding-block:0}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-row'] .cot-alert .cot-c-notice__body>*{overflow:hidden;text-overflow:ellipsis}
+/* (where the seat has room for one line, or for two narrow ones, the event's own words have it: the detail beside them cut
+   both at 320x568 and ran the alert onto the hull plate at 568x320) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-row'] .cot-alert .cot-c-notice__detail,
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='one-row'][data-touch-notices~='alert-compact'] .cot-alert .cot-c-notice__detail{display:none}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-row'] .cot-alert{width:max-content;max-width:var(--hud-touch-alert-w,248px);white-space:nowrap}
 /* (notices-audit-275) the event's line and its detail side by side in the one row; on touch its words start at the glyph's
    inset, as the band's single line did */
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='one-row'] .cot-alert .cot-c-notice__body{flex-direction:row;gap:var(--s2)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices~='alert-row'] .cot-alert .cot-c-notice__body{flex-direction:row;gap:var(--s2)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-touch-notices] .cot-alert .cot-c-notice__body{align-items:flex-start}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-touch-notices~='one-row'],[data-touch-notices~='uncleared']) .cot-sixth[data-under-alert]{visibility:hidden}
 /* (the card's own width: a fixed box shrinks to the room right of its left edge, and the plan measures it) */
@@ -902,6 +916,10 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:i
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray:not([hidden]){display:flex}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .quick.tray[aria-expanded='true']{color:var(--accent-hi)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']):not(.cot-tray-open) :is(.cot-con,.cot-vehicle-controls>button)[data-tray]{visibility:hidden}
+/* (while open its tiles are drawn over the hull plate and the notices, on a ground of their own: where no other row holds
+   them they stand there, and the plate covered them at 360x640 and 568x256) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-tray-open:is([data-cot-width='phone'],[data-cot-height='short']) :is(.cot-shells,.cot-vehicle-controls){z-index:26}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-tray-open:is([data-cot-width='phone'],[data-cot-height='short']) :is(.cot-con,.cot-vehicle-controls>button)[data-tray]{background-color:oklch(from var(--hud-plate-strong) l c h / .96)}
 /* turbo-spin-275: Turbo and the air spin take the seats after the jump's, on the right thumb's arc since
    mobile-controls-283 (battleHudLayout.ts); a wider touch layout's row shows their tiles, so its touch kit shows none of
    the three round buttons (phone-jump-274's one of each, widened from the jump) */
@@ -939,14 +957,20 @@ body[data-cot-battle-layout].cot-touch-layout[data-cot-width='phone'][data-cot-o
    docs/MOBILE-CONTROLS.md): a phone's thumb zones, seated by battleHudLayout.ts from touchThumbZones.ts as centres. The right
    thumb's arc round FIRE: the mode's moves (their rules above), then the ammunition, AUTO AIM and SCOPE; the left thumb's
    arc round the stick: FREE LOOK, then the items, then the smoke (above). Each seat is its centre (--hud-*-x, --hud-*-y). */
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook){right:auto;bottom:auto;width:56px;height:56px;
-  left:calc(var(--hud-scope-x) - 28px);top:calc(var(--hud-scope-y) - 28px)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - 28px);top:calc(var(--hud-autoaim-y) - 28px)}
-body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.freelook{left:calc(var(--hud-freelook-x) - 28px);top:calc(var(--hud-freelook-y) - 28px)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook){right:auto;bottom:auto;width:var(--round-seat,56px);height:var(--round-seat,56px);
+  left:calc(var(--hud-scope-x) - var(--round-seat,56px) / 2);top:calc(var(--hud-scope-y) - var(--round-seat,56px) / 2)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.autoaim{left:calc(var(--hud-autoaim-x) - var(--round-seat,56px) / 2);top:calc(var(--hud-autoaim-y) - var(--round-seat,56px) / 2)}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round.freelook{left:calc(var(--hud-freelook-x) - var(--round-seat,56px) / 2);top:calc(var(--hud-freelook-y) - var(--round-seat,56px) / 2)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim,.freelook) svg{width:26px;height:26px}
 /* the open ammunition rack reaches left across SCOPE and AUTO AIM: both leave until it closes, so a finger on a shell
    loads that shell, and keep their seats, which the arc is planned round (291.1: HEAT and APFSDS pressed the lock-on and the sight, tools/battle-hud-layout.browser.mjs) */
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-ammo-open:is([data-cot-width='phone'],[data-cot-height='short']) .cot-touch .round:is(.scope,.autoaim){opacity:0;pointer-events:none}
+/* the compact kit (touchThumbZones.ts, 320x568 and the jump modes at 568x256): every seat but the ammunition's a short
+   landscape's 44 px tile, where nothing larger holds the kit; a control left without a seat stood in the top-left corner */
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-compact-seats],
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[data-cot-compact-seats][data-systems-slot='edge'] .cot-vehicle-controls{--edge-tile:44px;--edge-gap:5px}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])[data-cot-compact-seats]{--round-seat:44px}
+body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])[data-cot-compact-seats] .cot-touch .round:is(.scope,.autoaim,.freelook,.jump,.turbo,.air-spin) svg{width:22px;height:22px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shells{left:calc(var(--hud-ammo-x) - 26px);top:calc(var(--hud-ammo-y) - 26px);right:auto;bottom:auto}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-shell{height:52px}
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short']) .cot-cons{display:block;left:0;top:0;right:auto;bottom:auto;width:0;height:0}

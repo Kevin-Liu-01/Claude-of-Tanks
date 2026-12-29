@@ -387,13 +387,19 @@ export const EVENT_SEAT = Object.freeze({ mouse: { w: 320, h: 44 }, touch: { w: 
  * band from under the condition lane (`laneBottom`) clear of `blocked`, the battle sight's ring (raised or not) and the HUD's
  * fixed instruments, never a view's own furniture (the scope's circle and readouts, a flight's console: those plan round the
  * seat). Where the condition lane leaves no band over the sight (a short landscape) it is the first band under the ring.
+ * Where neither takes it (`small`, a phone's), the band over the lane, from the objective's foot (`top`) to the lane's top
+ * (`bottom`): a small portrait phone's objective sends the lane under the map, and the column beside the map stood empty
+ * while the alert lay on the stick at 360x640; then the alert's one-line form (`rows`) over the lane or under it, clear of
+ * every control if not of its margin: the 40 px seat lay 14 px on the map at 320x568 (layout receipt 2026-12-29).
  * The same seat in every state of a layout.
  */
 export function eventSeat(width: number, height: number, laneBottom: number, size: GuidanceSize, fixed: readonly GuidanceBox[],
-  sight: readonly GuidanceBox[], compact: GuidanceSize | null = null): GuidanceBox {
+  sight: readonly GuidanceBox[], compact: GuidanceSize | null = null, small: { readonly top: number; readonly bottom: number; readonly row: GuidanceSize } | null = null): GuidanceBox {
   const cx = width / 2;
   const first = Math.ceil(laneBottom + GUIDANCE_GAP);
-  const sizes = compact ? [size, compact] : [size];
+  // (a small phone tries the widths between the two as well: 136 px cut a long alert's line where 180 were free, 568x320)
+  const widths = (from: GuidanceSize, to: number) => Array.from({ length: Math.ceil((from.w - to) / 10) }, (_, i) => ({ w: from.w - i * 10, h: from.h }));
+  const sizes = !compact ? [size] : small ? [...widths(size, compact.w), compact] : [size, compact];
   const boxAt = (seat: GuidanceSize, y0: number) => {
     const w = Math.min(seat.w, width - GUIDANCE_GAP * 4);
     return { x0: cx - w / 2, y0, x1: cx + w / 2, y1: y0 + seat.h };
@@ -404,6 +410,22 @@ export function eventSeat(width: number, height: number, laneBottom: number, siz
     for (let y0 = first; y0 + seat.h <= height - GUIDANCE_GAP; y0 += STEP) {
       const box = boxAt(seat, y0);
       if (![...fixed, ...sight].some((b) => crosses(box, b, GUIDANCE_GAP))) return box;
+    }
+  }
+  if (small) {
+    const free = (seat: GuidanceSize, from: number, to: number, gap: number) => {
+      for (let y0 = Math.ceil(from + GUIDANCE_GAP); y0 + seat.h <= to - GUIDANCE_GAP; y0 += STEP) {
+        const box = boxAt(seat, y0);
+        if (!fixed.some((b) => crosses(box, b, gap)) && !sight.some((b) => crosses(box, b, 0))) return box;
+      }
+      return null;
+    };
+    for (const seat of sizes) { const box = free(seat, small.top, small.bottom, GUIDANCE_GAP); if (box) return box; }
+    const rows = [...widths(small.row, sizes[sizes.length - 1].w), { w: sizes[sizes.length - 1].w, h: small.row.h }];
+    // (3 px off the controls, tools/hud-touch-notices.browser.mjs's gap, touching them only where no width keeps it)
+    for (const gap of [3, 0]) for (const row of rows) {
+      const box = free(row, small.top, small.bottom, gap) ?? free(row, laneBottom, height, gap);
+      if (box) return box;
     }
   }
   // where no band keeps the margin from everything, the band that covers the least of the fixed controls (their boxes, no

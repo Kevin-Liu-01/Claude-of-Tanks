@@ -586,8 +586,26 @@ try {
       await page.evaluate(()=>{window.__stretchTimers=false;window.__HUD_LAYOUT.bus.emit('battle:presented');window.__HUD_LAYOUT.state('idle');});
     }
     if(!touch&&(recordMain||options.lite||noticesOnly)){await centreNotices();await context.close();continue;}
+    // The layout as it comes to rest: a map that yields to the thumbs' kit takes two passes, and with several receipts
+    // running a fixed 180 ms sometimes measured between them. The parts must hold one place for 200 ms within 3 s; a HUD
+    // that never does (291 moved a phone's whole kit 15 times a second) fails.
+    async function settled(){
+      return page.evaluate(async()=>{
+        const parts=()=>[...document.querySelectorAll('.cot-touch.on .round,.cot-touch.on .quick,.cot-con,.cot-shell.sel,.cot-vehicle-controls>button,.cot-minimap,.cot-mode-status,.cot-top,.cot-dp,.cot-kill-lane')]
+          .filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect();return `${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)}`;}).join(' ');
+        let last=parts(),since=performance.now();const start=since;
+        while(performance.now()-start<3000){
+          await new Promise(next=>setTimeout(next,40));
+          const now=parts();
+          if(now!==last){last=now;since=performance.now();}else if(performance.now()-since>=200)return true;
+        }
+        return false;
+      });
+    }
     async function check(state){
+      const rest=!touch||await settled();
       const result=await page.evaluate(measure,state);
+      if(!rest)result.failures.push('the layout never comes to rest');
       if(pseudo||locale!=='en-US')result.failures.push(...await page.evaluate(clippedText));
       result.failures.push(...await page.evaluate(markerProblems,state==='markers'));
       // (parts are found by their classes, not by the whole attribute: since the motion vocabulary, b5468807bb, the objective
@@ -638,7 +656,13 @@ try {
         const boxes=selector=>[...document.querySelectorAll(selector)].filter(el=>el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))
           .map(el=>el.getBoundingClientRect()).filter(r=>r.width>1);
         const leftSection=sections?boxes('.cot-touch.on .joy,.cot-touch.on .freelook,.cot-touch.on .quick.tray,.cot-con,.cot-vehicle-controls>[data-control=smoke]'):[];
-        const rightSection=sections?boxes('.cot-vehicle-controls>button:not([data-control=smoke])'):[];
+        // (systems beside the toolbar's menu button stand over the lane, not beside it: the lane keeps 8 px inside the menu
+        // button and the right thumb's seats that reach its first row, battleHudLayout.ts data-systems-beside-menu)
+        const beside=document.body.hasAttribute('data-systems-beside-menu');
+        const menuFoot=beside?document.querySelector('.cot-touch.on .mobile-chrome').getBoundingClientRect().bottom:0;
+        const rightSection=!sections?[]:beside
+          ?[...boxes('.cot-touch.on .mobile-chrome'),...[...document.querySelectorAll('.cot-touch.on .round,.cot-touch.on .quick.tray,.cot-shell.sel')].filter(el=>el.checkVisibility()).map(el=>el.getBoundingClientRect()).filter(r=>r.left>innerWidth/2&&r.top<menuFoot+8+29)]
+          :boxes('.cot-vehicle-controls>button:not([data-control=smoke])');
         const leftEdge=leftSection.length?Math.max(...leftSection.map(r=>r.right))+8:0;
         const rightEdge=rightSection.length?Math.min(...rightSection.map(r=>r.left))-8:innerWidth;
         for(const el of document.querySelectorAll('.cot-si-toasthost,.cot-kill-lane')){
@@ -820,18 +844,36 @@ try {
         if(pageCount>1)await page.locator('.cot-systems-more').click();
         // a control reached off the row, after it: its event is expected there
         const reachedLate=id=>expectedActions.push(...expectedActions.splice(expectedActions.indexOf(id),1));
+        // the tray and the toolbar's menu open over the HUD for a moment: nothing under the thumbs moves for them (the menu
+        // moved every seat at 568x320, the tray shrank the map to 24 px at 320x568, 2026-12-29)
+        const standing=async()=>{await settled();return page.evaluate(()=>[...document.querySelectorAll('.cot-touch.on .round,.cot-touch.on .quick.tray,.cot-con:not([data-tray]),.cot-shell.sel,.cot-minimap,.cot-dp')]
+          .filter(el=>el.checkVisibility()).map(el=>{const r=el.getBoundingClientRect();return `${el.className.toString().split(' ').slice(0,2).join('.')} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.width)}`;}));};
+        const heldStill=async(before,what)=>{const after=await standing();
+          const moved=before.filter((part,i)=>part!==after[i]);
+          if(moved.length||before.length!==after.length)errors.push(`${name}: opening ${what} moves ${moved.join(' / ')||'a part'}`);};
         // (mobile-hpbars-284) a small phone folds the smoke into the left thumb's tray: it is reached there
         if(touch&&await page.locator('.cot-vehicle-controls > [data-control=smoke][data-tray]').count()){
           const tray=page.locator('.cot-touch .quick.tray'),smoke=page.locator('.cot-vehicle-controls > [data-control=smoke]');
           if(!await tray.isVisible())errors.push(`${name}: the smoke is folded into a tray that shows no tile`);
-          else if(await press(tray,'the tray')&&await smoke.isVisible()){if(await press(smoke,'the folded smoke'))pressed++;reachedLate('smoke');}
-          else errors.push(`${name}: the folded smoke is not in the open tray`);
+          else{
+            const before=await standing();
+            if(await press(tray,'the tray')&&await smoke.isVisible()){
+              await heldStill(before,'the tray');
+              // (the hull plate takes no touch, so a tile under it still answered: the two layers are compared)
+              if(await page.evaluate(()=>{const z=q=>Number(getComputedStyle(document.querySelector(q)).zIndex)||0;
+                return Math.min(z('.cot-vehicle-controls'),z('.cot-shells'))<=z('.cot-dp');}))errors.push(`${name}: the open tray is drawn under the hull plate`);
+              if(await press(smoke,'the folded smoke'))pressed++;reachedLate('smoke');
+            }
+            else errors.push(`${name}: the folded smoke is not in the open tray`);
+          }
         }
         // (mobile-controls-283) a phone folds the lights into the toolbar's menu: they are reached there, after the row
         const lightsFolded=touch&&expectedActions.includes('lights')&&await page.evaluate(()=>
           document.body.matches(".cot-touch-layout:is([data-cot-width='phone'],[data-cot-height='short'])"));
         if(lightsFolded){
+          const before=await standing();
           await page.locator('.cot-touch .quick.menu').click();
+          await heldStill(before,'the toolbar\'s menu');
           const lights=page.locator('.cot-touch .quick.lights');
           if(await lights.isVisible()){await lights.click();pressed++;}
           else errors.push(`${name}: the folded lights are not in the open menu`);

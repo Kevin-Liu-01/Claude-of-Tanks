@@ -31,4 +31,13 @@ for (const id of ids) {
   assert.doesNotThrow(() => createTankState(spec, new Vector3(), 0), `${id}: the preview builds its tank state`);
   assert.doesNotThrow(() => createCombatState(spec), `${id}: the preview builds its combat state`);
 }
+// every event the frame stages has a listener in the game: its alert showed nothing once `ui:magazineReloadStarted` had none
+// (2026-12-29). An event only this frame emits is a retired one.
+const listeners = ['./hud.ts', './shotInfo.ts', './medalToast.ts', './hudKillRibbon.ts', './touchControls.ts']
+  .map((file) => readFileSync(new URL(file, import.meta.url), 'utf8')).join('\n');
+const staged = [...new Set([...source.matchAll(/bus\.emit\('([^']+)'/g)].map((match) => match[1]))];
+assert.ok(staged.length >= 5, 'the preview stages its notices over the bus');
+for (const event of staged) assert.ok(listeners.includes(`'${event}'`), `${event}: a HUD part listens for the event the preview stages`);
+assert.ok(!listeners.includes("on('ui:magazineReloadStarted'"), 'control: the retired reload alert has no listener');
+
 console.log(`hudEditorPreview.selftest: the HUD editor preview's ${ids.length} spec ids (${ids.join(', ')}) build from the base table`);

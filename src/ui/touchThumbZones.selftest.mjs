@@ -199,7 +199,7 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
   assert.ok(!gone.speedometer && !gone.tray, '390x800: the speedometer leaves and every tile seats');
   assert.ok(kept.tray, 'control: with the speedometer kept 390x800 folds its tiles into a tray');
   const s = WINDOWS['568x320'];
-  // every control seated: a strip a bar past the ring toward FIRE too leaves 568x290's SCOPE and FREE LOOK no seat
+  // every control seated: a strip a bar past the ring toward FIRE too leaves 568x290's FREE LOOK no seat
   const short = landscape(290), strip290 = sightStrip(short.width, short.height / 2, ringR(short.width, short.height));
   assert.deepEqual(unseated(planAt(short)), [], '568x290: every control seated');
   const wide = { ...strip290, right: short.width / 2 + (short.width / 2 - strip290.left) };
@@ -226,6 +226,68 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
     avoid: [rectShape(strip), roundShape(p.fire), ...p.avoid.map(rectShape), rectShape(p.map.box), ...right, rectShape(look)],
     bounds: box(8, strip.top, p.width / 2 - ARC_GAP / 2, p.height - 8), ringStep: 4 });
   assert.ok(arc.length < STANDARD.survival, `control: without the tray 375x667 seats ${arc.length} of ${STANDARD.survival} tiles`);
+}
+
+// every button seated on the small phones, with and without the jump modes' three moves (291's layout receipt: at these
+// windows a control the arcs did not hold stood at the screen's corner, and the systems row ran under the menu button).
+// The numbers are the fixture's, as battleHudLayout.ts measures them in mode-standard and mode-mars.
+{
+  const TOP = (w) => box(w / 2 - 107, 0, w / 2 + 107, 36), LAND_TOP = (w) => box(w / 2 - 107, 0, w / 2 + 107, 48);
+  const row = (left, right) => ({ ceiling: 56, tile: 44, row: { left, right, top: 4, bottom: 48 } });
+  const SMALL = {
+    '320x568': { width: 320, height: 568, tile: 52, fire: box(218, 448, 300, 530), stick: box(14, 456, 102, 544), speedometer: box(12, 340, 90, 418),
+      map: { box: box(12, 108, 104, 200), label: null }, avoid: [box(108, 520, 212, 560), box(254, 74, 320, 122), TOP(320)], sight: box(-22, 184, 277, 334),
+      systemsRoom: { ceiling: 130, tile: 52, row: null }, compact: [44, 44], beside: [false, false] },
+    '360x640': { width: 360, height: 640, tile: 52, fire: box(258, 520, 340, 602), stick: box(14, 516, 114, 616), speedometer: box(12, 412, 90, 490),
+      map: { box: box(12, 108, 104, 200), label: null }, avoid: [box(126, 592, 234, 632), box(294, 74, 360, 122), TOP(360)], sight: box(-8, 220, 297, 370),
+      systemsRoom: { ceiling: 130, tile: 52, row: null }, compact: [null, null], beside: [false, false] },
+    '375x667': { width: 375, height: 667, tile: 52, fire: box(273, 547, 355, 629), stick: box(14, 543, 114, 643), speedometer: box(12, 439, 90, 517),
+      map: { box: box(12, 108, 104, 200), label: null }, avoid: [box(131, 619, 244, 659), box(309, 74, 375, 122), TOP(375)], sight: box(-3, 234, 305, 384),
+      systemsRoom: { ceiling: 130, tile: 52, row: null }, compact: [null, null], beside: [false, false] },
+    '568x256': { width: 568, height: 256, tile: 44, fire: box(496, 168, 554, 226), stick: box(12, 124, 120, 232), speedometer: box(126, 165, 199, 238),
+      map: { box: box(12, 8, 96, 92), label: box(12, 96, 118, 119) }, avoid: [box(216, 208, 352, 248), box(502, 0, 568, 48), LAND_TOP(568)],
+      sight: box(112, 28, 401, 178), notices: box(216, 177, 352, 208), systemsRoom: row(401, 494), compact: [null, 44], beside: [true, true] },
+    '568x320': { width: 568, height: 320, tile: 44, fire: box(478, 214, 554, 290), stick: box(12, 188, 120, 296), speedometer: box(126, 229, 199, 302),
+      map: { box: box(12, 8, 118, 114), label: box(12, 118, 118, 141) }, avoid: [box(216, 272, 352, 312), box(502, 0, 568, 48), LAND_TOP(568)],
+      sight: box(102, 60, 401, 210), notices: box(216, 219, 352, 272), systemsRoom: row(401, 494), compact: [null, null], beside: [true, true] },
+    '667x375': { width: 667, height: 375, tile: 44, fire: box(577, 269, 653, 345), stick: box(12, 243, 120, 351), speedometer: box(126, 284, 199, 357),
+      map: { box: box(12, 8, 104, 100), label: null }, avoid: [box(259, 327, 409, 367), box(601, 0, 667, 48), LAND_TOP(667)],
+      sight: box(143, 88, 451, 238), notices: box(266, 255, 402, 327), systemsRoom: row(451, 593), compact: [null, null], beside: [false, false] },
+    '844x300': { width: 844, height: 300, tile: 44, fire: box(754, 194, 830, 270), stick: box(12, 168, 120, 276), speedometer: box(126, 209, 199, 282),
+      map: { box: box(12, 8, 118, 114), label: box(12, 118, 118, 141) }, avoid: [box(347, 252, 497, 292), box(778, 0, 844, 48), LAND_TOP(844)],
+      sight: box(243, 50, 539, 200), notices: box(354, 206, 490, 252), systemsRoom: row(628, 770), compact: [null, null], beside: [false, true] },
+  };
+  // the open ammunition: two shells more, 56 px apart, leftward from the 52 px tile (touchControls.ts)
+  const rack = (p) => box(p.x - 26 - 2 * 56, p.y - 26, p.x + 26, p.y + 26);
+  for (const [name, { compact, beside, ...w }] of Object.entries(SMALL)) {
+    [0, 3].forEach((moves, k) => {
+      const at = `${name}, ${moves} moves`, z = planThumbZones({ ...STANDARD, ...w, moves, safe: NO_SAFE });
+      assert.deepEqual(unseated(z), [], `${at}: every control seated`);
+      assert.equal(z.moves.length, moves, `${at}: every move seated`);
+      assert.equal(z.survival.length + z.trayOpen.length, STANDARD.survival, `${at}: every tile seated or in the tray`);
+      assert.equal(z.compact, compact[k], `${at}: ${compact[k] ? 'the 44 px seats' : 'full seats'}`);
+      assert.equal(z.systemsBeside, beside[k], `${at}: the systems ${beside[k] ? 'beside the menu button' : 'on the right cluster'}`);
+      for (const r of z.boxes) {
+        assert.ok(r.left >= 0 && r.top >= 0 && r.right <= w.width && r.bottom <= w.height, `${at}: a seat on the screen`);
+        assert.ok(Math.min(r.right - r.left, r.bottom - r.top) >= 44 - 1e-6, `${at}: no seat under 44 px`);
+        for (const o of w.avoid) assert.ok(!meets(r, o), `${at}: a seat clear of the instruments (${JSON.stringify([r, o])})`);
+        if (w.notices) assert.ok(!meets(r, w.notices), `${at}: a seat clear of the alert's band (${JSON.stringify(r)})`);
+      }
+      const rounds = [roundShape(w.fire), roundShape(w.stick), ...z.boxes.map((r) => ({ ...rectShape(r), round: true }))];
+      rounds.forEach((a, i) => rounds.slice(i + 1).forEach((b) => assert.ok(!shapesMeet(a, b, ARC_GAP - 0.5), `${at}: seats apart`)));
+      for (const p of [z.ammo, z.autoAim, z.scope, ...z.moves]) {
+        assert.ok(Math.hypot(p.x - (w.fire.left + w.fire.right) / 2, p.y - (w.fire.top + w.fire.bottom) / 2) <= 170, `${at}: a right seat in reach of FIRE`);
+      }
+      // (an open rack hides AUTO AIM and SCOPE, never a move)
+      const half = (z.compact ?? 52) / 2, open = rack(z.ammo);
+      for (const p of z.moves) assert.ok(!meets(open, box(p.x - half, p.y - half, p.x + half, p.y + half)), `${at}: the open rack clear of the moves`);
+      if (z.systemsBeside) assert.ok(w.systemsRoom.row, `${at}: the systems beside the menu only where the row has room`);
+    });
+  }
+  // control: a row with no room leaves the systems on the cluster
+  const { compact: _c, beside: _b, ...short } = SMALL['568x320'];
+  assert.equal(planThumbZones({ ...STANDARD, ...short, moves: 3, safe: NO_SAFE, systemsRoom: { ...short.systemsRoom, row: null } }).systemsBeside, false,
+    'control: with no row beside the menu the systems stay on the cluster');
 }
 
 // (291.1) the seats and the sight settle: the chase raises its sight for seats that stand high and lowers it for seats

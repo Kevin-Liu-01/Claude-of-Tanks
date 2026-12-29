@@ -79,6 +79,29 @@ rules had fallen behind a decision. Each now follows the one named here:
 | A reload's start, the ATGM's deselection and the suspension's states raise no alert | The notices audit Kevin approved on 2026-11-21 (2a5110ade3) |
 | A damaged module raises no alert | UI-LOCKDOWN B2: the status chip says it |
 | The objective, the score and the detection are found by class | The motion vocabulary added classes to the objective (b5468807bb), so its checks had been skipped |
+| The systems row may stand beside the menu button, and the right lane then keeps inside the menu button and the right thumb's seats at its first row | Kevin 2026-12-29, "Fix the faults": the roof gun lay under the menu button (docs/MOBILE-CONTROLS.md) |
+
+Each touch state is measured once its parts have held still for 200 ms, and a layout still moving after 3 s fails.
+Opening the tray or the toolbar's menu may move nothing under the thumbs, and the open tray is drawn over the hull plate.
+
+The faults that check then showed were fixed the same day:
+
+- A phone's button with no seat stood in the top-left corner (docs/MOBILE-CONTROLS.md, "Every button has a seat").
+- A sideways tablet drew FREE LOOK inside the speedometer. The speedometer now stands over the stick, as on an upright one.
+- The roof gun lay under the menu button at 844x300, 568x320 and 568x256.
+- DETECTED and the alerts covered instruments. The alert keeps its one seat (notices-polish-277, Kevin 2026-11-24, "it
+  should be in one place"). On a phone with no free band under the condition lane, that seat is the band over the lane,
+  else a one-line alert. The seat takes the widest free width from 214 px down to 136 (one line: from 248), and a seat of
+  one line, or of two narrow ones, shows the event without its detail. Where nothing else is clear, DETECTED shares the
+  alert's seat and waits under it while both show.
+- The left kill lane is hidden on a short landscape where it is under 60 px wide (667x375, 740x360): at 18 px it showed no word
+  and took the last gap for a hull bar.
+- The open tray's tiles lay under the hull plate on the small phones, and shrank the map at 320x568.
+- The HUD editor's Alerts preview staged a retired event and stayed blank.
+
+Not cleared: centre notices on the mouse windows laptop-short, small-desktop, short-mouse, tablet-mouse, narrow-mouse,
+phone-mouse and chinese-laptop; the pre-battle countdown over the reticle's ring on short landscapes
+(`tools/hud-touch-notices.browser.mjs`); clipped "你" in the kill feed at chinese-landscape; clipped pseudo-locale text.
 
 ## Map and battlefield agreement
 
