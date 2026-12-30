@@ -656,20 +656,22 @@ try {
   const box = (left,top,right,bottom) => ({top,bottom,left,right,width:right-left,height:bottom-top,x:left,y:top});
   // (`styles`: a selector's computed style (or one a node), where it differs from shown, opaque and unmoved; the solver's window keeps its
   // listeners, and `dispatch` sends one an event on the selector's node and runs the relayout it asks for, if any)
-  function solve(width, height, rects, { touch = false, hidden = false, styles = {} } = {}) {
-    const nodes = new Map();
+  function solve(width, height, rects, { touch = false, hidden = false, styles = {}, dataset = {}, items = {}, page = null } = {}) {
+    const nodes = new Map(), vars = () => { const at = new Map(); return { at, getPropertyValue: (k) => at.get(k) ?? '', setProperty: (k, v) => at.set(k, v), removeProperty: (k) => at.delete(k) }; };
     for (const [selector, list] of Object.entries(rects)) nodes.set(selector, list.map((rect, i) => ({ rect, hidden: false,
       offsetWidth: rect.width, offsetHeight: rect.height, getClientRects: () => [rect], getBoundingClientRect: () => rect,
       contains(other) { return other === this; }, children: [], childElementCount: 0, dataset: {}, getAttribute: () => null,
-      hasAttribute: () => false, toggleAttribute() {},
+      hasAttribute: () => false, toggleAttribute() {}, checkVisibility: () => true, style: vars(),
       computed: (Array.isArray(styles[selector]) ? styles[selector][i] : styles[selector]) ?? null,
       matches: (list) => list.split(',').some((part) => part.trim() === selector) })));
+    for (const [selector, list] of Object.entries(items)) nodes.get(selector)[0].children = list.map((rect) => ({ rect, dataset: {}, style: vars(),
+      checkVisibility: () => true, hasAttribute: () => false, toggleAttribute() {}, getBoundingClientRect: () => rect }));
     const listeners = new Map();
     const vision = nodes.get('.cot-scope-vision')?.[0];
     if (vision) vision.hidden = hidden;
     const all = (selector) => [...new Set(selector.split(',').flatMap((part) => nodes.get(part.trim()) ?? []))];
-    const body = { dataset: {}, classList: { contains: (name) => touch && name === 'cot-touch-layout' },
-      style: { getPropertyValue: () => '', setProperty() {}, removeProperty() {} },
+    const body = { dataset: { ...dataset }, classList: { contains: (name) => touch && name === 'cot-touch-layout' },
+      style: vars(),
       hasAttribute: () => true, toggleAttribute() {}, getAttribute: () => '' };
     let frame = null;
     globalThis.document = { body, documentElement: { clientWidth: width },
@@ -685,12 +687,14 @@ try {
     globalThis.MutationObserver = class { observe() {} };
     const root = { getClientRects: () => [{}], dataset: {}, classList: { contains: () => false, toggle() {} },
       getAttribute: () => null, querySelector: () => null };
+    // (a split-screen pane's HUD: its root's document is the pane's, the global one the page's)
+    if (page) { root.ownerDocument = Object.assign(globalThis.document, { defaultView: globalThis.window }); globalThis.document = page; }
     installBattleHudLayout(root);
     frame();
     const read = () => ({ seat: body.dataset.scopeVision ?? '', boxes: sightFurniture.boxes.slice(0, sightFurniture.count)
       .map((b) => [b.x0, b.y0, b.x1, b.y1]), notice: sightNotice.on ? [sightNotice.x0, sightNotice.y0, sightNotice.x1, sightNotice.y1] : null,
       version: sightFurniture.version });
-    return { ...read(), nodes, dispatch(type, selector, index = 0, propertyName = 'opacity') {
+    return { ...read(), nodes, vars: body.style.at, dispatch(type, selector, index = 0, propertyName = 'opacity') {
       frame = null;
       listeners.get(type)?.({ target: nodes.get(selector)[index], propertyName });
       if (!frame) return null;
@@ -764,6 +768,35 @@ try {
     const settled = tray.dispatch('transitionend', '.cot-shell', 1);
     assert.ok(settled, 'the end of a furniture\'s fade asks for a relayout');
     assert.deepEqual(settled.boxes.filter((b) => b[0] > 330), [[332, 468, 380, 520]], 'and only the selected slot is furniture');
+    // (waste-292) riding along in Watch a phone shows its kit without FIRE and the stick: a first pass there seats the
+    // ammunition, the items and free look all the same (it left them unplaced, in the top left corner)
+    {
+      const kit = { '.cot-shells': [box(0, 0, 52, 52)], '.cot-shell': [box(0, 0, 52, 52)], '.cot-shell.sel': [box(0, 0, 52, 52)], '.cot-touch.on .freelook': [box(0, 0, 56, 56)],
+        '.cot-cons': [box(12, 0, 56, 44)], '.cot-vehicle-controls': [box(688, 0, 830, 44)] };
+      for (const [width, height, dataset] of [[844, 390, { cotHeight: 'short' }], [390, 844, { cotWidth: 'phone' }]]) {
+        const item = { ...box(12, 0, 56, 44) };
+        const ride = solve(width, height, kit, { touch: true, dataset, items: { '.cot-cons': [item, item] } });
+        for (const name of ['ammo', 'freelook']) for (const axis of ['x', 'y']) {
+          assert.ok(parseFloat(ride.vars.get(`--hud-${name}-${axis}`)) > 0, `${width}x${height} riding: ${name} has its seat's ${axis}`);
+        }
+        const seats = ride.nodes.get('.cot-cons')[0].children.map((node) => `${node.style.at.get('--hud-seat-x')},${node.style.at.get('--hud-seat-y')}`);
+        assert.ok(seats.length === 2 && seats.every((seat) => /^\d+px,\d+px$/.test(seat)) && seats[0] !== seats[1], `${width}x${height} riding: each item has its own seat (${seats})`);
+        if (width > height) assert.equal(ride.vars.get('--hud-left-inset') ?? '', '', `${width}x${height} riding: the left feed keeps its width, the kit under it`);
+      }
+    }
+    // (waste-292) a split-screen pane's HUD writes every variable in its own document: the ones on their readers' rules
+    // went to the page's, and the pane's kill lanes, alert and rosters stood without their places
+    {
+      const strays = [], page = { body: { style: { getPropertyValue: () => '', setProperty: (name) => strays.push(name), removeProperty: (name) => strays.push(name) } } };
+      const pane = solve(900, 700, { ...base, '.cot-ear.l': [box(12, 74, 180, 300)] }, { page });
+      assert.deepEqual(strays, [], 'a pane writes nothing in the page');
+      for (const name of ['kill-left-top', 'alert-top', 'roster-left-height', 'right-top']) assert.ok(pane.vars.has(`--hud-${name}`), `the pane has its own --hud-${name}`);
+    }
+    // (waste-292) the gunship seats SCOPE itself on a portrait phone, by its foot: with the arc's top still on it, it stood
+    // on the console's first card and hid its icon (390x844)
+    assert.match(readFileSync(new URL('./aerialHud.css', import.meta.url), 'utf8'),
+      /html\[data-flight=gunship\] \.cot-touch \.scope\{top:auto!important;bottom:max\(22px,env\(safe-area-inset-bottom\)\)!important\}/,
+      'the gunship\'s SCOPE lets go of the arc\'s top where it takes a foot of its own');
     // the sheets seat what the solver measures: the touch chip under the sight is the canvas chip's ink box, 24 px tall,
     // placed by its custom properties; the vision switch's mirror seat mirrors the mouse seat (its 180 px edge, 112 px
     // for the compact plate), and waits hidden (r10 critic: no receipt read either rule)
