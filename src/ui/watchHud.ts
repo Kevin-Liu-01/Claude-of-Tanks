@@ -154,10 +154,11 @@ html[data-watch=ride] body[data-cot-battle-layout]:not(.cot-touch-layout) .cot-h
    toolbar at 320x568, gauntlet r8) */
 body.cot-touch-layout[data-cot-orientation=portrait] .cot-watch-rail{top:max(50%,calc(var(--hud-objective-bottom,64px) + 124px))}
 /* (and up to 340 px wide the ammunition column starts under that toolbar too, and riding keeps the ridden tank's ammunition
-   alone: its consumables, controls row and special stand down, the rows that met the toolbar and the sight at 320x568) */
+   alone: its consumables, controls row and special stand down, the rows that met the toolbar and the sight at 320x568;
+   over the phone sheet's own display, which had them back on the ammunition, waste-292) */
 @media(max-width:340px) and (orientation:portrait){
  html[data-watch] body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-shells{top:max(225px,calc(var(--hud-objective-bottom,64px) + 62px))}
- html[data-watch=ride] body.cot-touch-layout :is(.cot-vehicle-controls,.cot-cons,.cot-special){display:none}
+ html[data-watch=ride] body.cot-touch-layout :is(.cot-vehicle-controls,.cot-cons,.cot-special){display:none!important}
 }
 @media(prefers-reduced-motion:reduce){.cot-watch .wb{transition:none}}
 `;

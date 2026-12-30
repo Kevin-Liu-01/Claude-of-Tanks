@@ -2,7 +2,7 @@
 // the places battleHudLayout.ts measures; the plan must keep every seat apart, on its thumb's half, inside the safe area
 // and in reach of its thumb's rest (the registered rule C6: the right thumb's actions within 170 px of FIRE's centre).
 import assert from 'node:assert/strict';
-import { arcSeats, planThumbZones, seatSight, sightStrip, traySeats } from './touchThumbZones.ts';
+import { arcSeats, planThumbZones, rideRow, seatSight, sightStrip, traySeats } from './touchThumbZones.ts';
 import { ARC_GAP, rectShape, roundShape, shapesMeet, TOUCH_HIT_PAD, touchHitRect } from './touchHitAreas.ts';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom });
@@ -245,6 +245,32 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
   const held = seatSight(seatSight(seatSight(null, 'k', 422), 'k', 304), 'k', 405);
   assert.equal(seatSight(held, 'k', 304), held, 'the low sight holds');
   assert.equal(seatSight(held, 'other', 304).y, 304, 'another window or kit starts again');
+}
+
+// (waste-292) riding along in Watch: the left kit in one row under the feed, the feed's rows kept, nothing met. Each window
+// is the layout fixture's watch-ride as battleHudLayout.ts measures it: where the feed starts, the speedometer, the hull
+// plate and the controls on the right.
+{
+  const RIDE = [
+    { name: '844x390', feedTop: 132, gauge: box(126, 299, 199, 372), hull: box(347, 342, 497, 382), right: box(688, 145, 834, 254), rows: 3 },
+    { name: '932x430', feedTop: 132, gauge: box(126, 339, 199, 412), hull: box(391, 382, 541, 422), right: box(825, 149, 921, 302), rows: 3 },
+    { name: '740x360', feedTop: 132, gauge: box(126, 269, 199, 342), hull: box(295, 312, 445, 352), right: box(584, 128, 729, 232), rows: 3 },
+    { name: '667x375', feedTop: 154, gauge: box(126, 284, 199, 357), hull: box(259, 327, 409, 367), right: box(511, 143, 656, 247), rows: 3 },
+    // (the Watch bar wraps to y 202 there: no row of the feed fits on the base either)
+    { name: '568x320', feedTop: 210, gauge: box(126, 229, 199, 302), hull: box(216, 272, 352, 312), right: box(412, 88, 557, 192), rows: 0 },
+  ];
+  for (const { name, feedTop, gauge, hull, right, rows } of RIDE) {
+    const [width, height] = name.split('x').map(Number), ring = Math.min(width, height) * 0.15;
+    const avoid = [rectShape(gauge), rectShape(hull), rectShape(right), { x: width / 2, y: height / 2, hw: ring, hh: ring, round: true }];
+    const row = rideRow({ width, height, safe: NO_SAFE, feedTop, feedPitch: 29, floor: gauge.top, tile: 44, count: 4, freeLook: true, avoid });
+    assert.ok(row && row.freeLook && row.survival.length === 4, `${name}: free look and the four tiles have their seats`);
+    const seats = [{ ...row.freeLook, hw: 28, hh: 28, round: true }, ...row.survival.map((c) => ({ ...c, hw: 22, hh: 22, round: false }))];
+    assert.ok(seats.every((seat) => seat.y === seats[0].y) && seats.every((seat, i) => i === 0 || seat.x > seats[i - 1].x), `${name}: in one row, in order`);
+    seats.forEach((seat, i) => { for (const other of [...avoid, ...seats.slice(i + 1)]) assert.ok(!shapesMeet(seat, other, 6), `${name}: seat ${i} stands clear`); });
+    assert.ok(seats.every((seat) => seat.x - seat.hw >= 12 && seat.y + seat.hh <= height - 8), `${name}: on the screen`);
+    assert.ok(row.top >= feedTop + (rows ? rows * 29 - 3 + 8 : 0), `${name}: ${rows} feed rows stand over the row (it starts at ${row.top})`);
+  }
+  assert.equal(rideRow({ width: 844, height: 390, safe: NO_SAFE, feedTop: 132, feedPitch: 29, floor: 299, tile: 44, count: 12, freeLook: true, avoid: [] }), null, 'a kit no row holds goes back to the arc');
 }
 
 console.log('touchThumbZones.selftest: seats apart, on their halves, in the safe area and in reach (4 screens x 4 kits); the sight\'s strip and the open tray clear, every control seated and the yields in order at 4 windows, 568x290, 568x256 and 3 thresholds, 844x390 as head, with 6 controls passed');

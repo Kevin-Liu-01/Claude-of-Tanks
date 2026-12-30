@@ -351,5 +351,60 @@ export function traySeats(from: ZoneShape, count: number, tile: number, avoid: r
   }
   return best;
 }
+/** The left feed over a ride row, px: the gap under it, what a last row's pitch leaves out (the gap to the next), and the
+ *  rows it keeps where the screen has room for them. */
+const RIDE_FEED = Object.freeze({ gap: 8, last: 3, keep: 3 });
+export interface RideRowInput {
+  readonly width: number;
+  readonly height: number;
+  readonly safe: ThumbZoneInput['safe'];
+  readonly feedTop: number;
+  readonly feedPitch: number;
+  /** The y the row stands on where the feed keeps its rows over it (the speedometer's top, the hull plate's). */
+  readonly floor: number;
+  readonly tile: number;
+  readonly count: number;
+  readonly freeLook: boolean;
+  /** What no seat meets: the speedometer, the hull plate, the sight's ring, the right side's controls. */
+  readonly avoid: readonly ZoneShape[];
+}
+export interface RideRow { readonly top: number; readonly freeLook: ZonePoint | null; readonly survival: readonly ZonePoint[] }
+
+/**
+ * The left kit of a short landscape with no stick drawn (riding along in Watch, waste-292): one row under the left feed,
+ * free look first, then the survival tiles, so the feed keeps its width. The row stands on `floor` while the feed has its
+ * rows over it, else under the last of them, going round what stands in its way; where no height holds it the feed gives
+ * up a row at a time. Null where the row fits nowhere.
+ */
+export function rideRow(input: RideRowInput): RideRow | null {
+  const kinds = [...(input.freeLook ? [{ size: INNER_SEAT, round: true }] : []), ...Array.from({ length: input.count }, () => ({ size: input.tile, round: false }))];
+  if (!kinds.length) return null;
+  const half = Math.max(...kinds.map((kind) => kind.size)) / 2, from = Math.max(12, input.safe.left), to = input.width * 2 / 3;
+  const seatsAt = (y: number, gap: number): ZoneShape[] | null => {
+    const out: ZoneShape[] = [];
+    let x = from;
+    for (const { size, round } of kinds) {
+      const at = (): ZoneShape => ({ x: x + size / 2, y, hw: size / 2, hh: size / 2, round });
+      for (let met = input.avoid.find((o) => shapesMeet(at(), o, gap)); met; met = input.avoid.find((o) => shapesMeet(at(), o, gap))) x = Math.max(x + 1, shapeBox(met).right + gap);
+      if (x + size > to) return null;
+      out.push(at());
+      x += size + gap;
+    }
+    return out;
+  };
+  const last = input.height - Math.max(8, input.safe.bottom) - half, stand = input.floor - RIDE_FEED.gap - half;
+  for (let rows = RIDE_FEED.keep; rows >= 0; rows--) {
+    const least = input.feedTop + (rows ? rows * input.feedPitch - RIDE_FEED.last + RIDE_FEED.gap : 0) + half;
+    for (let y = Math.max(least, Math.min(stand, last)); y <= last; y += 2) {
+      for (const gap of [ARC_GAP, 6]) {
+        const seats = seatsAt(y, gap);
+        if (!seats) continue;
+        const points = seats.map((seat) => ({ x: seat.x, y: seat.y }));
+        return { top: y - half, freeLook: input.freeLook ? points[0] : null, survival: input.freeLook ? points.slice(1) : points };
+      }
+    }
+  }
+  return null;
+}
 /** The open tray's search step where no row beside its tile holds it, px. */
 const TRAY_SCAN = 4;
