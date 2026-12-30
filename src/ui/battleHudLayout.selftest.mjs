@@ -656,7 +656,7 @@ try {
   const box = (left,top,right,bottom) => ({top,bottom,left,right,width:right-left,height:bottom-top,x:left,y:top});
   // (`styles`: a selector's computed style (or one a node), where it differs from shown, opaque and unmoved; the solver's window keeps its
   // listeners, and `dispatch` sends one an event on the selector's node and runs the relayout it asks for, if any)
-  function solve(width, height, rects, { touch = false, hidden = false, styles = {}, dataset = {}, items = {} } = {}) {
+  function solve(width, height, rects, { touch = false, hidden = false, styles = {}, dataset = {}, items = {}, page = null } = {}) {
     const nodes = new Map(), vars = () => { const at = new Map(); return { at, getPropertyValue: (k) => at.get(k) ?? '', setProperty: (k, v) => at.set(k, v), removeProperty: (k) => at.delete(k) }; };
     for (const [selector, list] of Object.entries(rects)) nodes.set(selector, list.map((rect, i) => ({ rect, hidden: false,
       offsetWidth: rect.width, offsetHeight: rect.height, getClientRects: () => [rect], getBoundingClientRect: () => rect,
@@ -687,6 +687,8 @@ try {
     globalThis.MutationObserver = class { observe() {} };
     const root = { getClientRects: () => [{}], dataset: {}, classList: { contains: () => false, toggle() {} },
       getAttribute: () => null, querySelector: () => null };
+    // (a split-screen pane's HUD: its root's document is the pane's, the global one the page's)
+    if (page) { root.ownerDocument = Object.assign(globalThis.document, { defaultView: globalThis.window }); globalThis.document = page; }
     installBattleHudLayout(root);
     frame();
     const read = () => ({ seat: body.dataset.scopeVision ?? '', boxes: sightFurniture.boxes.slice(0, sightFurniture.count)
@@ -781,6 +783,14 @@ try {
         assert.ok(seats.length === 2 && seats.every((seat) => /^\d+px,\d+px$/.test(seat)) && seats[0] !== seats[1], `${width}x${height} riding: each item has its own seat (${seats})`);
         if (width > height) assert.equal(ride.vars.get('--hud-left-inset') ?? '', '', `${width}x${height} riding: the left feed keeps its width, the kit under it`);
       }
+    }
+    // (waste-292) a split-screen pane's HUD writes every variable in its own document: the ones on their readers' rules
+    // went to the page's, and the pane's kill lanes, alert and rosters stood without their places
+    {
+      const strays = [], page = { body: { style: { getPropertyValue: () => '', setProperty: (name) => strays.push(name), removeProperty: (name) => strays.push(name) } } };
+      const pane = solve(900, 700, { ...base, '.cot-ear.l': [box(12, 74, 180, 300)] }, { page });
+      assert.deepEqual(strays, [], 'a pane writes nothing in the page');
+      for (const name of ['kill-left-top', 'alert-top', 'roster-left-height', 'right-top']) assert.ok(pane.vars.has(`--hud-${name}`), `the pane has its own --hud-${name}`);
     }
     // (waste-292) the gunship seats SCOPE itself on a portrait phone, by its foot: with the arc's top still on it, it stood
     // on the console's first card and hid its icon (390x844)

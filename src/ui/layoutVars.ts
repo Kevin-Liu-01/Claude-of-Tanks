@@ -36,8 +36,9 @@ const CSS = SCOPES.map((selector) => `${selector}{}`).join('');
 const SCOPE_OF = new Map(Object.entries(VAR_READERS).map(([name, selector]) => [`--hud-${name}`, SCOPES.indexOf(selector)]));
 
 /** The declaration `property` (`--hud-<name>`) is written in and read back from: its readers' rule, or the body's own
- *  style (also where the document has no style sheets, the Node receipts' stand-ins). */
-export function layoutVarStyle(property: string, doc: Document = document): CSSStyleDeclaration {
+ *  style (also where the document has no style sheets, the Node receipts' stand-ins). `doc` is the document of the HUD
+ *  that is laid out: a split-screen pane's own, never the page's by default. */
+export function layoutVarStyle(property: string, doc: Document): CSSStyleDeclaration {
   const scope = SCOPE_OF.get(property);
   if (scope === undefined || typeof doc.getElementById !== 'function' || !doc.head) return doc.body.style;
   const sheet = ensureStyle(STYLE_ID, CSS, 'surfaces', doc).sheet;

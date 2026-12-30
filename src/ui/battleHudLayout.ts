@@ -1,6 +1,6 @@
 import { layoutViewportSize, settleResponsiveLayout } from './responsiveLayout.ts';
 import { hudQuery as hudQueryIn, hudQueryAll as hudQueryAllIn } from './hudQuery.ts';
-import { layoutVarStyle } from './layoutVars.ts';
+import { layoutVarStyle as layoutVarStyleIn } from './layoutVars.ts';
 import {
   mouseAlertBox, mouseMedalWaits, mouseNoticeStackBand, planMouseNotices, type MouseNoticeInput, type MouseNoticePlan, type PlanLane,
   type PlanRect,
@@ -398,6 +398,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
   const window = (document?.defaultView ?? globalThis.window) as Window & typeof globalThis;
   const hudQueryAll = <E extends Element = Element>(selector: string): E[] => hudQueryAllIn<E>(selector, document);
   const hudQuery = <E extends Element = Element>(selector: string): E | null => hudQueryIn<E>(selector, document);
+  const layoutVarStyle = (property: string): CSSStyleDeclaration => layoutVarStyleIn(property, document);
   // the sight's place and the bands the chase framing reads are this document's (battleSight.ts, per view)
   const battleSightShift = (): number => sightShiftIn(document);
   const publishBattleBands = (bands: Parameters<typeof publishBandsIn>[0]): void => publishBandsIn(bands, document);
