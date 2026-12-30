@@ -13,7 +13,19 @@ type Point = readonly [number, number, number];
  *  are a darker olive-grey than its ammunition can, type90X.ts). */
 interface StationLook { readonly drabShade?: number;
   /** One mesh a material on the yaw stage too, instead of one a piece (roof-guns-292's rebuilt stations). */
-  readonly merged?: boolean }
+  readonly merged?: boolean;
+  /** Authored z past which a pitching steel part is the gun's barrel run, drawn as a mesh of its own. The roof-gun
+   *  inventory boxes each mesh, so a barrel merged with a wide sight or feed swept a box as long as the one and as wide
+   *  as the other, and took the drone dock's clear roof (roof-guns-292). */
+  readonly barrelFrom?: number }
+
+/** Takes the parts that end short of `from` out of a gun's steel and returns them; the barrel run stays in the list. */
+function splitBarrel(steel: THREE.BufferGeometry[], from: number): THREE.BufferGeometry[] {
+  const short = steel.filter((part) => { part.computeBoundingBox(); return part.boundingBox!.max.z < from; });
+  if (short.length === steel.length) return [];
+  steel.splice(0, steel.length, ...steel.filter((part) => !short.includes(part)));
+  return short;
+}
 
 /** Preserve an authored weapon's actual solids while giving it one fitting owner. */
 export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: StationDatum, look: StationLook = {}) {
@@ -93,11 +105,14 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
         if (yawParts[slot].length) support(slot, join(slot, yawParts[slot]));
       }
       const group = new THREE.Group();
-      for (const slot of ['turretDark', 'turretDetail', 'turretGlass', 'turretAmmo'] as const) {
-        if (!parts[slot].length) continue;
-        const geometry = join(slot, parts[slot]);
+      const fittings = look.barrelFrom === undefined ? [] : splitBarrel(parts.turretDark, look.barrelFrom - yaw[2]);
+      for (const [slot, list, name] of [['turretDark', parts.turretDark, 'turretDark'], ['turretDark', fittings, 'fittings'],
+        ['turretDetail', parts.turretDetail, 'turretDetail'], ['turretGlass', parts.turretGlass, 'turretGlass'],
+        ['turretAmmo', parts.turretAmmo, 'turretAmmo']] as const) {
+        if (!list.length) continue;
+        const geometry = join(slot, list);
         const mesh = new THREE.Mesh(geometry, material(slot));
-        mesh.name = `sourceMachineGun_${slot}`;
+        mesh.name = `sourceMachineGun_${name}`;
         mesh.castShadow = mesh.receiveShadow = true;
         group.add(mesh);
         P.disposables.push(geometry);

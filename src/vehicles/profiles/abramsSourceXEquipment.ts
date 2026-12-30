@@ -596,7 +596,7 @@ function localCommanderStation(C: EquipmentContext, a1: boolean): void {
   race('paint', turnedY([[0, -.116], [.062, -.116], [.062, -.108], [0, -.108]], q ? 20 : 12));
   bolts(race, 'steel', [-1, 1].flatMap((s) => [-.080, -.014].map((z): XYZ => [s * .080, -.114, z])), 'y+', .009, .008);
   const gun = sourceMachineGun(C.P, C.frame.turret, { name: `abramsSourceX${label}Station`, caliberMm: 12.7,
-    yaw: [X, Y, Z], pivot: [X, Y, Z], muzzle: [X, 2.863, 1.329] }, { merged: true });
+    yaw: [X, Y, Z], pivot: [X, Y, Z], muzzle: [X, 2.863, 1.329] }, { merged: true, barrelFrom: .66 });
   const add = stationSink(gun, X, Y, Z, q), fork: typeof add = (slot, ...part) => add(slot === 'steel' ? 'paint' : slot, ...part);
   gun.stage('yaw');
   fork('paint', bevelled(.244, .014, .110, .004, .004), 0, -.103, .004);

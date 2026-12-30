@@ -1280,7 +1280,7 @@ function zsmuStation(P: TankBuilderPort, S: Station): THREE.Group {
   const muzzleZ = pivotZ + (heavy ? 1.30 : 0.84);
   ringPedestal(P, S.x, S.z, 0.28, race);
   const w = sourceMachineGun(P, [0, 0, 0], { name: S.name, caliberMm: S.caliber,
-    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true });
+    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true, barrelFrom: (pivotZ + muzzleZ) / 2 });
   const q = Boolean(P.q), add = stationSink(w, S.x, pivotY, pivotZ, q), seat = race - pivotY, zc = S.z - pivotZ;
   // roof-guns-292: the low base with its bolted covers, one cut arm with its bearing and drive, the fleet's own gun in a
   // railed cradle, an issue box with its chute and the hooded optronic head; the gun was boxes and bare rods

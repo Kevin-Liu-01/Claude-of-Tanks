@@ -994,7 +994,7 @@ function classicVCradle(P: TankBuilderPort): void {
 function classicACradle(P: TankBuilderPort): void {
   const d=A;
   const weapon=sourceMachineGun(P,d.yaw,{name:'t90aRemoteNSVT',caliberMm:12.7,
-    yaw:[.631,2.304,-.021],pivot:[.632,2.595,.275],muzzle:[.632,2.656,1.527]},{merged:true});
+    yaw:[.631,2.304,-.021],pivot:[.632,2.595,.275],muzzle:[.632,2.656,1.527]},{merged:true,barrelFrom:.90});
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // remote NSVT is the fleet's NSVT construction (libraryRoofMg.ts libraryStationGun) on the station's bore and muzzle,
   // in place of the traced receiver block and rods; its two ammunition cases stand on its left.
@@ -1580,7 +1580,7 @@ function mSight(P:TankBuilderPort):void {
 function modernMRws(P: TankBuilderPort): void {
   const d=M,x=-.426,z=-1.031;
   const station=beginAuxiliaryStation(P,{name:'modernMRws',caliberMm:12.7,yaw:[-0.426-d.yaw[0],2.059-d.yaw[1],-1.031-d.yaw[2]],pivot:[-0.154-d.yaw[0],2.759-d.yaw[1],-1.17-d.yaw[2]],muzzle:[-0.154-d.yaw[0],2.763-d.yaw[1],-0.132-d.yaw[2]]});
-  const weapon=sourceMachineGun(P,d.yaw);
+  const weapon=sourceMachineGun(P,d.yaw,undefined,{barrelFrom:-.65});
   onTurret(P,d,'turretDetail',cylY(.309,.291,28).scale(1,1,1.342),x,2.059,z);
   addT90MRwsHousing(P);
   // roof-guns-292: the housing's sight window in its framed recess, roof hatch and lifting eyes, the race's bolts, a

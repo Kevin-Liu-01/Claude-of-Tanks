@@ -404,7 +404,7 @@ function roofWeapon(P:TankBuilderPort):void {
     fixed('paint',cutPlate([[.026,deck-.004],[reach,deck-.004],[reach,deck+.016],[.040,head-.060],[.026,head-.060]],.014,.003),axisX,0,0,0,turn);
   fixed('steel',turnedX([[0,.038],[.011,.038],[.011,.062],[.020,.064],[.020,.074],[0,.076]],q?10:7),axisX,head-.026,0);
   const weapon=sourceMachineGun(P,PIVOT,{name:'type10RemoteM2',caliberMm:12.7,
-    yaw:[-.227075,2.69277,.64549],pivot,muzzle:[-.224478,2.887,1.8175]},{merged:true});
+    yaw:[-.227075,2.69277,.64549],pivot,muzzle:[-.224478,2.887,1.8175]},{merged:true,barrelFrom:1.23});
   const add=stationSink(weapon,...pivot,q);
   weapon.stage('yaw');
   // the fork: its spigot in the post, the base and two cut cheeks up to the trunnion

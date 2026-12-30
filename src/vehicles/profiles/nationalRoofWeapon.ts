@@ -28,7 +28,7 @@ const {box,cylX,cylY,cylZ}=KIT;
 export function nationalRoofWeapon(P:TankBuilderPort,rws:Point,cupola:Point|null,l:NationalRoofLoadout):void {
  const [x,b,z]=rws,y=b+l.axisHeight;
  const gun=sourceMachineGun(P,[0,0,0],{name:l.name,caliberMm:l.caliber,
-  yaw:rws,pivot:[x,y,z],muzzle:[x,y,z+l.muzzleZ]},{merged:true});
+  yaw:rws,pivot:[x,y,z],muzzle:[x,y,z+l.muzzleZ]},{merged:true,barrelFrom:z+l.muzzleZ/2});
  const q=Boolean(P.q),S:Built={add:stationSink(gun,x,y,z,q),q,seat:-l.axisHeight,g:gun,at:[x,y,z]};
  const cannon=l.caliber===30,w=nationalStationWidth(l),half=supportHalfWidth(l,w),mount=nationalMount(l.mount);
  gun.stage('yaw');

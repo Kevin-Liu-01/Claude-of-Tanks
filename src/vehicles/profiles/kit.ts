@@ -2039,9 +2039,9 @@ function issueCan(gun: FittingParts, s: number, [x, y, z]: readonly [number, num
     gun.add('dark', box(0.026 * s, 0.046 * s, 0.007 * s), x + dx * s, top - 0.026 * s, z + (front + 0.003) * s);
     gun.add('dark', box(0.016 * s, 0.034 * s, 0.010 * s), x + dx * s, top - 0.016 * s, z + (front + 0.008) * s, 0.12);
   }
-  // the strap round the box behind its handle, down to the tray it stands on
-  gun.add('dark', box((w + 0.004) * s, 0.004 * s, 0.028 * s), x, top + 0.0245 * s, z - d * 0.34 * s);
-  gun.add('dark', box(0.004 * s, (h + 0.007) * s, 0.028 * s), x + out * (w / 2 + 0.023) * s, y + 0.004 * s, z - d * 0.34 * s);
+  // the box's own drab strap behind its handle, down to the tray it stands on (in the steel it would widen the barrel's box)
+  gun.add(can, box((w + 0.004) * s, 0.004 * s, 0.028 * s), x, top + 0.0245 * s, z - d * 0.34 * s);
+  gun.add(can, box(0.004 * s, (h + 0.007) * s, 0.028 * s), x + out * (w / 2 + 0.023) * s, y + 0.004 * s, z - d * 0.34 * s);
   gun.add('dark', sweptTube([[x + out * 0.045 * s, top + 0.020 * s, z - 0.055 * s], [x + out * 0.045 * s, top + 0.046 * s, z - 0.045 * s],
     [x + out * 0.045 * s, top + 0.046 * s, z + 0.045 * s], [x + out * 0.045 * s, top + 0.020 * s, z + 0.055 * s]], 0.006 * s, 5, 8));
 }
