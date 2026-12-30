@@ -70,4 +70,6 @@ the gun's stops by turret angle were measured again on the lower seat. Protectio
 unchanged.
 
 The mantlet's underside rises toward its face and the driver's hatch sits 3 cm deeper, so the gun still dips over the
-hull's roof. DEPRESSION
+hull's roof.
+Depression, in degrees: 10 ahead and to 20 degrees off the bow; 7.0 over the front corners (it was 9.1); 4.7 astern (it
+was 6.5). What is lost there is the barrel itself, lower over the hull.

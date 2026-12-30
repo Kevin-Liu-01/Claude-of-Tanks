@@ -58,10 +58,9 @@ const CENTURION_GUN_PITCH_BY_YAW: Readonly<Record<string, GunPitchByYawCurve>> =
     [45, -8.2], [50, -9.6], [52, -9.3], [55, -9.4], [59, -10], [122, -10], [130, -8.6], [133, -8.6], [135, -7.4],
     [141, -5.5], [142, -5.2], [148, -4.3], [158, -3], [168, -2.9], [172, -2.9], [180, -3]],
   // depression 10, elevation 20; mountConflicts []
-  // (olifant-turret-276: the Loggim turret's higher trunnion, re-swept)
-  olifant_mk2: [
-    [0, -10], [26, -10], [28, -9.4], [29, -9.2], [31, -9.1], [32, -9.1], [36, -9.5], [38, -10], [142, -10],
-    [144, -9.5], [148, -9], [155, -6.8], [156, -6.5], [180, -6.6]],
+  // (olifant-turret-276: the Loggim turret's higher trunnion, re-swept; again on the lower seat, 292)
+  olifant_mk2: [[0, -10], [20, -10], [23, -9.3], [24, -8.6], [25, -8.1], [28, -7.3], [29, -7.1], [31, -7], [35, -7], [49, -10],
+  [131, -10], [145, -7], [151, -6.2], [156, -5], [179, -4.7], [180, -4.9]],
   // depression 10, elevation 20; mountConflicts []
   // (south-africa-gt9-285) the Mk 2 GT-9's longer 120 mm tube, swept on its own build (--no-suit); again on the
   // lower seat (292)

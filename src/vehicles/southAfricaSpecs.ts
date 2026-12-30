@@ -355,9 +355,10 @@ olifant_mk1b.gunPitchByYawDeg = [[0, -10], [9, -10], [10, -9.7], [14, -9.6], [20
   [32, -6.5], [38, -7.5], [39, -7.5], [45, -8.5], [46, -8.4], [50, -8.4], [60, -10], [120, -10], [130, -8.4],
   [136, -8], [138, -7.5], [145, -7.2], [156, -4.6], [179, -4.3], [180, -4.5]];
 // (release 285) measured on the Optimum's own build (tools/gun-depression-sweep.mjs): the Mk 1B's hull under the longer
-// bustle, its own floor over the rear plate's kit at 180 deg
-olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [40, -10], [139, -10],
-  [148, -8.4], [154, -6.5], [156, -6], [180, -6]];
+// bustle, its own floor over the rear plate's kit at 180 deg; measured again on the lower seat (292)
+olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [3, -10], [6, -9.8], [13, -9.5], [20, -9.5], [23, -8.6], [24, -8], [25, -7.5], [28, -6.6],
+  [29, -6.4], [32, -6.3], [37, -6.9], [44, -8], [48, -8], [60, -9.7], [64, -9.7], [66, -10], [114, -10],
+  [116, -9.7], [124, -9.3], [132, -8], [148, -6.3], [156, -4.4], [179, -4.1], [180, -4.3]];
 // the Optimum 2 on its own build (tools/gun-depression-sweep.mjs, 284): the 120 mm's longer tube over the side cages'
 // caps and the engine deck; measured again on the lower seat (292): the full -10 degrees ahead and abeam, 5.7 over the
 // front corners, 3.8 astern
