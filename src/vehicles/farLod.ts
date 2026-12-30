@@ -50,6 +50,9 @@ const THIN_PART_SECTION_CELLS = 8;
 const THIN_PART_MIN_CELL_M = 0.005;
 const WHEEL_SEGMENTS = 10;
 
+/** Corners a cell holds before it is searched by UV instead of one after another. */
+const CROWDED = 16;
+
 /**
  * Simplify `source` by vertex clustering: vertices in one cell of `cellM` whose normals point the same way (each axis
  * in five bands) become one vertex: the cell's first such vertex's position and other attributes, its members' mean
@@ -70,20 +73,39 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
   // cell and normal band hold vertices whose UVs jump; the first one's UV painted the other side's camouflage across.
   // A jump is a UV distance over twice what the surface's own gradient spans in a cell.
   const uvTolerance = uv ? 2 * uvPerMetre(position, uv, source.index) * cellM * Math.sqrt(3) + 1e-6 : Infinity;
+  const sameUv = (v: number, candidate: number): boolean => !uv || (Math.abs(uv.getX(v) - uv.getX(kept[candidate])) <= uvTolerance
+    && Math.abs(uv.getY(v) - uv.getY(kept[candidate])) <= uvTolerance);
+  // a spent ERA block's corners all stand at one place, so one cell can hold thousands: such a cell is searched by UV
+  const crowds = new Map<number, Map<number, number[]>>();
+  const uvCell = (value: number, step: number): number => Math.floor(value / (uvTolerance * 1.0001)) + step;
+  const uvKey = (u: number, w: number): number => Math.imul(u, 0x9e3779b1) ^ Math.imul(w, 0x85ebca6b);
+  const addTo = (near: Map<number, number[]>, u: number, w: number, candidate: number): void => {
+    const list = near.get(uvKey(u, w));
+    if (list) list.push(candidate); else near.set(uvKey(u, w), [candidate]);
+  };
   for (let v = 0; v < count; v++) {
     const direction = normal ? band(normal.getX(v)) * 25 + band(normal.getY(v)) * 5 + band(normal.getZ(v)) : 0;
     const key = ((index(position.getX(v)) * 1024 + index(position.getY(v))) * 1024 + index(position.getZ(v))) * 128 + direction;
     let candidates = cells.get(key);
     if (!candidates) cells.set(key, candidates = []);
     let out = -1;
-    for (const candidate of candidates) {
-      const first = kept[candidate];
-      if (!uv || (Math.abs(uv.getX(v) - uv.getX(first)) <= uvTolerance && Math.abs(uv.getY(v) - uv.getY(first)) <= uvTolerance)) {
-        out = candidate;
-        break;
+    if (candidates.length < CROWDED || !uv) {
+      for (const candidate of candidates) if (sameUv(v, candidate)) { out = candidate; break; }
+      if (out < 0) candidates.push(out = kept.push(v) - 1);
+    } else {
+      // the same first match, looked for among the corners whose UVs lie near
+      let near = crowds.get(key);
+      if (!near) {
+        crowds.set(key, near = new Map());
+        for (const candidate of candidates) addTo(near, uvCell(uv.getX(kept[candidate]), 0), uvCell(uv.getY(kept[candidate]), 0), candidate);
       }
+      for (let du = -1; du <= 1; du++) for (let dv = -1; dv <= 1; dv++) {
+        for (const candidate of near.get(uvKey(uvCell(uv.getX(v), du), uvCell(uv.getY(v), dv))) ?? []) {
+          if ((out < 0 || candidate < out) && sameUv(v, candidate)) out = candidate;
+        }
+      }
+      if (out < 0) { out = kept.push(v) - 1; addTo(near, uvCell(uv.getX(v), 0), uvCell(uv.getY(v), 0), out); }
     }
-    if (out < 0) { out = kept.length; candidates.push(out); kept.push(v); }
     representative[v] = out;
   }
   const triangles: number[] = [];

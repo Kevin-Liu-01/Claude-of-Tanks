@@ -630,6 +630,25 @@ for (const id of ['m1a2_abrams_sepv3', 't90m', 't80u']) {
   }
   rows.push(`whole near hull draw: ${id} ${parts.length} draws -> ${whole.length} at 10 m, ${carried.size} parts in ${drawn.length}`);
 }
+// (weld-292) the weld's work grows with the corners, wherever they stand: a spent ERA cluster's all stand at one place,
+// and compared each with all, 24,768 of them took 190 ms of one frame
+{
+  const { weldGeometry } = await import('./farHullDraw.ts');
+  const COUNT = 30_000;
+  const made = (spent) => {
+    const g = new THREE.BufferGeometry(), p = new Float32Array(COUNT * 3), n = new Float32Array(COUNT * 3);
+    for (let i = 0; i < COUNT; i++) { p.set(spent ? [0, 1, 0] : [i, 1, 0], i * 3); n.set([Math.cos(i), Math.sin(i), 0], i * 3); }
+    return g.setAttribute('position', new THREE.BufferAttribute(p, 3)).setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  };
+  const took = (g) => { const from = performance.now(); assert.equal(weldGeometry(g).getAttribute('position').count, COUNT); return performance.now() - from; };
+  const apartGeometry = made(false), spentGeometry = made(true);
+  let apart = Infinity, spent = Infinity;
+  // (the best of up to 8 runs: a busy machine only ever adds time; compared each with all it is over a hundred times)
+  for (let i = 0; i < 8 && (i < 3 || spent > apart * 8); i++) { apart = Math.min(apart, took(apartGeometry)); spent = Math.min(spent, took(spentGeometry)); }
+  assert.ok(spent <= apart * 8, `corners at one place weld as fast as corners apart (${spent.toFixed(1)} against ${apart.toFixed(1)} ms)`);
+  rows.push(`weld: ${COUNT} corners ${apart.toFixed(1)} ms apart, ${spent.toFixed(1)} ms at one place`);
+}
+
 // (279) a sampling-only switch was on these visuals' materials, and no piece was left over a define: the loose rule ran
 assert.ok(samplingSeen > 0, `a sampling-only switch was met (${samplingSeen} materials)`);
 

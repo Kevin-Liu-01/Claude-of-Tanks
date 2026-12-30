@@ -62,6 +62,29 @@ const farHullShown = (visual) => { let shown = false; visual.root.traverse((o) =
   assert.equal(joined.getAttribute('position').count, 3, 'without UVs the two triangles share three vertices');
   assert.ok(Math.abs(joined.getAttribute('normal').getY(0)) < 1e-6, 'and their normals average');
 }
+{
+  // (weld-292) a spent ERA block's corners all stand at one place (tankFactoryCore.ts stripEra): the search by UV joins
+  // exactly what the search one after another did, and reads a few corners for each, not all those before it
+  const spent = 6_000, crowd = new THREE.BufferGeometry(), cu = (i) => ((i * 7919) % spent) / 600, cv = (i) => ((i * 104729) % spent) / 600;
+  crowd.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, ...Array.from({ length: spent }, () => [0, -1000, 0]).flat()], 3));
+  crowd.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: spent + 3 }, () => [0, 0, 1]).flat(), 3));
+  crowd.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, ...Array.from({ length: spent }, (_, i) => [cu(i), cv(i)]).flat()], 2));
+  const uvs = crowd.getAttribute('uv'), tolerance = 2 * 0.05 * Math.sqrt(3) + 1e-6, first = [];
+  const joined = Array.from({ length: spent + 3 }, (_, v) => {
+    let at = first.findIndex((w) => (v < 3 || w >= 3) && Math.abs(uvs.getX(v) - uvs.getX(w)) <= tolerance && Math.abs(uvs.getY(v) - uvs.getY(w)) <= tolerance);
+    if (at < 0) at = first.push(v) - 1;
+    return at;
+  });
+  let reads = 0;
+  const getX = uvs.getX;
+  uvs.getX = function read(i) { reads++; return getX.call(this, i); };
+  const whole = clusterGeometry(crowd, 0.05);
+  const kept = [];
+  for (let t = 0; t < spent + 3; t += 3) { const [p, q, r] = joined.slice(t, t + 3); if (p !== q && q !== r && p !== r) kept.push(p, q, r); }
+  assert.deepEqual([...whole.index.array], kept, 'a crowded cell joins the first corner near in UV, as a search of all of them does');
+  assert.deepEqual([...whole.getAttribute('uv').array], first.flatMap((v) => [Math.fround(uvs.array[v * 2]), Math.fround(uvs.array[v * 2 + 1])]));
+  assert.ok(first.length > 500 && reads < spent * 40, `${first.length} corners kept, ${reads} UVs read for ${spent} at one place`);
+}
 // ---- one build at a time, spaced by its own cost
 assert.equal(claimFarLodBuild(1e9), true);
 noteFarLodBuild(1e9, 1e9 + 12);

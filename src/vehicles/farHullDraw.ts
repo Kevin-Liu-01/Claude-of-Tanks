@@ -391,12 +391,22 @@ function rangeGeometry(piece: FarHullPiece): THREE.BufferGeometry {
 }
 
 /** (pipelines-292) `source` with each corner that is the same in every attribute, bit for bit, held once. */
-function weldGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
+export function weldGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
   const attributes = Object.entries(source.attributes) as [string, THREE.BufferAttribute][];
   const count = source.getAttribute('position').count, corners = source.index ? source.index.count : count;
   const bits = attributes.map(([, { array, itemSize }]) => ({ size: itemSize * array.BYTES_PER_ELEMENT,
     bytes: new Uint8Array(array.buffer, array.byteOffset, array.byteLength) }));
-  const words = new Uint32Array(source.getAttribute('position').array.slice().buffer);
+  // hashed by all they hold: a spent ERA cluster's corners stand at one place, and by place alone each would be compared with all
+  const hashes = new Uint32Array(count);
+  for (const { size, bytes } of bits) {
+    const wide = size % 4 === 0 && bytes.byteOffset % 4 === 0;
+    const words = wide ? new Uint32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4) : bytes, stride = wide ? size / 4 : size;
+    for (let v = 0, i = 0; v < count; v++) {
+      let h = hashes[v];
+      for (let k = 0; k < stride; k++) { h = Math.imul(h ^ words[i++], 0x9e3779b1); h ^= h >>> 15; }
+      hashes[v] = h;
+    }
+  }
   let buckets = 1;
   while (buckets < count) buckets *= 2;
   const head = new Int32Array(buckets).fill(-1), next = new Int32Array(count), kept: number[] = [], own = new Int32Array(count).fill(-1);
@@ -408,8 +418,7 @@ function weldGeometry(source: THREE.BufferGeometry): THREE.BufferGeometry {
   for (let i = 0; i < corners; i++) {
     const v = source.index ? source.index.getX(i) : i;
     if (own[v] < 0) {
-      const mixed = Math.imul(words[v * 3] ^ Math.imul(words[v * 3 + 1], 0x9e3779b1) ^ Math.imul(words[v * 3 + 2], 0x85ebca6b), 0x9e3779b1);
-      const bucket = (mixed ^ (mixed >>> 15)) & (buckets - 1);
+      const bucket = hashes[v] & (buckets - 1);
       let at = head[bucket];
       while (at >= 0 && !same(kept[at], v)) at = next[at];
       if (at < 0) { at = kept.length; kept.push(v); next[at] = head[bucket]; head[bucket] = at; }
