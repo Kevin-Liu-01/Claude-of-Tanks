@@ -64,8 +64,10 @@ like we do for the ztz 99a2 and its turret for the zhuque, xuanwu, qinglong, bai
 - A squared housing round the tube with a dark collar; the coaxial port in the right front face.
 - Bolted plates on the slope in the kit's own cheek pattern: the Zhuque one a side, the Qinglong three rows, the Baihu one
   ridged down the middle, the Xuanwu two columns of four. They are passive plates, not reactive cassettes.
-- Armour (`seatShieldPlates`): the Longwei's `mantlet` (380, KE 380, CE 450) and `turret_brow` (300, KE 300, CE 420) laid on
-  the shield's slope over the heights they covered, both following the gun. No value changed.
+- Armour: the plates stay the Longwei's and so do the measured hit shells, which already carried the cheeks' top plane
+  across the throat, where the shield now is. Do not lay the `mantlet` plate on the slope: past the cheek tips' 1.55 it
+  stretches the plate frame `combatAnatomy.ts` fits to the turret (every other plate moved back by up to 0.11 m), and up to
+  1.55 its thickness window takes in the throat's front face, which then reads the mantlet where it read the cheek.
 
 ### Seating on the ZTZ-99A2 hull
 

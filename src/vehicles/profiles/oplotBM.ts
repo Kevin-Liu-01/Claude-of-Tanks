@@ -570,7 +570,7 @@ function buildTurretShell(P: TankBuilderPort, variant: OplotBMVariant): void {
  * 0.30 shield) to the flank, and ridge, breaks and back share one sweep in plan, so each face is one flat plate. The top
  * runs level off the cheek stacks (6 mm under their tops) to its break, then falls to the ridge; the lower face mirrors
  * it from 0.16 (over the deck's periscopes at every bearing). A dark strip marks the ridge. The upright edge it replaces
- * stood at |x| 1.00 from 0.16 to 0.60. External armour: the hit model reads it. */
+ * stood at |x| 1.00 from 0.16 to 0.60. External armour with no plate of its own: the hit shells are the cheek's behind it. */
 function cheekWedge(P: TankBuilderPort, s: number): void {
   const W = CHEEK_WEDGE;
   const at = (x: number, y: number, ahead: number): number[] => [side(s, x), y, cheekWedgeZ(x) + ahead];

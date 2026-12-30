@@ -95,16 +95,6 @@ for (const m of LONGWEI_FAMILY) {
         `${m.id}: its own kit`);
       assert.equal(receipt.gunShield, 'cheek-matched', `${m.id}: its gun shield`);
       checkShield(tank, m, `${m.id} ${quality}`);
-      // the shield's plates lie on its slope, lift with the gun and keep the Longwei's strengths
-      for (const name of ['mantlet', 'turret_brow']) {
-        const laid = getSpec(m.id).armor.turretPlates.find((p) => p.name === name);
-        const cast = getSpec('ztz99_longwei').armor.turretPlates.find((p) => p.name === name);
-        for (const key of ['physicalMm', 'keMm', 'ceMm']) {
-          assert.ok(laid[key] > 0, `${m.id}: ${name} ${key}`);
-          assert.equal(laid[key], cast[key], `${m.id}: ${name} keeps the Longwei's ${key}`);
-        }
-        assert.ok(laid.gunFollow, `${m.id}: ${name} lifts with the gun`);
-      }
       // the floodlight on the gun mount when the kit carries one
       assert.equal(Boolean(tank.root.getObjectByName('rig_gun')?.userData.gunFloodlight), m.kit.floodlight, `${m.id}: floodlight`);
       turretRig.position.toArray().forEach((v, i) => near(v, m.kit.pivot[i], `${m.id} ${quality} ring[${i}]`, 1e-6));

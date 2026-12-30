@@ -183,5 +183,5 @@ we do for the ztz 99a2 and its turret for the zhuque, xuanwu, qinglong, baihu, u
 channel between the 284 turret's cheek wedges with one shield that lifts with the gun: 2.3 cm clear of each cheek face, its
 crown on the cheeks' two slopes (7.6 then 20.7 degrees), its front on their plan sweep from the noses to the gun, cut square
 at |x| 0.12, a front edge at the cheeks' waist and a raked lower plate under it. A squared housing and a dark collar carry the
-30 mm tube. Nothing comes within 28 mm of the turret from -7 to +35 degrees. The `mantlet` plate (50, KE 90, CE 130) lies on
-the shield across its full width; no value changed.
+30 mm tube. Nothing comes within 28 mm of the turret from -7 to +35 degrees. The armour plates and the
+measured hit shells are unchanged.
