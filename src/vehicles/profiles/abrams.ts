@@ -8425,7 +8425,7 @@ function addM1E3RemoteWeaponStation(P: AbramsBuilderPort): void {
   const gun = sourceMachineGun(P as unknown as TankBuilderPort, [0, 0, 0], { name: 'm1a3RemoteWeaponTower', caliberMm: 12.7,
     yaw: [x, base + 0.840, axisZ], pivot, muzzle }, { merged: true });
   const put = stationSink(gun, ...pivot, q);
-  // the head's painted stock and its small steel share the paint mesh
+  // the head's painted stock and its small steel share the paint mesh, and the launcher sight's glass the gun's steel
   const body: typeof put = (slot, ...part) => put(slot === 'steel' ? 'paint' : slot, ...part);
   gun.stage('yaw');
   slewHousing(body, ring - 0.006, [{ z: z0 - 0.310, half: 0.270, roof: 0.250, top: deck - 0.030 }, { z: z0 - 0.270, half: 0.330, roof: 0.312, top: deck },
@@ -8441,14 +8441,14 @@ function addM1E3RemoteWeaponStation(P: AbramsBuilderPort): void {
   const sx = -0.425, sy = top - 0.090, face = z0 + 0.170;
   body('paint', bevelled(0.260, 0.024, 0.280, 0.005, 0.005), -0.395, deck - 0.004, z0 + 0.010);
   armouredCase(body, 'paint', { x: sx, y: sy, z: z0 + 0.020, w: 0.230, h: 0.300, d: 0.300 }, ['x-', 'z-'], 0.018);
-  windowFrame(put, sx - 0.034, sy + 0.050, face, 0.104, 0.104);
+  windowFrame(body, sx - 0.034, sy + 0.050, face, 0.104, 0.104);
   put('glass', box(0.108, 0.108, 0.008), sx - 0.034, sy + 0.050, face + 0.003);
-  opticEyes(put, q, face, [[sx + 0.066, sy + 0.074, 0.020], [sx + 0.066, sy + 0.012, 0.014]]);
-  windowFrame(put, sx - 0.010, sy - 0.076, face, 0.130, 0.046);
+  opticEyes(body, q, face, [[sx + 0.066, sy + 0.074, 0.020], [sx + 0.066, sy + 0.012, 0.014]]);
+  windowFrame(body, sx - 0.010, sy - 0.076, face, 0.130, 0.046);
   put('glass', box(0.134, 0.050, 0.008), sx - 0.010, sy - 0.076, face + 0.003);
   body('paint', bevelled(0.244, 0.012, 0.090, 0.003, 0.003), sx, sy + 0.142, face + 0.020);
   for (const s of [-1, 1]) body('paint', cutPlate([[face - 0.010, sy - 0.020], [face + 0.004, sy - 0.020], [face + 0.058, sy + 0.138], [face - 0.010, sy + 0.138]], 0.008, 0.002), sx + s * 0.116, 0, 0);
-  put('steel', sweptTube([[sx + 0.040, sy + 0.020, z0 - 0.126], [sx + 0.044, sy + 0.010, z0 - 0.180], [-0.270, sy - 0.020, z0 - 0.205], [-0.225, sy - 0.030, z0 - 0.180]], 0.012, 6, q ? 10 : 6));
+  body('steel', sweptTube([[sx + 0.040, sy + 0.020, z0 - 0.126], [sx + 0.044, sy + 0.010, z0 - 0.180], [-0.270, sy - 0.020, z0 - 0.205], [-0.225, sy - 0.030, z0 - 0.180]], 0.012, 6, q ? 10 : 6));
   // the launcher's electronics box beside the other arm on its own shelf, cross-braced as the old one was
   body('paint', bevelled(0.200, 0.024, 0.400, 0.005, 0.005), 0.390, deck - 0.004, z0);
   armouredCase(body, 'paint', { x: 0.393, y: deck + 0.100, z: z0, w: 0.166, h: 0.190, d: 0.390 }, ['z+', 'z-'], 0.012);
@@ -8460,7 +8460,7 @@ function addM1E3RemoteWeaponStation(P: AbramsBuilderPort): void {
   railCradle(put, 0.082, -0.090, -0.034, -0.300, 0.150);
   put('paint', bevelled(0.424, 0.026, 0.070, 0.005, 0.005), 0, -0.103, 0);
   for (const s of [-1, 1]) put('paint', cutPlate([[-0.034, -0.112], [0.034, -0.112], [0.030, -0.010], [0.018, 0.026], [-0.018, 0.026], [-0.030, -0.010]], 0.014, 0.003), s * 0.205, 0, 0);
-  armouredCase(put, 'drab', { x: -0.145, y: -0.014, z: -0.040, w: 0.100, h: 0.152, d: 0.270 }, ['z+', 'z-'], 0.007);
+  armouredCase(put, 'paint', { x: -0.145, y: -0.014, z: -0.040, w: 0.100, h: 0.152, d: 0.270 }, ['z+', 'z-'], 0.007);
   sideChute(put, q, -1, 0.145, 0.062, 0.050, 0, -0.030, 0.084, [0.060, 0.058]);
   // the launcher tube on the trunnion's outer end: its saddle, two clamp bands, the ribbed tube, its front cover and
   // rear closure, and the launch unit's sight on top behind
@@ -8479,7 +8479,7 @@ function addM1E3RemoteWeaponStation(P: AbramsBuilderPort): void {
   }
   put('paint', bevelled(0.070, 0.040, 0.120, 0.004, 0.004), tx, r + 0.012, mid - 0.320);
   armouredCase(put, 'paint', { x: tx, y: r + 0.086, z: mid - 0.320, w: 0.150, h: 0.120, d: 0.190 }, ['x+', 'z-'], 0.010);
-  sightWindow(put, tx, r + 0.088, mid - 0.224, 0.090, 0.058);
+  sightWindow((slot, ...part) => put(slot === 'glass' ? 'steel' : slot, ...part), tx, r + 0.088, mid - 0.224, 0.090, 0.058);
   gun.finish().userData.machineGunFinish = 'gunmetal';
 }
 

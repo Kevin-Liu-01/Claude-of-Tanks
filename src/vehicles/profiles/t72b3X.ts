@@ -394,7 +394,9 @@ function machineGun(P:TankBuilderPort):void {
   post('paint',turnedY([[0,-.396],[.052,-.396],[.058,-.388],[.058,-.330],[.048,-.318],[.048,-.246],[.054,-.240],[.054,-.226],[0,-.226]],q?18:11));
   post('steel',turnedY([[0,-.232],[.040,-.232],[.040,-.194],[0,-.194]],q?16:10));
   const mg=sourceMachineGun(P,YAW,{name:'t72b3XRoofNsvt',caliberMm:12.7,yaw:[bore[0],bore[1]-.222,bore[2]],pivot:bore,muzzle:[bore[0],bore[1],muzzleZ]},{merged:true});
-  const add=stationSink(mg,...bore,q);
+  // the fork's steel files with its paint and the sight's lens with the gun's steel: two draws, as the traced gun had
+  const part=stationSink(mg,...bore,q);let turning=true;
+  const add:typeof part=(slot,...rest)=>part(turning&&slot==='steel'?'paint':slot==='glass'?'steel':slot,...rest);
   mg.stage('yaw');
   // the fork's turning head on the pintle with its clamp lever, and the cast arm up to the trunnion on the gun's left
   add('paint',turnedY([[0,-.218],[.056,-.218],[.062,-.212],[.062,-.184],[.054,-.176],[0,-.176]],q?18:11));
@@ -402,7 +404,7 @@ function machineGun(P:TankBuilderPort):void {
   add('steel',sweptTube([[-.050,-.198,.010],[-.082,-.200,.022],[-.120,-.214,.046]],.007,5,q?6:4));
   add('steel',turned([[0,-.012],[.012,-.008],[.012,.008],[0,.012]],q?10:6),-.122,-.215,.048);
   trunnionArms(add,q,{arm:.118,t:.022,sides:[1],foot:-.180,low:[-.046,.046],boss:.040,cradle:.080,drive:0});
-  mg.stage('pitch');
+  mg.stage('pitch');turning=false;
   libraryStationGun(mg,{cls:'nsvt',x:bore[0],boreY:bore[1],pivotZ:bore[2],muzzleZ,crew:true});
   add('steel',bevelled(.150,.014,.110,.003,.003),.004,-.070,.010);
   add('steel',cutPlate([[-.060,-.074],[.070,-.074],[.070,-.052],[.032,-.018],[.032,.026],[-.032,.026],[-.032,-.018],[-.060,-.052]],.012,.003),.074,0,0);

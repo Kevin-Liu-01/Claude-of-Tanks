@@ -730,7 +730,7 @@ function addPL01RemoteWeaponStation(P: PolishBuilderPort, context: PL01BuildCont
     slewHousing(body, roof + 0.074, [{ z: -0.270, half: 0.150, roof: 0.120, top: -0.290 }, { z: -0.205, half: 0.215, roof: 0.190, top: -0.262 },
       { z: -0.110, half: 0.220, roof: 0.200, top: deck }, { z: 0.150, half: 0.220, roof: 0.200, top: deck }, { z: 0.225, half: 0.180, roof: 0.150, top: deck - 0.040 }], 0.012);
     trunnionArms(body, q, { arm: 0.168, t: 0.026, foot: deck, low: [-0.085, 0.085], boss: 0.050, cradle: 0.090, drive: 1 });
-    gunShield(put, { x: 0, w: 0.440, low: -0.175, top: 0.128, z: 0.262, rake: -0.22, notch: [0.048, -0.100], stay: [deck - 0.012, 0.160] });
+    gunShield(body, { x: 0, w: 0.440, low: -0.175, top: 0.128, z: 0.262, rake: -0.22, notch: [0.048, -0.100], stay: [deck - 0.012, 0.160] });
     gun.stage('pitch');
     libraryStationGun(gun, { cls: 'm2', x, boreY: pivot[1] + 0.004, pivotZ: pivot[2], muzzleZ: z + 0.7754, receiverBehind: 0.14 });
     railCradle(put, 0.092, -0.098, 0.010, -0.340, 0.170);

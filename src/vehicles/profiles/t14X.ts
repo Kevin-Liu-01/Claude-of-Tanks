@@ -582,7 +582,8 @@ function addRwsCradle(P: TankBuilderPort): void {
   // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured fork is dressed as armour: a bolted foot flange, bearing
   // caps on the gun's own trunnion line, a hinged hatch and bolted plates on its walls, lifting eyes, the sight's framed
   // window and eyes under a hood in the sloping front, and the cable to the gun
-  const q = Boolean(P.q), add = bucketSink((bucket, g, x, y, z) => P.addEquipment(bucket, g, x, y, z), 0, localY(0), localZ(0), q, true);
+  // its lenses are dark steel, not glass: the station draws paint and steel, as it did
+  const q = Boolean(P.q), add = bucketSink((bucket, g, x, y, z) => P.addEquipment(bucket === 'turretGlass' ? 'turretDark' : bucket, g, x, y, z), 0, localY(0), localZ(0), q, true);
   const trunnion: XYZ = [0, 1.352 - localY(0), -1.4213 - localZ(0)];
   add('paint', bevelled(.500, .024, .470, .006, .006), -.081, 2.590, -1.584);
   bolts(add, 'steel', [-.313, -.081, .151].flatMap((x) => [-1.803, -1.365].map((z): XYZ => [x, 2.602, z])), 'y+', .009, .008);

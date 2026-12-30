@@ -2262,7 +2262,7 @@ function americanRwsTrunnion(context: AmericanRwsBuildContext, receiverHalfW: nu
  * recoils inside it). */
 function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: FittingParts, gun: FittingParts): void {
   const { box, cylX } = KIT;
-  const { body, headW, headY, recY, s, standard } = context;
+  const { headW, headY, recY, s, standard } = context;
   // 2026-10-11 (fleet-weapons lane, round 3b; wave 348b's critics on the SEPv3's station: "flat untextured grey boxes
   // with a plain rod barrel"): the M2 is the fleet's Browning construction in its remote form (receiver with feed cover
   // and feedway, solenoid at the back plate, perforated barrel support, heavy barrel, flash hider), its receiver centred
@@ -2333,9 +2333,11 @@ function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: Fi
   gun.add('dark', bevelled(0.355 * s, 0.028 * s, 0.034 * s, 0.006 * s, 0.004 * s), 0, recY + 0.105 * s, 0.105 * s);
   // the sight tower: a bevelled head with its hood, round objective, latched side cover and connector
   const serviceY = recY + 0.105 * s, tx = 0.205 * s, tz = -0.065 * s;
-  gun.add(body, bevelled(0.175 * s, 0.205 * s, 0.165 * s, 0.018 * s, 0.010 * s), tx, serviceY, tz);
-  gun.add(body, bevelled(0.190 * s, 0.018 * s, 0.200 * s, 0.006 * s, 0.006 * s), tx, serviceY + 0.108 * s, tz + 0.012 * s);
-  gun.add(body, bevelled(0.012 * s, 0.120 * s, 0.110 * s, 0.004 * s, 0.004 * s), tx + 0.0905 * s, serviceY - 0.010 * s, tz);
+  // (in the ammunition box's drab: the gun group draws steel and drab, no third mesh)
+  const tower = MG_AMMO_CAN_SLOT;
+  gun.add(tower, bevelled(0.175 * s, 0.205 * s, 0.165 * s, 0.018 * s, 0.010 * s), tx, serviceY, tz);
+  gun.add(tower, bevelled(0.190 * s, 0.018 * s, 0.200 * s, 0.006 * s, 0.006 * s), tx, serviceY + 0.108 * s, tz + 0.012 * s);
+  gun.add(tower, bevelled(0.012 * s, 0.120 * s, 0.110 * s, 0.004 * s, 0.004 * s), tx + 0.0905 * s, serviceY - 0.010 * s, tz);
   for (const dz of [-0.034, 0.034]) gun.add('dark', box(0.010 * s, 0.030 * s, 0.018 * s), tx + 0.099 * s, serviceY + 0.040 * s, tz + dz * s);
   gun.add('dark', bevelled(0.150 * s, 0.150 * s, 0.012 * s, 0.010 * s, 0.003 * s), tx, serviceY + 0.012 * s, tz + 0.0845 * s);
   gun.add('dark', turned([[0.052 * s, 0], [0.050 * s, 0.018 * s], [0.041 * s, 0.018 * s], [0.041 * s, 0.004 * s], [0, 0.004 * s]], 18), tx, serviceY + 0.022 * s, tz + 0.089 * s);
