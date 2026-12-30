@@ -25,6 +25,11 @@ import { mount } from './fittingMount.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { captureAuxiliaryStock } from './auxiliaryStation.ts';
+import { ammunitionBox, sightHead } from './remoteCannonStation.ts';
+import { boltedPlate, liftingEye, railCradle, roofHatch, searchlightDrum, sideBracket, sideChute, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { miniTurretHull, miniTurretMantlet } from './roofStationArmour.ts';
+import { bevelled, turned } from './stationHardware.ts';
+import { stationSink } from './stationSlots.ts';
 import { addModernFieldCage } from './modernFieldCage.ts';
 import { beamBetween } from './measuredPrimitives.ts';
 import { sectionSolid } from './sectionSolid.ts';
@@ -66,39 +71,34 @@ const A = { x: -0.66, z: -1.40, race: 2.30, pivotY: 2.85, pivotZ: -1.30, name: '
 function turretA(P: TankBuilderPort): THREE.Group {
   ringPedestal(P, A.x, A.z, .34, A.race);
   const muzzleZ = A.pivotZ + 1.47;
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the same station on the same measurements: a bolted bearing, a faceted
+  // housing, cut trunnion arms with their bearings and drive, a railed cradle, an issue box on its bracket and a hooded
+  // sight head, in place of a disc, a slab, two flat cheeks and boxes
   const w = sourceMachineGun(P, PIVOT, { name: A.name, caliberMm: 12.7,
-    yaw: [A.x, A.race, A.z], pivot: [A.x, A.pivotY, A.pivotZ], muzzle: [A.x, A.pivotY, muzzleZ] });
+    yaw: [A.x, A.race, A.z], pivot: [A.x, A.pivotY, A.pivotZ], muzzle: [A.x, A.pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, A.x, A.pivotY, A.pivotZ, q), seat = A.race - A.pivotY, zc = A.z - A.pivotZ, top = -0.355, foot = seat + 0.050;
   w.stage('yaw');
-  w.add('turretDetail', cylY(.30, .31, .06, P.q ? 32 : 20), A.x, A.race + .03, A.z);                // traverse ring
-  // low sloped housing: the drives and the slip ring
-  w.add('turretDetail', sectionSolid([
-    { z: A.z - .34, ring: [[A.x - .27, A.race + .05], [A.x + .27, A.race + .05], [A.x + .25, A.race + .24], [A.x - .25, A.race + .24]] },
-    { z: A.z + .18, ring: [[A.x - .27, A.race + .05], [A.x + .27, A.race + .05], [A.x + .25, A.race + .24], [A.x - .25, A.race + .24]] },
-    { z: A.z + .34, ring: [[A.x - .25, A.race + .05], [A.x + .25, A.race + .05], [A.x + .23, A.race + .13], [A.x - .23, A.race + .13]] },
-  ]), 0, 0, 0);
-  // the cradle's two cheeks up to the trunnion, a cross tie between them
-  for (const s of [-1, 1]) {
-    w.add('turretDetail', sectionSolid([
-      { z: A.z - .22, ring: [[A.x + s * .125 - .016, A.race + .22], [A.x + s * .125 + .016, A.race + .22], [A.x + s * .125 + .016, A.pivotY - .02], [A.x + s * .125 - .016, A.pivotY - .02]] },
-      { z: A.pivotZ + .12, ring: [[A.x + s * .125 - .016, A.race + .22], [A.x + s * .125 + .016, A.race + .22], [A.x + s * .125 + .016, A.pivotY + .06], [A.x + s * .125 - .016, A.pivotY + .06]] },
-    ]), 0, 0, 0);
-    w.add('turretDark', cylX(.04, .03, 16), A.x + s * .145, A.pivotY, A.pivotZ);                    // trunnion bosses
+  slewBearing(add, q, 0, zc, seat - 0.004, seat + 0.056, 0.305);
+  // the low faceted housing: the drives and the slip ring
+  slewHousing(add, foot, [{ z: zc - 0.34, half: 0.23, roof: 0.17, top: top - 0.050 }, { z: zc - 0.28, half: 0.27, roof: 0.232, top },
+    { z: zc + 0.20, half: 0.27, roof: 0.232, top }, { z: zc + 0.34, half: 0.24, roof: 0.19, top: foot + 0.050 }], 0.014);
+  for (const s of [-1, 1] as const) {
+    const at = (v: number): number => s * (0.27 - 0.038 * (v - foot) / (top - foot) + 0.006);
+    boltedPlate(add, [[at(foot + 0.026), foot + 0.026, -0.10], [at(foot + 0.026), foot + 0.026, 0.09], [at(top - 0.024), top - 0.024, 0.09], [at(top - 0.024), top - 0.024, -0.10]], 0.012, 0.003, [0, foot, 0], 0.012, 0.005);
+    liftingEye(add, q, s * 0.205, top - 0.002, zc - 0.225, 0.016);
   }
-  w.add('turretDetail', box(.22, .05, .10), A.x, A.race + .27, A.z - .17);
-  w.add('turretDark', box(.10, .08, .14), A.x - .20, A.race + .14, A.z + .22);                       // elevation drive
+  roofHatch(add, q, 0, top, -0.215, 0.24, 0.17);
+  trunnionArms(add, q, { arm: 0.168, t: 0.028, foot: top, low: [-0.095, 0.095], boss: 0.054, cradle: 0.090, drive: 1 });
   w.stage('pitch');
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the M2
-  // is the fleet's M2 construction (libraryRoofMg.ts libraryStationGun) on the cradle's bore and published muzzle, in
-  // place of the drawn receiver, cover, rods and handle; the cradle tray stays under it
+  // is the fleet's M2 construction (libraryRoofMg.ts libraryStationGun) on the cradle's bore and published muzzle
   libraryStationGun(w, { cls: 'm2', x: A.x, boreY: A.pivotY, pivotZ: A.pivotZ, muzzleZ });
-  w.add('turretDetail', box(.20, .04, .74), A.x, A.pivotY - .095, A.pivotZ + .02);                   // cradle tray
-  // the ready box on the gun's left and its feed chute; the sight head on its right
-  w.add('turretAmmo', box(.15, .24, .38), A.x - .20, A.pivotY - .02, A.pivotZ - .04);
-  w.add('turretDark', box(.06, .05, .14), A.x - .11, A.pivotY + .05, A.pivotZ - .02);
-  w.add('turretDetail', box(.15, .18, .26), A.x + .20, A.pivotY + .03, A.pivotZ + .04);
-  w.add('turretGlass', box(.065, .065, .012), A.x + .17, A.pivotY + .06, A.pivotZ + .175);
-  w.add('turretGlass', box(.04, .04, .012), A.x + .23, A.pivotY + .01, A.pivotZ + .175);
-  w.add('turretDark', box(.17, .02, .28), A.x + .20, A.pivotY + .13, A.pivotZ + .06);               // sun hood
+  railCradle(add, 0.092, -0.106, 0.010, -0.32, 0.30);
+  // the ready box on the gun's left with its feed chute over the arm; the sight head on its right
+  ammunitionBox(add, q, { x: -0.268, y: -0.020, z: 0.060, w: 0.130, h: 0.210, d: 0.340, out: -1 });
+  sideBracket(add, -0.088, -0.206, -0.072, [0.125, 0.205], 0.10);
+  sideChute(add, q, -1, 0.262, 0.105, 0.055, 0.168, 0.040, 0.080, [0.078, 0.052]);
+  sightHead(add, q, { x: 0.272, y: 0.040, z: 0.175, w: 0.145, h: 0.180, d: 0.230, inner: -1, cradleX: 0.086, hood: 0.045 });
   return w.finish();
 }
 
@@ -108,43 +108,32 @@ const B = { x: 0.80, z: -1.10, race: 2.30, pivotY: 2.56, pivotZ: -0.74, name: 't
 function turretB(P: TankBuilderPort): THREE.Group {
   ringPedestal(P, B.x, B.z, .34, B.race);
   const muzzleZ = B.pivotZ + .90;
+  // roof-guns-292: the same faceted mini-turret with its edges broken, a hinged hatch, bolted plates, louvres, a framed port,
+  // a hooded sight pod and a real searchlight drum
   const w = sourceMachineGun(P, PIVOT, { name: B.name, caliberMm: 7.62,
-    yaw: [B.x, B.race, B.z], pivot: [B.x, B.pivotY, B.pivotZ], muzzle: [B.x, B.pivotY, muzzleZ] });
+    yaw: [B.x, B.race, B.z], pivot: [B.x, B.pivotY, B.pivotZ], muzzle: [B.x, B.pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, B.x, B.pivotY, B.pivotZ, q), seat = B.race - B.pivotY;
   w.stage('yaw');
-  w.add('turretDetail', cylY(.30, .31, .06, P.q ? 32 : 20), B.x, B.race + .03, B.z);
-  // faceted armoured housing: sloped glacis, raked sides, the ammunition bustle behind
-  const ring = (half: number, top: number, roofHalf: number): [number, number][] =>
-    [[B.x - half, B.race + .05], [B.x + half, B.race + .05], [B.x + roofHalf, top], [B.x - roofHalf, top]];
-  w.add('turretDetail', sectionSolid([
-    // 264: the roof stands 3 cm higher over the true-scale 7.62 mm receiver, whose top rises 73 mm over its bore
-    { z: B.z - .44, ring: ring(.25, B.race + .30, .21) },
-    { z: B.z - .24, ring: ring(.30, B.race + .35, .24) },
-    { z: B.pivotZ - .10, ring: ring(.30, B.race + .35, .24) },
-    { z: B.pivotZ + .03, ring: ring(.28, B.race + .14, .26) },
-  ]), 0, 0, 0);
-  w.add('turretDark', box(.36, .02, .24), B.x, B.race + .355, B.z - .06);                          // roof hatch
-  w.add('turretDetail', box(.52, .04, .05), B.x, B.race + .25, B.z - .46);                          // bustle lip
-  // the sight on its left wall, under its armoured hood
-  w.add('turretDetail', box(.12, .17, .24), B.x - .35, B.race + .22, B.pivotZ - .16);
-  w.add('turretGlass', box(.065, .065, .012), B.x - .35, B.race + .24, B.pivotZ - .035);
-  w.add('turretDark', box(.14, .02, .28), B.x - .35, B.race + .315, B.pivotZ - .15);
+  // 264: the roof stands 3 cm higher over the true-scale 7.62 mm receiver, whose top rises 73 mm over its bore
+  miniTurretHull(add, q, { seat, zc: B.z - B.pivotZ, roofY: seat + 0.35, back: 0.44, half: 0.30, roof: 0.24, nose: [0.28, 0.26, 0.14] });
+  sightHead(add, q, { x: -0.360, y: -0.035, z: -0.170, w: 0.115, h: 0.165, d: 0.220, inner: 1, cradleX: -0.262, hood: 0.040 });
   w.stage('pitch');
-  // the mantlet block, the gun's barrel with its cooling sleeve and flash hider
-  w.add('turretDetail', box(.20, .16, .14), B.x, B.pivotY, B.pivotZ + .05);
+  miniTurretMantlet(add, q);
   // its neck back into the housing round the barrel nut, which otherwise stood out of the sloped face behind the block
   // (blind critic, 264); the neck's corners stay under the flat roof to 15 deg of pitch either way
-  w.add('turretDetail', box(.16, .10, .11), B.x, B.pivotY, B.pivotZ - .065);
+  add('paint', bevelled(0.160, 0.100, 0.110, 0.006, 0.006), 0, 0, -0.065);
   // the gun behind the mantlet is the fleet's 7.62 mm construction (libraryStationGun), its barrel and hider through
   // the mantlet to the published muzzle (owner 2026-10-28, as turret A's M2); its receiver stands 0.25 m behind the
   // trunnion, under the housing's flat roof (at 0.08 m its front rose through the sloped face: blind critic, 264)
   libraryStationGun(w, { cls: 'mag', x: B.x, boreY: B.pivotY, pivotZ: B.pivotZ, muzzleZ, receiverBehind: .25 });
   // the armoured barrel sleeve out of the mantlet and its front collar: the barrel's carrying handle (to 4.2 cm over the
   // bore) and the gas cylinder's root run inside it (blind critic, 264: the handle half out of the mantlet read as a cable)
-  w.add('turretDark', cylZ(.045, .20, P.q ? 20 : 14), B.x, B.pivotY, B.pivotZ + .22);
-  w.add('turretDark', cylZ(.049, .02, P.q ? 20 : 14), B.x, B.pivotY, B.pivotZ + .31);
+  add('steel', turned([[0.020, 0.110], [0.045, 0.110], [0.045, 0.180], [0.049, 0.184], [0.049, 0.200], [0.045, 0.204], [0.045, 0.296], [0.050, 0.300], [0.050, 0.318],
+    [0.046, 0.322], [0.020, 0.322]], q ? 18 : 11));
   // searchlight housing on the mantlet's left (its lens rides the gun's pitch below)
-  w.add('turretDetail', box(.05, .05, .08), B.x - .14, B.pivotY + .02, B.pivotZ + .05);
-  w.add('turretDark', cylZ(.065, .14, P.q ? 20 : 14), B.x - .20, B.pivotY + .03, B.pivotZ + .08);
+  searchlightDrum(add, q, -0.200, 0.030, 0.151, 0.010, 0.063);
+  add('paint', bevelled(0.062, 0.040, 0.070, 0.006, 0.006), -0.116, 0.018, 0.050);
+  add('steel', turned([[0.062, 0.030], [0.068, 0.032], [0.068, 0.066], [0.062, 0.068]], q ? 18 : 11), -0.200, 0.030, 0);
   return w.finish();
 }
 

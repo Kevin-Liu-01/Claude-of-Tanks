@@ -13,7 +13,11 @@ import { sectionSolid } from './sectionSolid.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
 import { TKX_MODULE_FOOT, TKX_TRIAL_MODULE, TKX_GLACIS_PLATE, tkxGlacisY, TYPE10B_WEDGE_FOOT, TYPE10B_WEDGE_ROWS } from '../type10MarkArmor.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
-import { libraryStationGun, libraryStationGunBounds } from './libraryRoofMg.ts';
+import { libraryStationGun } from './libraryRoofMg.ts';
+import { ammunitionBox, sightHead } from './remoteCannonStation.ts';
+import { armouredPedestal, railCradle, sideBracket, sideChute, slewBearing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, turned } from './stationHardware.ts';
+import { stationSink } from './stationSlots.ts';
 import { buildType90B } from './type90B.ts';
 import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
@@ -419,44 +423,30 @@ function buildType10TkX(P: JapaneseBuilderPort & TankBuilderPort): void {
   addTkxBallastRack(P);
 }
 
-/** The 10B's remote weapon station on the commander's ring (the 12.7 mm station in place of the manual mount), stacked face
- *  to face (the accessory receipt): the turntable on the ring, the pedestal and its top plate, the yoke's cheeks standing
- *  on it, the cradle between the cheeks carrying the M2 on its top, the ammunition can on the right cheek's outer face
- *  and the sight head on the left's. */
+/** The 10B's remote weapon station on the commander's ring (the 12.7 mm station in place of the manual mount): the bolted
+ *  bearing on the ring, an eight-sided pedestal and its head plate, two trunnion arms, the railed cradle carrying the M2
+ *  over its trunnion, the issue box on the right and the sight head on the left.
+ *  roof-guns-292 (Kevin, 2026-12-30: "do the rest"): rebuilt on the same axes and muzzle from stacked plain blocks. */
 function addType10BRemoteStation(P: JapaneseBuilderPort & TankBuilderPort): void {
-  const { box, cylX, cylY, cylZ } = KIT;
-  const x = -0.3228, z = 0.496, ringTop = 2.405 + 0.0225, muzzleZ = 1.62;
-  const tableTop = ringTop + 0.034, discTop = tableTop + 0.006, pedestalTop = 2.70, plateTop = pedestalTop + 0.035;
-  const cheekIn = 0.117, cheekOut = 0.139, cheekTop = plateTop + 0.20;
-  // the remote form's housing hangs under its receiver: the cradle's top meets the lowest point of the drawn gun
-  const trunnionY = 2.80, boreY = 2.886;
-  const gun = { cls: 'm2', x, boreY, pivotZ: z + 0.02, muzzleZ, feed: 'right' } as const;
-  // (each face 1 mm off its neighbour: within the receipt's 15 mm touch, never coplanar)
-  const cradleTop = libraryStationGunBounds(gun).min.y - 0.001, cradleH = cradleTop - (plateTop + 0.03);
-  P.add('turretDetail', cylY(0.209, 0.209, 0.045, 32), ...tl(x, 2.405, z));              // the commander's ring
+  const x = -0.3228, z = 0.496, ringTop = 2.405 + 0.0225, muzzleZ = 1.62, trunnionY = 2.80, boreY = 2.886, pivotZ = z + 0.02, q = Boolean(P.q);
+  P.add('turretDetail', KIT.cylY(0.209, 0.209, 0.045, 32), ...tl(x, 2.405, z));          // the commander's ring
   const weapon = sourceMachineGun(P, T10_PIVOT, { name: 'type10bRemoteM2', caliberMm: 12.7,
-    yaw: [x, ringTop, z], pivot: [x, trunnionY, z + 0.02], muzzle: [x, boreY, muzzleZ] });
-  libraryStationGun(weapon, gun);
-  weapon.add('turretDetail', box(cheekIn * 2 - 0.002, cradleH, 0.50), x, cradleTop - cradleH / 2, z + 0.05); // cradle between the cheeks
-  for (const side of [-1, 1]) weapon.add('turretDark', cylX(0.02, 0.012, 12), x + side * (cheekOut + 0.006), trunnionY, z + 0.02);
-  const canX = x - cheekOut - 0.065;
-  weapon.add('turretAmmo', box(0.13, 0.205, 0.33), canX, cheekTop - 0.1025, z - 0.03);
-  weapon.add('turretDark', box(0.13, 0.016, 0.31), canX, cheekTop + 0.008, z - 0.03);
-  const sx = x + cheekOut + 0.075, sy = cheekTop - 0.10, sz = z + 0.10;
-  weapon.add('turretDetail', box(0.15, 0.20, 0.30), sx, sy, sz);                          // the sight head
-  weapon.add('turretDetail', box(0.16, 0.022, 0.32), sx, sy + 0.111, sz - 0.005);
-  weapon.add('turretDark', box(0.13, 0.17, 0.012), sx, sy, sz + 0.156);
-  weapon.add('turretGlass', cylZ(0.034, 0.008, 20), sx + 0.03, sy + 0.035, sz + 0.166);
-  weapon.add('turretGlass', box(0.05, 0.05, 0.008), sx - 0.035, sy + 0.035, sz + 0.166);
-  weapon.add('turretGlass', cylZ(0.016, 0.008, 14), sx, sy - 0.05, sz + 0.166);
+    yaw: [x, ringTop, z], pivot: [x, trunnionY, pivotZ], muzzle: [x, boreY, muzzleZ] }, { merged: true });
+  const add = stationSink(weapon, x, trunnionY, pivotZ, q), seat = ringTop - trunnionY, plate = -0.118;
   weapon.stage('yaw');
-  weapon.add('turretDetail', cylY(0.19, 0.19, 0.034, 32), x, ringTop + 0.017, z);
-  weapon.add('turretDark', cylY(0.17, 0.17, 0.006, 32), x, tableTop + 0.003, z);
-  weapon.add('turretDetail', box(0.17, pedestalTop - discTop, 0.20), x, (pedestalTop + discTop) / 2, z - 0.01);
-  weapon.add('turretDetail', box(0.30, plateTop - pedestalTop, 0.26), x, (plateTop + pedestalTop) / 2, z);
-  for (const side of [-1, 1]) weapon.add('turretDetail', box(cheekOut - cheekIn, cheekTop - plateTop, 0.18),
-    x + side * (cheekIn + cheekOut) / 2, (cheekTop + plateTop) / 2, z + 0.02);
-  weapon.add('turretDark', box(0.10, 0.09, 0.08), x - 0.05, discTop + 0.045, z - 0.15);  // the traverse drive
+  slewBearing(add, q, 0, z - pivotZ, seat - 0.002, seat + 0.058, 0.196);
+  armouredPedestal(add, q, 0, z - pivotZ - 0.004, seat + 0.050, plate - 0.028, [0.118, 0.122], [0.092, 0.098]);
+  add('paint', bevelled(0.320, 0.034, 0.250, 0.008, 0.007), 0, plate - 0.017, -0.004);
+  add('steel', bevelled(0.090, 0.080, 0.070, 0.008, 0.006), -0.040, seat + 0.108, -0.165);   // the traverse drive
+  add('steel', turned([[0, -0.235], [0.026, -0.235], [0.030, -0.225], [0.030, -0.190], [0, -0.190]], q ? 12 : 8), -0.040, seat + 0.112, 0);
+  trunnionArms(add, q, { arm: 0.128, t: 0.024, foot: plate, low: [-0.090, 0.090], boss: 0.046, cradle: 0.104, drive: 1 });
+  weapon.stage('pitch');
+  libraryStationGun(weapon, { cls: 'm2', x, boreY, pivotZ, muzzleZ, feed: 'right' });
+  railCradle(add, 0.104, -0.052, 0.050, -0.255, 0.290);
+  ammunitionBox(add, q, { x: -0.226, y: 0.002, z: 0.070, w: 0.126, h: 0.205, d: 0.320, out: -1 });
+  sideBracket(add, -0.100, -0.166, -0.030, [0.110, 0.190], 0.10);
+  sideChute(add, q, -1, 0.222, 0.124, 0.110, 0, 0.040, 0.084, [0.078, 0.136]);
+  sightHead(add, q, { x: 0.238, y: 0.046, z: 0.190, w: 0.150, h: 0.200, d: 0.250, inner: -1, cradleX: 0.098, hood: 0.045 });
   weapon.finish();
 }
 

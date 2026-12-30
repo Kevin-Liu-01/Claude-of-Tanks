@@ -9,6 +9,10 @@ import {fieldChestParts,reserveDecorVolume} from './fieldChest.ts';
 import {sectionSolid,type SolidSection} from './sectionSolid.ts';
 import {sourceMachineGun} from './sourceMachineGun.ts';
 import {libraryStationGun} from './libraryRoofMg.ts';
+import {ammunitionBox} from './remoteCannonStation.ts';
+import {bolts,ringPoints,sideBracket,sideChute} from './remoteGunStation.ts';
+import {bevelled,cutPlate,turnedX,turnedY,type XYZ} from './stationHardware.ts';
+import {bucketSink,stationSink} from './stationSlots.ts';
 import {addType10CoaxSurround} from './type10XCoax.ts';
 import {addType10BowLinks} from './type10XBow.ts';
 import {addType10Skirts} from './type10XSkirts.ts';
@@ -387,27 +391,49 @@ function roofEquipment(P:TankBuilderPort,remoteM2:boolean,whips:boolean):void {
 }
 
 function roofWeapon(P:TankBuilderPort):void {
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): a real pintle in place of a disc, two sticks and blocks: the bolted foot
+  // and its ribbed post stand on the cupola's ring (they were drawn turning with the gun, off its axis), and the fork,
+  // cradle and issue box turn on them. The gun, its axes and the measured case tray are where they were.
+  const q=Boolean(P.q),pivot=[-.224478,2.825,.64549] as const,axisX=-.227075-pivot[0];
+  const fixed=bucketSink((bucket,g,x,y,z)=>turret(P,bucket,g,x,y,z),...pivot,q,true);
+  const footY=2.3825-2.825,deck=footY+.045,head=-.142,cx=-.3086+.224478,cz=.496-.64549;
+  fixed('paint',turnedY([[0,footY],[.209,footY],[.209,footY+.030],[.202,footY+.038],[.180,footY+.038],[.172,deck],[0,deck]],q?32:18),cx,0,cz);
+  bolts(fixed,'steel',ringPoints(q?10:6,.192,.2).map(([a,b]):XYZ=>[cx+a,footY+.038,cz+b]),'y+',.009,.008);
+  fixed('paint',turnedY([[0,deck-.004],[.062,deck-.004],[.062,deck+.008],[.036,deck+.016],[.034,head-.050],[.044,head-.040],[.044,head-.012],[.040,head-.004],[0,head-.004]],q?18:11),axisX,0,0);
+  for(const [turn,reach] of [[Math.atan2(cx-axisX,cz),.205],[Math.atan2(cx-axisX,cz)+1.15,.105],[Math.atan2(cx-axisX,cz)-1.15,.105]] as const)
+    fixed('paint',cutPlate([[.026,deck-.004],[reach,deck-.004],[reach,deck+.016],[.040,head-.060],[.026,head-.060]],.014,.003),axisX,0,0,0,turn);
+  fixed('steel',turnedX([[0,.038],[.011,.038],[.011,.062],[.020,.064],[.020,.074],[0,.076]],q?10:7),axisX,head-.026,0);
   const weapon=sourceMachineGun(P,PIVOT,{name:'type10RemoteM2',caliberMm:12.7,
-    yaw:[-.227075,2.69277,.64549],pivot:[-.224478,2.825,.64549],muzzle:[-.224478,2.887,1.8175]});
+    yaw:[-.227075,2.69277,.64549],pivot,muzzle:[-.224478,2.887,1.8175]},{merged:true});
+  const add=stationSink(weapon,...pivot,q);
   weapon.stage('yaw');
-  weapon.add('turretDetail',cylinder(.209,.045,32),-.3086,2.405,.496);
-  for(const [x0,z0,x1,z1,w]of[[-.175,.424,-.213,.611,.050],[-.35,.636,-.257,.636,.030]]) {
-    const a=new THREE.Vector3(x0,2.424,z0),b=new THREE.Vector3(x1,2.644,z1),d=b.clone().sub(a);
-    const g=box(w,d.length(),.030);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));
-    const c=a.add(b).multiplyScalar(.5);weapon.add('turretDetail',g,c.x,c.y,c.z);
+  // the fork: its spigot in the post, the base and two cut cheeks up to the trunnion
+  add('steel',turnedY([[0,head-.020],[.026,head-.020],[.026,head+.004],[0,head+.004]],q?16:10),axisX,0,0);
+  add('paint',bevelled(.212,.030,.118,.006,.006),0,head+.015,.002);
+  for(const s of [-1,1] as const) {
+    add('paint',cutPlate([[-.052,head+.026],[.052,head+.026],[.052,head+.046],[.026,-.006],[.020,.018],[-.020,.018],[-.026,-.006],[-.052,head+.046]],.015,.003),s*.0965,0,0);
+    const cap=turnedX([[0,.100],[.021,.100],[.021,.110],[.015,.114],[0,.114]],q?14:9);
+    add('steel',s>0?cap:cap.rotateY(Math.PI));
+    bolts(add,'steel',[-.034,.034].map((z):XYZ=>[s*.090,head+.030,z]),'y+',.007,.006);
   }
-  weapon.add('turretDetail',cylinder(.0359,.089,20),-.227075,2.6385,.64549);
-  weapon.add('turretDetail',cylinder(.020362,.028,16),-.227075,2.69277,.64549);
-  weapon.add('turretDetail',box(.079216,.140,.106583),-.227075,2.7575,.64549);
   weapon.stage('pitch');
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // remote M2 is the fleet's M2 construction (libraryRoofMg.ts libraryStationGun) on the station's bore and published
-  // muzzle, in place of the traced receiver block, rods, grips and sights; the ammunition box stays on its right.
+  // muzzle, in place of the traced receiver block, rods, grips and sights.
   libraryStationGun(weapon,{cls:'m2',x:-.224478,boreY:2.887,pivotZ:.64549,muzzleZ:1.8175});
-  weapon.add('turretDetail',box(.167,.154,.080),-.3965,2.864,.735);
+  // the cradle under the receiver: a floor between two cut rails, their trunnion lugs in the fork, and the shaft
+  add('paint',bevelled(.166,.012,.370,.003,.003),0,.002,-.055);
+  for(const s of [-1,1] as const) {
+    add('paint',cutPlate([[-.240,-.004],[-.034,-.004],[-.022,-.024],[.022,-.024],[.034,-.004],[.130,-.004],[.130,.022],[.108,.036],[-.150,.036],[-.164,.020],[-.226,.020],[-.240,.008]],.010,.002),s*.0815,0,0);
+    bolts(add,'steel',[-.200,-.070,.080].map((z):XYZ=>[s*.0865,.012,z]),s>0?'x+':'x-',.006,.005);
+  }
+  add('steel',cylX(.013,.200,q?12:8));
+  // the hundred-round issue box on its bracket, and the chute from its lid into the receiver
+  ammunitionBox(add,q,{x:-.190,y:.026,z:.030,w:.120,h:.150,d:.270,out:-1});
+  sideBracket(add,-.078,-.134,-.004,[.080,.108],.07);
+  sideChute(add,q,-1,.186,.118,.110,0,.010,.084,[.074,.112]);
   weapon.stage('yaw');
   weaponCradle(weapon);
-  weapon.add('turretDetail',box(.196514,.075,.075),-.380257,2.7495,.7415);
   weapon.finish();
 }
 

@@ -10,6 +10,11 @@ import {KIT} from './kit.ts';
 import {sectionSolid,type SolidSection} from './sectionSolid.ts';
 import {sourceMachineGun} from './sourceMachineGun.ts';
 import {libraryStationGun,libraryStationGunBounds} from './libraryRoofMg.ts';
+import {ammunitionBox} from './remoteCannonStation.ts';
+import {bolts,ringPoints,sideBracket} from './remoteGunStation.ts';
+import {bevelled,cutPlate,turnedX,turnedY,type XYZ} from './stationHardware.ts';
+import {bucketSink,stationSink} from './stationSlots.ts';
+import {sweptTube} from '../accessoryPrimitives.ts';
 import {roundedTrackContact} from './roundedTrackContact.ts';
 import {type90RoadWheelCore} from '../nationWheelConstructions.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
@@ -324,40 +329,63 @@ function roofWeapon(P:TankBuilderPort):void {
   const cradleTop=boreY-.0515,cradleBottom=cradleTop-.07,trunnionY=cradleBottom+.035;
   const flangeTop=roofY+.016,collarBottom=roofY+.15,collarTop=collarBottom+.08;
   const swivelTop=collarTop+.031,yokeTop=swivelTop+.025;                               // each 1 mm over the last
-  turret(P,'turretDetail',cylinder(.075,.02,20),x,roofY+.006,z);                        // the base flange
-  turret(P,'turretDetail',box(.07,collarBottom-flangeTop,.07),x,(flangeTop+collarBottom)/2,z);       // the stout square post
-  turret(P,'turretDetail',box(.10,.08,.10),x,collarBottom+.04,z);                       // the clamp collar
-  turret(P,'turretDark',box(.03,.034,.05),x-.066,collarBottom+.04,z+.02);               // its clamp lever
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the same pintle, cradle, tray, can and chute on the same measurements,
+  // drawn as the parts they are: a bolted flange, a ribbed post and its clamp collar with the lever; a turned swivel; a cut
+  // yoke with capped trunnions; a railed cradle and a ribbed tray; the issue can on its bracket; spade grips on their plate.
+  const q=Boolean(P.q),n=q?18:11;
+  const fixed=bucketSink((bucket,g,px,py,pz)=>turret(P,bucket,g,px,py,pz),x,roofY,z,q,true);
+  fixed('paint',turnedY([[0,-.004],[.078,-.004],[.078,.010],[.072,.016],[0,.016]],n));
+  bolts(fixed,'steel',ringPoints(6,.060,.3).map(([a,b]):XYZ=>[a,.016,b]),'y+',.009,.008);
+  fixed('paint',bevelled(.066,collarBottom-flangeTop+.004,.066,.008,.008),0,(flangeTop+collarBottom)/2-roofY,0);
+  for(const turn of [0,Math.PI/2,Math.PI,-Math.PI/2])fixed('paint',cutPlate([[.028,.012],[.062,.012],[.062,.022],[.036,.090],[.028,.090]],.012,.002),0,0,0,0,turn);
+  fixed('paint',turnedY([[0,.148],[.052,.148],[.058,.154],[.058,.176],[.054,.180],[.054,.200],[.058,.204],[.058,.224],[.052,.230],[0,.230]],n));
+  fixed('steel',turnedX([[0,.050],[.011,.050],[.011,.082],[.018,.084],[.018,.096],[0,.098]],q?10:7).rotateY(Math.PI),0,.190,.012);
+  fixed('steel',sweptTube([[-.090,.190,.012],[-.096,.172,.036],[-.098,.146,.052]],.0055,5,q?6:4));
   const w=sourceMachineGun(P,PIVOT,{name:'type90XRoofM2',caliberMm:12.7,
-    yaw:[x,collarTop,z],pivot:[x,trunnionY,pivotZ],muzzle:[x,boreY,gunBox.max.z]},{drabShade:.72});
-  // pitch: the gun (Owner 2026-10-28: the fleet's M2 in its crew form at true length, libraryRoofMg.ts), the cradle's U
-  // under its receiver (floor and side plates) with the trunnion caps outboard of the yoke, the deep tray under the
-  // receiver front and barrel root, the can on its bracket off the cradle's side plate and the chute from its lid
+    yaw:[x,collarTop,z],pivot:[x,trunnionY,pivotZ],muzzle:[x,boreY,gunBox.max.z]},{drabShade:.72,merged:true});
+  // the whole mount wears the gun's olive: painted parts file with the drab
+  const put=stationSink(w,x,trunnionY,pivotZ,q),add:typeof put=(slot,...rest)=>put(slot==='paint'?'drab':slot,...rest);
+  const v=(y:number):number=>y-trunnionY;
+  // pitch: the gun (Owner 2026-10-28: the fleet's M2 in its crew form at true length, libraryRoofMg.ts), the cradle's floor
+  // and cut side rails under its receiver, the deep tray under the receiver front and barrel root, the shaft in the yoke
   libraryStationGun(w,gun);
-  w.add('turretAmmo',box(.12,.02,.24),x,cradleBottom+.01,pivotZ);                        // the cradle's floor
-  for(const side of [-1,1]) {
-    w.add('turretAmmo',box(.012,.048,.22),x+side*.066,cradleBottom+.021+.024,pivotZ);    // its side plates
-    w.add('turretDark',cylX(.018,.012,12),x+side*.104,trunnionY,pivotZ);                 // trunnion caps, outboard of the yoke
+  add('paint',bevelled(.126,.014,.250,.003,.003),0,v(cradleBottom)+.009,0);
+  for(const side of [-1,1] as const) {
+    add('paint',cutPlate([[-.118,v(cradleBottom)+.012],[.118,v(cradleBottom)+.012],[.118,v(cradleTop)-.004],[.060,v(cradleTop)-.004],[.044,v(cradleTop)-.016],[-.044,v(cradleTop)-.016],[-.060,v(cradleTop)-.004],[-.118,v(cradleTop)-.004]],.011,.002),side*.064,0,0);
+    bolts(add,'steel',[-.095,.095].map((c):XYZ=>[side*.0695,.004,c]),side>0?'x+':'x-',.006,.005);
+    const cap=turnedX([[0,.060],[.012,.060],[.012,.096],[.020,.097],[.020,.106],[.015,.110],[0,.110]],q?14:9);
+    add('steel',side>0?cap:cap.rotateY(Math.PI));
   }
-  w.add('turretAmmo',box(.11,.10,.42),x,cradleTop-.001-.05,pivotZ+.121+.21);             // the deep tray, ahead of the U
-  // twin spade grips behind the receiver's back plate
-  for(const dx of [-.032,.032])w.add('turretDark',KIT.cylY(.011,.011,.085,8),x+dx,boreY-.012,gunBox.min.z-.014);
+  add('paint',cutPlate([[.119,v(cradleTop)-.074],[.140,v(cradleTop)-.100],[.480,v(cradleTop)-.088],[.541,v(cradleTop)-.050],[.541,v(cradleTop)-.002],[.119,v(cradleTop)-.002]],.106,.005));
+  for(const c of [.190,.290,.390,.480])add('paint',bevelled(.114,.052,.012,.002,.002),0,v(cradleTop)-.044,c);
+  // twin spade grips on the receiver's back plate: the frame, two turned handles and the trigger between them
+  const back=gunBox.min.z-pivotZ,by=v(boreY);
+  add('steel',bevelled(.092,.022,.018,.004,.004),0,by-.012,back+.002);
+  for(const s of [-1,1])add('steel',turnedY([[0,-.050],[.008,-.050],[.013,-.036],[.012,0],[.013,.030],[.008,.044],[0,.044]],q?10:7),s*.040,by-.012,back-.024);
+  for(const dy of [-.052,.040])add('steel',bevelled(.096,.010,.030,.002,.002),0,by-.012+dy*.9,back-.018);
+  add('steel',bevelled(.026,.034,.008,.002,.002),0,by-.012,back-.010);
   // the compact 100-round can hung low and outboard on the gun's right, its bracket off the cradle's side plate, and the
   // broad chute rising from its lid, arching outboard and over into the receiver's side
-  const canX=x-.20,canW=.09,canTop=boreY-.085,canH=.17;
-  w.add('turretAmmo',box(.077,.016,.12),x-.0725-.0385,cradleBottom+.028,pivotZ);          // the bracket, under the lid
-  w.add('turretAmmo',box(canW,canH,.25),canX,canTop-canH/2,pivotZ);                       // the can, upright
-  w.add('turretDark',box(canW+.004,.012,.22),canX,canTop+.007,pivotZ);                    // its lid (1 mm off: never coplanar)
-  // the chute: a flat band 85 mm wide and 18 mm thick swept along its C, from 1 mm over the lid to 1 mm off the receiver
-  const chute=new THREE.CatmullRomCurve3([[canX,canTop+.014],[canX-.03,canTop+.07],[canX-.035,boreY+.06],
-    [canX+.03,boreY+.11],[gunBox.min.x-.06,boreY+.06],[gunBox.min.x-.001,boreY+.03]]
-    .map(([cx,cy])=>new THREE.Vector3(cx,cy,0)));
-  w.add('turretAmmo',flatBand(chute,28,.085,.018),0,0,pivotZ-.03);
+  const canX=x-.20,canTop=boreY-.085;
+  sideBracket(add,-.066,-.152,v(cradleBottom)+.030,[-.040,.050],.07);
+  ammunitionBox(add,q,{x:-.200,y:v(canTop)-.085,z:0,w:.092,h:.160,d:.250,out:-1});
+  // the chute: a flat band 85 mm wide and 18 mm thick swept along its C, from the lid to 1 mm off the receiver, its links
+  const path=[[canX,canTop+.010],[canX-.03,canTop+.07],[canX-.035,boreY+.06],
+    [canX+.03,boreY+.11],[gunBox.min.x-.06,boreY+.06],[gunBox.min.x-.001,boreY+.03]] as const;
+  const chute=new THREE.CatmullRomCurve3(path.map(([cx,cy])=>new THREE.Vector3(cx,cy,0)));
+  w.add('turretAmmo',flatBand(chute,q?28:16,.085,.018),0,0,pivotZ-.03);
+  for(let i=0,k=q?9:5;i<=k;i++) {
+    const c=chute.getPointAt(i/k),t=chute.getTangentAt(i/k);
+    w.add('turretAmmo',bevelled(.012,.026,.092,.002,.002),c.x,c.y,pivotZ-.03,0,0,Math.atan2(t.y,t.x));
+  }
   w.stage('yaw');
-  // yaw: the swivel on the collar, the yoke plate and its two uprights up to the trunnions, outboard of the cradle
-  w.add('turretAmmo',box(.08,.03,.08),x,collarTop+.016,z);                              // the swivel block
-  w.add('turretAmmo',box(.21,.024,.09),x,swivelTop+.013,pivotZ);                        // the yoke plate
-  for(const side of [-1,1])w.add('turretAmmo',box(.022,trunnionY+.03-yokeTop-.001,.07),x+side*.085,(yokeTop+.001+trunnionY+.03)/2,pivotZ);
+  // yaw: the turned swivel on the collar, the yoke's bolted base and its two cut uprights, outboard of the cradle
+  add('paint',turnedY([[0,v(collarTop)-.006],[.046,v(collarTop)-.006],[.046,v(swivelTop)-.006],[.040,v(swivelTop)+.004],[0,v(swivelTop)+.004]],n),0,0,z-pivotZ);
+  add('paint',bevelled(.212,.026,.100,.005,.005),0,v(swivelTop)+.013,0);
+  for(const side of [-1,1] as const) {
+    add('paint',cutPlate([[-.044,v(yokeTop)-.003],[.044,v(yokeTop)-.003],[.044,v(yokeTop)+.016],[.026,-.012],[.022,.020],[.012,.030],[-.012,.030],[-.022,.020],[-.026,-.012],[-.044,v(yokeTop)+.016]],.020,.003),side*.085,0,0);
+    bolts(add,'steel',[-.032,.032].map((c):XYZ=>[side*.064,v(yokeTop)-.001,c]),'y+',.007,.006);
+  }
   w.finish();
 }
 

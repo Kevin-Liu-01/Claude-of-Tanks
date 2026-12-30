@@ -2,12 +2,14 @@
 // bolted feet, the open tub they make with a louvred back plate and a front lip, a raked shield with its embrasure, and the
 // low body under them. They replace plain boxes on the same outlines, so what cleared the gun's swing still does. Drawn in
 // the station's own frame through a StationSink, as remoteGunStation.ts's parts are.
-import { bevelled, cutPlate, facePlate, turnedY, type XYZ } from './stationHardware.ts';
+import { KIT } from './kit.ts';
+import { bevelled, cutPlate, facePlate, turned, turnedY, type XYZ } from './stationHardware.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
-import { bolts, ringPoints, serviceHatch, sightWindow, slewHousing, type HousingSection } from './remoteGunStation.ts';
+import { boltedPlate, bolts, liftingEye, ringPoints, roofHatch, serviceHatch, sightWindow, slewBearing, slewHousing, type HousingSection } from './remoteGunStation.ts';
 import { placed } from './stationSlots.ts';
 import type { StationSink } from './remoteCannonStation.ts';
 
+const { box, cylX } = KIT;
 type Side = 1 | -1;
 
 export interface CheekShape {
@@ -105,4 +107,40 @@ export function lowStationBody(add: StationSink, q: boolean, { roof, foot, top, 
   const back = sections[0]!;
   bolts(add, 'steel', ([[-1, .25], [1, .25], [-1, .70], [1, .70]] as const).map(([a, u]): XYZ => [a * back.half * .72, foot + (back.top - foot) * u, back.z]), 'z-', .008, .007);
   for (let i = 0; i < 3; i++) add('steel', bevelled(back.half * .84, .010, .012, .002, .002), 0, foot + (back.top - foot) * (.30 + i * .20), back.z - .001);
+}
+
+export interface MiniTurretShape {
+  /** the race's height and its centre, off the trunnion; the flat roof's height */
+  readonly seat: number; readonly zc: number; readonly roofY: number;
+  /** how far the back stands behind the race's centre, and the half widths at the foot and the roof */
+  readonly back: number; readonly half: number; readonly roof: number;
+  /** the sloped glacis' foot: half width at the foot and the top, and its height over the race */
+  readonly nose: readonly [half: number, roof: number, top: number];
+}
+/** An enclosed mini-turret's faceted hull round its gun: the bearing, broken edges, a hinged roof hatch and the roof plate's
+ *  joint, bolted side plates, rear louvres, lifting eyes and the framed port the mantlet lies in. */
+export function miniTurretHull(add: StationSink, q: boolean, { seat, zc, roofY, back, half, roof, nose: [nh, nr, nt] }: MiniTurretShape): void {
+  const foot = seat + .05;
+  slewBearing(add, q, 0, zc, seat - .004, seat + .058, .262);
+  slewHousing(add, foot, [{ z: zc - back, half: half - .05, roof: roof - .03, top: roofY - .05 }, { z: zc - back + .20, half, roof, top: roofY },
+    { z: -.10, half, roof, top: roofY }, { z: .03, half: nh, roof: nr, top: seat + nt }], .016);
+  const wall = (v: number, s: number): number => s * (half - (half - roof) * (v - foot) / (roofY - foot) + .006);
+  for (const s of [-1, 1] as const) {
+    const y0 = foot + .040, y1 = roofY - .050, z0 = zc - .185, z1 = s > 0 ? -.245 : -.115;
+    boltedPlate(add, [[wall(y0, s), y0, z0], [wall(y0, s), y0, z1], [wall(y1, s), y1, z1], [wall(y1, s), y1, z0]], .012, .003, [0, 0, zc], .016, .006, .18);
+    liftingEye(add, q, s * (roof - .055), roofY - .002, zc - .170);
+  }
+  roofHatch(add, q, 0, roofY, zc - .045, .31, .21);
+  add('paint', bevelled(roof * 2 + .002, .010, .024, .003, .003), 0, roofY + .001, -.114);
+  for (let i = 0; i < 4; i++) add('steel', box(.24, .008, .016), 0, foot + .075 + i * .036, zc - back - .002, .5);
+  // the port the mantlet lies in, on the sloped glacis: two cheeks and a sill
+  for (const s of [-1, 1]) add('paint', cutPlate([[-.080, .090], [.034, -.082], [.094, -.082], [.094, -.030], [-.020, .098]], .014, .003), s * .112, 0, 0);
+  add('paint', bevelled(.236, .012, .070, .003, .003), 0, -.085, .056);
+}
+/** Its mantlet, on the trunnion: a bevelled block with its bolts, side pins and the collar the barrel runs out of. */
+export function miniTurretMantlet(add: StationSink, q: boolean): void {
+  add('paint', bevelled(.190, .146, .130, .020, .012), 0, 0, .05);
+  add('steel', turned([[.050, .108], [.050, .132], [.043, .138], [.026, .138]], q ? 18 : 10));
+  bolts(add, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [a * .070, b * .050, .115]), 'z+', .007, .006);
+  add('steel', cylX(.026, .236, q ? 14 : 9));
 }

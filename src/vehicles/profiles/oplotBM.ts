@@ -48,6 +48,7 @@ import { skirtSections } from './rubberSkirtSheets.ts';
 import { ammunitionBox, feedChute, sightHead } from './remoteCannonStation.ts';
 import { armouredCase, boltedPlate, bolts, collimator, liftingEye, louvres, opticEyes, railCradle, roofHatch, searchlightDrum, serviceHatch, sideBracket, sideChute,
   sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { miniTurretHull, miniTurretMantlet } from './roofStationArmour.ts';
 import { bevelled, cutPlate, turned, turnedX, turnedY, type XYZ } from './stationHardware.ts';
 import { stationSink } from './stationSlots.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
@@ -1058,33 +1059,13 @@ function enclosedStation(P: TankBuilderPort, S: Station, searchlight = false, ow
     yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true });
   const q = Boolean(P.q), add = stationSink(w, S.x, pivotY, pivotZ, q), seat = race - pivotY, zc = S.z - pivotZ;
   w.stage('yaw');
-  slewBearing(add, q, 0, zc, seat - 0.004, seat + 0.058, 0.262);
   // roof-guns-292: the same faceted hull with its edges broken, a hinged roof hatch, bolted side plates, a service hatch, rear
   // louvres, lifting eyes, a framed gun port and a hooded sight pod; it was four plain boxes on a disc
-  const foot = seat + 0.05, roofY = seat + 0.30 + roofRise;
-  slewHousing(add, foot, [{ z: zc - 0.40, half: 0.22, roof: 0.19, top: roofY - 0.05 }, { z: zc - 0.20, half: 0.27, roof: 0.22, top: roofY },
-    { z: -0.10, half: 0.27, roof: 0.22, top: roofY }, { z: 0.03, half: 0.25, roof: 0.23, top: seat + 0.13 }], 0.016);
-  const wall = (v: number, s: number): number => s * (0.27 - 0.05 * (v - foot) / (roofY - foot) + 0.006);
-  for (const s of [-1, 1] as const) {
-    const y0 = foot + 0.040, y1 = roofY - 0.050, z0 = zc - 0.185, z1 = s > 0 ? -0.245 : -0.115;
-    boltedPlate(add, [[wall(y0, s), y0, z0], [wall(y0, s), y0, z1], [wall(y1, s), y1, z1], [wall(y1, s), y1, z0]], 0.012, 0.003, [0, 0, zc], 0.016, 0.006, 0.18);
-    liftingEye(add, q, s * 0.165, roofY - 0.002, zc - 0.170);
-  }
-  roofHatch(add, q, 0, roofY, zc - 0.045, 0.31, 0.21);
-  // the roof plate's joint, and louvres in the sloped back
-  add('paint', bevelled(0.442, 0.010, 0.024, 0.003, 0.003), 0, roofY + 0.001, -0.114);
-  for (let i = 0; i < 4; i++) add('steel', box(0.24, 0.008, 0.016), 0, foot + 0.075 + i * 0.036, zc - 0.402, 0.5);
-  // the port the mantlet lies in, on the sloped glacis: two cheeks and a sill
-  for (const s of [-1, 1]) add('paint', cutPlate([[-0.080, 0.090], [0.034, -0.082], [0.094, -0.082], [0.094, -0.030], [-0.020, 0.098]], 0.014, 0.003), s * 0.112, 0, 0);
-  add('paint', bevelled(0.236, 0.012, 0.070, 0.003, 0.003), 0, -0.085, 0.056);
+  miniTurretHull(add, q, { seat, zc, roofY: seat + 0.30 + roofRise, back: 0.40, half: 0.27, roof: 0.22, nose: [0.25, 0.23, 0.13] });
   // the sight pod on the wall, on its shelf
   sightHead(add, q, { x: 0.325, y: 0.000, z: -0.155, w: 0.115, h: 0.165, d: 0.220, inner: -1, cradleX: 0.235, hood: 0.040 });
   w.stage('pitch');
-  // the mantlet: a bevelled block with its bolts, side pins and the collar the barrel runs out of
-  add('paint', bevelled(0.190, 0.146, 0.130, 0.020, 0.012), 0, 0, 0.05);
-  add('steel', turned([[0.050, 0.108], [0.050, 0.132], [0.043, 0.138], [0.026, 0.138]], q ? 18 : 10));
-  bolts(add, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [a * 0.070, b * 0.050, 0.115]), 'z+', 0.007, 0.006);
-  add('steel', cylX(0.026, 0.236, q ? 14 : 9));
+  miniTurretMantlet(add, q);
   // the gun behind the mantlet is the fleet's construction of its class, its barrel and hider through the mantlet to the
   // published muzzle (owner 2026-10-28, as the open cradles'); its receiver stands behind the trunnion under the
   // housing's flat roof, the M2's 0.46 m receiver further back than the 7.62's (at 0.08 m their fronts rose through the

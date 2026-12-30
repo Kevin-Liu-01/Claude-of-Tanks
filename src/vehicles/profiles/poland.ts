@@ -29,6 +29,15 @@ import * as THREE from 'three';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { loftHull } from './russia.ts';
 import { mount } from './fittingMount.ts';
+import { libraryStationGun } from './libraryRoofMg.ts';
+import { ammunitionBox, sightHead } from './remoteCannonStation.ts';
+import { armouredCase, bolts, opticEyes, railCradle, roofHatch, serviceHatch, sideBracket, sideChute, sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { gunShield } from './roofStationArmour.ts';
+import { sectionSolid } from './sectionSolid.ts';
+import { sourceMachineGun } from './sourceMachineGun.ts';
+import { bevelled, turned, type XY, type XYZ } from './stationHardware.ts';
+import { bucketSink, stationSink } from './stationSlots.ts';
+import { sweptTube } from '../accessoryPrimitives.ts';
 
 type Vec3Tuple = [number, number, number];
 type VehicleAssemblyOwner = 'hull' | 'turret';
@@ -657,79 +666,79 @@ function addPL01TurretShell(P: PolishBuilderPort, context: PL01BuildContext): vo
 }
 
 function addPL01RemoteWeaponStation(P: PolishBuilderPort, context: PL01BuildContext): void {
-  const { box, cylY } = KIT;
-  const {
-    equipmentHeightScale, is105, roofEquipmentY, turretRoofLocalY,
-  } = context;
+  const { is105, turretRoofLocalY } = context, q = Boolean(P.q);
   // ---- RWS / CROWS -------------------------------------------------------
   // Base PL-01 keeps the print's laterally parked low-observable RWS. The
   // 105-mm demonstrator receives a forward-aimed CROWS-style powered station
   // with a real roof plate -> slew ring -> pedestal -> cradle load path.
   if (!is105) {
-    // RWS (the hump): riser + shielded MG station inside the print's own
-    // spike window z -2.44..-2.08 (the <=4-column heightM budget; the print's
-    // wider 3.3 field to -0.88 is certified print-tall) --------------------
-    // The tower is z-THIN and x-WIDE: heightM prices SIDE columns only, so a
-    // 0.20 m deep / 0.52 m wide station spends <=3 of the 4-column p95
-    // budget while presenting a real 0.5 m RWS mass in front/hero views
-    // (r1/r2 dims receipts: 0.3+ m deep assemblies read heightM 3.37).
-    // (r4 dims receipt: a 0.175-radius ring at 0.795 topped 2.89 across 4
-    // columns and OWNED heightM's p95 — the ring now hides inside the tower
-    // window and the plinth crown stays under the 1% grace edge 2.828)
-    P.addEquipment('turret', box(0.46, 0.035 * equipmentHeightScale, 0.34), -0.05, roofEquipmentY(0.7275), -1.33); // plinth
-    P.addEquipment('turret', cylY(0.095, 0.11, 0.05 * equipmentHeightScale, 16), -0.05, roofEquipmentY(0.77), -1.33);
-    // 2026-10-19 (owner float sweep): the tower (and the cap, sensors, chest and weapon on it) stood 33 mm over the plinth
-    // collar; it runs 34 mm deeper to it (top kept)
-    P.addEquipment('turret', box(0.52, 0.46 * equipmentHeightScale + 0.034, 0.17), -0.05, roofEquipmentY(1.03) - 0.017, -1.33); // tower
-    P.add('turretDark', box(0.46, 0.035, 0.15), -0.05, roofEquipmentY(1.278), -1.33); // cap
-    P.add('turretDetail', box(0.10, 0.05 * equipmentHeightScale, 0.09), 0.12, roofEquipmentY(1.315), -1.325); // sensor
-    P.add('turretDark', box(0.065, 0.03, 0.06), 0.12, roofEquipmentY(1.352), -1.325);
-    // RWS gun stowed LATERALLY (parked traverse — the fitting yaws 90 so its
-    // whole envelope shares the tower's 3-column window)
-    // 2026-10-07 (round 4): keeps the right-hand feed; the left-hand can would stand in the sensor tower beside the parked gun (feed-side collision census).
-    const rwsWeapon = FITTINGS.pintleMG({
-      mats: P.mats, cls: 'mag', tone: 'two-tone', scale: 0.66, elev: 0.12,
-      ammo: true, shield: true, ring: { r: 0.16, stubs: 4 }, seed: 1020, feed: 'right',
-      remoteControlled: true, ridingCradle: true, // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): a working station
-    });
-    rwsWeapon.name = 'pl01_rws_weapon';
-    mount(P, 'turret', rwsWeapon, -0.05, turretRoofLocalY + 0.14, -1.33, [0, Math.PI / 2, 0]);
-    // RWS ammunition chest and independent day/thermal sensor block.
-    P.add('turretDetail', box(0.22, 0.18 * equipmentHeightScale, 0.15), -0.31, roofEquipmentY(1.02), -1.33);
-    P.add('turretDark', box(0.16, 0.12 * equipmentHeightScale, 0.025), 0.24, roofEquipmentY(1.07), -1.235);
-    P.add('turretGlass', box(0.055, 0.055 * equipmentHeightScale, 0.014), 0.20, roofEquipmentY(1.09), -1.218);
-    P.add('turretGlass', box(0.038, 0.038 * equipmentHeightScale, 0.014), 0.27, roofEquipmentY(1.04), -1.218);
-  } else {
-    const cx = -0.05, cz = -1.26;
-    P.addEquipment('turret', box(0.62, 0.040 * equipmentHeightScale, 0.50), cx, roofEquipmentY(0.755), cz);
-    P.addEquipment('turretDark', cylY(0.205, 0.215, 0.055, 18),
-      cx, roofEquipmentY(0.8025), cz);
-    P.addEquipment('turret', cylY(0.145, 0.175, 0.15, 16),
-      cx, roofEquipmentY(0.905), cz);
-    P.addEquipment('turretDark', box(0.42, 0.035, 0.34),
-      cx, roofEquipmentY(0.995), cz + 0.02);
-    P.addEquipment('turret', box(0.44, 0.20 * equipmentHeightScale, 0.38),
-      cx, roofEquipmentY(1.095), cz + 0.08);
-    for (const s of [-1, 1]) {
-      P.addEquipment('turretDark', box(0.035, 0.22 * equipmentHeightScale, 0.34),
-        cx + s * 0.235, roofEquipmentY(1.095), cz + 0.08);
+    // RWS (the hump), inside the print's own spike window z -2.44..-2.08: heightM prices the side columns, so everything
+    // over the shell stays within 0.27 m of depth and 1.02 m of the turret's frame (the station's old crown).
+    // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): it was a plain 0.52 m box standing round its own gun, whose
+    // barrel, can and shield came out through its walls. It is a low-observable station now, parked across the turret as
+    // before with the gun's axes and muzzle where they were: a bolted bearing, a low faceted base with its sight, two
+    // cut arms, and the gun in a faceted cowl that lays with it.
+    const x = -0.05, z = -1.33, yawY = turretRoofLocalY + 0.14, pivot = [x, yawY + 0.173, z + 0.036] as const;
+    const roof = turretRoofLocalY - pivot[1], ringTop = roof + 0.060;
+    const fixed = bucketSink((bucket, g, px, py, pz) => P.addEquipment(bucket, g, px, py, pz), pivot[0], pivot[1], z, q, true);
+    fixed('paint', bevelled(0.46, 0.030, 0.34, 0.006, 0.006), 0, roof + 0.007, 0);
+    bolts(fixed, 'steel', [-0.20, 0, 0.20].flatMap((a) => [-0.145, 0.145].map((c): XYZ => [a, roof + 0.022, c])), 'y+', 0.009, 0.007);
+    const gun = sourceMachineGun(P as unknown as TankBuilderPort, [0, 0, 0], { name: 'pl01_rws_weapon', caliberMm: 7.62,
+      yaw: [x, yawY, z], pivot, muzzle: [x, yawY + 0.177, z + 0.521] }, { merged: true });
+    const put = stationSink(gun, ...pivot, q), zc = -0.036;
+    const body: typeof put = (slot, ...rest) => put(slot === 'steel' ? 'paint' : slot, ...rest);
+    gun.stage('yaw');
+    slewBearing(body, q, 0, zc, roof + 0.018, ringTop, 0.158);
+    slewHousing(body, ringTop - 0.004, [{ z: -0.185, half: 0.105, roof: 0.085, top: -0.236 }, { z: -0.115, half: 0.150, roof: 0.128, top: -0.206 },
+      { z: 0.130, half: 0.150, roof: 0.128, top: -0.186 }, { z: 0.185, half: 0.120, roof: 0.095, top: -0.220 }], 0.010);
+    trunnionArms(body, q, { arm: 0.112, t: 0.016, foot: -0.190, low: [-0.050, 0.075], boss: 0.036, cradle: 0.094, drive: 0 });
+    // the sight on the base's nose under the barrel, and the belt's flexible run up beside the trunnion
+    armouredCase(body, 'paint', { x: 0, y: -0.206, z: 0.215, w: 0.150, h: 0.090, d: 0.120 }, ['x+', 'x-'], 0.010);
+    sightWindow(put, -0.022, -0.202, 0.276, 0.070, 0.044);
+    opticEyes(put, q, 0.276, [[0.044, -0.190, 0.012], [0.044, -0.224, 0.008]]);
+    put('steel', sweptTube([[0.060, -0.216, -0.150], [0.066, -0.190, -0.196], [0.060, -0.120, -0.200], [0.050, -0.070, -0.150]], 0.010, 6, q ? 9 : 6));
+    gun.stage('pitch');
+    libraryStationGun(gun, { cls: 'mag', x, boreY: pivot[1] + 0.004, pivotZ: pivot[2], muzzleZ: z + 0.521 });
+    // the cowl: eight-sided armour round the receiver, falling away behind so its tail clears the base at full elevation
+    const ring = (w: number, t: number, b: number, c: number, k: number): XY[] => [[-w + k, b], [w - k, b], [w, b + k], [w, t - c], [w - c, t], [-w + c, t], [-w, t - c], [-w, b + k]];
+    put('paint', sectionSolid([{ z: -0.262, ring: ring(0.060, 0.050, -0.040, 0.020, 0.012) }, { z: -0.225, ring: ring(0.090, 0.078, -0.055, 0.032, 0.018) },
+      { z: 0.055, ring: ring(0.094, 0.080, -0.082, 0.034, 0.020) }, { z: 0.150, ring: ring(0.064, 0.056, -0.062, 0.026, 0.018) }]));
+    put('steel', turned([[0.018, 0.142], [0.040, 0.142], [0.040, 0.172], [0.034, 0.178], [0.026, 0.178], [0.026, 0.250], [0.018, 0.254]], q ? 16 : 10));
+    put('paint', sectionSolid([{ z: -0.062, ring: ring(0.0965, 0.0825, -0.080, 0.035, 0.021) }, { z: -0.044, ring: ring(0.0965, 0.0825, -0.081, 0.035, 0.021) }]));
+    for (const s of [-1, 1] as const) {
+      serviceHatch(body, q, s, 0.093, -0.008, -0.140, 0.070, 0.110);
+      bolts(put, 'steel', [0.036, -0.054].map((v): XYZ => [s * 0.0965, v, -0.053]), s > 0 ? 'x+' : 'x-', 0.006, 0.005);
     }
-    // Day/thermal head is carried on the forward face, clear of the gun.
-    P.addEquipment('turretDark', box(0.22, 0.20, 0.18),
-      cx + 0.17, roofEquipmentY(1.105), cz + 0.31);
-    P.addEquipment('turretGlass', box(0.070, 0.060, 0.014),
-      cx + 0.13, roofEquipmentY(1.135), cz + 0.407);
-    P.addEquipment('turretGlass', box(0.050, 0.045, 0.014),
-      cx + 0.21, roofEquipmentY(1.085), cz + 0.407);
-    P.addEquipment('turretDetail', box(0.18, 0.16, 0.24),
-      cx - 0.28, roofEquipmentY(1.085), cz - 0.02);
-    const crowsGun = FITTINGS.pintleMG({
-      mats: P.mats, cls: 'm2', tone: 'two-tone', scale: 0.78,
-      elev: 0.05, ammo: true, shield: 'armored', remoteControlled: true, ridingCradle: true, seed: 1058,
-    });
-    crowsGun.name = 'pl01_105_crows_weapon';
-    crowsGun.position.set(cx, turretRoofLocalY + 0.16, cz + 0.06);
-    P.turretG.add(crowsGun);
+    roofHatch(body, q, 0, 0.076, -0.140, 0.104, 0.100);
+    // parked across the turret, its barrel to the left
+    gun.finish().rotation.y = Math.PI / 2;
+  } else {
+    // roof-guns-292: the CROWS was a stack of blocks fixed to the roof with the gun turning through them; the station
+    // turns as one on its bearing now, on the same axes and muzzle: a bolted seat, a low faceted housing, two cut arms, a
+    // railed cradle, the issue box, a hooded sight head and a raked shield with its embrasure.
+    const x = -0.05, z = -1.20, yawY = turretRoofLocalY + 0.16, pivot = [x, yawY + 0.23825, z + 0.0468] as const;
+    const roof = turretRoofLocalY - pivot[1], deck = -0.236, zc = -0.0468;
+    const fixed = bucketSink((bucket, g, px, py, pz) => P.addEquipment(bucket, g, px, py, pz), pivot[0], pivot[1], z, q, true);
+    fixed('paint', bevelled(0.62, 0.032, 0.50, 0.007, 0.007), 0, roof + 0.008, 0);
+    bolts(fixed, 'steel', [-0.27, 0, 0.27].flatMap((a) => [-0.215, 0.215].map((c): XYZ => [a, roof + 0.024, c])), 'y+', 0.010, 0.008);
+    const gun = sourceMachineGun(P as unknown as TankBuilderPort, [0, 0, 0], { name: 'pl01_105_crows_weapon', caliberMm: 12.7,
+      yaw: [x, yawY, z], pivot, muzzle: [x, yawY + 0.24225, z + 0.7754] }, { merged: true });
+    const put = stationSink(gun, ...pivot, q);
+    const body: typeof put = (slot, ...rest) => put(slot === 'steel' ? 'paint' : slot, ...rest);
+    gun.stage('yaw');
+    slewBearing(body, q, 0, zc, roof + 0.018, roof + 0.078, 0.215);
+    slewHousing(body, roof + 0.074, [{ z: -0.270, half: 0.150, roof: 0.120, top: -0.290 }, { z: -0.205, half: 0.215, roof: 0.190, top: -0.262 },
+      { z: -0.110, half: 0.220, roof: 0.200, top: deck }, { z: 0.150, half: 0.220, roof: 0.200, top: deck }, { z: 0.225, half: 0.180, roof: 0.150, top: deck - 0.040 }], 0.012);
+    trunnionArms(body, q, { arm: 0.168, t: 0.026, foot: deck, low: [-0.085, 0.085], boss: 0.050, cradle: 0.090, drive: 1 });
+    gunShield(put, q, { x: 0, w: 0.440, low: -0.175, top: 0.128, z: 0.262, rake: -0.22, notch: [0.048, -0.100], stay: [deck - 0.012, 0.160] });
+    gun.stage('pitch');
+    libraryStationGun(gun, { cls: 'm2', x, boreY: pivot[1] + 0.004, pivotZ: pivot[2], muzzleZ: z + 0.7754, receiverBehind: 0.14 });
+    railCradle(put, 0.092, -0.098, 0.010, -0.340, 0.170);
+    ammunitionBox(put, q, { x: -0.264, y: -0.010, z: 0.060, w: 0.120, h: 0.190, d: 0.280, out: -1 });
+    sideBracket(put, -0.088, -0.206, -0.066, [0.098, 0.150], 0.09);
+    sideChute(put, q, -1, 0.258, 0.105, 0.055, 0.168, 0.010, 0.080, [0.078, 0.052]);
+    sightHead(put, q, { x: 0.262, y: 0.010, z: 0.130, w: 0.130, h: 0.165, d: 0.200, inner: -1, cradleX: 0.086, hood: 0.040 });
+    Object.assign(gun.finish().userData, { hasConnectedFeed: true, shieldVariant: 'armored' });
     P.turretG.userData.pl01RemoteStation = 'forward-crows';
   }
 }

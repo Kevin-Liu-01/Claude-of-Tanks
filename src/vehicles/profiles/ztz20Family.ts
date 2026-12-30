@@ -32,7 +32,11 @@ import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { beginAuxiliaryStation } from './auxiliaryStation.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
-import { mergeAll } from '../factoryGeometry.ts';
+import { sweptTube } from '../accessoryPrimitives.ts';
+import { feedChute, type StationSink } from './remoteCannonStation.ts';
+import { armouredCase, bolts, liftingEye, louvres, opticEyes, railCradle, serviceHatch, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, cutPlate, turned } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 
 const { box, cylX, cylY, cylZ, torus } = KIT;
 type XYZ = readonly [number, number, number];
@@ -769,52 +773,82 @@ function weaponStation(P: TankBuilderPort, stage: Ztz20StageDeltas): void {
     name: 'ztz20RemoteWeaponStation', caliberMm: 12.7,
     yaw: [0, ty(roof + 0.10), tz(sz)], pivot: [gx, ty(gy), tz(sz)], muzzle: [gx, ty(gy), tz(sz + 1.15)],
   });
-  P.add('turretDark', part(cylY(0.27, 0.29, 0.05, P.q ? 28 : 16), 'rws-ring'), 0, ty(roof + 0.025), tz(sz));
-  P.add('turret', part(cylY(0.22, 0.22, 0.12, n), 'rws-base'), 0, ty(roof + 0.11), tz(sz));
-  P.add('turret', part(box(1.10, 0.05, 0.40), 'rws-deck'), 0, ty(2.415), tz(sz - 0.05));
-  P.addEquipment('turret', part(box(0.36, 0.36, 0.34), 'rws-body'), -0.04, ty(2.62), tz(sz - 0.20));
-  // the sight head in its U yoke in front of the body, three receivers in its face
-  P.addEquipment('turret', part(box(0.30, 0.24, 0.22), 'rws-sight'), gx, ty(2.60), tz(sz + 0.12));
-  for (const [dx, dy, r] of [[-0.06, 0.02, 0.05], [0.07, 0.04, 0.035], [0.07, -0.05, 0.02]] as const) {
-    P.add('turretDark', part(cylZ(r + 0.008, 0.016, n), 'rws-receiver'), gx + dx, ty(2.60) + dy, tz(sz + 0.238));
-    P.addModuleVisual('optics', 'turretGlass', part(cylZ(r, 0.004, n), 'rws-sight-glass'), gx + dx, ty(2.60) + dy, tz(sz + 0.248));
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured layout with its plain blocks cut and dressed: a bolted
+  // bearing, a ribbed deck, a wedge housing that falls away behind the gun, two cut trunnion arms, cased electronics and
+  // post boxes, a sight head with framed receivers, a real tube launcher and a flexible feed chute. The gun rides in the
+  // pitch stock, so the station draws no mesh of its own.
+  const q = Boolean(P.q), at = [gx, ty(gy), tz(sz)] as const;
+  const named = (name: string, arm = false): StationSink => {
+    let first = arm; // the arm plate itself carries the part's name, its fittings the name's stem
+    return bucketSink((bucket, g, px, py, pz) => { P.addEquipment(bucket, part(g, first ? `${name}-arm` : name), px, py, pz); first = false; }, ...at, q);
+  };
+  const deckTop = 2.44 - gy, deckFoot = 2.39 - gy, zc = -0.05, mid = -gx;
+  const base = named('rws-base');
+  slewBearing(base, q, mid, 0, roof - gy + 0.002, deckFoot + 0.004, 0.290);
+  const deck = named('rws-deck');
+  deck('paint', bevelled(1.10, 0.050, 0.40, 0.010, 0.008), mid, (deckTop + deckFoot) / 2, zc);
+  for (const s of [-1, 1]) {
+    for (const dz of [-0.13, 0.13]) deck('paint', cutPlate([[-0.012, deckFoot - 0.045], [0.012, deckFoot - 0.045], [0.012, deckFoot + 0.004], [-0.012, deckFoot + 0.004]], 0.24, 0.003), mid + s * 0.36, 0, zc + dz);
+    bolts(deck, 'steel', [-0.17, 0, 0.17].map((dz): XYZ => [mid + s * 0.535, deckTop, zc + dz]), 'y+', 0.009, 0.008);
   }
-  for (const dx of [-0.19, 0.19]) P.add('turret', part(box(0.05, gy - 2.44, 0.16), 'rws-yoke-arm'), gx + dx, ty((gy + 2.44) / 2), tz(sz + 0.04));
-  P.add('turretDark', part(cylX(0.04, 0.44, n), 'rws-trunnion'), gx, ty(gy), tz(sz));
-  P.addEquipment('turret', part(box(0.24, 0.42, 0.40), 'rws-electronics'), 0.43, ty(2.645), tz(sz + 0.08));
-  P.addEquipment('turret', part(box(0.16, 0.36, 0.24), 'rws-post-box'), -0.47, ty(2.61), tz(sz - 0.02));
+  const body = named('rws-body');
+  slewHousing(body, deckTop - 0.004, [{ z: -0.370, half: 0.160, roof: 0.135, top: -0.345 }, { z: -0.255, half: 0.176, roof: 0.150, top: -0.325 },
+    { z: -0.085, half: 0.176, roof: 0.118, top: -0.180 }, { z: -0.030, half: 0.150, roof: 0.100, top: -0.150 }], 0.014, 0.010);
+  louvres(body, 0.010, -0.332, -0.350, -0.280, 0.20, 3);
+  liftingEye(body, q, 0.010, -0.250, -0.165, 0.018);
+  for (const s of [-1, 1]) trunnionArms(named('rws-yoke', true), q, { arm: 0.190, t: 0.040, sides: [s as 1 | -1], foot: deckTop, low: [-0.070, 0.110], boss: 0.062, cradle: 0.098, drive: s < 0 ? -1 : 0 });
+  // the sight head on its pedestal between the arms, three receivers in its face
+  const sight = named('rws-sight');
+  sight('paint', bevelled(0.160, 0.050, 0.140, 0.008, 0.008), 0, deckTop + 0.022, 0.110);
+  armouredCase(sight, 'paint', { x: 0, y: -0.255, z: 0.115, w: 0.284, h: 0.226, d: 0.210 }, ['x+', 'x-'], 0.018);
+  opticEyes(sight, q, 0.220, [[-0.060, -0.238, 0.050], [0.070, -0.218, 0.035], [0.070, -0.308, 0.020]]);
+  sight('paint', bevelled(0.290, 0.012, 0.080, 0.003, 0.003), 0, -0.148, 0.230);
+  // the electronics box on the right of the deck and the post box on its left, each on its feet
+  const boxes = named('rws-electronics');
+  armouredCase(boxes, 'paint', { x: 0.500, y: -0.213, z: 0.060, w: 0.230, h: 0.414, d: 0.370 }, ['x+', 'z+', 'z-'], 0.018);
+  serviceHatch(boxes, q, 1, 0.508 + 0.115, -0.300, 0.060, 0.080, 0.130);
+  for (const dz of [-0.11, 0, 0.11]) boxes('steel', box(0.150, 0.008, 0.018), 0.500, -0.004, 0.060 + dz, 0.4);
+  const post = named('rws-post-box');
+  armouredCase(post, 'paint', { x: -0.400, y: -0.250, z: -0.020, w: 0.160, h: 0.356, d: 0.240 }, ['x-', 'z+', 'z-'], 0.016);
+  boxes('steel', sweptTube([[0.400, -0.360, -0.110], [0.330, -0.395, -0.150], [0.260, -0.400, -0.180], [0.180, -0.360, -0.200]], 0.012, 6, q ? 9 : 6));
   if (stage.rws === 'twin-tube') {
-    // the twin-cell launcher on the post box: a box body, the two round tube ends proud of its face, two clamps
-    P.addEquipment('turretDark', part(box(0.17, 0.23, 1.30), 'rws-missile-launcher'), -0.47, ty(2.905), tz(sz + 0.02));
-    for (const y of [2.85, 2.96]) {
-      P.add('turretDark', part(cylZ(0.055, 0.05, n), 'rws-missile-tube-end'), -0.47, ty(y), tz(sz + 0.695));
-      P.add('turretDetail', part(new THREE.CircleGeometry(0.045, n), 'rws-missile-cell'), -0.47, ty(y), tz(sz + 0.721));
+    // the twin-cell launcher on the post box: a ribbed case, the two tubes' muzzle rings proud of its face with their covers
+    // recessed in them, the rear blast covers, two bolted clamps and the saddle under it
+    const lx = -0.400, ly = 0.045, lz = 0.020, launcher = named('rws-missile');
+    P.addEquipment('turretDetail', part(bevelled(0.166, 0.226, 1.290, 0.026, 0.012), 'rws-missile-launcher'), gx + lx, ty(gy) + ly, tz(sz + lz));
+    launcher('paint', bevelled(0.150, 0.050, 0.30, 0.008, 0.008), lx, -0.082, 0);
+    for (const y of [-0.010, 0.100]) {
+      launcher('steel', turned([[0.047, 0.640], [0.056, 0.640], [0.056, 0.684], [0.052, 0.690], [0.047, 0.690]], q ? 20 : 12), lx, y, lz);
+      launcher('paint', turned([[0, 0.640], [0.048, 0.640], [0.048, 0.664], [0.030, 0.672], [0, 0.674]], q ? 20 : 12), lx, y, lz);
+      launcher('steel', turned([[0, -0.664], [0.040, -0.664], [0.050, -0.654], [0.050, -0.640], [0, -0.640]], q ? 16 : 10), lx, y, lz);
     }
-    for (const dz of [-0.30, 0.34]) P.add('turret', part(box(0.19, 0.25, 0.08), 'rws-missile-clamp'), -0.47, ty(2.905), tz(sz + dz));
-    // the feed arm: a C sweeping from the electronics box's top over to the gun's breech (apex 2.99)
-    P.add('turretDark', part(new THREE.TorusGeometry(0.3054, 0.045, 8, P.q ? 20 : 12, 115 * Math.PI / 180).rotateZ(30 * Math.PI / 180), 'rws-feed-arm'), 0.18, ty(2.6846), tz(sz - 0.02));
+    for (const dz of [-0.46, -0.30, 0.34, 0.52]) {
+      const wide = Math.abs(dz) < 0.4;
+      launcher('paint', bevelled(0.184, 0.244, wide ? 0.070 : 0.026, 0.030, 0.004), lx, ly, dz);
+      if (!wide) continue;
+      for (const s of [-1, 1]) bolts(launcher, 'steel', [[lx + s * 0.092, ly + 0.06, dz], [lx + s * 0.092, ly - 0.06, dz]], s > 0 ? 'x+' : 'x-', 0.010, 0.008);
+    }
+    launcher('steel', sweptTube([[lx, -0.070, -0.150], [lx + 0.060, -0.110, -0.190], [lx + 0.150, -0.260, -0.170], [lx + 0.240, -0.330, -0.160]], 0.010, 6, q ? 9 : 6));
+  }
+  if (stage.rws === 'twin-tube') {
+    // the feed arm: a flexible chute from the electronics box's top over the arm into the gun's feedway (apex 2.99)
+    feedChute(named('rws-feed'), q, [[0.480, -0.004], [0.460, 0.075], [0.370, 0.128], [0.240, 0.130], [0.140, 0.096], [0.100, 0.052]], -0.070, 0.100, 0.034);
   }
   station.mark('yaw');
   // the pitching gun. Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current
   // dimensions"): the 12.7 mm gun is the fleet's QJC-88 construction (libraryRoofMg.ts libraryStationGun) on the
   // trunnion's bore and published muzzle (sz + 1.16), in place of the drawn receiver block, tray, rods and hider. It
   // feeds from its left, where the trials station's own ammunition box and the production station's feed arm stand.
-  const pieces: THREE.BufferGeometry[] = [];
-  const add = (g: THREE.BufferGeometry, x: number, y: number, z: number): void => { pieces.push(g.translate(x, ty(y), tz(z))); };
-  libraryStationGun({ add: (_slot, g, x, y, z) => add(g, x, y, z) },
+  const cradle = named('rws-cradle');
+  libraryStationGun({ add: (_slot, g, x, y, z) => P.addEquipment('turretDark', part(g, 'rws-gun'), x, ty(y), tz(z)) },
     { cls: 'qjc88', x: gx, boreY: gy, pivotZ: sz, muzzleZ: sz + 1.16, feed: 'left' });
+  railCradle(cradle, 0.098, -0.082, 0.020, -0.270, 0.210);
   if (stage.rws === 'plain') {
     // the trials station's own ammunition box and its curved chute over to the receiver
-    add(new THREE.BoxGeometry(0.08, 0.10, 0.20), gx + 0.105, gy + 0.03, sz - 0.08);
-    add(new THREE.TorusGeometry(0.05, 0.014, 6, P.q ? 12 : 8, Math.PI), gx + 0.0525, gy + 0.045, sz - 0.08); // its open ends inside the box and the receiver
+    armouredCase(cradle, 'paint', { x: 0.128, y: 0.020, z: -0.150, w: 0.060, h: 0.120, d: 0.200 }, ['z+', 'z-'], 0.006);
+    feedChute(cradle, q, [[0.126, 0.082], [0.122, 0.112], [0.094, 0.118], [0.060, 0.074]], -0.110, 0.080, 0.022);
   }
-  const geometry = mergeAll(pieces);
-  const mesh = new THREE.Mesh(geometry, P.mats.dark);
-  mesh.castShadow = mesh.receiveShadow = true;
-  const weapon = new THREE.Group(); weapon.add(mesh);
-  weapon.name = 'ztz20MachineGunStock';
-  station.attachPitch(weapon); P.disposables.push(geometry);
-  station.mark('yaw');
+  station.mark('pitch');
 }
 
 /** Bustle stowage (measured): side bins flush with the turret side behind the pods (x 0.91-1.27, z -1.70..-2.45, top

@@ -146,9 +146,13 @@ function measuredWhipsAndWeapon(tank,quality) {
   const weapon=tank.root.getObjectByName('type10RemoteM2');
   near(hit(weapon,v(-.224478,2.905,2.4),v(0,0,-1))?.point.z,1.8175,.001,`${quality}: the M2's muzzle device face on the published muzzle`);
   near(hit(weapon,v(-.224478,2.887,2.4),v(0,0,-1))?.point.z,1.8175-.07,.005,`${quality}: the M2's bore open 70 mm behind its muzzle`);
-  const foot=hit(weapon,v(-.31,2.35,.50),v(0,1,0))?.point.y;
-  const roof=hit(tank.root.getObjectByName('turretDetail'),v(-.31,2.44,.50),v(0,-1,0))?.point.y;
-  assert.ok(roof-foot>.02&&roof-foot<.04,`${quality}: actual weapon foot engages retained cupola ${roof-foot}`);
+  // roof-guns-292: the pintle's foot is fixed roof stock sunk in the cupola's ring (it was drawn turning with the gun, off
+  // its axis), its flat top 33 mm over the ring, and the gun's spigot stands in the post on it
+  const detail=tank.root.getObjectByName('turretDetail');
+  const deck=hit(detail,v(-.31,2.60,.50),v(0,-1,0))?.point.y,ring=hit(detail,v(-.70,2.60,.27),v(0,-1,0))?.point.y;
+  near(deck,2.4275,.002,`${quality}: the pintle's foot plate`);
+  assert.ok(deck-ring>.005&&deck-ring<.02,`${quality}: the foot is sunk in the cupola's ring ${deck-ring}`);
+  assert.ok(hit(detail,v(-.227075,2.60,.90),v(0,0,-1),.30),`${quality}: the pintle's post stands under the gun's own axis`);
 }
 
 function cradleAndMuzzleFittings(tank,quality) {
