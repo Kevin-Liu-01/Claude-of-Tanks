@@ -50,4 +50,8 @@ Kevin, verbatim (2026-12-30): "make south african optimum 2, gt-9 optimum, olifa
 The collar under the turret stood 0.18 m over the hull's roof and now stands 0.09 m. The whole turret comes down with it: the
 drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`. The rear
 deck's louvres sit lower so the turret still clears them all round, and the gun's stops by turret angle were measured again
-on the lower seat. Protection values, gun and mobility are unchanged.
+on the lower seat. Protection values, the gun and mobility are unchanged.
+
+The lower mantlet first met the hull's roof 5.5 degrees down, so on this seat its underside rises toward the front and the
+driver's hatch sits 3 cm deeper. The canvas boot is 37 mm slimmer. Depression, in degrees: ahead 10 (a degree or less short between 10 and 23 degrees off the bow); over the front corners
+6.5 (it was 8.4); astern 4.3 (it was 6). What is lost there is the barrel itself, lower over the hull.

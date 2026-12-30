@@ -6,6 +6,7 @@
 // The turret's datums are loggimTurret.ts's (ring frame); +Z forward, a +Z hull's right is -X.
 // First-party procedural geometry: Kevin B. Liu (NOTICE.md).
 import { KIT, muzzleBore } from './kit.ts';
+import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import type { LoggimTurretDatums } from './loggimTurret.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
@@ -35,8 +36,9 @@ export const GT6_140_FIT: LoggimLargeBoreFit = Object.freeze({
   evacuatorZ: Object.freeze([1.55, 2.60] as const), evacuatorR: 0.182, bandZs: Object.freeze([1.15, 3.15, 3.75, 4.35]), muzzleR: 0.118,
 });
 
-/** The mantlet in the slot and the large-bore gun on the trunnion; returns the muzzle's distance ahead of it. */
-export function buildLoggimLargeBoreGun(P: TankBuilderPort, T: LoggimTurretDatums, fit: LoggimLargeBoreFit): number {
+/** The mantlet in the slot and the large-bore gun on the trunnion; returns the muzzle's distance ahead of it. `chinY`: the
+ * mantlet's foot at its face, its underside rising to it from the slot's back (a turret seated low over its hull). */
+export function buildLoggimLargeBoreGun(P: TankBuilderPort, T: LoggimTurretDatums, fit: LoggimLargeBoreFit, chinY?: number): number {
   const { box, cylZ } = KIT;
   const seg = P.q ? 26 : 16, fz = T.faceZ, slotHw = T.slotHalfWidthM, k = fit.mantletScale;
   const [, gy, gz] = T.trunnion;
@@ -44,7 +46,11 @@ export function buildLoggimLargeBoreGun(P: TankBuilderPort, T: LoggimTurretDatum
   // the mantlet in the slot (taller for the bigger breech), its face 7 cm behind the cheeks'; the collar round the tube;
   // the coaxial's port; the mantlet's bolted lifting lugs
   const mFace = fz - 0.07 - gz, mBack = T.slotBackZ - gz - 0.05, mLo = -0.33 * k, mHi = 0.29 * k;
-  P.addGunExtra(box(2 * slotHw - 0.03, mHi - mLo, mFace - mBack), 0, (mHi + mLo) / 2, (mFace + mBack) / 2);
+  if (chinY === undefined) P.addGunExtra(box(2 * slotHw - 0.03, mHi - mLo, mFace - mBack), 0, (mHi + mLo) / 2, (mFace + mBack) / 2);
+  else {
+    const w = slotHw - 0.015, side = (z: number, lo: number): SolidSection => ({ z, ring: [[-w, lo], [w, lo], [w, mHi], [-w, mHi]] });
+    P.addGunExtra(sectionSolid([side(mBack, mLo), side(mFace, chinY)]), 0, 0, 0);
+  }
   P.addGunExtraDark(box(2 * slotHw - 0.02, 0.012, 0.012), 0, 0.14 * k, mFace + 0.003);
   P.addGunExtraDark(cylZ(0.022, 0.03, 8), 0.115, 0.18 * k, mFace + 0.008);
   for (const s of [-1, 1] as const) P.addGunExtraDark(box(0.05, 0.05, 0.03), s * (slotHw - 0.06), mHi - 0.05, mFace + 0.012);

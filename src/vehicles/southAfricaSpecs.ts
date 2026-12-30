@@ -350,17 +350,20 @@ olifant_mk1a.gunPitchByYawDeg = [[0, -10], [134, -10], [136, -8.7], [137, -8.3],
 // (release 285) the round cast builds keep the curves measured on them
 skokiaan.gunPitchByYawDeg = SEMEL_MK1_GUN_PITCH;
 olifant_mk1a_cast.gunPitchByYawDeg = OLIFANT_MK1A_CAST_GUN_PITCH;
-olifant_mk1b.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [38, -9.9], [39, -10],
-  [135, -10], [137, -9.5], [140, -9.1], [141, -8.3], [149, -8.1], [156, -6], [179, -6], [180, -6.1]];
+// (292) measured again on the lower seat, the mantlet's underside raised: 6.5 over the front corners, 4.3 astern
+olifant_mk1b.gunPitchByYawDeg = [[0, -10], [9, -10], [10, -9.7], [14, -9.6], [20, -9.6], [23, -8.9], [24, -8.2], [25, -7.7], [29, -6.6],
+  [32, -6.5], [38, -7.5], [39, -7.5], [45, -8.5], [46, -8.4], [50, -8.4], [60, -10], [120, -10], [130, -8.4],
+  [136, -8], [138, -7.5], [145, -7.2], [156, -4.6], [179, -4.3], [180, -4.5]];
 // (release 285) measured on the Optimum's own build (tools/gun-depression-sweep.mjs): the Mk 1B's hull under the longer
 // bustle, its own floor over the rear plate's kit at 180 deg
 olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [40, -10], [139, -10],
   [148, -8.4], [154, -6.5], [156, -6], [180, -6]];
 // the Optimum 2 on its own build (tools/gun-depression-sweep.mjs, 284): the 120 mm's longer tube over the side cages'
-// caps and the engine deck; the full -10 degrees ahead and over the quarters, 5.7 astern
-olifant_optimum_2.gunPitchByYawDeg = [[0, -10], [19, -10], [25, -9.3], [28, -8.4], [29, -8.2], [37, -8.2], [42, -8.6],
-  [45, -8.6], [51, -9.2], [114, -9.6], [115, -10], [126, -10], [128, -9.6], [130, -9.5], [134, -9.5], [135, -8.7],
-  [142, -8.3], [148, -6.7], [152, -5.9], [162, -5.7], [179, -5.7], [180, -5.8]];
+// caps and the engine deck; measured again on the lower seat (292): the full -10 degrees ahead and abeam, 5.7 over the
+// front corners, 3.8 astern
+olifant_optimum_2.gunPitchByYawDeg = [[0, -10], [3, -10], [6, -9.8], [18, -9.1], [21, -8.7], [23, -8.5], [24, -7.8], [25, -7.2], [27, -6.5],
+  [29, -6.1], [37, -5.7], [39, -5.8], [44, -6.1], [55, -7.3], [56, -7.3], [80, -10], [98, -10], [128, -7.2],
+  [129, -7], [143, -6], [147, -5.1], [153, -4.3], [166, -3.9], [179, -3.8], [180, -4]];
 // the TTD on its own hull (tools/gun-depression-sweep.mjs, ttd-275): the full -10 degrees over the front arc, a degree
 // less over the corner boxes and the side louvres, held near level over the raised engine deck astern
 ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1], [34, -9.4], [35, -10], [48, -10],
