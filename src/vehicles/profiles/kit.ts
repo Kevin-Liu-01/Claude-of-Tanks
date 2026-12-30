@@ -2024,6 +2024,34 @@ function nameWorkingStation(fitting: THREE.Group, body: string, mount: string, a
   }
 }
 
+/** roof-guns-292: a remote station's issue ammunition box in the army's drab (`size` w, h, d at scale 1, its centre `at`;
+ * its lid stands 2.4 cm over it): pressed ribs, a lid held by two toggle latches, a carrying handle and a retaining strap.
+ * `out` is the side facing away from the gun. */
+function issueCan(gun: FittingParts, s: number, [x, y, z]: readonly [number, number, number], [w, h, d]: readonly [number, number, number], out: number): void {
+  const { box } = KIT, can = MG_AMMO_CAN_SLOT, top = y + h / 2 * s, front = d / 2;
+  gun.add(can, bevelled(w * s, h * s, d * s, 0.014 * s, 0.010 * s), x, y, z);
+  gun.add(can, bevelled(w * s, 0.026 * s, d * s, 0.007 * s, 0.006 * s), x, top + 0.010 * s, z);
+  gun.add(can, bevelled(0.022 * s, h * 0.59 * s, d * 0.76 * s, 0.007 * s, 0.005 * s), x + out * (w / 2 + 0.0105) * s, y - 0.012 * s, z);
+  for (const dy of [-h * 0.29, h * 0.14]) for (const face of [-1, 1]) {
+    gun.add(can, box((w - 0.06) * s, 0.020 * s, 0.010 * s), x, y + dy * s, z + face * (front + 0.001) * s);
+  }
+  for (const dx of [-0.065, 0.065]) {
+    gun.add('dark', box(0.026 * s, 0.046 * s, 0.007 * s), x + dx * s, top - 0.026 * s, z + (front + 0.003) * s);
+    gun.add('dark', box(0.016 * s, 0.034 * s, 0.010 * s), x + dx * s, top - 0.016 * s, z + (front + 0.008) * s, 0.12);
+  }
+  // the strap round the box behind its handle, down to the tray it stands on
+  gun.add('dark', box((w + 0.004) * s, 0.004 * s, 0.028 * s), x, top + 0.0245 * s, z - d * 0.34 * s);
+  gun.add('dark', box(0.004 * s, (h + 0.007) * s, 0.028 * s), x + out * (w / 2 + 0.023) * s, y + 0.004 * s, z - d * 0.34 * s);
+  gun.add('dark', sweptTube([[x + out * 0.045 * s, top + 0.020 * s, z - 0.055 * s], [x + out * 0.045 * s, top + 0.046 * s, z - 0.045 * s],
+    [x + out * 0.045 * s, top + 0.046 * s, z + 0.045 * s], [x + out * 0.045 * s, top + 0.020 * s, z + 0.055 * s]], 0.006 * s, 5, 8));
+}
+/** A station's linked round (12.7 mm), lying along the bore; its brass is a run of the ammunition box's mesh. */
+function stationRound(s: number): THREE.BufferGeometry {
+  const round = turned([[0, -0.055 * s], [0.0085 * s, -0.055 * s], [0.0085 * s, 0.020 * s], [0, 0.050 * s]], 6);
+  round.userData.ammoCartridge = true;
+  return round;
+}
+
 /**
  * M551A1-TTS-derived remote station family.  Variants share a buried slew
  * drum, armored cradle, M2HB receiver/feed system and forward EO face while
@@ -2127,26 +2155,37 @@ function americanRwsYaw(context: AmericanRwsBuildContext): {
 }
 
 function addAmericanRwsPedestal(context: AmericanRwsBuildContext): void {
-  const { cylY, torus } = KIT;
   const { baseR, body, pedestalH, s } = context;
   const { plate, fitting } = americanRwsYaw(context);
-
-  fitting(body, () => cylY(baseR * 0.92, baseR, 0.105 * s, 20), 2 * baseR, 0.105 * s, 2 * baseR, 0, 0.0525 * s, 0);
-  fitting('dark', () => torus(baseR * 0.88, 0.025 * s, 24), 2 * (baseR * 0.88 + 0.025 * s), 0.05 * s, 2 * (baseR * 0.88 + 0.025 * s),
-    0, 0.108 * s, 0);
-  plate(body, 0.24 * s, pedestalH, 0.22 * s, 0,
-    0.095 * s + pedestalH / 2, 0);
-  plate('dark', 0.34 * s, 0.055 * s, 0.31 * s, 0,
-    0.095 * s + pedestalH, 0);
-  // Exposed load-carrying yoke: four tied steel legs make the extra height
-  // look engineered rather than like a floating box on a stretched post.
-  for (const side of [-1, 1]) {
-    plate('dark', 0.028 * s, pedestalH * 0.76, 0.036 * s,
-      side * 0.125 * s, 0.095 * s + pedestalH * 0.56, 0.055 * s,
-      0, 0, -side * 0.105);
-    plate('dark', 0.028 * s, pedestalH * 0.64, 0.036 * s,
-      side * 0.105 * s, 0.095 * s + pedestalH * 0.52, -0.065 * s,
-      0, 0, side * 0.090);
+  // roof-guns-292 (Kevin, 2026-12-29: the older stations "a lot more realistic like our other realistic detailed machine gun
+  // emplacements"): a bolted flange under a two-race slew ring, a bevelled column with a bolted service cover front and
+  // back, and four cut gussets up to a bolted bearing plate, where a cone, a torus, a post and four leaning bars stood.
+  const R = baseR, lift = 0.095 * s, foot = lift + 0.010 * s, top = lift + pedestalH - 0.0275 * s;
+  fitting(body, () => turnedY([[0, 0], [R, 0], [R, 0.022 * s], [R - 0.010 * s, 0.032 * s], [R * 0.90, 0.034 * s], [R * 0.88, 0.066 * s], [0, 0.066 * s]], 20),
+    2 * R, 0.066 * s, 2 * R, 0, 0.033 * s, 0);
+  fitting('dark', () => turnedY([[0, 0.060 * s], [R * 0.86, 0.060 * s], [R * 0.86, 0.074 * s], [R * 0.82, 0.077 * s], [R * 0.82, 0.083 * s],
+    [R * 0.88, 0.087 * s], [R * 0.88, 0.102 * s], [R * 0.84, 0.107 * s], [0, 0.107 * s]], 20), 2 * R, 0.107 * s, 2 * R, 0, 0.0535 * s, 0);
+  for (let i = 0; i < 10; i++) {
+    const a = (i + 0.5) / 10 * Math.PI * 2;
+    fitting('dark', () => boltHead('y+', 0.0085 * s, 0.008 * s), 0.02 * s, 0.02 * s, 0.02 * s, R * 0.94 * Math.cos(a), 0.031 * s, R * 0.94 * Math.sin(a));
+  }
+  plate(body, 0.24 * s, pedestalH, 0.22 * s, 0, lift + pedestalH / 2, 0, 0, 0, 0,
+    () => bevelled(0.24 * s, pedestalH, 0.22 * s, 0.022 * s, 0.004 * s));
+  plate('dark', 0.34 * s, 0.055 * s, 0.31 * s, 0, lift + pedestalH, 0, 0, 0, 0,
+    () => bevelled(0.34 * s, 0.055 * s, 0.31 * s, 0.014 * s, 0.012 * s));
+  for (const face of [-1, 1]) {
+    const h = pedestalH * 0.50, y = lift + pedestalH * 0.50, z = face * 0.1125 * s;
+    plate(body, 0.140 * s, h, 0.012 * s, 0, y, z, 0, 0, 0, () => bevelled(0.140 * s, h, 0.012 * s, 0.006 * s, 0.003 * s));
+    for (const dx of [-0.055, 0.055]) for (const dy of [-0.36, 0.36]) fitting('dark', () => boltHead(face > 0 ? 'z+' : 'z-', 0.0065 * s, 0.006 * s),
+      0.013 * s, 0.013 * s, 0.013 * s, dx * s, y + dy * h, z + face * 0.006 * s);
+  }
+  for (const side of [-1, 1]) for (const face of [-1, 1]) {
+    const reach = Math.min(R * 0.80, 0.215 * s), h = top - foot;
+    plate(body, 0.018 * s, h, 0.085 * s, side * 0.129 * s, (foot + top) / 2, face * 0.062 * s, 0, 0, 0, () => {
+      // a gusset standing out from the column's side: wide at the ring, narrow under the bearing plate
+      const web = cutPlate([[0, -h / 2], [reach - 0.110 * s, -h / 2], [reach - 0.110 * s, -h / 2 + 0.016 * s], [0.026 * s, h / 2 - 0.040 * s], [0.040 * s, h / 2], [0, h / 2]], 0.016 * s, 0.003 * s);
+      return KIT.xform(web, -side * 0.012 * s, 0, 0, 0, side * Math.PI / 2);
+    });
   }
 }
 
@@ -2154,23 +2193,47 @@ function addAmericanRwsSensorHead(context: AmericanRwsBuildContext): void {
   const { cylZ } = KIT;
   const { body, headD, headH, headW, headY, s } = context;
   const { plate, fitting } = americanRwsYaw(context);
-  // Armored sensor/weapon head and serviceable top cover.
-  plate(body, headW, headH, headD, 0, headY, 0.04 * s);
-  plate('detail', headW - 0.025 * s, 0.026 * s, headD - 0.035 * s,
-    0, headY + headH / 2 + 0.013 * s, 0.04 * s);
-  plate('glass', 0.115 * s, 0.095 * s, 0.020 * s,
-    -0.105 * s, headY + 0.035 * s, headD / 2 + 0.050 * s);
-  plate('glass', 0.070 * s, 0.060 * s, 0.020 * s,
-    0.085 * s, headY - 0.045 * s, headD / 2 + 0.050 * s);
-  plate('dark', 0.055 * s, 0.050 * s, 0.022 * s,
-    0.088 * s, headY + 0.065 * s, headD / 2 + 0.052 * s);
-  // Paired protected work/identification lights share the forward EO face.
-  for (const x of [0.155, 0.225]) {
-    fitting('dark', () => cylZ(0.031 * s, 0.040 * s, 12), 0.062 * s, 0.062 * s, 0.040 * s,
-      x * s, headY - 0.075 * s, headD / 2 + 0.052 * s);
-    fitting('glass', () => cylZ(0.024 * s, 0.006 * s, 12), 0.048 * s, 0.048 * s, 0.006 * s,
-      x * s, headY - 0.075 * s, headD / 2 + 0.075 * s);
+  // roof-guns-292: the armoured head is a bevelled case with a joint under its bolted roof plate, finned and bolted side
+  // covers and a connector behind; its face looks out through a round thermal objective and a round day camera, as the
+  // CROWS family's does, under a hood with two cheeks.
+  const zc = 0.04 * s, front = zc + headD / 2, top = headY + headH / 2;
+  plate(body, headW, headH, headD, 0, headY, zc, 0, 0, 0, () => bevelled(headW, headH, headD, 0.022 * s, 0.012 * s));
+  plate(body, headW - 0.025 * s, 0.026 * s, headD - 0.035 * s, 0, top + 0.013 * s, zc);
+  plate('dark', headW + 0.004 * s, 0.006 * s, headD + 0.004 * s, 0, top - 0.034 * s, zc);
+  for (const side of [-1, 1]) {
+    const x = side * headW / 2, facing = side > 0 ? 'x+' as const : 'x-' as const, h = headH * 0.52, y = headY - headH * 0.10;
+    plate(body, 0.012 * s, h, 0.26 * s, x + side * 0.003 * s, y, zc - 0.02 * s, 0, 0, 0, () => bevelled(0.012 * s, h, 0.26 * s, 0.004 * s, 0.004 * s));
+    for (const dz of [-0.110, 0.110]) for (const dy of [-0.34, 0.34]) fitting('dark', () => boltHead(facing, 0.0065 * s, 0.006 * s),
+      0.013 * s, 0.013 * s, 0.013 * s, x + side * 0.009 * s, y + dy * h, zc + (dz - 0.02) * s);
+    for (const dy of [-0.18, 0, 0.18]) plate('dark', 0.010 * s, 0.008 * s, 0.150 * s, x + side * 0.011 * s, y + dy * h, zc - 0.02 * s);
   }
+  // the windows' dark bezel plate and the objectives in it
+  const faceH = headH - 0.060 * s, faceY = headY - 0.020 * s;
+  plate('dark', 0.320 * s, faceH, 0.014 * s, 0.02 * s, faceY, front + 0.004 * s, 0, 0, 0, () => bevelled(0.320 * s, faceH, 0.014 * s, 0.010 * s, 0.004 * s));
+  for (const [x, y, r, sides] of [[-0.080, 0.014, 0.052, 20], [0.050, 0.030, 0.032, 14], [0.020, -0.052, 0.020, 12]] as const) {
+    const ey = headY + y * s * Math.min(1, headH / (0.30 * s));
+    fitting('dark', () => turned([[(r + 0.011) * s, -0.004 * s], [(r + 0.011) * s, 0.014 * s], [(r + 0.007) * s, 0.022 * s], [r * s, 0.022 * s], [r * s, 0]], sides),
+      (r + 0.011) * 2 * s, (r + 0.011) * 2 * s, 0.026 * s, x * s, ey, front + 0.010 * s);
+    fitting('glass', () => turned([[(r + 0.001) * s, 0], [r * 0.72 * s, 0.006 * s], [0, 0.008 * s]], sides),
+      r * 2 * s, r * 2 * s, 0.010 * s, x * s, ey, front + 0.013 * s);
+  }
+  // the hood's cheeks (its roof is the station's own brow or cover)
+  for (const side of [-1, 1]) plate(body, 0.010 * s, faceH * 0.70, 0.060 * s, side * (headW / 2 - 0.006 * s), top - 0.016 * s - faceH * 0.35, front + 0.022 * s, 0, 0, 0,
+    () => cutPlate([[-0.030 * s, -faceH * 0.35], [-0.010 * s, -faceH * 0.35], [0.030 * s, faceH * 0.10], [0.030 * s, faceH * 0.35], [-0.030 * s, faceH * 0.35]], 0.010 * s));
+  plate(body, headW - 0.004 * s, 0.012 * s, 0.070 * s, 0, top - 0.014 * s, front + 0.018 * s);
+  // Paired protected work/identification lights share the forward EO face.
+  for (const x of [0.105, 0.155]) {
+    fitting('dark', () => turned([[0, -0.020 * s], [0.026 * s, -0.020 * s], [0.028 * s, 0.018 * s], [0.023 * s, 0.018 * s], [0.021 * s, 0.006 * s], [0, 0.006 * s]], 12),
+      0.056 * s, 0.056 * s, 0.040 * s, x * s, headY - 0.062 * s, front + 0.022 * s);
+    fitting('glass', () => cylZ(0.0215 * s, 0.006 * s, 12), 0.043 * s, 0.043 * s, 0.006 * s, x * s, headY - 0.062 * s, front + 0.030 * s);
+  }
+  // the sealed connector and its cable down to the bearing plate
+  const cx = headW * 0.22, back = zc - headD / 2;
+  fitting('dark', () => turned([[0, -0.024 * s], [0.012 * s, -0.024 * s], [0.012 * s, -0.010 * s], [0.017 * s, -0.008 * s], [0.017 * s, 0.003 * s]], 10),
+    0.034 * s, 0.034 * s, 0.050 * s, cx, headY - headH * 0.14, back);
+  fitting('dark', () => KIT.xform(sweptTube([[cx, headY - headH * 0.14, back - 0.020 * s], [cx, headY - headH * 0.22, back - 0.036 * s],
+    [cx * 0.8, headY - headH * 0.46, back - 0.010 * s], [cx * 0.7, headY - headH * 0.5 + 0.004 * s, back + 0.040 * s]], 0.007 * s, 5, 8), -cx, -headY + headH * 0.3, -back),
+    0.05 * s, headH * 0.4, 0.09 * s, cx, headY - headH * 0.3, back);
 }
 
 /** Release 230: the gun's M2 (the fleet's Browning construction in its remote form, at the station's datum) and the
@@ -2209,7 +2272,7 @@ function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: Fi
   const layout = createPintleLayout({cls:'m2',scale:s,remote:true,ammo:false,mount:'external-cradle',feed:'left',
     barrelLength:probe.barrelLength},{
     add(slot:string,geometry:THREE.BufferGeometry,x=0,y=0,z=0,rx=0,ry=0,rz=0){
-      gun.add(slot === 'shadow' ? 'shadow' : 'dark',KIT.xform(geometry,x,y,z,rx,ry,rz),0,dy,dz);
+      gun.add('dark',KIT.xform(geometry,x,y,z,rx,ry,rz),0,dy,dz);
     },
   });
   addPintleReceiver(layout);
@@ -2243,46 +2306,40 @@ function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: Fi
   // the armoured coffin on the station's left (release 230: its inner face 2 mm clear of the head's side, or of the
   // standard head's brow), riding with the gun
   const coffinIn = Math.max(0.165 * s, (standard ? headW + 0.09 * s : headW) / 2 + 0.002);
-  gun.add(body, box(0.25 * s, 0.28 * s, 0.34 * s),
-    -(coffinIn + 0.125 * s), headY + context.headDrop / 2 + 0.02 * s, -0.01 * s);
+  // roof-guns-292: the coffin is an issue ammunition box in the army's drab (with its belt's brass in the same mesh)
+  const canY = headY + context.headDrop / 2 + 0.008 * s, canX = -(coffinIn + 0.118 * s);
+  issueCan(gun, s, [canX, canY, -0.01 * s], [0.226, 0.250, 0.330], -1);
+  // its bracket off the receiver's flank: two arms and the plate the box is bolted to
+  for (const dz of [-0.105, 0.045]) gun.add('dark', bevelled((coffinIn - 0.050 * s), 0.024 * s, 0.032 * s, 0.006 * s, 0.004 * s),
+    -(coffinIn + 0.060 * s) / 2, recY - 0.004 * s, dz * s + 0.09 * s);
   gun.add('dark', box(0.10 * s, 0.10 * s, 0.18 * s),
     -0.17 * s, recY - 0.02 * s, 0.24 * s, 0, -0.22, 0);
-  // Visible disintegrating-link run from the armored ammunition coffin into
-  // the receiver. Alternating gunmetal and shadow-steel links keep the belt
-  // legible without sampling the host camouflage onto the ammunition.
-  // (release 230: from the coffin's face, wherever the coffin hangs)
+  // the belt lies in an open channel from the box to the receiver, a round in every link
   const beltStart = -(coffinIn + 0.040 * s);
   for (let index = 0; index < 8; index++) {
     const t = index / 7;
     const x = beltStart * (1 - t);
     const y = recY + (-0.025 + t * 0.030) * s;
-    const z = (0.175 + t * 0.045) * s;
-    gun.add('dark', box(0.030 * s, 0.040 * s, 0.028 * s), x, y, z,
-      0, 0, -0.08 + t * 0.13);
-    gun.add('shadow', box(0.011 * s, 0.044 * s, 0.031 * s),
-      x + 0.008 * s, y, z);
+    const z = (0.175 + t * 0.045) * s, roll = -0.08 + t * 0.13;
+    gun.add('dark', box(0.034 * s, 0.040 * s, 0.030 * s), x, y, z, 0, 0, roll);
+    gun.add(MG_AMMO_CAN_SLOT, stationRound(s), x - Math.sin(roll) * 0.0145 * s, y + 0.0345 * s, z);
   }
-  // Receiver guard and service tower carry the added lights, wiring, and
-  // ammunition hardware.  The guard is dark steel; the tower stays in the
-  // same continuous fitting-paint finish as the armored head.
-  // (release 230: they end at the receiver's floor line, over the head they used to stand in)
+  // the receiver's guard frame: two cut uprights and a tie bar, ending at the receiver's floor line over the head
   for (const side of [-1, 1]) {
-    gun.add('dark', box(0.026 * s, 0.19 * s, 0.034 * s),
-      side * 0.165 * s, recY + 0.0125 * s, 0.105 * s,
-      0, 0, side * 0.115);
+    gun.add('dark', cutPlate([[-0.024 * s, -0.095 * s], [0.024 * s, -0.095 * s], [0.017 * s, 0.070 * s], [0.017 * s, 0.095 * s], [-0.017 * s, 0.095 * s], [-0.017 * s, 0.070 * s]], 0.020 * s, 0.003 * s),
+      side * 0.165 * s, recY + 0.0125 * s, 0.105 * s, 0, 0, side * 0.115);
+    gun.add('dark', boltHead(side > 0 ? 'x+' : 'x-', 0.007 * s, 0.006 * s), side * 0.1705 * s, recY + 0.070 * s, 0.105 * s);
   }
-  gun.add('dark', box(0.355 * s, 0.028 * s, 0.034 * s),
-    0, recY + 0.105 * s, 0.105 * s);
-  const serviceY = recY + 0.105 * s;
-  gun.add(body, box(0.175 * s, 0.205 * s, 0.165 * s),
-    0.205 * s, serviceY, -0.065 * s);
-  // round 5 (contact receipt): the cap overhangs the tower's rounded top, so it carries stations over the flat
-  gun.add('dark', new THREE.BoxGeometry(0.195 * s, 0.022 * s, 0.185 * s, 3, 1, 3),
-    0.205 * s, serviceY + 0.113 * s, -0.065 * s);
-  // (release 230: the tower's window in the shadow steel, so the recoiling gun draws no more meshes than the fleet rig's
-  // pitch group did)
-  gun.add('shadow', box(0.095 * s, 0.070 * s, 0.018 * s),
-    0.205 * s, serviceY + 0.025 * s, 0.027 * s);
+  gun.add('dark', bevelled(0.355 * s, 0.028 * s, 0.034 * s, 0.006 * s, 0.004 * s), 0, recY + 0.105 * s, 0.105 * s);
+  // the sight tower: a bevelled head with its hood, round objective, latched side cover and connector
+  const serviceY = recY + 0.105 * s, tx = 0.205 * s, tz = -0.065 * s;
+  gun.add(body, bevelled(0.175 * s, 0.205 * s, 0.165 * s, 0.018 * s, 0.010 * s), tx, serviceY, tz);
+  gun.add(body, bevelled(0.190 * s, 0.018 * s, 0.200 * s, 0.006 * s, 0.006 * s), tx, serviceY + 0.108 * s, tz + 0.012 * s);
+  gun.add(body, bevelled(0.012 * s, 0.120 * s, 0.110 * s, 0.004 * s, 0.004 * s), tx + 0.0905 * s, serviceY - 0.010 * s, tz);
+  for (const dz of [-0.034, 0.034]) gun.add('dark', box(0.010 * s, 0.030 * s, 0.018 * s), tx + 0.099 * s, serviceY + 0.040 * s, tz + dz * s);
+  gun.add('dark', bevelled(0.150 * s, 0.150 * s, 0.012 * s, 0.010 * s, 0.003 * s), tx, serviceY + 0.012 * s, tz + 0.0845 * s);
+  gun.add('dark', turned([[0.052 * s, 0], [0.050 * s, 0.018 * s], [0.041 * s, 0.018 * s], [0.041 * s, 0.004 * s], [0, 0.004 * s]], 18), tx, serviceY + 0.022 * s, tz + 0.089 * s);
+  gun.add('dark', turned([[0, -0.026 * s], [0.012 * s, -0.026 * s], [0.012 * s, -0.010 * s], [0.017 * s, -0.008 * s], [0.017 * s, 0.003 * s]], 10), tx, serviceY - 0.030 * s, tz - 0.0825 * s);
 }
 
 /** Release 230: the trunnion brackets on the head (on its top cover, or the standard head's brow), each with its bearing
@@ -2871,22 +2928,7 @@ function addOpenYokeWeapon(context: OpenYokeBuildContext, cradle: FittingParts, 
   const ammoX=ammoSide * Math.max(0.305 * s,openYokeArm(s).outer + 0.002 + 0.1225 * s);
   // roof-guns-292: the coffin is an issue ammunition box in the army's drab (with its belt's brass in the same mesh, so it
   // costs no draw): pressed ribs, a lid held by two toggle latches, a carrying handle and a retaining strap.
-  const canY=yokeCenterY - 0.055 * s, canTop=yokeCenterY + 0.0725 * s, canZ=0.015 * s, can=MG_AMMO_CAN_SLOT;
-  gun.add(can,bevelled(0.245 * s,0.255 * s,0.31 * s,0.014 * s,0.010 * s),ammoX,canY,canZ);
-  gun.add(can,bevelled(0.245 * s,0.026 * s,0.31 * s,0.007 * s,0.006 * s),ammoX,canTop + 0.010 * s,canZ);
-  gun.add(can,bevelled(0.022 * s,0.150 * s,0.235 * s,0.007 * s,0.005 * s),ammoX + ammoSide * 0.133 * s,canY - 0.012 * s,canZ);
-  for (const dy of [-0.075,0.035]) for (const face of [-1,1]) {
-    gun.add(can,box(0.185 * s,0.020 * s,0.010 * s),ammoX,canY + dy * s,canZ + face * 0.156 * s);
-  }
-  for (const dx of [-0.065,0.065]) {
-    gun.add('dark',box(0.026 * s,0.046 * s,0.007 * s),ammoX + dx * s,canTop - 0.026 * s,canZ + 0.158 * s);
-    gun.add('dark',box(0.016 * s,0.034 * s,0.010 * s),ammoX + dx * s,canTop - 0.016 * s,canZ + 0.163 * s,0.12);
-  }
-  // the strap round the box behind its handle, down to the tray it stands on
-  gun.add('dark',box(0.249 * s,0.004 * s,0.028 * s),ammoX,canTop + 0.0245 * s,canZ - 0.105 * s);
-  gun.add('dark',box(0.004 * s,0.262 * s,0.028 * s),ammoX + ammoSide * 0.1455 * s,canY + 0.004 * s,canZ - 0.105 * s);
-  gun.add('dark',sweptTube([[ammoX + ammoSide * 0.045 * s,canTop + 0.020 * s,canZ - 0.055 * s],[ammoX + ammoSide * 0.045 * s,canTop + 0.046 * s,canZ - 0.045 * s],
-    [ammoX + ammoSide * 0.045 * s,canTop + 0.046 * s,canZ + 0.045 * s],[ammoX + ammoSide * 0.045 * s,canTop + 0.020 * s,canZ + 0.055 * s]],0.006 * s,5,8));
+  issueCan(gun,s,[ammoX,yokeCenterY - 0.055 * s,0.015 * s],[0.245,0.255,0.31],ammoSide);
   // The feed chute: a flexible channel of hinged links from the coffin's lid rising over the cradle into the receiver's
   // feedway (it was a stair of loose blocks), its open floor dark where the belt runs.
   const lidTop=yokeCenterY + 0.0955 * s;
@@ -2905,9 +2947,7 @@ function addOpenYokeWeapon(context: OpenYokeBuildContext, cradle: FittingParts, 
     const roll=Math.atan2(b[1] - a[1],b[0] - a[0]);
     gun.add('dark',box(len,0.016 * s,0.085 * s),mid[0],mid[1],mid[2],0,0,roll);
     // roof-guns-292: the belt lies in the open channel, a round in every link (they were flat dark strips)
-    const round=turned([[0,-0.055 * s],[0.0085 * s,-0.055 * s],[0.0085 * s,0.020 * s],[0,0.050 * s]],6);
-    round.userData.ammoCartridge=true;
-    gun.add(can,round,mid[0] - Math.sin(roll) * 0.0145 * s,mid[1] + 0.0145 * s * Math.cos(roll),mid[2]);
+    gun.add(MG_AMMO_CAN_SLOT,stationRound(s),mid[0] - Math.sin(roll) * 0.0145 * s,mid[1] + 0.0145 * s * Math.cos(roll),mid[2]);
   }
 }
 

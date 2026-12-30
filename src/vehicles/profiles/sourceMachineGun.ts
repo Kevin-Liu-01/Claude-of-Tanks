@@ -11,7 +11,9 @@ type Point = readonly [number, number, number];
 
 /** A station's paint: `drabShade` darkens its issue-drab parts (1 = the army's drab; the JGSDF Type 90's M2 and cradle
  *  are a darker olive-grey than its ammunition can, type90X.ts). */
-interface StationLook { readonly drabShade?: number }
+interface StationLook { readonly drabShade?: number;
+  /** One mesh a material on the yaw stage too, instead of one a piece (roof-guns-292's rebuilt stations). */
+  readonly merged?: boolean }
 
 /** Preserve an authored weapon's actual solids while giving it one fitting owner. */
 export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: StationDatum, look: StationLook = {}) {
@@ -49,6 +51,29 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
     return geometry;
   };
   let stage: 'yaw'|'pitch' = 'pitch';
+  /** A slot's parts as one finished geometry; its cartridges keep their brass runs. */
+  const join = (slot: Slot, list: readonly THREE.BufferGeometry[]): THREE.BufferGeometry => {
+    const rounds: [number, number][] = [];
+    let first = 0;
+    for (const part of list) {
+      const count = part.index?.count ?? part.getAttribute('position').count;
+      if (part.userData.ammoCartridge) rounds.push([first, count]);
+      first += count;
+    }
+    const geometry = finish(slot, KIT.mergeAll(list), rounds);
+    // mergeAll owns flattened intermediates, but indexed authored inputs
+    // remain ours. Their CPU-only resources must not be retained either.
+    for (const part of list) if (part.index) part.dispose();
+    return geometry;
+  };
+  const support = (slot: Slot, finished: THREE.BufferGeometry): void => {
+    if (!station) return;
+    const mesh=new THREE.Mesh(finished, material(slot));
+    mesh.name='sourceMachineGun_yawSupport';mesh.castShadow=mesh.receiveShadow=true;
+    mesh.position.copy(station.root.position).negate();station.root.add(mesh);
+    P.disposables.push(finished);
+  };
+  const yawParts: Record<Slot, THREE.BufferGeometry[]> = { turretDark: [], turretDetail: [], turretGlass: [], turretAmmo: [] };
   return {
     stage(value: 'yaw'|'pitch'): void { stage=value; },
     markSupport(): void { station?.mark('yaw'); },
@@ -59,28 +84,18 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
       const part=KIT.xform(geometry, x-yaw[0], y-yaw[1], z-yaw[2], rx, ry, rz);
       if (authored==='turretRounds') part.userData.ammoCartridge=true;
       if (station && stage==='yaw') {
-        const finished=finish(slot, part);
-        const mesh=new THREE.Mesh(finished, material(slot));
-        mesh.name='sourceMachineGun_yawSupport';mesh.castShadow=mesh.receiveShadow=true;
-        mesh.position.copy(station.root.position).negate();station.root.add(mesh);
-        P.disposables.push(finished);
+        if (look.merged) yawParts[slot].push(part);
+        else support(slot, finish(slot, part));
       } else parts[slot].push(part);
     },
     finish(): THREE.Group {
+      for (const slot of ['turretDark', 'turretDetail', 'turretGlass', 'turretAmmo'] as const) {
+        if (yawParts[slot].length) support(slot, join(slot, yawParts[slot]));
+      }
       const group = new THREE.Group();
       for (const slot of ['turretDark', 'turretDetail', 'turretGlass', 'turretAmmo'] as const) {
         if (!parts[slot].length) continue;
-        const rounds: [number, number][] = [];
-        let first = 0;
-        for (const part of parts[slot]) {
-          const count = part.index?.count ?? part.getAttribute('position').count;
-          if (part.userData.ammoCartridge) rounds.push([first, count]);
-          first += count;
-        }
-        const geometry = finish(slot, KIT.mergeAll(parts[slot]), rounds);
-        // mergeAll owns flattened intermediates, but indexed authored inputs
-        // remain ours. Their CPU-only resources must not be retained either.
-        for (const part of parts[slot]) if (part.index) part.dispose();
+        const geometry = join(slot, parts[slot]);
         const mesh = new THREE.Mesh(geometry, material(slot));
         mesh.name = `sourceMachineGun_${slot}`;
         mesh.castShadow = mesh.receiveShadow = true;

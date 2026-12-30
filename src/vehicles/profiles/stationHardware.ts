@@ -52,10 +52,10 @@ export function bevelled(w: number, h: number, d: number, c: number, e = c): THR
     { z: d / 2 - e, ring: ring(0) }, { z: d / 2, ring: ring(e) }]);
 }
 
-/** A flat plate cut to an outline given as (z, y) and standing across the station, `t` thick along x, edges broken by `c`. */
-export function cutPlate(outline: readonly XY[], t: number, c = 0): THREE.BufferGeometry {
-  // the solid is lofted along its own z and turned to x, so its x is the station's -z
-  let ring: XY[] = outline.map(([z, y]) => [-z, y]);
+/** A flat plate `t` thick from its outline in its own plane, standing on z -t to 0 (the outer face at 0), edges broken by
+ *  `c` on both faces. */
+function plateSolid(outline: readonly XY[], t: number, c: number): THREE.BufferGeometry {
+  let ring: XY[] = [...outline];
   const area = ring.reduce((sum, [x, y], i) => { const [u, v] = ring[(i + 1) % ring.length]!; return sum + x * v - u * y; }, 0);
   if (area < 0) ring = ring.reverse();
   const inset = ring.map(([x, y], i): XY => {
@@ -65,15 +65,48 @@ export function cutPlate(outline: readonly XY[], t: number, c = 0): THREE.Buffer
     const k = c / Math.max(.35, 1 + ax * bx + ay * by);
     return [x + (ax + bx) * k, y + (ay + by) * k];
   });
-  const solid = c > 0
-    ? sectionSolid([{ z: -t / 2, ring: inset }, { z: -t / 2 + c, ring }, { z: t / 2 - c, ring }, { z: t / 2, ring: inset }])
-    : sectionSolid([{ z: -t / 2, ring }, { z: t / 2, ring }]);
-  return xform(solid, 0, 0, 0, 0, Math.PI / 2);
+  return c > 0
+    ? sectionSolid([{ z: -t, ring: inset }, { z: -t + c, ring }, { z: -c, ring }, { z: 0, ring: inset }])
+    : sectionSolid([{ z: -t, ring }, { z: 0, ring }]);
+}
+
+/** A flat plate cut to an outline given as (z, y) and standing across the station, `t` thick along x, edges broken by `c`. */
+export function cutPlate(outline: readonly XY[], t: number, c = 0): THREE.BufferGeometry {
+  // the solid is lofted along its own z and turned to x, so its x is the station's -z
+  return xform(xform(plateSolid(outline.map(([z, y]): XY => [-z, y]), t, c), 0, 0, t / 2), 0, 0, 0, 0, Math.PI / 2);
+}
+
+export type XYZ = readonly [x: number, y: number, z: number];
+/** The frame of a flat face through `points`, its normal turned away from `from`. */
+function faceFrame(points: readonly XYZ[], from: XYZ): { matrix: THREE.Matrix4; local: XY[] } {
+  const p = points.map((q) => new THREE.Vector3(...q)), o = p[0]!;
+  const u = p[1]!.clone().sub(o).normalize(), n = u.clone().cross(p[2]!.clone().sub(p[1]!)).normalize();
+  if (n.dot(o.clone().sub(new THREE.Vector3(...from))) < 0) n.negate();
+  const v = n.clone().cross(u), matrix = new THREE.Matrix4().makeBasis(u, v, n).setPosition(o);
+  return { matrix, local: p.map((q): XY => { const d = q.clone().sub(o); return [d.dot(u), d.dot(v)]; }) };
+}
+/** An armour plate whose outer face runs through `points` (a flat outline in the station's frame), `t` thick towards
+ *  `from`, its edges broken by `c`. */
+export function facePlate(points: readonly XYZ[], t: number, c = 0, from: XYZ = [0, 0, 0]): THREE.BufferGeometry {
+  const { matrix, local } = faceFrame(points, from);
+  return plateSolid(local, t, c).applyMatrix4(matrix);
+}
+/** Bolt heads `inset` in from the corners of a face plate (and on the middle of any edge longer than `span`). */
+export function faceBolts(points: readonly XYZ[], inset: number, r = .007, h = .006, from: XYZ = [0, 0, 0], span = Infinity): THREE.BufferGeometry[] {
+  const { matrix, local } = faceFrame(points, from), n = local.length;
+  const cx = local.reduce((s, [x]) => s + x, 0) / n, cy = local.reduce((s, [, y]) => s + y, 0) / n;
+  const pull = ([x, y]: XY, by: number): XY => { const d = Math.hypot(cx - x, cy - y), k = Math.min(.45, by / d); return [x + (cx - x) * k, y + (cy - y) * k]; };
+  const at: XY[] = local.map((q) => pull(q, inset * Math.SQRT2));
+  local.forEach(([x, y], i) => { const [u, v] = local[(i + 1) % n]!; if (Math.hypot(u - x, v - y) > span) at.push(pull([(x + u) / 2, (y + v) / 2], inset)); });
+  return at.map(([x, y]) => boltHead('z+', r, h).applyMatrix4(matrix.clone().multiply(new THREE.Matrix4().makeTranslation(x, y, 0))));
 }
 
 export type Facing = 'x+' | 'x-' | 'y+' | 'z+' | 'z-';
 /** A hexagon bolt head standing on a face, its foot 1.5 mm in it. */
 export function boltHead(facing: Facing, r = .008, h = .007): THREE.BufferGeometry {
   const ry = facing === 'x+' ? Math.PI / 2 : facing === 'x-' ? -Math.PI / 2 : facing === 'z-' ? Math.PI : 0;
-  return xform(turned([[r, -.0015], [r * .94, h], [0, h]], 6, true), 0, 0, 0, facing === 'y+' ? -Math.PI / 2 : 0, ry);
+  const head = xform(turned([[r, -.0015], [r * .94, h], [0, h]], 6, true), 0, 0, 0, facing === 'y+' ? -Math.PI / 2 : 0, ry);
+  // the low tier leaves bolt heads off (stationSlots.ts stationSink)
+  head.userData.fastener = true;
+  return head;
 }

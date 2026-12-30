@@ -3,11 +3,11 @@ import { KIT } from './kit.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { MG_CLASSES, addPintleBarrel, createPintleLayout } from '../machineGunGeometry.ts';
 import { ammunitionBox, ammunitionCarrier, cartridgeBelt, chainGunBarrel, chainGunReceiver, feedChute, openCradle, sightHead,
- slewPedestal, slewYoke, slopedCowl, type StationSink, type StationSlot } from './remoteCannonStation.ts';
+ slewPedestal, slewYoke, slopedCowl, type StationSink } from './remoteCannonStation.ts';
+import { STATION_SLOTS } from './stationSlots.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 type Point=readonly[number,number,number];
 type Slot=Parameters<ReturnType<typeof sourceMachineGun>['add']>[0];
-const SLOTS:Readonly<Record<StationSlot,Slot>>={steel:'turretDark',paint:'turretDetail',drab:'turretAmmo',rounds:'turretRounds',glass:'turretGlass'};
 
 /** The looks the field stations take: the Leclerc's cowled gun on a short faceted pedestal, or the Leopards' open cradle on
  *  a round riser. */
@@ -23,7 +23,8 @@ export function addFieldRoofWeapon(P:TankBuilderPort,seat:Point,caliber:12.7|30,
  // one mesh a material and stage: the parts are gathered in the gun's own frame, then handed over merged
  const stock=new Map<Slot,THREE.BufferGeometry[]>();
  const add:StationSink=(slot,geometry,px=0,py=0,pz=0,rx=0,ry=0,rz=0)=>{
-  const key=SLOTS[slot],part=KIT.xform(KIT.xform(geometry,px,py,pz,rx,ry,rz),x,y,z);
+  if(!q&&geometry.userData.fastener)return;
+  const key=STATION_SLOTS[slot],part=KIT.xform(KIT.xform(geometry,px,py,pz,rx,ry,rz),x,y,z);
   stock.set(key,[...stock.get(key)??[],part]);
  };
  const file=(stage:'yaw'|'pitch'):void=>{

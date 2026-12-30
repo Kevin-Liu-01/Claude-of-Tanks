@@ -4,6 +4,12 @@ import {mount} from './fittingMount.ts';
 import {boxSections,blindTube,beamBetween} from './measuredPrimitives.ts';
 import {MG_CLASSES,addPintleBarrel,addPintleReceiver,createPintleLayout,machinedRing,type MgClassKey} from '../machineGunGeometry.ts';
 import {sourceMachineGun} from './sourceMachineGun.ts';
+import {stationSink} from './stationSlots.ts';
+import {ammunitionBox,chainGunBarrel,chainGunReceiver,feedChute,recoilCylinders,sightHead,type StationSink} from './remoteCannonStation.ts';
+import {ammunitionDrum,armouredPedestal,boltedPlate,boredBearing,cutYoke,liftingEye,louvres,railCradle,sideBracket,slewBearing} from './remoteGunStation.ts';
+import {bevelled,cutPlate,facePlate,turned,type XY,type XYZ} from './stationHardware.ts';
+import {sweptTube} from '../accessoryPrimitives.ts';
+import {sectionSolid} from './sectionSolid.ts';
 import {captureAuxiliaryStock} from './auxiliaryStation.ts';
 import {markVehicleNightLens} from '../vehicleNightLighting.ts';
 import {crosswiseSolid} from './eraModuleKit.ts';
@@ -23,44 +29,34 @@ const {box,cylX,cylY,cylZ}=KIT;
 export function nationalRoofWeapon(P:TankBuilderPort,rws:Point,cupola:Point|null,l:NationalRoofLoadout):void {
  const [x,b,z]=rws,y=b+l.axisHeight;
  const gun=sourceMachineGun(P,[0,0,0],{name:l.name,caliberMm:l.caliber,
-  yaw:rws,pivot:[x,y,z],muzzle:[x,y,z+l.muzzleZ]});
+  yaw:rws,pivot:[x,y,z],muzzle:[x,y,z+l.muzzleZ]},{merged:true});
+ const q=Boolean(P.q),S:Built={add:stationSink(gun,x,y,z,q),q,seat:-l.axisHeight,g:gun,at:[x,y,z]};
  const cannon=l.caliber===30,w=nationalStationWidth(l),half=supportHalfWidth(l,w),mount=nationalMount(l.mount);
  gun.stage('yaw');
- if(mount.bearing)mount.bearing(gun,x,b,z);
- else gun.add('turretDetail',cylY(.21,.26,.13,32),x,b+.055,z);
- // 2026-10-11 (fleet-weapons lane, round 4; wave 386's critics: "a camo-painted drum on a U-shaped yoke on a cone",
- // "a camo box on a plain U-shaped yoke over a smooth cone"): the station stands on a tapered armoured pedestal from its
- // bearing ring up to the yoke's cross-beam (half a millimetre under it), not a round cone.
- const pb=b+.10,pt=y-.38-.0005;
- gun.add('turretDetail',orientedSlab(
-  [x-.15,pb,z-.14],[x+.15,pb,z-.14],[x+.15,pb,z+.14],[x-.15,pb,z+.14],
-  [x-.12,pt,z-.06],[x+.12,pt,z-.06],[x+.12,pt,z+.06],[x-.12,pt,z+.06]),0,0,0);
- const bored=mount.boredTrunnion===true;
- if(bored)boredYoke(gun,x,y,z,half);
- else {
-  gun.add('turretDetail',box(half*2+.10,.08,.12),x,y-.34,z);
-  for(const side of [-1,1]) {
-   gun.add('turretDetail',box(.044,.40,.12),x+side*(half+.028),y-.16,z);
-   gun.add('turretDark',cylX(.073,.065,20),x+side*(half+.045),y,z);
-  }
- }
- mount.yaw?.(gun,l,x,b,y,z,w);
+ // roof-guns-292 (Kevin, 2026-12-29: the older mounts "a lot more realistic like our other realistic detailed machine gun
+ // emplacements"): the station turns on a bolted slew bearing under an eight-sided armoured pedestal with its access cover
+ // and conduit, and two cut yoke arms with their doublers and elevation drive carry the bored trunnions. Before it: a
+ // plain disc, a four-sided plinth and a square U of boxes (rounds 3 and 4, 2026-10-10/11).
+ if(mount.bearing)mount.bearing(S);
+ else slewBearing(S.add,q,0,0,S.seat,bearingTop(S.seat),.258);
+ // (a low seat, the Upior's, brings the beam down onto the bearing itself)
+ if(-.3805-(S.seat+.10)>.04)armouredPedestal(S.add,q,0,0,S.seat+.10,-.3805,[.150,.140],[.120,.062]);
+ boredYoke(S,half,l.feedSide>0?-1:1);
  gun.stage('pitch');
- gun.add('turretDark',cylX(.055,half*2+.095,20),x,y,z);
+ gun.add('turretDark',cylX(TRUNNION.pin,half*2+.095,20),x,y,z);
  // 2026-10-10 (fleet-weapons lane, round 3; wave 348a's critics on these stations: "a fat, featureless dark-grey tube
  // with only a muzzle ring and a collar, no receiver, feed or cooling"): the 12.7 mm gun is the fleet's heavy machine
  // gun construction (machineGunGeometry.ts: receiver with feed cover and feedway, barrel, gas tube and flash hider) lying
  // in an open cradle of two side rails on a tray, its bore on the station's axis and its muzzle at the loadout's muzzle;
  // the 30 mm gun keeps its receiver and gains a cooling jacket, a gas cylinder and a baffled muzzle brake.
- if(cannon)nationalCannon(gun,l,x,y,z,w);
- else nationalMachineGun(gun,l,x,y,z,w,nationalMgClass(P),mount.cradle!==false);
- mount.housing(gun,l,x,y,z,w);
- (mount.feed??feed)(gun,l,x,y,z,w);
- (mount.sight??sight)(gun,l,x,y,z,w);
- mount.pitch?.(gun,l,x,y,z,w);
+ if(cannon)nationalCannon(S,l,w);
+ else nationalMachineGun(gun,l,x,y,z,w,nationalMgClass(P),mount.cradle!==false?S:null);
+ mount.housing(S,l,w);
+ (mount.feed??feed)(S,l,w);
+ (mount.sight??sight)(S,l,w);
  const root=gun.finish();root.userData.nationalRoofLoadout=l.name;
- // a bored trunnion's pitch group recoils inside its bearing's air only (the presentation's whole-group recoil)
- if(bored)root.userData.auxiliaryRecoilM=TRUNNION.air/2;
+ // the pitch group recoils inside its bored bearing's air only (the presentation's whole-group recoil)
+ root.userData.auxiliaryRecoilM=TRUNNION.air/2;
  if(l.yawArc)root.userData.yawArc=[...l.yawArc];
  if(l.depressionByYaw)root.userData.depressionByYaw=l.depressionByYaw.map(r=>[...r]);
  mount.finish?.(P,l,x,y,z,w);
@@ -146,7 +142,7 @@ function nationalMgClass(P:TankBuilderPort):MgClassKey {
 
 /** The fleet heavy machine gun in an open cradle: receiver centred where the old receiver block stood (z - 0.08),
  * bore on the trunnion axis, muzzle at the loadout's muzzle. */
-function nationalMachineGun(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number,cls:MgClassKey,cradle=true):void {
+function nationalMachineGun(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number,cls:MgClassKey,cradle:Built|null):void {
  const def=MG_CLASSES[cls];
  const sink:{add(slot:string,geometry:THREE.BufferGeometry,px?:number,py?:number,pz?:number,rx?:number,ry?:number,rz?:number):void}={
   add(){},
@@ -169,111 +165,131 @@ function nationalMachineGun(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:numb
  addPintleReceiver(layout);
  addPintleBarrel(layout);
  if(!cradle)return;
- // the open cradle: a tray under the receiver and two side rails the trunnion, the sight foot and the feed bridge bear on
- const trayTop=dy+layout.bodyBottom-.002, depth=.46;
- g.add('turretDark',box(w,.012,depth),x,trayTop-.006,recCentreZ);
- for(const side of [-1,1])g.add('turretDark',box(.012,y+.06-(trayTop-.012),depth),x+side*(w/2-.006),(y+.06+trayTop-.012)/2,recCentreZ);
+ // the open cradle: a ribbed tray under the receiver and two cut side rails the trunnion, the sight foot and the feed bear on
+ const floor=dy+layout.bodyBottom-.014-y;
+ railCradle(cradle.add,w/2,floor,.060,-.31,.15,'steel');
 }
 
-/** The 30 mm gun: its receiver block, a ribbed cooling jacket, the barrel with a gas cylinder beneath it, and a
- * three-baffle muzzle brake around a blind bore. */
-function nationalCannon(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- g.add('turretDark',box(w,.20,.58),x,y,z-.08);
- const tip=l.muzzleZ,barrelStart=.23,brakeL=.16;
- g.add('turretDark',cylZ(.059,.18,24),x,y,z+.20);
- for(const at of [.14,.19,.24])g.add('turretDark',cylZ(.066,.012,24),x,y,z+at);
- g.add('turretDark',cylZ(.036,tip-barrelStart-brakeL,24),x,y,z+(barrelStart+tip-brakeL)/2);
- const gasEnd=barrelStart+(tip-barrelStart-brakeL)*.55;
- g.add('turretDark',cylZ(.016,gasEnd-barrelStart,16),x,y-.058,z+(barrelStart+gasEnd)/2);
- // 2026-10-20 (release 227 coplanar census: the gas block's front face lay in the gas cylinder's front cap, 3.2 cm2):
- // the block's front stands 1 mm ahead of the cap, its back where it was
- g.add('turretDark',box(.022,.04,.031),x,y-.038,z+gasEnd-.0145);
- g.add('turretDark',blindTube(.050,l.caliber/2000,brakeL,.070,24),x,y,z+tip-brakeL/2);
- // the brake's baffles are rings round its body (round 4: solid discs closed the bore the station receipt looks into)
- for(const at of [-.115,-.07,-.025])g.add('turretDark',machinedRing(.048,.058,.014,.003,24).rotateX(Math.PI/2),x,y,z+tip+at-.007);
+/** The 30 mm gun (roof-guns-292): the fleet's chain gun, its receiver on its slides in an open cradle, two recoil cylinders
+ * under the barrel and the slotted brake round a blind bore, its muzzle at the loadout's muzzle. */
+function nationalCannon({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ chainGunReceiver(add,q,l.feedSide,-.34,.17);
+ chainGunBarrel(add,q,{root:.18,tip:l.muzzleZ,r:.036,bore:l.caliber/2000});
+ recoilCylinders(add,q,.17,.56,.036);
+ railCradle(add,w/2,-.094,.070,-.35,.20,'steel');
 }
 
-function forkHousing(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w);
- for(const side of [-1,1])g.add('turretDetail',beamBetween([x+side*(half+.10),y-.085,z-.23],[x+side*(half+.10),y+.14,z+.30],.017),0,0,0);
- g.add('turretDetail',box(w+.24,.025,.19),x,y+.12,z+.20);
- g.add('turretDetail',box(w+.24,.030,.050),x,y-.060,z-.24);
+/** A light tube frame over the open gun: two rails from the cradle's rear corners up over the trunnions and down to its
+ * front, tied by a rear hoop and carrying the bolted blast plate under the sight's line. */
+function forkHousing({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),out=half+.038,rear=l.caliber===30?-.33:-.29,front=.17;
+ for(const s of [-1,1])add('paint',sweptTube([[s*(w/2-.004),.030,rear+.02],[s*(w/2+.010),.100,rear+.03],[s*out,.126,-.13],[s*out,.128,.24],
+  [s*(w/2+.006),.080,.30],[s*(w/2-.006),.030,front-.045]],.011,q?7:5,q?14:9));
+ add('paint',sweptTube([[-out,.126,-.14],[-out*.8,.150,-.145],[out*.8,.150,-.145],[out,.126,-.14]],.009,5,q?8:6));
+ const W=out+.012,y=.137;
+ boltedPlate(add,[[-W,y+.008,.06],[W,y+.008,.06],[W,y+.008,.25],[W*.72,y+.008,.29],[-W*.72,y+.008,.29],[-W,y+.008,.25]],.014,.003,[0,0,.15],.016,.006);
+ for(const s of [-1,1])add('paint',box(.016,.016,.20),s*W*.50,y-.012,.17);
 }
 
-function shieldHousing(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w);
- for(const side of [-1,1])g.add('turretDetail',boxSections([[z-.39,.035,y+.18,y-.14],[z+.27,.035,y+.24,y-.12],[z+.43,.025,y+.09,y-.07]]),x+side*(half+.12),0,0);
- g.add('turretDetail',box(w+.32,.035,.31),x,y+.22,z+.08);
- g.add('turretDetail',box(w+.32,.065,.075),x,y+.06,z-.31);
+/** The shielded station: a raked front plate round the gun's port with two swept wings, tall over the ammunition and low
+ * under the sight's line, and an armoured hood over the receiver with its louvres and lifting eyes. */
+function shieldHousing({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const cannon=l.caliber===30,f=l.feedSide,half=supportHalfWidth(l,w),P=.072,W=w/2+.045,from:XYZ=[0,0,-.4];
+ const lean=(y:number):number=>.335-(y+.07)*.28,low=-.075,high=.205;
+ const p=(x:number,y:number,back=0):XYZ=>[x,y,lean(y)-back];
+ // the front plate in four pieces round the port
+ boltedPlate(add,[p(-W,P),p(W,P),p(W*.86,high),p(-W*.86,high)],.016,.004,from,.016,.006,.16);
+ boltedPlate(add,[p(-W,low),p(W,low),p(W,-P*.72),p(-W,-P*.72)],.016,.002,from,.010,.005);
+ for(const s of [-1,1])add('paint',facePlate4(p(s*W,-P*.72),p(s*P,-P*.72),p(s*P,P),p(s*W,P),from));
+ // the port's collar
+ add('steel',turned([[P*.76,.262],[P*.98,.262],[P*.98,.352],[P*.90,.360],[P*.76,.360]],q?18:10));
+ // the wings: tall in front of the ammunition, low under the sight
+ for(const s of [-1,1]){
+  const top=s===f?.185:.075,X=half+(s===f?.300:.215),z=s===f?.115:.165;
+  boltedPlate(add,[p(s*(W-.004),low),[s*X,low+.030,z],[s*X,top-.030,z-.020],p(s*(W-.004),top)],.014,.004,from,.020,.006,.20);
+  // a stay from the wing back to the cradle's bracket
+  add('steel',sweptTube([[s*(W+.05),low+.030,lean(low)-.055],[s*(w/2+.028),low+.026,.19],[s*(w/2-.004),-.040,.12]],.008,5,q?6:4));
+ }
+ // the hood over the receiver: two walls clear of the bearings and a bolted roof ahead of the feed's mouth
+ const hx=w/2+.018,z0=.000,z1=lean(high)-.010;
+ for(const s of [-1,1])add('paint',cutPlate([[z0,.092],[lean(.092)-.012,.092],[z1,high],[z0+.020,high]],.012,.003),s*hx,0,0);
+ boltedPlate(add,[[-hx-.012,high+.010,z0],[hx+.012,high+.010,z0],[hx+.012,high+.010,z1+.006],[-hx-.012,high+.010,z1+.006]],.014,.004,[0,0,.1],.016,.006);
+ louvres(add,0,high+.012,z0+.065,z1-.065,w*.62,3);
+ for(const s of [-1,1])liftingEye(add,q,s*(hx-.026),high+.009,z0+.030);
+ // the hood stands on two posts off the cradle's rails, ahead of the trunnion
+ for(const s of [-1,1])add('paint',box(.014,.060,.050),s*(w/2-.004),.080,cannon?.105:.100);
+}
+const facePlate4=(a:XYZ,b:XYZ,c:XYZ,d:XYZ,from:XYZ):THREE.BufferGeometry=>facePlate([a,b,c,d],.016,0,from);
+
+/** The faceted station's armoured cowl: eight-sided plate narrowing to the barrel, a joint band over the trunnion, roof
+ * louvres, a hinged service hatch on the sight's side, lifting eyes and a bolted nose collar. */
+function wedgeHousing({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const side=-l.feedSide,ring=(W:number,t:number,b:number,c:number,k:number):XY[]=>[[-W+k,b],[W-k,b],[W,b+k],[W,t-c],[W-c,t],[-W+c,t],[-W,t-c],[-W,b+k]];
+ add('paint',sectionSolid([{z:-.390,ring:ring(w*.58,.095,-.115,.034,.018)},{z:-.365,ring:ring(w*.72,.120,-.140,.046,.026)},
+  {z:.020,ring:ring(w*.685,.160,-.125,.056,.028)},{z:.240,ring:ring(w*.65,.190,-.110,.060,.028)},{z:.530,ring:ring(w*.31,.055,-.055,.018,.014)}]));
+ for(const [z,W,t,b]of [[-.180,w*.704,.140,-.133],[.205,w*.655,.1855,-.1125]]as const)add('paint',sectionSolid([{z:z-.014,ring:ring(W+.006,t+.004,b-.004,.054,.028)},{z:z+.014,ring:ring(W+.006,t+.006,b-.003,.056,.028)}]));
+ for(const s of [-1,1])for(const v of [-.070,-.010,.050])add('steel',turned([[.0065,0],[.006,.007],[0,.007]],6,true).rotateY(s*Math.PI/2),s*(w*.655+.005),v,.205);
+ // the roof's louvres, on its slope, and the lifting eyes
+ for(let i=0;i<4;i++){const z=-.13+i*.075;add('steel',box(w*.80,.010,.022),0,.143+(z+.13)*.115,z,.30);}
+ for(const s of [-1,1])liftingEye(add,q,s*w*.36,.128,-.300);
+ // the service hatch on the sight's side with its hinges and turn-latch
+ const hx=side*w*.712;
+ add('paint',bevelled(.014,.105,.150,.005,.005),hx,-.030,-.275);
+ for(const dz of [-.045,.045])add('steel',cylY(.007,.007,.030,8),hx+side*.008,.026,-.275+dz);
+ add('steel',cylX(.014,.010,q?10:6),hx+side*.009,-.062,-.275);
+ add('steel',box(.010,.009,.032),hx+side*.015,-.062,-.275);
+ // the nose collar, bolted
+ add('steel',turned([[w*.17,.515],[w*.28,.515],[w*.28,.545],[w*.25,.552],[w*.17,.552]],q?18:10));
+ for(let i=0;i<6;i++){const a=.52+i*Math.PI/3;add('steel',turned([[.006,-.001],[.0055,.006],[0,.006]],6,true),w*.232*Math.cos(a),w*.232*Math.sin(a),.551);}
 }
 
-function wedgeHousing(g:Gun,_l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- g.add('turretDetail',boxSections([[z-.39,w*.72,y+.12,y-.14],[z+.24,w*.65,y+.19,y-.11],[z+.53,w*.31,y+.055,y-.055]]),x,0,0);
- for(const at of [-.21,-.08,.05,.18])g.add('turretDark',box(w*.95,.009,.025),x,y+.193,z+at);
-}
-
-function drumHousing(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- // round 4 (wave 386 on the T-72B3's station: "the machine gun is reduced to a thin rod with a knob, with no receiver,
- // feed or ammunition box"): a drum-fed 12.7 mm gun lies open in its cradle, its receiver, feed cover and barrel in
- // view; the round shroud that hid all but the muzzle is gone and the drum is its ammunition.
- if(l.caliber!==30)return;
- g.add('turretDetail',cylZ(w*.69,.43,24),x,y,z-.12);
- g.add('turretDetail',cylZ(w*.43,.35,24),x,y,z+.22);
- for(const at of [-.30,-.05,.32])g.add('turretDark',cylZ(w*(at===.32?.47:.73),.026,24),x,y,z+at);
+/** A drum-fed gun lies open in its cradle: its receiver, feed cover and barrel in view under one hold-down bridge
+ * (round 4, wave 386: "no receiver, feed or ammunition box" under the shroud it had). */
+function drumHousing({add}:Built,_l:NationalRoofLoadout,w:number):void {
+ add('paint',bevelled(w+.004,.014,.040,.004,.004),0,.112,-.225);
+ for(const s of [-1,1]){
+  add('paint',box(.012,.075,.040),s*(w/2-.006),.078,-.225);
+  add('steel',turned([[.007,0],[.0065,.007],[0,.007]],6,true).rotateX(-Math.PI/2),s*(w/2-.016),.118,-.225);
+ }
 }
 
 /** The feed's inner and outer faces off the station's axis, past the yoke's half span: the inner face 12.5 mm clear of
  * the bearing housing's outer end (half + .0775, boredYoke), the outer face where the 25 cm feeds' stood. */
 const FEED = {inner: .09, outer: .305} as const;
 
-/** The box-fed station's ammunition box with its lid and latches, and the feed bridge into the receiver. Release 227 land
- * stage (geometry critic CN4-2 on the wedge stations, then the fork and shield stations: the box rides the pitch stage
- * and its inner face, at half + .055, passed 22.5 mm through the yoke's trunnion boss at every pitch, as the Zubrs' did
- * before UAPL-R5C-7): its inner face stands at FEED.inner and its outer face, lid edge and latches stay where the 25 cm
- * box's were (half + .305), so the station's swept envelope does not grow (the Yun's arc and every 360-degree sweep keep
- * their clearances); 21.5 cm wide, its lid with it. */
-function feed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w),inner=half+FEED.inner,outer=half+FEED.outer,bw=outer-inner;
- const side=l.feedSide,fx=x+side*(inner+outer)/2,cannon=l.caliber===30;
- // round 4: the ammunition drum and box are issue drab, not the hull's camouflage ('turretAmmo', rendered builds)
- const h=cannon?.30:.23;
- g.add('turretAmmo',box(bw,h,.38),fx,y+.045,z-.15);
- g.add('turretAmmo',box(bw+.019,.026,.399),fx,y+.045+h/2,z-.15);
- for(const dz of [-.26,-.04])g.add('turretDark',box(.036,.048,.032),x+side*(half+.31),y+.015,z+dz);
- feedBridge(g,side,half,x,y,y+.19,z);
+/** The box-fed station's issue ammunition box on its bracket, and the flexible chute into the receiver (roof-guns-292).
+ * Its inner face stands at FEED.inner off the yoke's half span (release 227: the box passed through the trunnion boss at
+ * every pitch), its outer latches where the plain box's were, so the station's swept envelope does not grow. */
+function feed({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),inner=half+FEED.inner+.004,outer=half+FEED.outer-.004,side=l.feedSide,cannon=l.caliber===30;
+ const h=cannon?.265:.200,y=cannon?.055:.052,z=-.15;
+ ammunitionBox(add,q,{x:side*(inner+outer)/2,y,z,w:outer-inner,h,d:.36,out:side});
+ sideBracket(add,side*(w/2-.004),side*(inner+.004),-.026,cannon?[-.29,-.20]:[-.275,-.185]);
+ roofChute({add,q},side,half,(inner+outer)/2,y+h/2+.012,cannon?.200:.165,cannon?.120:.094);
 }
 
-/** The drum-fed station's ammunition drum with its end cap, and the feed bridge into the receiver. Release 227 land stage
- * (as the box): the drum passed 22.5 mm through the trunnion boss at every pitch; its inner face stands at FEED.inner, its
- * outer face and end cap where they were (half + .305, half + .315); 21.5 cm long. The chute keeps its height and its
- * column stands 4 mm inside the chute's front and back faces (11.2 cm): at 2 mm the column's rounded top corners, 5 mm
- * under the chute's, put one pair of their facets in one plane (the critic's coplanar census, 0.06 cm2). */
-function drumFeed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w),inner=half+FEED.inner,outer=half+FEED.outer;
- const side=l.feedSide,fx=x+side*(inner+outer)/2,cannon=l.caliber===30;
- g.add('turretAmmo',cylX(cannon?.205:.165,outer-inner,24),fx,y+.005,z-.10);
- g.add('turretDark',cylX(cannon?.153:.115,.018,24),x+side*(half+.306),y+.005,z-.10);
- feedBridge(g,side,half,x,y,y+.17,z,.112);
+/** The drum-fed station's ammunition drum and the chute from its top into the receiver, in the old drum's faces and radius
+ * (its inner face at FEED.inner, release 227). */
+function drumFeed({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),inner=half+FEED.inner,outer=half+FEED.outer,side=l.feedSide,cannon=l.caliber===30,r=cannon?.205:.165;
+ ammunitionDrum(add,q,side,inner,outer,r,.005,-.10);
+ sideBracket(add,side*(w/2-.004),side*(inner+.004),-.026,[-.215,-.150],.09);
+ roofChute({add,q},side,half,(inner+outer)/2,.005+r-.006,.150,cannon?.120:.094);
 }
 
-/** The link chute over the yoke into the receiver and its column, the column (`columnDepth`) 2 mm inside the chute's
- * front and back faces (land stage 227, UAPL-R6C-3: the two shared those planes). */
-function feedBridge(g:Gun,side:number,half:number,x:number,y:number,bridgeY:number,z:number,columnDepth=.116):void {
- g.add('turretDark',box(.22,.07,.12),x+side*(half+.06),bridgeY,z-.05);
- g.add('turretDark',box(.065,.15,columnDepth),x+side*(half-.025),y+.125,z-.05);
+/** The flexible chute from a feed's lid over the yoke into the receiver's feedway: `from` its foot, `mouth` the height it
+ * clears the bearing at. */
+function roofChute({add,q}:Pick<Built,'add'|'q'>,side:1|-1,half:number,x:number,from:number,mouth:number,wide:number):void {
+ const over=Math.max(from+.050,mouth+.040),at=(u:number,v:number):XY=>[side*u,v];
+ feedChute(add,q,[at(x-.045,from),at(x-.075,over-.004),at(half+.060,over),at(half-.010,over-.030),at(.045,.060)],-.05,wide,.034);
 }
 
-function sight(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w);
- const side=-l.feedSide,sx=x+side*(half+.16);
- // This foot enters the actual receiver; a high transverse bracket alone
- // leaves daylight above the round drum housing. Beside the fleet 12.7 mm receiver (narrower than the old block) the
- // foot runs on down the receiver's flank to the cradle's level, so its column carries no air gap (round 4).
- if(l.caliber===30)g.add('turretDetail',box(.065,.15,.12),x+side*(w/2-.025),y+.135,z+.015);
- else g.add('turretDetail',box(.065,.19,.12),x+side*(w/2-.025),y+.115,z+.015);
- g.add('turretDetail',box(.15,.07,.12),x+side*(half+.02),y+.17,z+.03);
- g.add('turretDetail',box(.155,.19,.23),sx,y+.20,z+.075);
- for(const dy of [-.043,.046])g.add('turretGlass',cylZ(dy<0?.035:.047,.015,20),sx,y+.20+dy,z+.196);
+/** The station's day and thermal sight (roof-guns-292: remoteCannonStation.ts's hooded head on its bracket), its foot
+ * running down the receiver's flank to the cradle's rail. */
+function sight({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),side=-l.feedSide as 1|-1,foot=side*(w/2-.025);
+ add('paint',bevelled(.060,.235,.110,.006,.006),foot,.0875,.015);
+ sightHead(add,q,{x:side*(half+.162),y:.205,z:.075,w:.150,h:.180,d:.220,inner:-side as 1|-1,cradleX:foot,hood:.050});
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -291,7 +307,7 @@ function sight(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):
 const SHIELD = {z: .25, t: .010, half: .18, top: .17, bottom: -.11, port: [.10, .09] as const, wing: {depth: .09, top: .095, rake: 30 * Math.PI / 180},
   flange: {w: .022, t: .008}} as const;
 const SHIELD_FLANGE_INSET = .002;
-function cradleShield(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
+function cradleShield({g,at:[x,y,z]}:Built,l:NationalRoofLoadout,w:number):void {
  const c=SHIELD,sz=z+c.z,W=2*c.half,[pw,ph]=c.port;
  g.add('turretDetail',box(W,c.top-ph/2,c.t),x,y+(c.top+ph/2)/2,sz);
  g.add('turretDetail',box(W,-c.bottom-ph/2,c.t),x,y+(c.bottom-ph/2)/2,sz);
@@ -319,16 +335,13 @@ function cradleShield(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:n
  void l;
 }
 
-/** The Zubr's 150-round box (issue drab) on the feed side, its lid, and the link chute into the receiver. Round 6 (the
- * critic's UAPL-R5C-7: the box rides the pitch stage and its inner face passed 27.5 mm through the yoke's trunnion boss
- * at every pitch; UAPL-R5C-6: the chute's underside lay in the lid's underside plane): the box stands 12.5 mm clear of
- * the boss (its inner face at half + .09, the boss's outer at half + .0775) and the chute 3 mm over the lid's underside. */
-function cradleFeed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w),side=l.feedSide,fx=x+side*(half+.19);
- g.add('turretAmmo',box(.20,.17,.30),fx,y+.03,z-.12);
- g.add('turretAmmo',box(.214,.02,.314),fx,y+.125,z-.12);
- for(const dz of [-.22,-.02])g.add('turretDark',box(.03,.04,.028),fx+side*.105,y+.04,z+dz);
- feedBridge(g,side,half,x,y,y+.153,z);
+/** The Zubr's 150-round issue box on the feed side and the link chute into the receiver, clear of the trunnion boss at
+ * every pitch (release 227 round 6, UAPL-R5C-7). */
+function cradleFeed({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),side=l.feedSide,x=half+.194;
+ ammunitionBox(add,q,{x:side*x,y:.036,z:-.12,w:.192,h:.150,d:.30,out:side});
+ sideBracket(add,side*(w/2-.004),side*(half+.102),-.026,[-.225,-.155],.09);
+ roofChute({add,q},side,half,x,.036+.075+.012,.120,.094);
 }
 
 /** The Zubr II's armoured emplacement. Round 4 (2026-10-17; the critic's D1: "the casemate is not a closed armoured box.
@@ -341,14 +354,14 @@ function cradleFeed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:num
 const CASEMATE = {xIn: .121, xOut: .133, bottom: -.10, top: .112, roof: .012, floor: .012, rear: -.30,
   /** the front plate's front face at its foot, its thickness, rake and half width; the port round the bore at its mid-plane */
   front: .29, plate: .014, rake: 30 * Math.PI / 180, half: .145, port: {half: .046, low: -.056, high: .082}} as const;
-function casemateHousing(g:Gun,_l:NationalRoofLoadout,x:number,y:number,z:number,_w:number):void {
+function casemateHousing({g,add,q,at:[x,y,z]}:Built,l:NationalRoofLoadout,_w:number):void {
  const c=CASEMATE,tan=Math.tan(c.rake),dz=c.plate/Math.cos(c.rake);
  const faceZ=(v:number)=>c.front-(v-c.bottom)*tan, backZ=(v:number)=>faceZ(v)-dz, seat=(v:number)=>backZ(v)+.002;
- const at=(px:number,v:number,pz:number):[number,number,number]=>[x+px,y+v,z+pz];
+ const pt=(px:number,v:number,pz:number):[number,number,number]=>[x+px,y+v,z+pz];
  /** A plate between two x planes and two v planes, from the open rear to the front plate's back face. */
  const plate=(x0:number,x1:number,v0:number,v1:number)=>g.add('turretDetail',orientedSlab(
-  at(x0,v0,c.rear),at(x1,v0,c.rear),at(x1,v0,seat(v0)),at(x0,v0,seat(v0)),
-  at(x0,v1,c.rear),at(x1,v1,c.rear),at(x1,v1,seat(v1)),at(x0,v1,seat(v1))),0,0,0);
+  pt(x0,v0,c.rear),pt(x1,v0,c.rear),pt(x1,v0,seat(v0)),pt(x0,v0,seat(v0)),
+  pt(x0,v1,c.rear),pt(x1,v1,c.rear),pt(x1,v1,seat(v1)),pt(x0,v1,seat(v1))),0,0,0);
  // land stage 227 (UAPL-R6C-3: the side and floor plates' undersides lay in the front plate's underside over their 2 mm
  // seats, and the roof plate's top in the front plate's top over its seat, z-fights): the undersides stand 1 mm over the
  // front plate's foot and the roof's top 1 mm under the front plate's top
@@ -358,8 +371,8 @@ function casemateHousing(g:Gun,_l:NationalRoofLoadout,x:number,y:number,z:number
  plate(-c.xIn,c.xIn,under,c.bottom+c.floor);
  // the front plate: four pieces between its back and front faces round the port
  const piece=(x0:number,x1:number,v0:number,v1:number)=>g.add('turretDetail',orientedSlab(
-  at(x0,v0,backZ(v0)),at(x1,v0,backZ(v0)),at(x1,v1,backZ(v1)),at(x0,v1,backZ(v1)),
-  at(x0,v0,faceZ(v0)),at(x1,v0,faceZ(v0)),at(x1,v1,faceZ(v1)),at(x0,v1,faceZ(v1))),0,0,0);
+  pt(x0,v0,backZ(v0)),pt(x1,v0,backZ(v0)),pt(x1,v1,backZ(v1)),pt(x0,v1,backZ(v1)),
+  pt(x0,v0,faceZ(v0)),pt(x1,v0,faceZ(v0)),pt(x1,v1,faceZ(v1)),pt(x0,v1,faceZ(v1))),0,0,0);
  const p=c.port;
  piece(-c.half,c.half,p.high,c.top);
  piece(-c.half,c.half,c.bottom,p.low);
@@ -370,6 +383,14 @@ function casemateHousing(g:Gun,_l:NationalRoofLoadout,x:number,y:number,z:number
   const head=cylZ(.007,.006,8).rotateX(-c.rake);
   g.add('turretDark',head,x+s,y+v+n.y*.002,z+faceZ(v)+n.z*.002);
  }
+ // roof-guns-292: the sight side's service hatch on its hinges with a turn-latch, the roof's louvres and lifting eyes
+ const s=-l.feedSide,hx=s*(c.xOut+.003);
+ add('paint',bevelled(.010,.070,.110,.003,.004),hx,.045,-.215);
+ for(const dz of [-.034,.034])add('steel',cylY(.006,.006,.024,8),hx+s*.005,.080,-.215+dz);
+ add('steel',cylX(.011,.008,q?10:6),hx+s*.006,.026,-.215);
+ add('steel',box(.008,.008,.026),hx+s*.011,.026,-.215);
+ louvres(add,-l.feedSide*.050,c.top,-.255,-.175,.110,3);
+ for(const e of [-1,1])liftingEye(add,q,e*.100,c.top-.001,-.275,.012);
 }
 
 /** The Zubr II's 200-round bin on the feed side and the chute over the casemate's roof into the receiver (round 4: it
@@ -386,7 +407,7 @@ function binFrame(l:NationalRoofLoadout,x:number,y:number,z:number,w:number){
  const half=supportHalfWidth(l,w),side=l.feedSide,fx=x+side*(half+BIN.at);
  return {side,fx,y0:y+BIN.y-BIN.h/2,y1:y+BIN.y+BIN.h/2,z0:z+BIN.z-BIN.d/2,z1:z+BIN.z+BIN.d/2};
 }
-function casemateFeed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
+function casemateFeed({g,add,q,at:[x,y,z]}:Built,l:NationalRoofLoadout,w:number):void {
  const half=supportHalfWidth(l,w),B=BIN,{side,fx,y0,y1,z0,z1}=binFrame(l,x,y,z,w),c=B.chamfer;
  const ring:[number,number][]=[[z0,y0],[z1,y0],[z1,y1-c],[z1-c,y1],[z0,y1]];
  g.add('turretAmmo',crosswiseSolid([fx-B.w/2,fx+B.w/2].map(px=>({x:px,ring}))),0,0,0);
@@ -409,21 +430,23 @@ function casemateFeed(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:n
   g.add('turretDark',box(I.w,(I.h-I.bore.h)/2,I.bore.depth),ix,hy+s*(I.bore.h/2+(I.h-I.bore.h)/4),front-I.bore.depth/2);
   g.add('turretDark',box((I.w-I.bore.w)/2,I.bore.h,I.bore.depth),ix+s*(I.bore.w/2+(I.w-I.bore.w)/4),hy,front-I.bore.depth/2);
  }
- const top=CASEMATE.top-.004,h=.07;
- g.add('turretDark',box(.22,h,.12),x+side*(half+.06),y+top+h/2,z-.05);
+ // roof-guns-292: pressed ribs round the bin, its bracket off the casemate's wall and a flexible chute into the roof port
+ const bin=fx-x,face=bin+side*B.w/2,yc=B.y;
+ for(const u of [-.060,.030]){
+  add('drab',bevelled(.010,.022,B.d*.78,.003,.004),face+side*.002,yc+u,B.z);
+  for(const e of [-1,1])add('drab',box(B.w*.80,.020,.008),bin,yc+u-(e>0?.012:0),B.z+e*(B.d/2+.001));
+ }
+ sideBracket(add,side*(CASEMATE.xOut-.003),side*(half+BIN.at-B.w/2+.004),-.030,[-.215,-.155],.09);
+ const lidTop=yc+B.h/2+.016;
+ feedChute(add,q,[[side*(half+.130),lidTop],[side*(half+.118),lidTop+.044],[side*(half+.050),lidTop+.052],[side*(half-.030),lidTop+.030],[side*.050,CASEMATE.top-.006]],-.05,.094,.034);
 }
 
 /** The Zubr II's sensor head (a Horus-type concept: day, thermal and rangefinder windows) on its bracket opposite the
  * feed, its foot through the casemate's roof into the receiver. (Round 6: its illuminator moved to the feed bin.) */
-function casemateSight(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number):void {
- const half=supportHalfWidth(l,w),side=-l.feedSide,sx=x+side*(half+.16);
- g.add('turretDetail',box(.065,.19,.12),x+side*(w/2-.025),y+.115,z+.015);
- g.add('turretDetail',box(.15,.07,.12),x+side*(half+.02),y+.17,z+.03);
- g.add('turretDetail',box(.20,.18,.25),sx,y+.20,z+.075);
- const face=z+.075+.125+.006;
- g.add('turretGlass',box(.075,.05,.012),sx-side*.045,y+.235,face);
- g.add('turretGlass',cylZ(.035,.012,20),sx+side*.045,y+.235,face);
- g.add('turretGlass',cylZ(.018,.012,12),sx,y+.16,face);
+function casemateSight({add,q}:Built,l:NationalRoofLoadout,w:number):void {
+ const half=supportHalfWidth(l,w),side=-l.feedSide as 1|-1,foot=side*(w/2-.025);
+ add('paint',bevelled(.060,.235,.110,.006,.006),foot,.0875,.015);
+ sightHead(add,q,{x:side*(half+.162),y:.205,z:.075,w:.190,h:.170,d:.240,inner:-side as 1|-1,cradleX:foot,hood:.045});
 }
 
 /** The illuminator: a searchlight boresighted with the weapon (the runtime's narrow searchlight cone, on the station's
@@ -442,11 +465,13 @@ function casemateIlluminator(P:TankBuilderPort,l:NationalRoofLoadout,x:number,y:
  done();
 }
 
-/** The Zubr II's bearing ring with a low armoured ring guard round it (16 sides), one yaw-stage piece. */
-function casemateBearing(g:Gun,x:number,b:number,z:number):void {
+/** The slew bearing's turning ring stops under the yoke's cross-beam on a low seat. */
+const bearingTop=(seat:number):number=>Math.min(seat+.12,-.3795);
+/** The Zubr II's slew bearing with a low armoured ring guard round it (16 sides). */
+function casemateBearing({add,q,seat}:Built):void {
+ slewBearing(add,q,0,0,seat,bearingTop(seat),.258);
  const profile=[[.27,0],[.30,0],[.30,.07],[.27,.07]].map(([r,h])=>new THREE.Vector2(r,h));
- const guard=new THREE.LatheGeometry(profile,16).translate(0,-.004-.055,0).toNonIndexed();
- g.add('turretDetail',KIT.mergeAll([cylY(.21,.26,.13,32).toNonIndexed(),guard]),x,b+.055,z);
+ add('paint',new THREE.LatheGeometry(profile,16).toNonIndexed(),0,seat-.004,0);
 }
 
 function supportHalfWidth(l:NationalRoofLoadout,w:number):number {
@@ -468,25 +493,22 @@ function supportHalfWidth(l:NationalRoofLoadout,w:number):number {
  * the 12.7 mm fork and shield stations the sight foot 1.5 mm through the cheek's top) and are bored as well.
  */
 const TRUNNION = {pin: .055, air: .003, outer: .073, length: .065, cap: .003, cheekTop: -.060, sides: 16} as const;
-function boredYoke(g:Gun,x:number,y:number,z:number,half:number):void {
+function boredYoke({add,q}:Built,half:number,drive:1|-1):void {
  // the bore's flats stand the air off the pin's (circumscribed) radius
- const T=TRUNNION,cheekBottom=-.36,bore=(T.pin+T.air)/Math.cos(Math.PI/T.sides);
- g.add('turretDetail',box(half*2+.096,.08,.116),x,y-.34,z);
- for(const side of [-1,1]) {
-  g.add('turretDetail',box(.044,T.cheekTop-cheekBottom,.12),x+side*(half+.028),y+(T.cheekTop+cheekBottom)/2,z);
-  // the bored housing (a plain lathe tube along +Y turned onto X, 16 sides) and its end cap, a disc 3 mm inside the
-  // bore's mouth whose rim meets the bore's corners, 27 mm off the pin's end: one yaw-stage piece a side, as the solid
-  // boss was, and no heavier (the Hetman II's triangle budget, frontEraPackages)
-  const tube=[[bore,0],[T.outer,0],[T.outer,T.length],[bore,T.length],[bore,0]].map(([r,h])=>new THREE.Vector2(r,h));
-  const lathe=new THREE.LatheGeometry(tube,T.sides),ring=lathe.toNonIndexed().rotateZ(-side*Math.PI/2).translate(-side*T.length/2,0,0);
-  lathe.dispose();
-  const disc=new THREE.CircleGeometry(bore,T.sides,Math.PI/2),cap=disc.toNonIndexed().rotateY(side*Math.PI/2).translate(side*(T.length/2-T.cap),0,0);
-  disc.dispose();
-  g.add('turretDark',KIT.mergeAll([ring,cap]),x+side*(half+.045),y,z);
+ const T=TRUNNION,n=T.sides,bore=(T.pin+T.air)/Math.cos(Math.PI/n);
+ cutYoke(add,q,{arm:half+.028,t:.044,foot:-.38,beamTop:-.30,low:.084,high:.058,top:T.cheekTop,drive,beamDepth:.150});
+ // the bored housing (16 sides) capped at its outer end, 13 mm into the cheek's top
+ for(const side of [-1,1]as const){
+  boredBearing(add,side,bore,T.outer,half+.045-T.length/2,half+.045+T.length/2,n);
+  // the bearing cap's saddle down onto the arm
+  add('paint',box(.040,.030,.104),side*(half+.028),T.cheekTop-.010,0);
  }
 }
 
-type StationPart=(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number)=>void;
+/** One station as its parts see it: the sink round the bore, the detail tier, the roof's height under the bore, and the gun
+ * and pivot for pieces laid in the turret's frame. */
+interface Built {readonly add:StationSink;readonly q:boolean;readonly seat:number;readonly g:Gun;readonly at:Point}
+type StationPart=(s:Built,l:NationalRoofLoadout,w:number)=>void;
 /** One row per mount type (nationalRoofConfig.ts NationalRoofMount). Release 227 S0 (2026-10-16): the per-mount
  * pieces that were branches on l.mount are table rows, so a new mount adds a row and changes no existing station. */
 interface NationalMountRow {
@@ -497,26 +519,21 @@ interface NationalMountRow {
  /** The ammunition feed (default: the drum on a drum mount, else the box) and the sight (default: the side sight). */
  feed?:StationPart;
  sight?:StationPart;
- /** The bearing ring at the station's foot (default: the plain ring), as one yaw-stage piece. */
- bearing?:(g:Gun,x:number,b:number,z:number)=>void;
- /** Further pieces on the yaw stage (after the yoke) and on the pitch stage (after the sight). */
- yaw?:(g:Gun,l:NationalRoofLoadout,x:number,b:number,y:number,z:number,w:number)=>void;
- pitch?:StationPart;
+ /** The slew bearing at the station's foot (default: the plain bearing). */
+ bearing?:(s:Built)=>void;
  /** Factory-bucket stock authored after the station is finished (e.g. a night lens through captureAuxiliaryStock). */
  finish?:(P:TankBuilderPort,l:NationalRoofLoadout,x:number,y:number,z:number,w:number)=>void;
  /** false: the 12.7 mm gun is laid without the open cradle's tray and rails (the mount carries its own). */
  cradle?:boolean;
- /** The yoke carries the trunnion pin in bored, capped bearing housings with 3 mm of air (boredYoke; land stage 227). */
- boredTrunnion?:boolean;
 }
 const NATIONAL_MOUNTS:Readonly<Partial<Record<NationalRoofMount,NationalMountRow>>>={
- fork:{halfShare:.5,housing:forkHousing,boredTrunnion:true},
- shield:{halfShare:.5,housing:shieldHousing,boredTrunnion:true},
- wedge:{halfShare:.74,housing:wedgeHousing,boredTrunnion:true},
- drum:{halfShare:.74,housing:drumHousing,feed:drumFeed,boredTrunnion:true},
- cradle:{halfShare:.5,housing:cradleShield,feed:cradleFeed,boredTrunnion:true},
+ fork:{halfShare:.5,housing:forkHousing},
+ shield:{halfShare:.5,housing:shieldHousing},
+ wedge:{halfShare:.74,housing:wedgeHousing},
+ drum:{halfShare:.74,housing:drumHousing,feed:drumFeed},
+ cradle:{halfShare:.5,housing:cradleShield,feed:cradleFeed},
  casemate:{halfShare:.74,housing:casemateHousing,feed:casemateFeed,sight:casemateSight,bearing:casemateBearing,
-  finish:casemateIlluminator,boredTrunnion:true},
+  finish:casemateIlluminator},
 };
 function nationalMount(mount:NationalRoofMount):NationalMountRow {
  // the classic cupola emplacement has no station row: fitDonorTurret builds it with nationalCupolaPintle
