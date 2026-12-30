@@ -13,7 +13,8 @@ import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTI
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
 import { planStrikeSeats, type SeatBox, type StrikeSeats } from './strikeSeats.ts';
-import { planThumbZones, seatSight, sightStrip, type SeatSight, type ThumbZones } from './touchThumbZones.ts';
+import { planThumbZones, rideRow, seatSight, sightStrip, type SeatSight, type ThumbZones } from './touchThumbZones.ts';
+import { rectShape } from './touchHitAreas.ts';
 import { setStyle } from './domWrite.ts';
 
 /** A resize whose sizes arrive closer than this is still in progress. */
@@ -1525,8 +1526,21 @@ export function installBattleHudLayout(root: HTMLElement): void {
       const shownNode = (selector: string) => !!hudQuery<HTMLElement>(selector)?.checkVisibility?.({ checkVisibilityCSS: true });
       const itemNodes = [...(hudQuery<HTMLElement>('.cot-cons')?.children ?? [])].filter((node) => (node as HTMLElement).checkVisibility?.()) as HTMLElement[];
       const moveNodes = (['jump', 'turbo', 'air-spin'] as const).filter((name) => shownNode(`.cot-touch.on .round.${name}`));
-      if (fireBox || stickBox) {
+      const ammoShown = !!ammo && shownNode('.cot-shell.sel'), freeLookShown = shownNode('.cot-touch.on .freelook');
+      // (any part the plan seats asks for it: riding along in Watch the kit is drawn without FIRE and the stick, and a pass
+      // that waited for them left it in the corner where the bar came up first, waste-292)
+      if (fireBox || stickBox || ammoShown || freeLookShown || itemNodes.length) {
         const inset = safeInsets();
+        // (FIRE's or the stick's own place while it is not drawn, off its style: the seats stand as they do with it drawn,
+        // so nothing shifts as the Watch bar takes a seat, waste-292)
+        const undrawn = (selector: string, side: 'left' | 'right') => {
+          const node = hudQuery<HTMLElement>(selector), style = node && getComputedStyle(node);
+          if (!style) return null;
+          const [w, h, edge, foot] = [style.width, style.height, style[side], style.bottom].map((v) => parseFloat(v));
+          if (![w, h, edge, foot].every(Number.isFinite)) return null;
+          const left = side === 'left' ? edge : width - edge - w;
+          return { left, top: height - foot - h, right: left + w, bottom: height - foot };
+        };
         const fallbackFire = { left: width - 116, top: height - 118, right: width - 20, bottom: height - 22 };
         const fallbackStick = { left: 14, top: height - 162, right: 152, bottom: height - 24 };
         const box = (r: DOMRect | null | undefined) => r && { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
@@ -1552,18 +1566,30 @@ export function installBattleHudLayout(root: HTMLElement): void {
           .map((node) => box(node.getBoundingClientRect())!);
         const systemsKey = systemsNow.map((r) => `${Math.round(r.left)},${Math.round(r.top)}`).join(' ');
         if (systemsKey !== thumbSystemsKey) { thumbSystemsKey = systemsKey; planInputs = true; schedule(); }
-        const ammoShown = !!ammo && shownNode('.cot-shell.sel'), survival = itemNodes.length + (smokeShown ? 1 : 0);
+        const survival = itemNodes.length + (smokeShown ? 1 : 0);
         thumbSight = seatSight(thumbSight, `${width}x${height}|${ammoShown}|${moveNodes.length}|${survival}`, height / 2 - battleSightShift());
-        const zones = planThumbZones({
+        // (riding along in Watch a short landscape draws no stick: the left kit is a row under the feed, not an arc round
+        // nothing, which stood on the feed's names or cut them to two letters, waste-292)
+        const ring = Math.min(width, height) * SIGHT_RING_SHARE, sightNow = height / 2 - battleSightShift();
+        const row = short && !fireBox && !stickBox ? rideRow({ width, height, safe: inset, feedTop: leftAnchor, feedPitch: 29,
+          floor: driveBox?.top ?? read('.cot-dp')?.top ?? height, tile, count: survival, freeLook: freeLookShown,
+          avoid: [...[driveBox, box(read('.cot-dp')), box(ammo), box(watchBar), ...systemsNow].filter((r): r is NonNullable<typeof r> => !!r).map(rectShape),
+            { x: width / 2, y: sightNow, hw: ring, hh: ring, round: true }] }) : null;
+        const planned = planThumbZones({
           sight: sightStrip(width, thumbSight.y, Math.min(width, height) * SIGHT_RING_SHARE),
           speedometer: driveBox, map: mapOwn ? { box: mapOwn, label: sideObjective } : null,
           systems: systemsNow,
-          width, height, safe: inset, fire: box(fireBox) ?? fallbackFire, stick: box(stickBox) ?? fallbackStick, tile,
+          width, height, safe: inset, fire: box(fireBox) ?? undrawn('.cot-touch.on .fire:not(.alt)', 'right') ?? fallbackFire,
+          stick: box(stickBox) ?? undrawn('.cot-touch.on .joy', 'left') ?? fallbackStick, tile,
           ammo: ammoShown, autoAim: shownNode('.cot-touch.on .autoaim'), scope: shownNode('.cot-touch.on .scope'),
-          freeLook: shownNode('.cot-touch.on .freelook'),
+          freeLook: freeLookShown && !row,
           moves: moveNodes.length, keepHeavySeat: hudQuery<HTMLElement>('.cot-mode-status')?.dataset.mode === 'sword_tanks',
-          survival, avoid,
+          survival: row ? 0 : survival, avoid,
         });
+        // (with neither drawn the systems stand 8 px over the ammunition, as they do with no plan: the arc's own gap put them
+        // under the Watch bar at 740x360)
+        const zones: ThumbZones = { ...planned, ...(row && { freeLook: row.freeLook, survival: row.survival }),
+          ...(!fireBox && !stickBox && planned.ammo && { systemsFloor: Math.round(planned.ammo.y) - 26 - 8 }) };
         thumbZones = zones;
         const at = (name: string, c: { x: number; y: number } | null | undefined) => {
           setLayoutVar(`--hud-${name}-x`, c ? `${Math.round(c.x)}px` : '');
@@ -1589,8 +1615,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
         thumbMap = mapOwn ? { key: mapKey, box: mapOwn, side: mapYieldSide } : null;
         const leftSeats = [...zones.survival.map((c) => c.y - tile / 2), ...(zones.tray ? [zones.tray.y - tile / 2] : []),
           ...(zones.freeLook ? [zones.freeLook.y - 28] : [])];
-        survivalTop = short ? height : Math.min(height, ...leftSeats);
-        if (short) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...[...zones.survival, ...(zones.tray ? [zones.tray] : [])].map((c) => c.x + tile / 2),
+        survivalTop = row ? row.top : short ? height : Math.min(height, ...leftSeats);
+        if (short && !row) leftInset = Math.ceil(Math.max(stickBox?.right ?? 0, ...[...zones.survival, ...(zones.tray ? [zones.tray] : [])].map((c) => c.x + tile / 2),
           zones.freeLook ? zones.freeLook.x + 28 : 0) + 8);
       }
       let shown = 0;
