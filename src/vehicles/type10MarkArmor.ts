@@ -54,12 +54,14 @@ export function convexFaces(sides: Readonly<Record<string, HalfSpace>>): SolidFa
 /** The 10B's wedge over each cheek (292, Kevin 2026-12-30: "do the orzel chevron fix on the type 10 b as well", then "its
  *  chevrons should meet and meld with turret much better"): a level ridge, an upper and a lower face meeting at it, a "<"
  *  from the side as on the Leopard 2A5, every face laid on the turret's own planes. The ridge runs `sweep` metres back a
- *  metre out, the cheeks' own plan angle; the upper face climbs `rise` a metre back until it runs into the nose's roof
- *  inboard and the lower shelf outboard; the lower face falls `fall` a metre back to the turret's floor line; the outer
- *  end leaves the turret's side wall flush at endZ and draws in with it, under the wall's own chamfer; the inner end
- *  opens away from the gun. Hull frame, |x| outward. */
-export const TYPE10B_WEDGE = Object.freeze({ xi: 0.49, ridgeY: 1.80, noseZ: 2.86, sweep: 0.80, rise: 0.32, fall: 0.45, y0: 1.578,
-  endX: 1.464, endZ: 1.40, endDraw: 0.085, innerZ: 2.30, innerOpen: 0.20, stepX: 0.997 });
+ *  metre out, the cheeks' own plan angle. The raised roof (`roofY` at z 1.90, falling `roofFall` a metre) and the lower
+ *  shelf (`shelfY`) run on forward until the upper face, climbing `rise` a metre back, meets them, so it covers the nose's
+ *  own facets; a bevel closes the roof's step and dies into the step's wall. The lower face falls `fall` a metre back and
+ *  meets the foot of the cheek's front wall at the floor line, which rises inboard of `keelX` as the nose's own floor does (the
+ *  corner clears the engine deck through a full turn); the outer end leaves the side wall flush at endZ and draws
+ *  in with it, under the wall's own chamfer; the inner end opens away from the gun. Hull frame, |x| outward. */
+export const TYPE10B_WEDGE = Object.freeze({ xi: 0.49, ridgeY: 1.81, noseZ: 3.04, sweep: 0.80, rise: 0.43, fall: 0.42, y0: 1.593, keelX: 0.95, keelRise: 0.22,
+  endX: 1.464, endZ: 1.40, endDraw: 0.085, innerZ: 2.30, innerOpen: 0.20, stepX: 0.997, roofY: 2.1066, roofFall: 0.109, shelfY: 1.909 });
 /** The wedge's ridge line in plan at |x|. */
 export const type10bRidgeZ = (x: number): number => TYPE10B_WEDGE.noseZ - (x - TYPE10B_WEDGE.xi) * TYPE10B_WEDGE.sweep;
 const wedgeSides = (() => {
@@ -68,6 +70,7 @@ const wedgeSides = (() => {
     upper: [W.rise * W.sweep, 1, W.rise, W.ridgeY + W.rise * foot],
     lower: [W.fall * W.sweep, -1, W.fall, W.fall * foot - W.ridgeY],
     floor: [0, -1, 0, -W.y0],
+    keel: [-W.keelRise, -1, 0, -W.y0 - W.keelRise * W.keelX],
     end: [1, 0, W.endDraw, W.endX + W.endDraw * W.endZ],
     // the side wall's 45-degree chamfer (1.93 up at |x| 1.35, z 1.50), carried on forward
     chamfer: [0.93, 1, 0.12, 1.93 + 0.93 * 1.35 + 0.12 * 1.50],
@@ -75,13 +78,25 @@ const wedgeSides = (() => {
     innerOpen: [-1, 0, W.innerOpen, -W.xi + W.innerOpen * W.innerZ],
   } satisfies Record<string, HalfSpace>;
 })();
-/** The wedge's two convex parts either side of the turret roof's step (|x| stepX): inboard it runs on under the raised
- *  roof; outboard it stops 4 mm under the lower shelf, so the shelf covers it. */
-export const type10bWedgeParts = (): SolidFace[][] => {
+/** The turret's upper surfaces carried forward (3-4 mm under its own, which cover them): the raised roof, the lower shelf,
+ *  the bevel on the roof's step ahead of z 2.03 and the plane that takes it back into the step's wall at z 1.60. */
+const wedgeTops = (() => {
   const W = TYPE10B_WEDGE;
+  return {
+    roof: [0, 1, W.roofFall, W.roofY + W.roofFall * 1.90],
+    shelf: [0.05, 1, 0.05, W.shelfY + 0.05 * 1.15 + 0.05 * 1.90],
+    bevel: [1, 0.9, 0, W.stepX + 0.9 * 2.09],
+    fade: [1, 0.9, -0.335, W.stepX + 0.9 * 2.09 - 0.335 * 2.03],
+  } satisfies Record<string, HalfSpace>;
+})();
+/** The wedge's three convex parts: under the raised roof carried forward, under the lower shelf outboard of the roof's step
+ *  (|x| stepX), and the bevel over that shelf. `roofFrom` and `shelfFrom` cut the tops where the turret's own begin. */
+export const type10bWedgeParts = (roofFrom = 1.60, shelfFrom: number = TYPE10B_WEDGE.endZ): SolidFace[][] => {
+  const W = TYPE10B_WEDGE, { roof, shelf, bevel, fade } = wedgeTops;
   return [
-    convexFaces({ ...wedgeSides, step: [1, 0, 0, W.stepX], back: [0, 0, -1, -1.92] }),
-    convexFaces({ ...wedgeSides, step: [-1, 0, 0, -W.stepX], shelf: [0.05, 1, 0.15, 1.926 + 0.05 * 1.15 + 0.15 * 1.80], back: [0, 0, -1, -W.endZ] }),
+    convexFaces({ ...wedgeSides, roof, step: [1, 0, 0, W.stepX], back: [0, 0, -1, -roofFrom] }),
+    convexFaces({ ...wedgeSides, shelf, step: [-1, 0, 0, -W.stepX], back: [0, 0, -1, -shelfFrom] }),
+    convexFaces({ upper: wedgeSides.upper, chamfer: wedgeSides.chamfer, roof, bevel, fade, step: [-1, 0, 0, -W.stepX], base: shelf.map((v) => -v) as unknown as HalfSpace }),
   ];
 };
 /** The dark strip along the ridge, 8 mm proud of it. */
@@ -91,7 +106,9 @@ export const type10bRidgeStrip = (): SolidFace[] => {
     front: [W.sweep, 0, 1, foot + 0.010], rear: [-W.sweep, 0, -1, 0.05 - foot] });
 };
 /** The faces a shot meets; the others lie inside the turret or against each other. */
-const WEDGE_OUTSIDE = new Set(['upper', 'lower', 'end', 'chamfer', 'inner', 'innerOpen']);
+const WEDGE_OUTSIDE = new Set(['upper', 'lower', 'end', 'chamfer', 'inner', 'innerOpen', 'keel', 'bevel', 'fade']);
+/** Where the turret's own roof and shelf begin: ahead of these the wedge's tops are the surface a shot meets. */
+const ROOF_FRONT = 2.00, SHELF_FRONT = 1.92;
 /** The foot under the Type 10's nose (267, the shrink-only roof-pocket ledger): a mark's add-on beside the mantlet walled
  *  the air under the nose's sloped underside, a slot that read as a see-through pocket. The foot fills it flush with the
  *  nose's tip from the mantlet's side (|x| xinL; on the right the coaxial recess's wall, xinR) to the add-on (xo), y y0..y1,
@@ -143,8 +160,10 @@ function polygon(name: string, mm: number, points: readonly Vec3Tuple[], out: Ve
 /** The 10B's add-on wedges (turret frame): the drawn wedge's outer faces, and the left one's foot. */
 export function type10bWedgePlates(): ArmorPlate[] {
   const out: ArmorPlate[] = [];
-  for (const s of [-1, 1]) for (const { name, points, normal } of type10bWedgeParts().flat()) {
-    if (!WEDGE_OUTSIDE.has(name)) continue;
+  const [, , bevelled] = type10bWedgeParts(), [roofed, shelved] = type10bWedgeParts(ROOF_FRONT, SHELF_FRONT);
+  const faces = [...type10bWedgeParts().flat().filter(({ name }) => WEDGE_OUTSIDE.has(name)),
+    ...roofed.filter(({ name }) => name === 'roof'), ...shelved.filter(({ name }) => name === 'shelf'), ...bevelled.filter(({ name }) => name === 'roof')];
+  for (const s of [-1, 1]) for (const { points, normal } of faces) {
     out.push(polygon(`type10b_wedge_${s > 0 ? 'R' : 'L'}`, 90, points.map(([x, y, z]) => local([s * x, y, z])),
       [s * normal[0], normal[1], normal[2]], WEDGE));
   }

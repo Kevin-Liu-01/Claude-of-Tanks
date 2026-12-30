@@ -72,3 +72,10 @@ Frame: hull metres, ground y 0, +Z forward, the hull's middle z 0.
   and every plate's protection value.
 - The sim floor ledger (`docs/geometry-gate/sim-floors.json`) records the hull box's move: roof 1.80 → 1.92 m (the
   raised engine deck), bow 3.70 → 3.90 m, stern -3.80 → -3.89 m. The belly pan stays at 0.54 m.
+
+## Idler and sprocket raised (292)
+
+Kevin, verbatim (2026-12-30): "in all ttd variants move up the driver and idler (frontmost and rearmost wheels) up". The three
+marks share one running gear (`src/vehicles/ttdArmor.ts`): the front idler's axle went from 0.85 to 0.97 m and the rear
+sprocket's from 0.80 to 0.95 m, with the return rollers (0.96 to 1.10 m), the sponson floor over them (1.12 to 1.27 m) and the
+track's hit boxes. The road wheels and the hull's roof stay where they were. Protection values are unchanged.

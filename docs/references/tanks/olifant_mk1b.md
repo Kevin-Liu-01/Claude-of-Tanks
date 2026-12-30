@@ -43,3 +43,11 @@ identification feature" the box-shaped commander's sight. Main ruled (DECISIONS 
 package governs", superseding a cast-turret ruling): the Mk 1B keeps the shared slab package and only its own tells move
 (rows 2, 3 and 5); the Mk 2 is untouched. What likeness to the Mk 2 remains is the real vehicles' and is recorded as
 real twins, the Mk 2's box sight the tell.
+
+## Turret ring half as tall (292)
+
+Kevin, verbatim (2026-12-30): "make south african optimum 2, gt-9 optimum, olifant mk 1b need turret rings half as tall".
+The collar under the turret stood 0.18 m over the hull's roof and now stands 0.09 m. The whole turret comes down with it: the
+drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`. The rear
+deck's louvres sit lower so the turret still clears them all round, and the gun's stops by turret angle were measured again
+on the lower seat. Protection values, gun and mobility are unchanged.

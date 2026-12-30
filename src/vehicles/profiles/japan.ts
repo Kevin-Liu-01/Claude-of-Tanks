@@ -548,8 +548,8 @@ function addType10BWedges(P: JapaneseBuilderPort): void {
   for (const side of [-1, 1]) {
     for (const part of type10bWedgeParts()) P.add('turretDetail', facesSolid(part, side), ...tl(0, 0, 0));
     P.add('turretDark', facesSolid(type10bRidgeStrip(), side), ...tl(0, 0, 0));
-    for (const back of [0.13, 0.27]) for (let i = 0; i < 4; i++) {                // bolts along the upper face, square to it
-      const x = 0.68 + i * 0.20, bolt = cylY(0.016, 0.016, 0.012, 8);
+    for (const [back, xs] of [[0.10, [0.68, 0.88, 1.08, 1.28]], [0.42, [0.64, 0.80, 0.96]]] as const) for (const x of xs) { // bolts on the upper face, square to it
+      const bolt = cylY(0.016, 0.016, 0.012, 8);
       bolt.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(side * W.rise * W.sweep, 1, W.rise).normalize()));
       P.add('turretDark', bolt, ...tl(side * x, W.ridgeY + back * W.rise + 0.004, type10bRidgeZ(x) - back));
     }
