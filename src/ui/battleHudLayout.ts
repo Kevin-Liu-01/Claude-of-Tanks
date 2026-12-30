@@ -330,8 +330,6 @@ const NETWORK_TILE_GAP = 6;
 const ROSTER_PITCH_STEP = 4;
 /** A short landscape's joystick and its gutter under it, from the window's foot (touchControls.ts: 108 px over 24). */
 const TOUCH_JOY_FOOTPRINT = 132;
-/** The parked warning's height at the most, its words on two lines (battleHudLayout.css .cot-aim-notice). */
-const PARKED_CHIP_TALL = 48;
 /** The side seat's gap under the map, and its least width: the parked warning chip's (battleHudLayout.css), one column. */
 const OBJECTIVE_SEAT_GAP = 4;
 const PARKED_CHIP_W = 106;
@@ -1070,8 +1068,13 @@ export function installBattleHudLayout(root: HTMLElement): void {
   }
   function setLayoutVar(name: string, value: string) {
     const target = layoutVarStyle(name);
-    if (target.getPropertyValue(name) !== value) target.setProperty(name, value);
+    if (target.getPropertyValue(name) === value) return;
+    if (value) target.setProperty(name, value);
+    else target.removeProperty(name);
   }
+  const layoutVarPx = (name: string): number => parseFloat(layoutVarStyle(name).getPropertyValue(name)) || 0;
+  /** The sight's rise, for the warning chip and the countdown's rules (battleSight.ts: written as it changes, and as the HUD mounts). */
+  const writeSightShift = () => { const shift = battleSightShift(); setLayoutVar('--hud-sight-shift', shift ? `${shift}px` : ''); };
   /** Writes the plan; the countdown and the medal card only while they are up (`up`), as the plan
    *  places those when first read. Tops, widths and scales only: every element keeps to the window's centre line
    *  (noticeCentreLine.ts; battleHudLayout.css centres them all). */
@@ -1175,7 +1178,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
     if (!touch && tray === 'inline') {
       const gauge = read('.cot-drive');
       const shells = read('.cot-shells');
-      const shifted = parseFloat(document.body.style.getPropertyValue('--hud-tray-shift')) || 0;
+      const shifted = layoutVarPx('--hud-tray-shift');
       if (gauge && shells) trayShift = Math.max(0, Math.ceil(gauge.right + TRAY_GAUGE_GAP - (shells.left - shifted)));
     }
     // The mouse layout's centre notices are planned off the reticle (mouseNoticePlan.ts); touch keeps its own rules.
@@ -1285,8 +1288,6 @@ export function installBattleHudLayout(root: HTMLElement): void {
       .map((box) => ({ x0: box.left, y0: box.top, x1: box.right, y1: box.bottom }));
     const lane = conditionLane(width, height, top, touch ? CONDITION_LANE_H.touch : CONDITION_LANE_H.mouse, fixedBoxes);
     conditionLaneBox = lane;
-    setLayoutVar('--hud-condition-lane-top', `${Math.round(lane.y0)}px`);
-    setLayoutVar('--hud-condition-lane-bottom', `${Math.round(lane.y1)}px`);
     // (a lane under a warning's one-row width: its notices' narrow form, battleHudLayout.css)
     const narrowLane = lane.x1 - lane.x0 < 320;
     if (document.body.hasAttribute('data-lane-narrow') !== narrowLane) document.body.toggleAttribute('data-lane-narrow', narrowLane);
@@ -1596,7 +1597,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
           setLayoutVar(`--hud-${name}-x`, c ? `${Math.round(c.x)}px` : '');
           setLayoutVar(`--hud-${name}-y`, c ? `${Math.round(c.y)}px` : '');
         };
-        at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('freelook', zones.freeLook); at('heavy', zones.heavySeat);
+        at('ammo', zones.ammo); at('autoaim', zones.autoAim); at('scope', zones.scope); at('freelook', zones.freeLook);
         const moveSeat = (name: string) => zones.moves[moveNodes.indexOf(name as typeof moveNodes[number])];
         at('jump', moveSeat('jump')); at('turbo', moveSeat('turbo')); at('spin', moveSeat('air-spin'));
         // (the tiles past the arc's seats fold into the tray: each takes its open seat, and shows while the tray is open)
@@ -1676,7 +1677,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // (a touch seat at the compact width shows the alert compact, its two lines of the compact type)
     const seatCompact = touch && seat.x1 - seat.x0 < EVENT_SEAT.touch.w - 1;
     eventSeatBox = seat;
-    setLayoutVar('--hud-event-seat-top', `${Math.round(seat.y0)}px`);
+    // (the two lanes' places, for the receipts: no rule reads them)
+    const lanes = [lane.y0, lane.y1, seat.y0].map(Math.round).join(' ');
+    if (document.body.dataset.hudLanes !== lanes) document.body.dataset.hudLanes = lanes;
     // (the furniture under the notices starts under the lower of the two where the seat stands under the lane)
     const seatStacked = seat.y0 - lane.y1 < 40;
     setLayoutVar('--hud-notices-bottom', `${Math.round(seatStacked ? seat.y1 : lane.y1)}px`);
@@ -2212,26 +2215,6 @@ export function installBattleHudLayout(root: HTMLElement): void {
     setRows(toastHost, stack.toastRows);
     // r10e: a touch layout's centre notices and medal card keep off the reticle's footprint and the HUD's panels
     // (touchNoticePlan.ts); integ's place stays wherever it keeps clear
-    // A short landscape parks the warning chip under the map; beside the objective's side seat at its top, below the
-    // network button where that stands there. Its place is written before the touch plan measures it (a chip the last pass
-    // left elsewhere had the alert set onto its new seat at 568x320, the layout receipt).
-    const chipLeft = side ? Math.ceil(side.right) + OBJECTIVE_SEAT_GAP : touch && map ? Math.round(map.left) : 8;
-    // (4 px under the map: under 300 px tall the map's 84 px step leaves the 24 px chip 4 px off the stick's crown too,
-    // battleHudLayout.css --mm-tiny; at 88 px it had 2 of each at 568x256, gauntlet r9 and r12)
-    let chipTop = width > height || touchChipParked(width, height) ? (map?.bottom ?? 114) + 4 : height * .5 + 48;
-    if (side) {
-      chipTop = side.top;
-      if (strip && strip.left < chipLeft + PARKED_CHIP_W && strip.right > chipLeft && strip.bottom > chipTop) chipTop = Math.ceil(strip.bottom) + 4;
-    }
-    if (touch) {
-      setLayoutVar('--hud-aim-warning-top', `${Math.floor(chipTop)}px`);
-      setLayoutVar('--hud-aim-warning-left', `${Math.floor(chipLeft)}px`);
-      // (and no wider than the second FIRE beside its row leaves it, its words wrapping: under the map's large step the
-      // parked notice ran 20 px onto the button at 844x390, the overlap receipt)
-      const altFire = read('.cot-touch.on .fire.alt');
-      const beside = altFire && altFire.left > chipLeft && altFire.top < chipTop + PARKED_CHIP_TALL && altFire.bottom > chipTop;
-      setLayoutVar('--hud-aim-warning-max', beside && altFire ? `${Math.floor(altFire.left - 4 - chipLeft)}px` : '');
-    }
     let touchPlan = null;
     // (274) the guidance's plan this pass (guidancePlan.ts): the tutorial's card and the battle's toasts
     let guidance: GuidancePlan | null = null;
@@ -2379,10 +2362,6 @@ export function installBattleHudLayout(root: HTMLElement): void {
         banner.dispatchEvent(new Event('cot-banner-placement'));
       }
     }
-    if (slotChip && touchPlan) {
-      chipTop = touchPlan.noticeTop;
-      setLayoutVar('--hud-aim-warning-top', `${Math.floor(chipTop)}px`);
-    }
     // (the parked chip is the kit's notice in the battle's region, which gives way: battleHudLayout.css)
     const chipNode = slotChip ? hudQuery<HTMLElement>('.cot-battle-notices') : null;
     const underNotice = !!chipNode && !!root.querySelector('.cot-sixth.on,.cot-alert.show');
@@ -2420,7 +2399,6 @@ export function installBattleHudLayout(root: HTMLElement): void {
       // edge on the map's: beside it the outage word ran into the chrome plate's slant at 320x568, gauntlet r19; over the
       // column at 390x844 it met the map's top)
       'network-left': width > height ? Math.max(122, (map?.right ?? 104) + 8) : portraitNetworkLeft(map, chrome),
-      'aim-warning-top': chipTop, 'aim-warning-left': chipLeft,
       'fps-top': (read('.cot-spec.show')?.top ?? 36) - 28,
       // (a touch landscape's signal tile level with the map beside it: under the score it floated 44 px down the map's
       // side, on neither edge, gauntlet r12 at 844x390)
@@ -2452,7 +2430,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
       // (the alert's width is the event lane's seat's)
       'touch-alert-w': touch ? Math.round(seat.x1 - seat.x0) : touchPlan?.alertW ?? width - 24,
       'touch-countdown-top': touchCountdownShown && touchPlan ? touchPlan.countdownTop
-        : parseFloat(document.body.style.getPropertyValue('--hud-touch-countdown-top')) || top + 8,
+        : layoutVarPx('--hud-touch-countdown-top') || top + 8,
       'touch-rules-top': touchPlan?.rulesTop ?? height,
       'objective-top': objectivePlace.top, 'objective-bottom': top, 'banner-top': bannerTop, 'tray-shift': trayShift,
       'objective-width': objectivePlace.width, 'objective-left': objectivePlace.left,
@@ -2481,28 +2459,16 @@ export function installBattleHudLayout(root: HTMLElement): void {
       alert: !!root.querySelector('.cot-alert.show') }, medalWaiting, medalFeedWait);
     // (the touch countdown's and its rules panel's scales and the top slot's buttons a row, unitless)
     const countdownScale = touchCountdownShown ? String(touchPlan?.countdownScale ?? 1)
-      : document.body.style.getPropertyValue('--hud-touch-countdown-scale') || '1';
-    if (document.body.style.getPropertyValue('--hud-touch-countdown-scale') !== countdownScale) {
-      document.body.style.setProperty('--hud-touch-countdown-scale', countdownScale);
-    }
+      : layoutVarStyle('--hud-touch-countdown-scale').getPropertyValue('--hud-touch-countdown-scale') || '1';
+    setLayoutVar('--hud-touch-countdown-scale', countdownScale);
     setLayoutVar('--hud-touch-rules-scale', String(touchPlan?.rulesScale ?? 1));
     // the rules panel shows only where its plan found it a place under the sight
     const rulesPanel = root.querySelector<HTMLElement>('.cot-prebattle-rules');
     const rulesPlaced = !countdown || (plan ? !!(root.querySelector('.cot-alert.show') ? plan.countdownUnderAlert : plan.countdown)?.rules
       : !!touchPlan?.rulesShown);
     if (rulesPanel && rulesPanel.classList.contains('unplaced') === rulesPlaced) rulesPanel.classList.toggle('unplaced', !rulesPlaced);
-    const perRow = systemsPerRow ? String(systemsPerRow) : '';
-    if (document.body.style.getPropertyValue('--hud-systems-per-row') !== perRow) {
-      if (perRow) document.body.style.setProperty('--hud-systems-per-row', perRow);
-      else document.body.style.removeProperty('--hud-systems-per-row');
-    }
-    const rosterProperty = '--hud-roster-top-right';
-    const rosterPixels = rosterTopRight === null ? '' : `${rosterTopRight}px`;
-    const rosterStyle = layoutVarStyle(rosterProperty);
-    if (rosterStyle.getPropertyValue(rosterProperty) !== rosterPixels) {
-      if (rosterPixels) rosterStyle.setProperty(rosterProperty, rosterPixels);
-      else rosterStyle.removeProperty(rosterProperty);
-    }
+    setLayoutVar('--hud-systems-per-row', systemsPerRow ? String(systemsPerRow) : '');
+    setLayoutVar('--hud-roster-top-right', rosterTopRight === null ? '' : `${rosterTopRight}px`);
     const toastRows = String(stack.toastRows);
     if (root.dataset.toastRows !== toastRows) root.dataset.toastRows = toastRows;
     yieldKillRibbon();
@@ -2522,7 +2488,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
   window.addEventListener('cot-hud-relayout', () => { planInputs = true; scanParts = true; });
   window.addEventListener('cot-hud-relayout', schedule);
   // (battle-camera-264) the chase framing raised or lowered the battle sight: the notices replan around its new place
-  onBattleSightShift(() => { planInputs = true; schedule(); });
+  writeSightShift();
+  onBattleSightShift(() => { writeSightShift(); planInputs = true; schedule(); });
   // Keyboard and toolbar changes of the visible height arrive here once responsiveLayout.ts has resized the root.
   window.addEventListener('cot:layoutchange', schedule);
   // The HUD's faces arriving re-measure a side seat a fallback face set too tall (only then: a relayout the faces cause

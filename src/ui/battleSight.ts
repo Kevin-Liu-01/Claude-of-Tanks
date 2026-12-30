@@ -12,7 +12,7 @@
  * use the page's document (the default); a split-screen pane's HUD lays out in its own document and its camera reads and
  * writes that document's, so no pane's framing is another's.
  *
- * DOM-light (the CSS variable is written only where a document exists) and boot-safe: no imports.
+ * No DOM (the layout writes the CSS variable for the parts that read it, layoutVars.ts) and boot-safe: no imports.
  */
 
 /** A screen box, CSS px (engine/chaseFraming.ts ChaseRect). */
@@ -67,18 +67,13 @@ export function battleBands(doc?: Document): BattleBands | null {
 }
 
 /** The camera rig: the arcade sight's rise over the screen centre, CSS px (0: the centre; negative: under it, a framing
- *  setting that lowers the picture). Whole px; a change writes `--hud-sight-shift` on the body and asks the HUD for a
- *  relayout. */
+ *  setting that lowers the picture). Whole px; a change tells the HUD layout, which writes
+ *  `--hud-sight-shift` there and then and relayouts. */
 export function setBattleSightShift(px: number, doc?: Document): void {
   const view = viewOf(doc);
   const next = Math.round(Number.isFinite(px) ? px : 0);
   if (next === view.shiftPx) return;
   view.shiftPx = next;
-  const target = doc ?? (typeof document !== 'undefined' ? document : null);
-  if (target?.body) {
-    if (next) target.body.style.setProperty('--hud-sight-shift', `${next}px`);
-    else target.body.style.removeProperty('--hud-sight-shift');
-  }
   for (const listener of view.listeners) listener();
 }
 

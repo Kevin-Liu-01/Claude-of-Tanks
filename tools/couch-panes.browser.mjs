@@ -307,7 +307,7 @@ try {
             const box = mm.getBoundingClientRect();
             const style = pane.doc.defaultView.getComputedStyle(mm);
             return { box: [Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)], display: style.display,
-              visibility: style.visibility, hidden: mm.hidden, mapMax: pane.doc.body.style.getPropertyValue('--hud-map-max') || null };
+              visibility: style.visibility, hidden: mm.hidden, mapMax: style.getPropertyValue('--hud-map-max') || null };
           })() })),
         pageHudHidden: getComputedStyle(document.querySelector('.cot-hud')).visibility === 'hidden',
         preset: window.__DEBUG.post ? document.querySelector('canvas')?.dataset.renderScale : null,

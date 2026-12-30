@@ -91,7 +91,7 @@ async function stageScene([stage, sight, bloom, warn, set, furniture]) {
       return [selector, node && map ? Number(getComputedStyle(node).zIndex) - Number(getComputedStyle(map).zIndex) : null];
     })),
     // (the alert's place width, and its lines)
-    alertW: parseFloat(document.body.style.getPropertyValue('--hud-touch-alert-w')) || null,
+    alertW: parseFloat(getComputedStyle(document.querySelector('.cot-alert') ?? document.body).getPropertyValue('--hud-touch-alert-w')) || null,
     alertLines: (() => {
       const copy = document.querySelector('.cot-alert.show .cot-c-notice__body');
       if (!copy) return 0;

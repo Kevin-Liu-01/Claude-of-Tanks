@@ -125,7 +125,7 @@ try {
   const panelProperties=new Map();
   const readerRule={style:{getPropertyValue:key=>panelProperties.get(key)||'',
     setProperty:(key,value)=>{writes++;panelProperties.set(key,value);},removeProperty:key=>{writes++;panelProperties.delete(key);}}};
-  const panelStyle={tagName:'STYLE',sheet:{cssRules:[{},{cssRules:Array(40).fill(readerRule)}]}};
+  const panelStyle={tagName:'STYLE',sheet:{cssRules:[{},{cssRules:Array(80).fill(readerRule)}]}};
   globalThis.document={body,head:{},documentElement:{clientWidth:1366},querySelector:()=>null,querySelectorAll:()=>visibleNodes,
     getElementById:id=>id==='cot-hud-layout-vars'?panelStyle:null};
   globalThis.window={innerHeight:768,innerWidth:1366,visualViewport:viewport,document:globalThis.document,
@@ -189,13 +189,12 @@ try {
   const before=panelProperties.get('--hud-left-height');
   viewport.height=420;listeners.get('cot:layoutchange')();flush();
   assert.notEqual(panelProperties.get('--hud-left-height'),before,'virtual keyboard changes available space');
-  // a body custom property restyles every element under the body: a variable with a few readers is written on their rule
-  // (VAR_READERS), the rest of the layout on the body as before
+  // a body custom property restyles every element under the body: every variable of the layout is written on a rule over
+  // the parts that read it (VAR_READERS), and the body carries none
   const { VAR_READERS }=await import('./layoutVars.ts');
-  for(const name of ['left-height','chat-height','left-top','kill-left-top','kill-left-height','notice-top','alert-top','alert-width','roster-left-height','right-height'])
+  for(const name of ['left-height','chat-height','left-top','kill-left-top','kill-left-height','notice-top','alert-top','alert-width','roster-left-height','right-height','systems-top','objective-bottom','network-corner-right'])
     assert.ok(panelProperties.has(`--hud-${name}`),`--hud-${name} is on its readers' rule`);
-  assert.deepEqual([...properties.keys()].filter(key=>key.slice(6) in VAR_READERS),[],'the body carries no variable that has its own readers');
-  assert.ok(properties.has('--hud-systems-top')&&properties.has('--hud-objective-bottom')&&!panelProperties.has('--hud-systems-top'),'the others stay on the body');
+  assert.deepEqual([...properties.keys()].filter(key=>key.slice(6) in VAR_READERS),[],'the body carries no layout variable');
   const late=node({class:'cot-room-chat quiet'});visibleNodes.push(late);
   callbacks.mutation([{type:'childList',target:body}]);
   assert.equal(frames.size,1,'late-added chat/panels still trigger discovery');flush();
@@ -229,10 +228,10 @@ try {
   assert.equal(panelProperties.has('--hud-roster-top-right'),false,'the corner-row strip leaves the enemies roster on its own lane');
   // (the report leaves the feed one row under the roster: REPORT_FEED_ROOM, gauntlet r3)
   assert.equal(panelProperties.get('--hud-right-top'),'116px','the report budget keeps the default roster start');
-  assert.equal(properties.get('--hud-network-corner-right'),'10px','without the fps/ping plate the strip takes the corner itself');
+  assert.equal(panelProperties.get('--hud-network-corner-right'),'10px','without the fps/ping plate the strip takes the corner itself');
   plateShown=true;plate.getBoundingClientRect=()=>rect(8,36,1248,1356);
   callbacks.resize();flush();
-  assert.equal(properties.get('--hud-network-corner-right'),'106px','the strip, the band\'s next plate, reaches 12 px under a shown fps/ping plate\'s slant, in the same row');
+  assert.equal(panelProperties.get('--hud-network-corner-right'),'106px','the strip, the band\'s next plate, reaches 12 px under a shown fps/ping plate\'s slant, in the same row');
   assert.equal(panelProperties.has('--hud-roster-top-right'),false);
   assert.equal(strip.hasAttribute('data-compact'),false,'room for every cell between the score and the plate');
   score.getBoundingClientRect=()=>rect(0,64,300,1120);
@@ -259,7 +258,7 @@ try {
   strip.getBoundingClientRect=()=>rect(72,100,325,380);
   listeners.get('cot-hud-relayout')();flush();
   assert.equal(panelProperties.get('--hud-kill-right-top'),'108px','the right feed clears the strip under the 64 px objective');
-  assert.equal(properties.get('--hud-network-corner-right'),'10px','the phone lane is not the corner row');
+  assert.equal(panelProperties.get('--hud-network-corner-right'),'10px','the phone lane is not the corner row');
   stripMounted=false;
   listeners.get('cot-hud-relayout')();flush();
   assert.equal(panelProperties.get('--hud-kill-right-top'),'72px','without the strip the feed returns under the objective');
@@ -267,16 +266,16 @@ try {
   viewport.width=1366;globalThis.document.documentElement.clientWidth=1366;
   listeners.get('cot-hud-relayout')();flush();
   assert.equal(panelProperties.has('--hud-roster-top-right'),false,'the strip\'s dispose removes the variable');
-  assert.equal(properties.get('--hud-network-corner-right'),'10px','and returns the corner offset');
+  assert.equal(panelProperties.get('--hud-network-corner-right'),'10px','and returns the corner offset');
   const map=node({class:'cot-minimap'});
   globalThis.document.querySelector=selector=>selector==='.cot-minimap'?map:null;
   for(const size of [160,220,300]){
     map.getBoundingClientRect=()=>rect(viewport.height-size-16,viewport.height-16,viewport.width-size-16,viewport.width-16);
     callbacks.resize();flush();
-    assert.equal(properties.get('--hud-flight-right-clearance'),`${size+28}px`,'aircraft rack reserves the actual resized minimap plus a gap');
+    assert.equal(panelProperties.get('--hud-flight-right-clearance'),`${size+28}px`,'aircraft rack reserves the actual resized minimap plus a gap');
   }
   map.getBoundingClientRect=()=>rect(8,100,8,100);callbacks.resize();flush();
-  assert.equal(properties.get('--hud-flight-right-clearance'),'12px','a top-left mobile map releases the lower rack lane');
+  assert.equal(panelProperties.get('--hud-flight-right-clearance'),'12px','a top-left mobile map releases the lower rack lane');
   // The sizes above arrived in one rapid run: the mouse notice plan (mouseNoticePlan.ts) waited for it to settle, on one
   // timer, and the settled window relayouts once.
   assert.equal(timers.size,1,'a resize in progress leaves the notice plan to one settle timer');
@@ -338,8 +337,7 @@ try {
     assert.deepEqual([...touch.root.classList.set].sort(),['cot-hud'],'nor a class on the HUD root');
     // (notices-polish-277) one place per lane under the score: the condition lane 6 px under it (60 px), the event lane's
     // seat 6 px under that (the alert's top), the detection under the seat (its 40 px reserve and the plan's gap)
-    assert.deepEqual(['condition-lane-top','condition-lane-bottom','event-seat-top'].map((n)=>touch.properties.get(`--hud-${n}`)),
-      ['68px','128px','134px'],'the lanes stack under the score');
+    assert.equal(touch.body.dataset.hudLanes,'68 128 134','the lanes stack under the score');
     assert.equal(touch.properties.get('--hud-alert-top'),'134px','the alert in the event lane\'s seat');
     assert.equal(touch.properties.get('--hud-notice-top'),'180px','the detection under the seat');
     // the mouse layout of the same window plans and carries it (the check above is not blind)
@@ -429,11 +427,11 @@ try {
             '.cot-dp':node([],rect(8,579,120,137)),'.cot-drive':node([],rect(140,635,81,81)),'.cot-vehicle-controls':node([],rect(12,744,366,32)),
             '.cot-shells':node([],rect(12,500,366,332)),'.cot-si-cardhost':Object.assign(node([],rect(203,375,175,260)),{childElementCount:1}),'.cot-net':node([],rect(120,109,88,20)),
             '.cot-minimap':node([],rect(8,109,104,104))})});
-        return [run.body.dataset.hudNoticeTiers.split(' ').pop(),banner.dataset.placement,run.properties,banner.dataset.size];
+        return [run.body.dataset.hudNoticeTiers.split(' ').pop(),banner.dataset.placement,run.properties,banner.dataset.size,run.body.dataset.hudLanes];
       };
       const [right,rightPlace]=feed(0,3),[left,leftPlace]=feed(3,0),[none,nonePlace]=feed(0,0);
-      const [narrow,narrowPlace,narrowProps]=feed(0,0,false,390);
-      assert.deepEqual([narrow,narrowPlace,narrowProps.get('--hud-condition-lane-top'),narrowProps.get('--hud-event-seat-top')],['m-','deferred','220px','290px'],
+      const [narrow,narrowPlace,,,narrowLanes]=feed(0,0,false,390);
+      assert.deepEqual([narrow,narrowPlace,...[0,2].map((i)=>narrowLanes.split(' ')[i])],['m-','deferred','220','290'],
         'a 390 px mouse window: both lanes under the map, the card waits with no place (the trade-off reported with notices-polish-277)');
       assert.match(right,/^m\d\w*wf$/,`a right-lane kill row holds the card, marked as the feed's (${right})`);
       assert.equal(rightPlace,'deferred');
@@ -543,7 +541,7 @@ try {
     installBattleHudLayout(root);
     frame();
     const px = (name) => parseFloat(props.get(`--hud-${name}`));
-    return { px, kills };
+    return { px, kills, lanes: body.dataset.hudLanes };
   }
   try {
     // 390x844, the measured phone
@@ -563,7 +561,7 @@ try {
     // gauntlet r5)
     // (notices-polish-277) the condition lane's place is the first band under the score as wide as a warning's row: under
     // the map and the touch chrome here; with no condition showing the side lanes keep their rows round it
-    assert.deepEqual([phone.px('condition-lane-top'), phone.px('condition-lane-bottom')], [209, 269], '390x844: the condition lane under the map and the chrome');
+    assert.equal(phone.lanes.split(' ').slice(0, 2).join(' '), '209 269', '390x844: the condition lane under the map and the chrome');
     assert.equal(phone.px('kill-left-top'), 221, 'the left lane starts under the map, on the right lane\'s pitch');
     assert.equal(phone.px('kill-left-height'), 3 * 29 - 3, '390x844: the left kill lane stops above the moved row');
     assert.equal(phone.px('kill-right-top'), 163, 'the right lane starts under the touch chrome');
@@ -822,9 +820,9 @@ const layout=readFileSync(new URL('./battleHudLayout.ts',import.meta.url),'utf8'
 const hud=readFileSync(new URL('./hud.ts',import.meta.url),'utf8');
 // the touch dial keeps its seat and scale once it stands down (it fades out after GO where it stood: set to the plan's
 // default under it, it jumped 98 px over the alert as it faded, the loading census on a phone)
-assert.match(layout,/'touch-countdown-top': touchCountdownShown && touchPlan \? touchPlan\.countdownTop\s+: parseFloat\(document\.body\.style\.getPropertyValue\('--hud-touch-countdown-top'\)\)/,
+assert.match(layout,/'touch-countdown-top': touchCountdownShown && touchPlan \? touchPlan\.countdownTop\s+: layoutVarPx\('--hud-touch-countdown-top'\)/,
   'the touch dial keeps its seat while it stands down');
-assert.match(layout,/const countdownScale = touchCountdownShown \? String\(touchPlan\?\.countdownScale \?\? 1\)\s+: document\.body\.style\.getPropertyValue\('--hud-touch-countdown-scale'\)/,
+assert.match(layout,/const countdownScale = touchCountdownShown \? String\(touchPlan\?\.countdownScale \?\? 1\)\s+: layoutVarStyle\('--hud-touch-countdown-scale'\)\.getPropertyValue\('--hud-touch-countdown-scale'\)/,
   'and its scale');
 // the load card's foe heading grows leftward from its own right edge as the roster's flags arrive (the census: its box
 // moved 26 px as its flag came)
