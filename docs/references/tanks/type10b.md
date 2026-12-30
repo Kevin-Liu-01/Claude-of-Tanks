@@ -94,3 +94,9 @@ dark strip marks the ridge. `type10MarkArmor.ts` `TYPE10B_WEDGE` holds the solid
 cut from it, and the plates' values are unchanged (90 mm spaced, KE 279, CE 953). The foot under the turret's nose stays on the
 left only, as the TK-X's does: on the right the wedge's inner face meets the coaxial recess's wall. The TK-X, the Type 10 and
 the Kaitaku are unchanged.
+
+The drone dock moved with the wedges (292). It stood on the nose's right slope beside the old wedge, where the new one now lies;
+it stands on the turret roof's left edge instead (turret frame x 1.15, z -0.20, the airframe 0.24 m outboard), clear of the
+roof gun and the main gun. The seat was seeded once into both seat tables (`src/sim/missionAttachmentSeats.generated.ts`,
+`src/sim/missionDockSeats.generated.ts`), because the suit's net opens only round the committed seat: a merge that takes the
+old row back leaves the generator without a seat.
