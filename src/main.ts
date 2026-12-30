@@ -3263,8 +3263,7 @@ function prepareBattleRevealCamera() {
   if (game.ruleset?.watch && watchOwner.current?.prepareReveal()) return;
   if (!game.player || !game.player.state) return;
   rig.release();
-  rig.snapArcade(2, game.player.state.yaw, chaseStartPitch((game.player.state as { _spring?: { pitch?: number } })._spring?.pitch,
-    (game.player.spec as { gunDepressionDeg?: number } | undefined)?.gunDepressionDeg));
+  rig.snapArcade(2, game.player.state.yaw, chaseStartPitch((game.player.state as { _spring?: { pitch?: number } })._spring?.pitch, game.player.spec));
 }
 // Persistent subject-owned FX resolve against the presentation entity the
 // player actually sees: a network round's actors and the solo roster both

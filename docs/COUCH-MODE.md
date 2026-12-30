@@ -247,10 +247,11 @@ ring follows every pane. Battle Again keeps the screen the battle had.
   under the horizon, and no deeper than the gun can follow (`engine/chaseStart.ts`, for the solo start, its reveal and
   every pane): 10 degrees, or shallower where that look's ground point (from the chase camera about 6 m up and 20 m
   back) needs more than the gun's depression less 2 degrees from its 2.5 m muzzle, and never deeper under the hull than
-  that depression less 2 degrees (a hull nose-up on a mound over level ground). The old 10 degrees under the horizon
-  opened GUN TRAVEL LIMIT on slopes and on shallow guns (a 5 degree gun cannot reach the ground 20 m ahead). And a pane's aim ray skips its own
-  seat's hull, not the page player's (`aimController.ts`): a seat's camera ray met its own turret and laid the gun 83
-  degrees up.
+  that depression less 2 degrees (a hull nose-up on a mound over level ground). The depression is the gun's stop straight
+  ahead as the simulation holds it (`sim/gunPitchLimits.ts`), which the hull can set higher than the listed figure. The
+  old 10 degrees under the horizon opened GUN TRAVEL LIMIT on slopes and on shallow guns (a 5 degree gun cannot reach
+  the ground 20 m ahead). And a pane's aim ray skips its own seat's hull, not the page player's (`aimController.ts`): a
+  seat's camera ray met its own turret and laid the gun 83 degrees up.
 - **Cameras.** Each pane has the solo camera rig (`engine/cameraRig.ts`) following its seat, driven by its phone as the
   mouse and wheel drive the solo camera: the aim pad turns it, Scope toggles the gunner's sight, the zoom taps step the
   orbit and the scope, Free look holds the gun. The rig's sight lays the seat's gun (`CouchSeatControls.layAim`), as
