@@ -50,6 +50,10 @@ export interface AmbienceKindDef {
   readonly fallMps: number;
   /** Share of the map's surface wind the kind drifts with. */
   readonly windShare: number;
+  /** Daylight specks (fluff-292, Kevin 2026-12-29: "white specks ... dots across the blue daytime sky"): on-screen size
+   * (px) where the speck fades out and where it is whole. A speck this small is let go, never held up as a bright point,
+   * which over a blue sky reads as a star by day. Null keeps a far speck a visible point (snow, embers, fireflies). */
+  readonly farPx: readonly [number, number] | null;
   /** Along-wind floor (m/s) for blown kinds (spindrift and sand only move once the wind lifts them). */
   readonly minWindMps: number;
   /** Sway (m) and its rate (Hz). */
@@ -75,15 +79,16 @@ export interface AmbienceKindDef {
 const kind = (def: Partial<AmbienceKindDef> & Pick<AmbienceKindDef, 'motion' | 'shape' | 'count' | 'bandM' | 'sizeM'>): AmbienceKindDef =>
   Object.freeze({
     radiusM: 32, nearM: [0.6, 2] as const, aspect: 1, streakS: 0, fallMps: 0, windShare: 0.6, minWindMps: 0, wobbleM: 0.3, wobbleHz: 0.2, spinHz: 0,
-    jitterM: 0, cluster: 0, alpha: 1, scatter: 0, gain: 1, emissive: 0, blink: 'none' as const, additive: false, ...def,
+    jitterM: 0, cluster: 0, farPx: null, alpha: 1, scatter: 0, gain: 1, emissive: 0, blink: 'none' as const, additive: false, ...def,
   });
 
 // the counts and sizes read in a gameplay frame (the owner, 2026-10-22, on the first pass: "for all of these i can
 // barely see ambience"): a few near cards always in view, the far ones still a visible speck
 export const AMBIENCE_KINDS = Object.freeze({
-  /** Thistle, dandelion and feather-grass down, catkin fluff: slow, buoyant, bright against the sun. */
-  fluff: kind({ motion: 'drift', shape: 'fluff', count: 1500, radiusM: 24, bandM: [0.3, 10], nearM: [1.6, 3.6], sizeM: [0.022, 0.038], fallMps: 0.07,
-    windShare: 0.85, wobbleM: 0.45, wobbleHz: 0.2, alpha: 0.95, scatter: 2.2 }),
+  /** Thistle, dandelion and feather-grass down, catkin fluff: slow, buoyant wisps within a stone's throw of the camera,
+   * bright against the sun. */
+  fluff: kind({ motion: 'drift', shape: 'fluff', count: 450, radiusM: 15, bandM: [0.2, 7], nearM: [1.6, 3.6], sizeM: [0.07, 0.13], farPx: [6, 13],
+    fallMps: 0.07, windShare: 0.85, wobbleM: 0.45, wobbleHz: 0.2, alpha: 0.7, scatter: 1.6, gain: 0.6 }),
   /** Broadleaf leaves: rocking, turning cards that fall a metre a second. */
   leaf: kind({ motion: 'tumble', shape: 'leaf', count: 900, radiusM: 18, bandM: [0, 12], sizeM: [0.09, 0.14], aspect: 0.66,
     fallMps: 0.85, windShare: 0.6, wobbleM: 0.7, wobbleHz: 0.32, spinHz: 0.55, alpha: 1, scatter: 1.1, gain: 0.55 }),
@@ -106,7 +111,7 @@ export const AMBIENCE_KINDS = Object.freeze({
   spindrift: kind({ motion: 'streak', shape: 'streak', count: 2200, radiusM: 28, bandM: [0, 1.3], nearM: [3.5, 8], sizeM: [0.025, 0.045], streakS: 0.15,
     fallMps: 0.12, windShare: 2.2, minWindMps: 5, wobbleM: 0.25, wobbleHz: 0.6, alpha: 0.3, scatter: 0.8 }),
   /** Dust motes: tiny specks that hang in the air and catch the sun (look-288: fainter, so summer dust never reads as snow). */
-  dust: kind({ motion: 'drift', shape: 'disc', count: 1800, radiusM: 18, bandM: [0, 9], nearM: [0.9, 2.2], sizeM: [0.010, 0.018], fallMps: 0.015,
+  dust: kind({ motion: 'drift', shape: 'disc', count: 1800, radiusM: 18, bandM: [0, 9], nearM: [0.9, 2.2], sizeM: [0.010, 0.018], farPx: [2, 5], fallMps: 0.015,
     windShare: 0.55, wobbleM: 0.35, wobbleHz: 0.14, alpha: 0.32, scatter: 1.5 }),
   /** Blown sand and grit skimming the ground. */
   sand: kind({ motion: 'streak', shape: 'streak', count: 2800, radiusM: 24, bandM: [0, 1.8], nearM: [2.5, 6], sizeM: [0.016, 0.03], streakS: 0.12,
@@ -121,7 +126,7 @@ export const AMBIENCE_KINDS = Object.freeze({
   firefly: kind({ motion: 'drift', shape: 'disc', count: 900, bandM: [0.6, 3.6], nearM: [1.2, 2.8], sizeM: [0.06, 0.09], fallMps: 0,
     windShare: 0.05, wobbleM: 1.4, wobbleHz: 0.08, alpha: 1, emissive: 14, blink: 'pulse', additive: true }),
   /** Mist and humid motes: droplets glinting in damp air. */
-  mote: kind({ motion: 'drift', shape: 'disc', count: 1500, radiusM: 18, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.014, 0.026], fallMps: 0.01,
+  mote: kind({ motion: 'drift', shape: 'disc', count: 1500, radiusM: 18, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.014, 0.026], farPx: [2, 5], fallMps: 0.01,
     windShare: 0.35, wobbleM: 0.4, wobbleHz: 0.12, alpha: 0.3, scatter: 1.5 }),
   /** Midges and gnats: dark specks dancing in swarms. */
   insect: kind({ motion: 'drift', shape: 'disc', count: 600, radiusM: 22, bandM: [0.5, 3], nearM: [0.8, 1.8], sizeM: [0.008, 0.013], fallMps: 0,
@@ -130,7 +135,7 @@ export const AMBIENCE_KINDS = Object.freeze({
   drizzle: kind({ motion: 'streak', shape: 'streak', count: 6000, radiusM: 24, bandM: [-1, 16], nearM: [1.5, 4], sizeM: [0.006, 0.01], streakS: 0.05,
     fallMps: 5.5, windShare: 0.5, wobbleM: 0.05, wobbleHz: 0.3, alpha: 0.4, scatter: 0.8 }),
   /** Salt spray: fine bright droplets carried inland on the sea wind. */
-  spray: kind({ motion: 'drift', shape: 'disc', count: 2000, radiusM: 20, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.015, 0.028], fallMps: 0.03,
+  spray: kind({ motion: 'drift', shape: 'disc', count: 2000, radiusM: 20, bandM: [0, 8], nearM: [0.9, 2.2], sizeM: [0.015, 0.028], farPx: [2.5, 6], fallMps: 0.03,
     windShare: 1, wobbleM: 0.5, wobbleHz: 0.2, alpha: 0.75, scatter: 3 }),
 } satisfies Record<string, AmbienceKindDef>);
 

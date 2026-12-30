@@ -129,4 +129,20 @@ assert.throws(() => air.prepare(1, 'verdant', 'day'));
   assert.ok(spread >= 0.2 && spread + swing <= 0.6 && hop > 0 && hop < 0.5, 'a spread round the wind, never a random field');
 }
 
+// (fluff-292, Kevin 2026-12-29: "white specks ... dots across the blue daytime sky") a daylight speck too small to look
+// soft fades out; the pixel floor that kept it a hard white point is for snow, crystals, embers, fireflies and midges
+{
+  const src = readFileSync(new URL('./mapAmbience.ts', import.meta.url), 'utf8');
+  const far = src.slice(src.indexOf('#if defined( FAR_FADE )'), src.indexOf('#elif defined( EMISSIVE )'));
+  assert.match(far, /a \*= smoothstep\( uFarPx\.x, uFarPx\.y, px \);\s*float grow = 1\.0;/, 'a small speck fades, never grows');
+  for (const kind of ['fluff', 'dust', 'mote', 'spray']) {
+    const { farPx } = AMBIENCE_KINDS[kind];
+    assert.ok(farPx && farPx[0] >= 2 && farPx[1] > farPx[0], `${kind}: lets its far specks go`);
+  }
+  for (const kind of ['snow', 'crystal', 'ember', 'firefly', 'insect']) assert.equal(AMBIENCE_KINDS[kind].farPx, null, `${kind}: keeps them`);
+  // down drifts close by: at a 1080-line frame's 60 degree lens the largest tuft is gone inside the box, never at its edge
+  const { sizeM, farPx, radiusM } = AMBIENCE_KINDS.fluff, focal = 1080 / (2 * Math.tan(Math.PI / 6));
+  assert.ok(sizeM[1] * focal / farPx[1] < radiusM, 'fading before the box ends');
+}
+
 console.log('mapAmbience.selftest: 33 maps, at most two late-FX draws each, seeded cards, tier/time gates, pinned frames');

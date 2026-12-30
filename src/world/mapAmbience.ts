@@ -106,6 +106,7 @@ uniform vec2 uFadeR;
 uniform vec2 uNear;
 uniform float uVisible;
 uniform float uPixel;
+uniform vec2 uFarPx;
 uniform vec3 uSunDir;
 varying vec2 vC;
 varying vec3 vAlbedo;
@@ -113,6 +114,9 @@ varying float vAlpha;
 varying float vLight;
 varying float vScat;
 varying float vBlink;
+#ifdef SHAPE_FLUFF
+varying float vTuft;
+#endif
 #include <fog_pars_vertex>
 
 const float TAU = 6.28318530718;
@@ -149,6 +153,9 @@ void main() {
   if ( a < 0.002 ) {
     // nothing to draw: park the card outside the clip volume so it rasterizes nothing
     vC = vec2( 0.0 ); vAlbedo = vec3( 0.0 ); vAlpha = 0.0; vLight = 0.0; vScat = 0.0; vBlink = 0.0;
+#ifdef SHAPE_FLUFF
+    vTuft = 0.0;
+#endif
 #ifdef USE_FOG
     vFogDepth = 0.0;
 #endif
@@ -204,7 +211,12 @@ void main() {
 #else
   mvPosition = viewMatrix * vec4( p, 1.0 );
   float px = size * uPixel / max( -mvPosition.z, 0.05 );
-#ifdef EMISSIVE
+#if defined( FAR_FADE )
+  // (fluff-292) a daylight speck too small to show its softness is let go: held at the pixel floor it was a hard white
+  // point, and a sky full of them read as stars by day
+  a *= smoothstep( uFarPx.x, uFarPx.y, px );
+  float grow = 1.0;
+#elif defined( EMISSIVE )
   // a glow keeps a few pixels: a far ember is a soft orange point, never a lone flickering pixel
   float grow = max( 1.0, 2.6 / max( px, 1e-3 ) );
 #else
@@ -214,6 +226,12 @@ void main() {
   a /= sqrt( grow );
   size *= grow;
   mvPosition.xy += position.xy * size;
+#endif
+#ifdef SHAPE_FLUFF
+  // each wisp its own turn, rolling slowly as it drifts
+  vTuft = aSeed.w;
+  float roll = ph + t * ( aSeed.w - 0.5 ) * 0.9;
+  vC = mat2( cos( roll ), sin( roll ), -sin( roll ), cos( roll ) ) * vC;
 #endif
 #if defined( BLINK_FLICKER )
   // an ember brightens as it catches, flickers, and cools as it rises
@@ -249,6 +267,9 @@ varying float vAlpha;
 varying float vLight;
 varying float vScat;
 varying float vBlink;
+#ifdef SHAPE_FLUFF
+varying float vTuft;
+#endif
 #include <fog_pars_fragment>
 
 void main() {
@@ -257,8 +278,16 @@ void main() {
   float shade = 1.0;
   float m;
 #if defined( SHAPE_FLUFF )
-  // a bright seed at the heart of a soft halo of hairs
-  m = ( 0.55 * exp( -r2 * 12.0 ) + 0.45 * exp( -r2 * 2.4 ) ) * ( 1.0 - smoothstep( 0.7, 1.0, r2 ) );
+  // a teased wisp of down: three soft lumps strung on a bent line, frayed close by and a blur farther off. Nothing round
+  // and nothing pointed, so against the sky it is neither a star nor a snowflake
+  vec2 q = vec2( c.x, c.y + 0.55 * ( fract( vTuft * 7.3 ) - 0.3 ) * ( 2.0 * c.x * c.x - 0.5 ) );
+  vec2 l0 = ( q - vec2( -0.05, 0.0 ) ) / vec2( 0.30, 0.24 );
+  vec2 l1 = ( q - vec2( -0.42 + 0.1 * fract( vTuft * 3.1 ), 0.12 * ( fract( vTuft * 5.7 ) - 0.5 ) ) ) / vec2( 0.24, 0.15 + 0.1 * fract( vTuft * 9.1 ) );
+  vec2 l2 = ( q - vec2( 0.38, 0.16 * ( fract( vTuft * 11.3 ) - 0.5 ) ) ) / vec2( 0.26, 0.12 + 0.1 * fract( vTuft * 13.7 ) );
+  float fray = 0.5 + 0.5 * sin( c.x * 11.0 + vTuft * 40.0 + 3.0 * sin( c.y * 7.0 + vTuft * 9.0 ) ) * sin( c.y * 13.0 + vTuft * 23.0 );
+  fray = mix( fray, 0.5, smoothstep( 0.15, 0.45, fwidth( c.x ) + fwidth( c.y ) ) );
+  m = ( 0.8 * exp( -dot( l0, l0 ) ) + 0.55 * exp( -dot( l1, l1 ) ) + 0.5 * exp( -dot( l2, l2 ) ) )
+    * ( 0.55 + 0.75 * fray ) * ( 1.0 - smoothstep( 0.6, 1.0, r2 ) );
 #elif defined( SHAPE_FLAKE )
   m = ( 1.0 - smoothstep( 0.15, 1.0, r2 ) ) * ( 0.65 + 0.35 * exp( -r2 * 6.0 ) );
 #elif defined( SHAPE_LEAF )
@@ -476,6 +505,7 @@ export function createMapAmbience(options: MapAmbienceOptions): MapAmbience {
     if (def.additive) defines.ADDITIVE = '';
     if (def.emissive > 0) defines.EMISSIVE = '';
     if (def.jitterM > 0) defines.JITTER = '';
+    if (def.farPx) defines.FAR_FADE = '';
     const material = new THREE.ShaderMaterial({
       name: `MapAmbience.${layer.kind}`,
       defines,
@@ -501,6 +531,7 @@ export function createMapAmbience(options: MapAmbienceOptions): MapAmbience {
         uFadeR: { value: new THREE.Vector2(def.radiusM * 0.7, def.radiusM * 0.97) },
         uNear: { value: new THREE.Vector2(def.nearM[0], def.nearM[1]) },
         uVisible,
+        uFarPx: { value: new THREE.Vector2(def.farPx?.[0] ?? 0, def.farPx?.[1] ?? 1) },
         uPixel,
         uSunDir,
         uTint,
