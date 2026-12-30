@@ -75,11 +75,11 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
   const uvTolerance = uv ? 2 * uvPerMetre(position, uv, source.index) * cellM * Math.sqrt(3) + 1e-6 : Infinity;
   // a spent ERA block's corners all stand at one place 1,000 m down (tankFactoryCore.ts stripEra) and draw nothing: up to
   // 60,000 of them, each looked for among all before it, held a frame for 0.3 s and more (a Merkava 4B)
-  const spent = (v: number): boolean => Math.abs(position.getX(v)) + Math.abs(position.getY(v)) + Math.abs(position.getZ(v)) > SPENT_BEYOND_M;
   for (let v = 0; v < count; v++) {
-    if (spent(v)) continue;
+    const x = position.getX(v), y = position.getY(v), z = position.getZ(v);
+    if (Math.abs(x) + Math.abs(y) + Math.abs(z) > SPENT_BEYOND_M) { representative[v] = -1; continue; }
     const direction = normal ? band(normal.getX(v)) * 25 + band(normal.getY(v)) * 5 + band(normal.getZ(v)) : 0;
-    const key = ((index(position.getX(v)) * 1024 + index(position.getY(v))) * 1024 + index(position.getZ(v))) * 128 + direction;
+    const key = ((index(x) * 1024 + index(y)) * 1024 + index(z)) * 128 + direction;
     let candidates = cells.get(key);
     if (!candidates) cells.set(key, candidates = []);
     let out = -1;
@@ -98,14 +98,14 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
   for (let t = 0; t + 2 < corners; t += 3) {
     const i0 = source.index ? source.index.getX(t) : t, i1 = source.index ? source.index.getX(t + 1) : t + 1;
     const i2 = source.index ? source.index.getX(t + 2) : t + 2;
-    if (spent(i0)) continue;
+    if (representative[i0] < 0) continue;
     const a = representative[i0], b = representative[i1], c = representative[i2];
     if (a !== b && b !== c && a !== c) triangles.push(a, b, c);
   }
   if (!triangles.length) return null;
   const out = new THREE.BufferGeometry();
   const members = new Uint32Array(kept.length);
-  for (let v = 0; v < count; v++) if (!spent(v)) members[representative[v]]++;
+  for (let v = 0; v < count; v++) if (representative[v] >= 0) members[representative[v]]++;
   for (const [name, attribute] of Object.entries(source.attributes)) {
     const plain = attribute as THREE.BufferAttribute;
     const size = plain.itemSize;
@@ -114,7 +114,7 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
     if ((name === 'normal' || name === 'color') && !plain.normalized && plain.array instanceof Float32Array) {
       // the members' mean (a normal renormalized)
       const sums = new Float64Array(kept.length * size);
-      for (let v = 0; v < count; v++) if (!spent(v)) for (let k = 0; k < size; k++) sums[representative[v] * size + k] += plain.array[v * size + k];
+      for (let v = 0; v < count; v++) if (representative[v] >= 0) for (let k = 0; k < size; k++) sums[representative[v] * size + k] += plain.array[v * size + k];
       for (let o = 0; o < kept.length; o++) {
         let length = 1;
         if (name === 'normal') {
