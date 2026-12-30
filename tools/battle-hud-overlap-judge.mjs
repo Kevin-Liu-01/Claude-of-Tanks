@@ -45,23 +45,40 @@ const isNotice = (box) => NOTICES.includes(box.selector);
 const isFeed = (box) => FEED.includes(box.selector);
 
 /** In the page: every visible instrument's box ({ selector, name, x, y, right, bottom }), nested ones folded into their
- *  outermost. */
-export function measureInstruments(instruments) {
+ *  outermost. A thumb's round control (the stick, FIRE, SCOPE, AUTO AIM, FREE LOOK and the rest of the round kit) drawn as
+ *  a circle says `round`, and is judged as one; drawn any other way it stays a box. */
+export function measureInstruments(instruments, roundControls = '.cot-touch.on .joy, .cot-touch.on .round') {
   const els = [];
   for (const selector of instruments) for (const el of document.querySelectorAll(selector)) {
     if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
-    els.push({ el, selector, x: r.x, y: r.y, right: r.right, bottom: r.bottom });
+    const round = el.matches(roundControls) && Math.abs(r.width - r.height) <= 0.5 && getComputedStyle(el).borderRadius === '50%';
+    els.push({ el, selector, round, x: r.x, y: r.y, right: r.right, bottom: r.bottom });
   }
   // nested instruments fold into their outermost one (a slot inside a tray, a quick button inside the toolbar)
   const top = els.filter((a) => !els.some((b) => b !== a && b.el !== a.el && b.el.contains(a.el)));
   const seen = new Set();
   return top.filter((a) => (seen.has(a.el) ? false : (seen.add(a.el), true)))
-    .map(({ el, selector, x, y, right, bottom }) => ({ selector, name: `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`, x, y, right, bottom }));
+    .map(({ el, selector, round, x, y, right, bottom }) => ({ selector, name: `${el.tagName.toLowerCase()}.${[...el.classList].join('.')}`,
+      x, y, right, bottom, ...(round && { round }) }));
 }
 
-/** The problems with one state's boxes in a width x height window: off screen, or two instruments crossing (a pair with a
+/** Whether two shapes meet. Two boxes: by more than 1 px each way. The thumb zones seat round controls on arcs, 10 px from
+ *  circle to circle (mobile-controls-283, docs/MOBILE-CONTROLS.md; touchHitAreas.ts shapesMeet), so their boxes cross at the
+ *  corners, where nothing is drawn: two circles meet once their rims touch (within 0.1 px, the page's rounding), and a
+ *  circle meets a box once the box reaches more than 1 px past its rim. */
+export function shapesCross(a, b) {
+  const w = Math.min(a.right, b.right) - Math.max(a.x, b.x), h = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
+  if (!a.round && !b.round) return w > 1 && h > 1;
+  const [c, o] = a.round ? [a, b] : [b, a];
+  const radius = (c.right - c.x) / 2, cx = (c.x + c.right) / 2, cy = (c.y + c.bottom) / 2;
+  if (o.round) return Math.hypot(cx - (o.x + o.right) / 2, cy - (o.y + o.bottom) / 2) < radius + (o.right - o.x) / 2 + 0.1;
+  return w > 1 && h > 1 && radius - Math.hypot(Math.max(o.x - cx, 0, cx - o.right), Math.max(o.y - cy, 0, cy - o.bottom)) > 1;
+}
+
+/** The problems with one state's boxes in a width x height window: off screen, or two instruments crossing (shapesCross; the
+ *  size told is their boxes' crossing; a pair with a
  *  notice in it says so first, "notice ... on ...", and a feed row on anything else "feed ... on ..."). Empty is a pass.
  *  `conditionTier` is the tier the guidance plan cleared for the condition lane's notice: at 1 (no place cleared the soft
  *  boxes) its crossing of a SOFT box is the plan's ruled fallback, reported as "soft: ..." beside the verdict. */
@@ -72,7 +89,7 @@ export function overlapProblems(rects, width, height, { conditionTier = 0 } = {}
     if (a.x < -0.5 || a.y < -0.5 || a.right > width + 0.5 || a.bottom > height + 0.5) problems.push(`offscreen: ${a.name}`);
     for (const b of rects.slice(i + 1)) {
       const w = Math.min(a.right, b.right) - Math.max(a.x, b.x), h = Math.min(a.bottom, b.bottom) - Math.max(a.y, b.y);
-      if (!(w > 1 && h > 1) || allowed(a, b)) continue;
+      if (!shapesCross(a, b) || allowed(a, b)) continue;
       const size = `(${Math.round(w)} x ${Math.round(h)} px)`;
       const [n, o] = isNotice(b) && !isNotice(a) ? [b, a] : [a, b];
       const [f, c] = isFeed(b) && !isFeed(a) ? [b, a] : [a, b];
