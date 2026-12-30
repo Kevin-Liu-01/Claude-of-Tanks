@@ -29,8 +29,8 @@ function seatShieldPlates(plates: FleetTankSpec['armor']['turretPlates']): void 
   for (const [name, [y0, z0], [y1, z1]] of [['mantlet', SHIELD_LIP, SHIELD_BREAK], ['turret_brow', SHIELD_BREAK, SHIELD_CROWN]] as const) {
     const at = plates.findIndex((p) => p.name === name);
     if (at < 0) throw new Error(`Longwei family: the Longwei turret has no ${name} plate`);
-    const { thicknessMm, keMm, ceMm } = plates[at];
-    plates[at] = plate(name, thicknessMm, [-SHIELD_HALF_W, y0, z0], [SHIELD_HALF_W, y0, z0], [-SHIELD_HALF_W, y1, z1],
+    const { physicalMm, keMm, ceMm } = plates[at];
+    plates[at] = plate(name, physicalMm, [-SHIELD_HALF_W, y0, z0], [SHIELD_HALF_W, y0, z0], [-SHIELD_HALF_W, y1, z1],
       { keMm, ceMm, gunFollow: true });
   }
 }

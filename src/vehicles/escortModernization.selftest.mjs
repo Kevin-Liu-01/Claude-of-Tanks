@@ -55,6 +55,9 @@ for(const quality of ['high','low'])for(const [id,c] of Object.entries(ESCORT_FI
    }}
   }
   if(id==='upior'){
+   // 292: the gun shield's plate lies on the cheeks' slope with the donor mantlet's strengths and lifts with the gun
+   const shield=spec.armor.turretPlates.find(p=>p.name==='mantlet');
+   assert.deepEqual([shield.physicalMm,shield.keMm,shield.ceMm,shield.gunFollow],[50,90,130,true],'upior: the gun shield plate');
    const turret=t.root.getObjectByName('rig_turret'),gun=t.root.getObjectByName('rig_gun');
    // 284 (Kevin 12-14: the running gear made 0.30 m taller) the ring rode at 1.94 (was 1.64); 285 (Kevin 12-17: the
    // track run a quarter lower, then 5% taller twice: 1.20 -> 0.992 m) it rides the run's top down to 1.732
