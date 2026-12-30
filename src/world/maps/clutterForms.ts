@@ -778,8 +778,8 @@ export function woodpileBroken(f: WoodpileForm, rng: Rng): THREE.BufferGeometry 
   if (f.kind !== 'dung' && f.kind !== 'holzhausen') {
     // billets left lying over the slumped heap, every way
     for (let k = 0; k < 7; k++) {
-      const x = (rng() - 0.5) * L * 0.7, z = (rng() - 0.5) * D * 0.7, yaw = rng() * Math.PI, xk2_black_panther = f.kind === 'leanto' ? 1.45 : 1;
-      billet(m, [x, H * 0.3 * xk2_black_panther * (1 - Math.abs(z) / D), z], [Math.cos(yaw), 0, Math.sin(yaw)], 0.4 + rng() * 0.15, 0.07, rng() * 2, f, rng);
+      const x = (rng() - 0.5) * L * 0.7, z = (rng() - 0.5) * D * 0.7, yaw = rng() * Math.PI, k2 = f.kind === 'leanto' ? 1.45 : 1;
+      billet(m, [x, H * 0.3 * k2 * (1 - Math.abs(z) / D), z], [Math.cos(yaw), 0, Math.sin(yaw)], 0.4 + rng() * 0.15, 0.07, rng() * 2, f, rng);
     }
   }
   const n = f.kind === 'dung' ? 0 : 10;
