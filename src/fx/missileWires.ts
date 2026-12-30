@@ -19,7 +19,7 @@
  * nothing is drawn while no wire lives.
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import type { SceneLightUniforms } from './sceneLight.ts';
 
 export const WIRE_SLOTS = 16;
@@ -205,7 +205,7 @@ export function createMissileWires(light: SceneLightUniforms): MissileWires {
   mesh.receiveShadow = false;
   // the late pass, with the missile bodies (the wire runs from the launcher into the body's tail)
   mesh.renderOrder = 24.5;
-  mesh.layers.set(LATE_FX_LAYER);
+  drawLate(mesh);
   mesh.visible = false;
   const _vp = new THREE.Vector4();
   mesh.onBeforeRender = (renderer) => {

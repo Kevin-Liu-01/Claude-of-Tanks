@@ -43,7 +43,7 @@ import { vehicleAction } from '../game/vehicleActions.ts';
 import { DESKTOP_OUTPUT_PIXEL_BUDGET } from '../engine/resolutionPolicy.ts';
 import { createUiCanvas, scratchCanvas, type UiCanvas } from './uiCanvas.ts';
 import { consumableIconSVG } from './equipIcons.ts';
-import { createCanvasText, type CanvasText, type CanvasTextStyle } from './canvasText.ts';
+import { createCanvasText, textWidth, type CanvasText, type CanvasTextStyle } from './canvasText.ts';
 import { formatNumber, getLocale, t } from './i18n.ts';
 import { droneControl } from './droneControlState.ts';
 import { battleSightShift } from './battleSight.ts';
@@ -2583,6 +2583,13 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
   // its words and figures: DOM runs over it, placed where the canvas drew them (the reload countdown is the 'reload' datum)
   const sightText = createCanvasText(root, 'cot-ret-text');
   markDatum(sightText.run(SIGHT_TEXT_COUNTDOWN), 'reload').classList.add('cot-ret-reload');
+  const sightWordStyle: CanvasTextStyle = { font: '', color: '', align: 'left', baseline: 'alphabetic', alpha: 1, haloWidth: 0, halo: '' };
+  /** Place one of the sight's words, without the canvas's own font: a repaint sets none (textWidth). */
+  const placeSightWord = (slot: number, text: string, x: number, y: number, font: string, color: string,
+    align: 'left' | 'center' = 'left', alpha = 1): void => {
+    sightWordStyle.font = font; sightWordStyle.color = color; sightWordStyle.align = align; sightWordStyle.alpha = alpha;
+    sightText.place(slot, text, x, y, sightWordStyle);
+  };
   /** The loaded figure's ink under the token selection in force (READY_INK_TOKEN), read again when presets change. */
   const READY_INK = { epoch: -1, ink: '' };
   const readyInk = (): string => {
@@ -5344,13 +5351,9 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     }
 
     if (magazine.overflow > 0) {
-      ctx.fillStyle = shellInk;
-      ctx.font = FONT_RACK_OVERFLOW;
-      ctx.textAlign = 'left';
-      // 3 px past the turned outer shell's contour (the capture's rack gap)
-      sightText.placeAs(SIGHT_TEXT_OVERFLOW, `+${magazine.overflow}`, draw.cx + totalW * 0.5 + RACK_TURN_X + RACK_CONTOUR + 3,
-        y0 + shellH, ctx);
-      ctx.textAlign = 'center';
+      // 3 px past the turned outer shell's contour (the capture's rack gap), at the marker's alpha
+      placeSightWord(SIGHT_TEXT_OVERFLOW, `+${magazine.overflow}`, draw.cx + totalW * 0.5 + RACK_TURN_X + RACK_CONTOUR + 3,
+        y0 + shellH, FONT_RACK_OVERFLOW, shellInk, 'left', 0.97);
     }
     if (magazine.dry) paintDrySlash(draw.cx, y0 + AUTOLOADER_HUD_ARC_DEPTH * 0.5 + shellH * 0.5, totalW * 0.5 + 3, shellH * 0.5 + 2);
   }
@@ -5532,13 +5535,11 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     if (!counting && !readyFigure) return;
     const word = counting && view.ammoSelectionPending;
     const text = counting ? reloadHudCountdown(view.reload, view.ammoSelectionPending) : readyFigure;
-    ctx.fillStyle = counting ? RELOAD_ACCENT : readyInk();
-    ctx.font = FONT_COUNTDOWN;
-    const figureW = ctx.measureText(text).width;
-    const textW = word ? figureW : Math.max(figureW, ctx.measureText(READOUT_BOX).width);
-    ctx.font = FONT_COUNTDOWN_UNIT;
+    const ink = counting ? RELOAD_ACCENT : readyInk();
+    const figureW = textWidth(text, FONT_COUNTDOWN);
+    const textW = word ? figureW : Math.max(figureW, textWidth(READOUT_BOX, FONT_COUNTDOWN));
     const unit = view.ammoSelectionPending ? '' : ' s';
-    const unitW = ctx.measureText(unit).width;
+    const unitW = textWidth(unit, FONT_COUNTDOWN_UNIT);
     const height = COUNTDOWN_ASCENT + COUNTDOWN_DESCENT;
     // The compact sniper stack sets a rack's countdown beside it, left (the range tag hangs off the right rim), when the
     // ring keeps clear of it there; so does a taller scope whose countdown under the rack would push the readout line
@@ -5601,12 +5602,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     draw.countdownBottomY = y + COUNTDOWN_DESCENT;
     draw.countdownRightX = x + textW + unitW;
     noteSightInk(x, y - COUNTDOWN_ASCENT, x + textW + unitW, y + COUNTDOWN_DESCENT);
-    ctx.textAlign = 'left';
-    ctx.font = FONT_COUNTDOWN;
-    sightText.placeAs(SIGHT_TEXT_COUNTDOWN, text, x + textW - figureW, y, ctx);
-    ctx.font = FONT_COUNTDOWN_UNIT;
-    sightText.placeAs(SIGHT_TEXT_COUNTDOWN_UNIT, unit, x + textW, y, ctx);
-    ctx.textAlign = 'center';
+    placeSightWord(SIGHT_TEXT_COUNTDOWN, text, x + textW - figureW, y, FONT_COUNTDOWN, ink);
+    placeSightWord(SIGHT_TEXT_COUNTDOWN_UNIT, unit, x + textW, y, FONT_COUNTDOWN_UNIT, ink);
   }
 
   /**
@@ -5635,9 +5632,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     const row = sniperRowScratch;
     const line = sniperReadoutLine(draw);
     row.lineW = line.round + line.countW + line.typeW;
-    ctx.font = FONT_SCOPE_ZOOM;
     // the plate's rules reach 32 px past its text, and their 1.2 px stroke 0.6 px past their ends
-    row.zoomW = ctx.measureText(sniperZoomText(view)).width + 24 + 40 + 1.2;
+    row.zoomW = textWidth(sniperZoomText(view), FONT_SCOPE_ZOOM) + 24 + 40 + 1.2;
     row.chipW = draw.warningY ? draw.warningW : 0;
     // The line stays centred under the marker. How far each part's ink reaches over and under the row's baseline: the
     // line's digits 10 and 1.1 (the compact stack's struck round, leading the line, 14.7 and 4.7 with its strike's dark
@@ -5918,10 +5914,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
       line.label = `${count} `;
     }
     line.type = shell.type || '';
-    ctx.font = FONT_SCOPE_COUNT;
-    line.countW = ctx.measureText(line.label).width;
-    ctx.font = FONT_SCOPE_TYPE;
-    line.typeW = ctx.measureText(line.type).width;
+    line.countW = textWidth(line.label, FONT_SCOPE_COUNT);
+    line.typeW = textWidth(line.type, FONT_SCOPE_TYPE);
     // Out of ammo on the compact stack, the struck round leads the line: [round] 0 APFSDS.
     line.round = draw.dry && !draw.magazine && compactSniperStack(draw) ? COMPACT_DRY_ROUND_W + 8 : 0;
     return line;
@@ -5945,8 +5939,7 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     // across: on a phone's small ring the 4:30 shard met the tag's first digit, gauntlet r3)
     tag.x0 = draw.cx + Math.max(offset, rackClear, HIT_SHARD_CLEAR) + 4;
     tag.y = draw.cy + offset + 12;
-    ctx.font = FONT_RANGE_TAG;
-    tag.x1 = tag.x0 + ctx.measureText(tag.text).width;
+    tag.x1 = tag.x0 + textWidth(tag.text, FONT_RANGE_TAG);
     tag.y0 = tag.y - 11.5 * 0.74;
     tag.y1 = tag.y + 11.5 * 0.08;
     draw.tagTopY = Infinity;
@@ -5968,24 +5961,14 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     if (draw.blocked) return;
     const { label, type, countW, round } = sniperReadoutLine(draw);
     if (round) paintStruckRound(x - round, y - COMPACT_DRY_ROUND_H + 2, COMPACT_DRY_ROUND_W, COMPACT_DRY_ROUND_H);
-    ctx.textAlign = 'left';
-    ctx.font = FONT_SCOPE_COUNT;
-    ctx.fillStyle = draw.dry ? DRY_ACCENT : 'rgba(226,236,244,0.92)';
-    sightText.placeAs(SIGHT_TEXT_AMMO_COUNT, label, x, y, ctx);
-    ctx.font = FONT_SCOPE_TYPE;
-    ctx.fillStyle = 'rgba(159,176,191,0.9)';
-    sightText.placeAs(SIGHT_TEXT_AMMO_TYPE, type, x + countW, y, ctx);
-    ctx.textAlign = 'center';
+    placeSightWord(SIGHT_TEXT_AMMO_COUNT, label, x, y, FONT_SCOPE_COUNT, draw.dry ? DRY_ACCENT : 'rgba(226,236,244,0.92)');
+    placeSightWord(SIGHT_TEXT_AMMO_TYPE, type, x + countW, y, FONT_SCOPE_TYPE, 'rgba(159,176,191,0.9)');
   }
 
   function paintSniperDistance(view: HudAimView, draw: ReticleDrawState): void {
     const tag = sniperDistanceTag(view, draw);
     if (!tag) return;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(208,221,232,0.8)';
-    ctx.font = FONT_RANGE_TAG;
-    sightText.placeAs(SIGHT_TEXT_RANGE, tag.text, tag.x0, tag.y, ctx);
-    ctx.textAlign = 'center';
+    placeSightWord(SIGHT_TEXT_RANGE, tag.text, tag.x0, tag.y, FONT_RANGE_TAG, 'rgba(208,221,232,0.8)');
   }
 
   function paintSniperZoom(view: HudAimView, x: number, y: number): void {
@@ -5995,10 +5978,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     const text = sniperZoomText(view);
     // (in the ring's own green, its rules a translucent one: a paler green of its own beside the ring read as two greens,
     // gauntlet r4)
-    ctx.font = FONT_SCOPE_ZOOM;
-    ctx.fillStyle = PEN_GREEN;
-    sightText.placeAs(SIGHT_TEXT_ZOOM, text, x, y, ctx);
-    const halfWidth = ctx.measureText(text).width / 2 + 12;
+    placeSightWord(SIGHT_TEXT_ZOOM, text, x, y, FONT_SCOPE_ZOOM, PEN_GREEN, 'center');
+    const halfWidth = textWidth(text, FONT_SCOPE_ZOOM) / 2 + 12;
     ctx.strokeStyle = ZOOM_RULE_INK;
     ctx.lineWidth = 1.2;
     ctx.beginPath();
@@ -6058,9 +6039,8 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     const tag = sniperDistanceTag(view, draw);
     if (touch) draw.warningW = w < 375 && h >= w ? TOUCH_WARNING_NARROW_W : TOUCH_WARNING_W;
     else {
-      ctx.font = FONT_AIM_WARNING;
       // (the label's tracking too, the centre notices' .08em: battleHudLayout.css .cot-aim-warning)
-      draw.warningW = Math.ceil(ctx.measureText(warning.text).width + warning.text.length * AIM_WARNING_TRACK_PX) + 62;
+      draw.warningW = Math.ceil(textWidth(warning.text, FONT_AIM_WARNING) + warning.text.length * AIM_WARNING_TRACK_PX) + 62;
     }
     draw.warningX = draw.cx;
     const marks = Math.max(draw.magazineBottomY ? draw.magazineBottomY + (draw.dry ? 3 : 2) + 3 + AIM_WARNING_CHIP_ABOVE : 0,
@@ -6320,7 +6300,6 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
 
     // Scope readouts stay around the aiming point: ammunition and magnification
     // below, with range beside the lower-right rim.
-    ctx.textAlign = 'center';
     ctx.shadowColor = 'rgba(0,0,0,0.9)';
     ctx.shadowBlur = 3;
     paintReloadCountdown(view, draw);
@@ -6335,7 +6314,6 @@ export function initHud(bus: EventBus, view: HudView | null = null): HudRuntime 
     paintSniperReadouts(view, draw);
     paintAimWarning(view, draw);
     ctx.shadowBlur = 0;
-    ctx.textAlign = 'left';
   }
 
   // ---------- shell selector ----------

@@ -73,7 +73,11 @@ export const SELFTEST_SCANS = Object.freeze({
   'src/audio/soundCensus.selftest.mjs': tracked('src/**/*.ts'),
   'src/audio/soundAssets.selftest.mjs': lists('src/audio/*.ts'),
   'src/audio/voiceTriggers.selftest.mjs': lists('src/audio/*.ts'),
+  // (waste-292) no source but fx/layers.ts puts an object on the late layer
+  'src/engine/lateFxSceneView.selftest.mjs': lists('src/**/*.ts'),
   'src/engine/shadowCascadeFade.selftest.mjs': lists('src/**/*.ts'),
+  // (waste-292) every style sheet's reads of the layout variables
+  'src/ui/layoutVars.selftest.mjs': lists('src/**/*.{css,ts}'),
   // ruinspires-gpu-step-279: the census of hand-built world positions reads every source module
   'src/engine/worldPositionGlsl.selftest.mjs': lists('src/**/*.ts'),
   // (round 4 F7) the fx-clock census: every src/fx module with a clock read must be one its scenario loads (round 5 U12:

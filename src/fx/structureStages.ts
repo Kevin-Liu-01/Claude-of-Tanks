@@ -1588,18 +1588,45 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
   }
   const G = 9.81;
   const storeyFalls: StoreyFall[] = [];
+  /**
+   * (waste-292; the stutter census: Steinburg's first storeys to drop cost 30 and 51 ms of one frame, the whole of their
+   * last wall's cut) Storeys whose last wall fell and is still being drawn as cells over the updates, in the fracture's
+   * units as any wall's is: the drop starts in the update that finishes it (startDrops), on the clock of its event, so it
+   * is where it would have been. A new event on the building draws the rest and starts it at once (finishFalls).
+   */
+  const storeyDrops: Array<{ structureId: number; t0: number; start: (t0: number) => void }> = [];
+  function startDrops(): void {
+    if (!storeyDrops.length) return;
+    let k = 0;
+    for (const d of storeyDrops) { if (fracture!.idle(d.structureId)) d.start(d.t0); else storeyDrops[k++] = d; }
+    if (k === storeyDrops.length) return;
+    storeyDrops.length = k;
+    stepStoreyFalls();
+  }
+  /** The falls in flight at this instant: each storey where gravity has it, the ones that landed finished. */
+  function stepStoreyFalls(): void {
+    const t = o.now();
+    let k = 0;
+    for (const f of storeyFalls) {
+      const age = t - f.t0;
+      if (age >= f.T) { finishFall(f); continue; }
+      applyFall(f, Math.min(f.dropM, 0.5 * G * Math.max(0, age) * Math.max(0, age)));
+      storeyFalls[k++] = f;
+    }
+    storeyFalls.length = k;
+  }
   /** The clamp's law at depth d (body frame): over the footprint, the band toward its floor line, above it down by d. */
   function fallTo(f: StoreyFall, bx: number, by: number, bz: number, d: number): number {
     if (Math.abs(bx - f.rcx) > f.reachX || Math.abs(bz - f.rcz) > f.reachZ || !(by > f.storey.y0 + 0.02)) return by;
     return by <= f.storey.y1 + SLAB_EPS ? Math.max(f.storey.y0, by - d) : by - d;
   }
-  function startStoreyFall(structureId: number, seam: StructureDamageSeam, storey: DamageStorey, settled: boolean): void {
+  function startStoreyFall(structureId: number, seam: StructureDamageSeam, storey: DamageStorey, settled: boolean, t0: number): void {
     const a = seam.anatomy;
     const { x: px, y: py, z: pz, yaw } = a.placement;
     const c = Math.cos(yaw), s = Math.sin(yaw);
     const [reachX, reachZ, rcx, rcz] = storeyReach(seam, storey);
     const dropM = storey.y1 - storey.y0;
-    const f: StoreyFall = { structureId, seam, storey, settled, t0: o.now(), T: Math.sqrt(2 * Math.max(0.1, dropM) / G), dropM, d: 0,
+    const f: StoreyFall = { structureId, seam, storey, settled, t0, T: Math.sqrt(2 * Math.max(0.1, dropM) / G), dropM, d: 0,
       px, py, pz, c, s, reachX, reachZ, rcx, rcz, spans: [], runs: [] };
     // the band's holes are crushed with it at once, and the phone's scars above the floor line go; the fracture's rooms
     // in it and over it with them
@@ -1710,6 +1737,13 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
   }
   /** A new event on a structure lands on its finished drops (the cascade's next storey, its collapse, a hole). */
   function finishFalls(structureId: number): void {
+    for (let i = 0; i < storeyDrops.length; i++) {
+      const d = storeyDrops[i]!;
+      if (d.structureId !== structureId) continue;
+      storeyDrops.splice(i--, 1);
+      fracture!.flush(structureId);
+      d.start(d.t0);
+    }
     if (!storeyFalls.length) return;
     let k = 0;
     for (const f of storeyFalls) {
@@ -1719,9 +1753,12 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
     storeyFalls.length = k;
   }
 
+  /** Whether a storey of a structure is coming down now, or about to. */
+  const storeyFalling = (structureIdx: number): boolean => storeyFalls.some((f) => f.structureId === structureIdx)
+    || storeyDrops.some((d) => d.structureId === structureIdx);
   const fracture = o.fracture?.({ o, keep, dropRuns, clampPanel, finishFalls, run, worldMaterial, spanMaterials, roomMaterialFor, openRoomMaterial,
     originalOf: (span) => originals.get(span) ?? null, roofDropped, claimRoom,
-    falling: (structureIdx) => storeyFalls.some((f) => f.structureId === structureIdx) }) ?? null;
+    startDrops, falling: storeyFalling }) ?? null;
   return {
     stage(e, seam) {
       finishFalls(e.structureId);
@@ -1942,24 +1979,35 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
           if (!cells) run(seam, 0, settled, (out) => seam.sectionDown(spec.section, damageSeed(a.seed, spec.section, 255), out), true,
             { section: spec.section, storey: storey.index }, ev.storeyDown === true);
         }
-        // (destruction-slabs 227) every wall of the storey down: its room stands in the open (a dark box in the ruin, its
-        // ceiling a plate over nothing) — it goes
-        if (storey && storey.faces.every((f) => fallenSections.get(e.structureId)?.has(f.section))) {
-          fracture?.storeyDown(seam, storey.index, true);
-          for (const r of debris.standingRuns(STAGE_RUN_TAG + seam.structureIdx + 1)) {
-            if (r.userData.room === true && (r.userData.runOwner as RunOwner | undefined)?.storey === storey.index) { debris.dropRun(r); changed = true; }
+        const drops = ev.storeyDown === true;
+        const settleStorey = (t0: number): void => {
+          // (destruction-slabs 227) every wall of the storey down: its room stands in the open (a dark box in the ruin, its
+          // ceiling a plate over nothing) — it goes
+          if (storey && storey.faces.every((f) => fallenSections.get(e.structureId)?.has(f.section))) {
+            fracture?.storeyDown(seam, storey.index, true);
+            for (const r of debris.standingRuns(STAGE_RUN_TAG + seam.structureIdx + 1)) {
+              if (r.userData.room === true && (r.userData.runOwner as RunOwner | undefined)?.storey === storey.index) { debris.dropRun(r); changed = true; }
+            }
           }
-        }
-        // (destruction-slabs 227 round 3) a wall gone under a roof that fell before it: what stood over the eaves on it (the
-        // verge boards along a gable the roof left standing) is looked at again — held by nothing now, it goes
-        if (roofDown(seam)) { const opened = openTopRooms(seam); changed = flattenRoofFurniture(seam) || opened || changed; }
-        if (ev.storeyDown === true && storey) {
-          // the band down to its floor line, what stood on it lowered by its height, its holes' runs and cuts gone, then
-          // the kit's heap on the floor line (laid last: it stands); live, it comes down over gravity's time (the core
-          // 2026-10-08: the cascade's next storey follows sqrt(2 h / g) after), settled at once
-          if (settled) changed = dropStorey(e.structureId, seam, storey, settled, true) || changed;
-          else startStoreyFall(e.structureId, seam, storey, settled);
-        }
+          // (destruction-slabs 227 round 3) a wall gone under a roof that fell before it: what stood over the eaves on it (the
+          // verge boards along a gable the roof left standing) is looked at again — held by nothing now, it goes
+          if (roofDown(seam)) { const opened = openTopRooms(seam); changed = flattenRoofFurniture(seam) || opened || changed; }
+          if (drops && storey) {
+            // the band down to its floor line, what stood on it lowered by its height, its holes' runs and cuts gone, then
+            // the kit's heap on the floor line (laid last: it stands); live, it comes down over gravity's time (the core
+            // 2026-10-08: the cascade's next storey follows sqrt(2 h / g) after), settled at once
+            if (settled) changed = dropStorey(e.structureId, seam, storey, settled, true) || changed;
+            else startStoreyFall(e.structureId, seam, storey, settled, t0);
+          }
+          fracture?.hanging(seam, settled);
+          if (changed) seam.touchShadows();
+        };
+        // a storey drops once its last wall stands as its cells (storeyDrops)
+        if (drops && storey && !settled && fracture && !fracture.idle(e.structureId)) {
+          storeyDrops.push({ structureId: e.structureId, t0: o.now(), start: settleStorey });
+          if (changed) seam.touchShadows();
+        } else settleStorey(o.now());
+        return;
       }
       // (destruction-slabs 227 round 3) what the section's fall left hanging comes down once the faces are drawn
       fracture?.hanging(seam, settled);
@@ -1977,17 +2025,7 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
         }
         pendingStrikes.length = k;
       }
-      if (storeyFalls.length) {
-        const t = o.now();
-        let k = 0;
-        for (const f of storeyFalls) {
-          const age = t - f.t0;
-          if (age >= f.T) { finishFall(f); continue; }
-          applyFall(f, Math.min(f.dropM, 0.5 * G * Math.max(0, age) * Math.max(0, age)));
-          storeyFalls[k++] = f;
-        }
-        storeyFalls.length = k;
-      }
+      if (storeyFalls.length) stepStoreyFalls();
       if (!falling.length) return;
       const now = o.now();
       let k = 0;
@@ -1995,8 +2033,9 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
       for (const f of falling) { f.seam.touchShadows(); if (now <= f.until) falling[k++] = f; }
       falling.length = k;
     },
-    falling: (structureIdx) => storeyFalls.some((f) => f.structureId === structureIdx),
+    falling: storeyFalling,
     shiftTime(delta) {
+      for (const d of storeyDrops) d.t0 += delta;
       for (const p of pendingStrikes) p.at += delta;
       for (const h of heldHides) h.at += delta;
       for (const f of falling) f.until += delta;
@@ -2005,6 +2044,7 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
     },
     reset() {
       storeyFalls.length = 0;
+      storeyDrops.length = 0;
       for (const f of pieceFalls) for (const m of f.meshes) { m.removeFromParent(); m.geometry.dispose(); }
       pieceFalls.length = 0;
       for (const [span, saved] of originals) {
@@ -2028,6 +2068,6 @@ export function createStructureStages(o: StructureStagesOptions): StructureStage
       falling.length = 0;
       o.scars?.reset();
     },
-    stats: () => ({ falling: falling.length, flattened: flattened.length, kept: originals.size, dropping: storeyFalls.length }),
+    stats: () => ({ falling: falling.length, flattened: flattened.length, kept: originals.size, dropping: storeyFalls.length + storeyDrops.length }),
   };
 }

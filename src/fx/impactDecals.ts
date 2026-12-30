@@ -49,6 +49,7 @@ import { mulberry32, makeFbm } from './particles.ts';
 import { SURFACE_MARKING_STYLE } from '../vehicles/vehicleMarkings.ts';
 import { isSuitDressing } from '../vehicles/suitDressing.ts';
 import { PARKED_LAYER, SHADOW_ONLY_LAYER } from '../engine/renderLayers.ts';
+import { nearestSkin } from './skinRay.ts';
 
 /** Per-vehicle decal budget (oldest evicted beyond this). */
 export const IMPACT_DECAL_CAP = 24;
@@ -750,17 +751,35 @@ const _nm3 = new THREE.Matrix3();
  * it roughly agrees) so the decal always sits ON what the player sees.
  * Mutates pos/normal in place; keeps them untouched when nothing is hit, and
  * the caller then writes no mark (stampLocal: a mark never hangs in the air).
+ * `known`: the skin adoptVisualOwner's cast met first over the whole vehicle,
+ * which lies under `node`: the same ray's first hit there, so it is not cast again.
  * @returns {boolean} true when a skin point was adopted
  */
 function clampToSkin(
   node: THREE.Object3D,
   pos: THREE.Vector3,
   normal: THREE.Vector3,
+  known: THREE.Intersection<THREE.Mesh> | null,
 ): boolean {
+  const hit = known ?? castFrom(node, node, pos, normal);
+  if (!hit) return false;
+  node.getWorldQuaternion(_wq);
+  adoptSkinHit(node, hit, pos, normal);
+  return true;
+}
+
+/** The first drawn skin under `within` that the contact (pos, normal in `node`'s frame) meets, cast back along its
+ *  normal; leaves the contact's world place and normal in _wp and _wn. */
+function castFrom(
+  within: THREE.Object3D,
+  node: THREE.Object3D,
+  pos: THREE.Vector3,
+  normal: THREE.Vector3,
+): THREE.Intersection<THREE.Mesh> | null {
   // ancestors AND descendants: a stamp can land before the next visual sync
   // renders (headless probes, same-tick kills), leaving child mesh world
   // matrices stale — the ray would test yesterday's pose and miss
-  node.updateWorldMatrix(true, true);
+  within.updateWorldMatrix(true, true);
   _wp.copy(pos);
   node.localToWorld(_wp);
   node.getWorldQuaternion(_wq);
@@ -771,13 +790,7 @@ function clampToSkin(
   _raycaster.ray.direction.copy(_wn).negate();
   _raycaster.near = 0;
   _raycaster.far = 1.45; // still reaches spaced armor/skirts around the plate
-  const hits = _raycaster.intersectObject(node, true);
-  for (const h of hits) {
-    if (!isImpactDecalSkin(node, h.object)) continue;
-    adoptSkinHit(node, h as THREE.Intersection<THREE.Mesh>, pos, normal);
-    return true;
-  }
-  return false;
+  return nearestSkin(within, _raycaster, isSkinMesh);
 }
 
 /**
@@ -789,13 +802,19 @@ export function isImpactDecalSkin(
   node: THREE.Object3D,
   object: THREE.Object3D,
 ): object is THREE.Mesh {
+  if (!isSkinMesh(object)) return false;
+  for (let parent = object.parent; parent && parent !== node; parent = parent.parent) {
+    if (!parent.visible) return false;
+  }
+  return true;
+}
+
+/** isImpactDecalSkin but for what `object` hangs on (nearestSkin passes over a hidden part's children). */
+function isSkinMesh(object: THREE.Object3D): object is THREE.Mesh {
   if (!object.visible || object.name === 'fx_impactDecals') return false;
   if (object.userData.farLod || object.userData.shadowOnly || object.userData.authoredShadowProxy) return false;
   if (isSuitDressing(object)) return false;
   if (!(object instanceof THREE.Mesh) || object instanceof THREE.InstancedMesh) return false;
-  for (let parent = object.parent; parent && parent !== node; parent = parent.parent) {
-    if (!parent.visible) return false;
-  }
   const material = Array.isArray(object.material) ? object.material[0] : object.material;
   return !!material && material.colorWrite !== false && material.transparent !== true;
 }
@@ -1166,45 +1185,34 @@ export function* createImpactDecalsSteps(
    * re-parent the stamp there, so the mark traverses and elevates with the
    * metal it sits on instead of staying painted on the hull under a turned
    * turret. Vehicles without articulation rigs are untouched.
+   * @returns the skin met, which lies under the stamp's node; null when none was looked for or met
    */
   function adoptVisualOwner(
     rec: DecalRecord,
     visual: ImpactVisual,
     pos: THREE.Vector3,
     normal: THREE.Vector3,
-  ): void {
+  ): THREE.Intersection<THREE.Mesh> | null {
     const turret = findArticulationNode(rec, visual, 'turret');
     const gun = findArticulationNode(rec, visual, 'gun');
-    if (!turret && !gun) return;
+    if (!turret && !gun) return null;
     const node = stampRoute.node;
     const root = visual.root;
-    root.updateWorldMatrix(true, true);
-    _wp.copy(pos);
-    node.localToWorld(_wp);
-    node.getWorldQuaternion(_wq);
-    _wn.copy(normal).applyQuaternion(_wq).normalize();
-    _raycaster.ray.origin.copy(_wp).addScaledVector(_wn, 0.9);
-    _raycaster.ray.direction.copy(_wn).negate();
-    _raycaster.near = 0;
-    _raycaster.far = 1.45;
-    const hits = _raycaster.intersectObject(root, true);
-    for (const h of hits) {
-      if (!isImpactDecalSkin(root, h.object)) continue;
-      let owner: THREE.Object3D = root;
-      let ownerKey: DecalNodeKey = 'hull';
-      for (let p: THREE.Object3D | null = h.object; p && p !== root; p = p.parent) {
-        if (gun && p === gun) { owner = gun; ownerKey = 'gun'; break; }
-        if (turret && p === turret) { owner = turret; ownerKey = 'turret'; break; }
-      }
-      if (owner === node) return; // the armor frame and the rendered skin agree
-      owner.updateWorldMatrix(true, false);
-      owner.worldToLocal(pos.copy(_wp));
-      owner.getWorldQuaternion(_wqi).invert();
-      normal.copy(_wn).applyQuaternion(_wqi).normalize();
-      stampRoute.nodeKey = ownerKey;
-      stampRoute.node = owner;
-      return;
+    const hit = castFrom(root, node, pos, normal);
+    if (!hit) return null;
+    let owner: THREE.Object3D = root;
+    let ownerKey: DecalNodeKey = 'hull';
+    for (let p: THREE.Object3D | null = hit.object; p && p !== root; p = p.parent) {
+      if (gun && p === gun) { owner = gun; ownerKey = 'gun'; break; }
+      if (turret && p === turret) { owner = turret; ownerKey = 'turret'; break; }
     }
+    if (owner === node) return hit; // the armor frame and the rendered skin agree
+    owner.worldToLocal(pos.copy(_wp));
+    owner.getWorldQuaternion(_wqi).invert();
+    normal.copy(_wn).applyQuaternion(_wqi).normalize();
+    stampRoute.nodeKey = ownerKey;
+    stampRoute.node = owner;
+    return hit;
   }
 
   function isInsideTurretEnvelope(
@@ -1334,10 +1342,10 @@ export function* createImpactDecalsSteps(
     rec.lastStampT = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     if (!resolveStampRoute(rec, visual, impactFrame, gunPivot, pos, normal,
       dir, turretYaw, turretPivot, env)) return false;
-    adoptVisualOwner(rec, visual, pos, normal);
+    const skin = adoptVisualOwner(rec, visual, pos, normal);
     // (hitbox-fit-274; the owner, 2026-11-18: "i can see hitmarks that are floating in air") a mark lies on drawn skin
     // or nowhere: a contact with no visible surface under it (a plate the drawn build lacks) leaves no mark in the air.
-    if (!clampToSkin(stampRoute.node, pos, normal)) return false;
+    if (!clampToSkin(stampRoute.node, pos, normal, skin)) return false;
     orientStampTangent(fam, normal, dir);
     writeStamp(rec, fam, sizeK, caliberMm, pos, tint);
     return true;

@@ -58,6 +58,8 @@ export interface FractureHost {
   clampPanel(seam: StructureDamageSeam, face: DamageFace, stubTop: number, top: number): boolean;
   /** Land a structure's storey drops in flight (a new event on it lands on them). */
   finishFalls(structureId: number): void;
+  /** Start the storey drops whose building's faces are all drawn now. */
+  startDrops?(): void;
   /** A builder through the stage writers (the program's pieces land where their flight meets the ground). */
   run(seam: StructureDamageSeam, delayS: number, settled: boolean, build: (out: DamageWriters) => DamageStageResult,
     standing?: boolean, owner?: { section: number; storey: number }, piecesOnly?: boolean): void;
@@ -107,6 +109,9 @@ export interface StageFracture {
   /** (amberford-lavoir-272) Its roof went as a set piece's named piece, no roof section's fall: its top storey's rooms are
    *  laid open from now on, as a roof's fall leaves them. */
   roofOpened(structureIdx: number): void;
+  /** Whether a building's faces are drawn as they stand (none of its breaks still queued), and all of them drawn now. */
+  idle(structureIdx: number): boolean;
+  flush(structureIdx: number): void;
 }
 
 interface FractureStagesOptions {
@@ -688,8 +693,9 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
         if (!fracture.dropFace(seam, storey.index, faceIndex, stubTop - face.origin[1], 0, 0, settled)) return false;
         if (!settled) afterStrike(seam);
         // (the last face of a storey drops it: the stages' fall moves the band from where it stood, so the face is taken
-        // out of the buckets first, or the fall would carry it down beside its own cells)
-        if ((e as StructureBreachEvent & { storeyDown?: boolean }).storeyDown === true) fracture.flush(idx);
+        // out of the buckets first, or the fall would carry it down beside its own cells) the building's drawing goes first
+        // and the stages start the drop once it is done (waste-292: all of it at the event was 30 to 51 ms of one frame)
+        if (!settled && (e as StructureBreachEvent & { storeyDown?: boolean }).storeyDown === true) fracture.hurry(idx);
         // what stood proud of the face goes once its face stands as cells (a clamp before would squash what is drawn);
         // nothing queued (its cells were gone already): now
         if (fracture.idle(idx)) { if (host?.clampPanel(seam, face, stubTop, top)) seam.touchShadows(); }
@@ -709,6 +715,8 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       roofOpened(structureIdx) {
         fracture.roofFell(structureIdx);
       },
+      idle: (structureIdx) => fracture.idle(structureIdx),
+      flush: (structureIdx) => { fracture.flush(structureIdx); },
       fallRoof(e, seam) {
         const idx = seam.structureIdx;
         seams.set(idx, seam);
@@ -746,6 +754,8 @@ export function createFractureStages(o: FractureStagesOptions): FractureStages {
       const dt = Math.max(0, Math.min(0.25, now - last));
       last = now;
       fracture.update();
+      // (before the bodies step and the frame is drawn: a storey whose last wall is drawn now drops in this frame)
+      host?.startDrops?.();
       bodies.update(dt);
       landmarks.update(dt);
       if (hangingDue.size || hangingJob || toPrepare.size) sweepHanging();

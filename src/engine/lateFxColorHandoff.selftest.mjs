@@ -6,7 +6,7 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { CopyShader } from 'three/examples/jsm/shaders/CopyShader.js';
 import { SceneAAPass, SceneAerialPass } from './sceneSourcePass.ts';
 import { LateFxPass } from './post.ts';
-import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { drawLate, LATE_FX_LAYER } from '../fx/layers.ts';
 
 // Real passes and pinned Three composer; attachment lineage is not GPU pixel
 // equivalence. The production closure's narrow wiring is checked separately.
@@ -181,7 +181,7 @@ for (const aoEnabled of [false, true]) {
   f.ao.enabled = aoEnabled;
   const parent = new THREE.Group();
   const fxChild = new THREE.Object3D();
-  fxChild.layers.set(LATE_FX_LAYER);
+  drawLate(fxChild);
   parent.add(fxChild);
   f.scene.add(parent);
   let traversals = 0;

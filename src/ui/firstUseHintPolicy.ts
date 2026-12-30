@@ -103,8 +103,9 @@ export function createHintPolicy(options: HintPolicyOptions) {
       if (next.urgency !== -Infinity) shownThisBattle++;
       return { show: next.id, withdraw: null };
     },
-    /** For the runtime's timer: whether anything is showing or waiting. */
-    busy(): boolean { return !!showing || queue.length > 0; },
+    /** For the runtime's timer: whether anything is showing, or waiting with a place left in this battle (waste-292: past
+     *  MAX_PER_BATTLE nothing waiting can show, and the step ran on to the battle's end for nothing). */
+    busy(): boolean { return !!showing || (queue.length > 0 && shownThisBattle < maxPerBattle); },
     hasSeen(id: string): boolean { return seen.has(id); },
     showingId(): string | null { return showing?.id ?? null; },
   };

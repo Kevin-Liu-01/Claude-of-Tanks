@@ -226,6 +226,48 @@ const B = sectionsRun();
 assert.equal(B.digest, A.digest, 'the same cascade twice lays the same poses');
 assert.equal(B.left, A.left, 'and leaves the same');
 
+// ---- a storey's last wall (waste-292): its cells are cut over the updates, not at the event, and the storey drops from the
+// event's instant once they stand; a new event on the building starts the drop at once -------------------------------
+{
+  const sectionAt = (k, storeyDown) => {
+    const f = st1.faces[k], [x, y, z] = facePoint(f, 0, (st1.y1 - st1.y0) / 2);
+    return { ...identity, section: 4 + k, sectionKind: 'wall', y0: placement.y + st1.y0, y1: placement.y + st1.y1, hole: 255, x, y, z,
+      nx: f.out[0] * c + f.out[2] * s, ny: 0, nz: -f.out[0] * s + f.out[2] * c, radiusM: 0, munition: 'he', sectionDown: true, storeyDown };
+  };
+  const drop = (interrupted) => {
+    const r = rig(), seam = H.seam(), last = st1.faces.length - 1;
+    r.stages.stage(stageEvent('damaged', 'intact', { sections: true }), seam);
+    for (let k = 0; k < last; k++) { r.stages.breach(sectionAt(k, false), seam); r.step(0.5); }
+    r.step(2);
+    const drawn = () => named(r, 'fx-fracture-face').length, stood = drawn();
+    const t0 = r.now, e = sectionAt(last, true);
+    r.stages.breach(e, seam); r.fx.breach(e);
+    const atEvent = drawn() - stood;
+    // the highest corner over the band: what the drop carries down
+    const top = () => Math.max(...H.snapshot().map((arr) => { let y = -Infinity; for (let i = 1; i < arr.length; i += 3) y = Math.max(y, arr[i]); return y; }));
+    const topAt = top();
+    let updates = 0, worst = 0;
+    if (interrupted) r.stages.breach({ ...sectionAt(0, false), storeyDown: false }, seam);
+    else {
+      assert.equal(r.stages.stats().dropping, 1, 'the storey is about to drop');
+      while (top() === topAt && updates < 60) { r.step(1 / 60); updates++; }
+      for (let k = 0; k < 20; k++) { worst = Math.max(worst, Math.abs(topAt - top() - 0.5 * 9.81 * (r.now - t0) ** 2)); r.step(1 / 60); }
+    }
+    r.step(6);
+    const end = H.snapshot(), dropping = r.stages.stats().dropping;
+    r.stages.reset(); r.fx.reset(); r.mask.reset(); r.debris.reset();
+    return { atEvent, updates, worst, end, dropping };
+  };
+  const live = drop(false), cut = drop(true);
+  assert.equal(live.atEvent, 0, `no face is cut in the frame of the event (${live.atEvent} meshes drawn there)`);
+  assert.ok(live.updates <= 12, `the drop starts within a fifth of a second (${live.updates} updates)`);
+  assert.ok(live.worst < 0.002, `and is where gravity has it since the event (${(live.worst * 1000).toFixed(1)} mm off)`);
+  assert.equal(live.dropping + cut.dropping, 0, 'both landed');
+  live.end.forEach((arr, i) => assert.deepEqual(arr, cut.end[i], `a drop started by a new event ends the same (bucket ${i})`));
+  H.snapshot().forEach((arr, i) => assert.deepEqual(arr, before[i], `the storey drop: the reset stands bucket ${i} up`));
+  console.log(`fractureStages.selftest: a storey dropped ${live.updates} updates after its event, ${(live.worst * 1000).toFixed(2)} mm off its fall`);
+}
+
 // ---- sections off: rounds break the walls, the collapse brings the house down as its own pieces ----------------------
 {
   const r = rig();

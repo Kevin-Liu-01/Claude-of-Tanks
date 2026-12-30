@@ -2915,6 +2915,7 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/game/killcamGround.selftest.mjs',
     'src/fx/impactDecals.selftest.mjs',
     'src/fx/impactDecalSkin.selftest.mjs', // hitbox-fit-274: a hit mark lies on drawn skin or nowhere, never in the air
+    'src/fx/skinRay.selftest.mjs', // waste-292: one ray a mark, the triangles near it alone, and the skin three's Raycaster finds
     'src/fx/impactAtlasPacing.selftest.mjs',
     'src/gallery/catalog.selftest.mjs',
     'tools/vehicle-roster-names.selftest.mjs', // scope-and-names-278: the roster file is current and names what the gallery shows
@@ -3716,6 +3717,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/uiCanvasCensus.selftest.mjs',
     // a canvas's words and figures as DOM runs over it (the sight's readouts, the glyphs' letters)
     'src/ui/canvasText.selftest.mjs',
+    // (waste-292) the battle layout's variables on rules over the parts that read them, checked against every style sheet
+    'src/ui/layoutVars.selftest.mjs',
     'src/ui/hudKillRibbon.selftest.mjs',
     // 2026-10-25 (owner): the battle's notices on the kit's notice grammar, no stripe or one-sided coloured border
     'src/ui/hudNotices.selftest.mjs',
@@ -3728,6 +3731,8 @@ export const SELFTEST_SUITES = Object.freeze({
     'src/ui/battleHudLayout.selftest.mjs',
     // (local-fps-266) the HUD layout's queries skip the Garage, the icon sprite and the play screen, the document's order kept
     'src/ui/hudQueryScope.selftest.mjs',
+    // (waste-292) and whatever searches again and again in battle asks through those queries: no walk of the hidden Garage
+    'src/ui/hudSearchCost.selftest.mjs',
     // 2026-10-16 (desk notices): the mouse centre notices clear the reticle, the instruments and the lanes on every census size.
     'src/ui/mouseNoticePlan.selftest.mjs',
     // r10e: a touch layout's centre notices keep off the reticle's footprint and the HUD's panels

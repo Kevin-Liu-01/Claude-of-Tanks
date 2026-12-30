@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { WebGLRenderStates } from 'three/src/renderers/webgl/WebGLRenderStates.js';
 import { LateFxPass } from './post.ts';
 import { LateFxSceneView } from './lateFxSceneView.ts';
-import { LATE_FX_LAYER } from '../fx/layers.ts';
+import { drawLate, LATE_FX_LAYER } from '../fx/layers.ts';
 
 // CPU contract evidence, not pixel or performance certification. The real
 // pinned render-state owner also executes the real WebGLLights count/version
@@ -31,7 +31,7 @@ function fixture() {
   const material = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.5 });
   const main = new THREE.Mesh(geometry, material);
   const fx = new THREE.Mesh(geometry, material);
-  fx.layers.set(LATE_FX_LAYER);
+  drawLate(fx);
   parent.add(main, fx);
   scene.add(parent, new THREE.DirectionalLight(), new THREE.HemisphereLight());
   const sceneTarget = new THREE.WebGLRenderTarget(8, 8, { depthTexture: new THREE.DepthTexture(8, 8) });
@@ -114,8 +114,9 @@ function fixture() {
   assert.ok(late.every(row => row.directions === 0 && row.hemispheres === 0));
 }
 
-// Live properties/children inherit directly; nothing copies or reparents the
-// source graph, and main/FX may retain the exact same lit material.
+// Live properties inherit directly and the view's children are the late objects
+// that show (waste-292); nothing reparents the source graph, and main/FX may
+// retain the exact same lit material.
 {
   const f = fixture();
   let graphEvents = 0;
@@ -129,13 +130,13 @@ function fixture() {
   f.frame();
   const view = f.roots.at(-1).root;
   const ownKeys = Reflect.ownKeys(view);
-  assert.deepEqual(ownKeys, ['updateMatrixWorld']);
+  assert.deepEqual(ownKeys, ['children', 'updateMatrixWorld']);
   assert.ok(Object.getPrototypeOf(view) === f.scene);
-  assert.ok(view.children === f.scene.children);
+  assert.deepEqual(view.children.map((o) => o.id), [f.fx.id]);
   assert.ok(f.fx.parent === f.parent);
   assert.equal(graphEvents, 0);
   const newFx = new THREE.Mesh(f.geometry, f.material);
-  newFx.layers.set(LATE_FX_LAYER);
+  drawLate(newFx);
   f.parent.remove(f.fx);
   f.parent.add(newFx);
   f.scene.fog = new THREE.Fog(0x876543, 3, 100);
@@ -174,9 +175,7 @@ function fixture() {
   // Even replacement of the whole live children array remains visible.
   f.scene.clear();
   f.scene.children = [];
-  const children = f.scene.children;
   f.frame();
-  assert.ok(view.children === children);
   assert.equal(view.children.length, 0);
 }
 
@@ -290,14 +289,14 @@ for (const hook of ['scene-before', 'scene-after', 'object-before', 'object-afte
   const hidden = new THREE.Group();
   hidden.visible = false;
   const trap = new THREE.Mesh(f.geometry, f.material);
-  trap.layers.set(LATE_FX_LAYER);
+  drawLate(trap);
   Object.defineProperty(trap, 'onBeforeRender', { get() { throw new Error('hidden hook inspected'); } });
   hidden.add(trap);
   f.scene.add(hidden);
   f.main.onBeforeRender = () => { throw new Error('main-layer hook inspected'); };
   const view = owner.select(f.camera);
   assert.ok(view !== f.scene);
-  assert.ok(view.children === f.scene.children);
+  assert.deepEqual(view.children.map((o) => o.id), [f.fx.id], 'the late object that shows, without its hidden twin');
   f.fx.onBeforeRender = () => {};
   assert.ok(owner.select(f.camera) === f.scene, 'layer-zero parent does not hide a late child callback');
   f.fx.onBeforeRender = THREE.Object3D.prototype.onBeforeRender;
@@ -320,12 +319,12 @@ for (const unsupported of ['lod', 'shadow-light', 'transmission', 'background', 
   f.camera.layers.set(LATE_FX_LAYER);
   if (unsupported === 'lod') {
     const lod = new THREE.LOD();
-    lod.layers.set(LATE_FX_LAYER);
+    drawLate(lod);
     f.scene.add(lod);
   }
   if (unsupported === 'shadow-light') {
     const light = new THREE.DirectionalLight();
-    light.layers.set(LATE_FX_LAYER);
+    drawLate(light);
     light.castShadow = true;
     f.scene.add(light);
   }
@@ -377,6 +376,48 @@ for (const unsupported of ['lod', 'shadow-light', 'transmission', 'background', 
   const other = WebGLRenderStates({ get: () => null, has: () => false });
   assert.notEqual(other.get(view), f.states.get(view));
   assert.notEqual(other.get(view).state.lights.state.directional, f.states.get(view).state.lights.state.directional);
+}
+
+// (waste-292) The late pass reads the late layer's objects alone, never the scene for them: its two walks of every object
+// in the world, the tanks and the props took 0.25 to 0.4 ms of each battle frame. What it draws is what the walk drew.
+{
+  const f = fixture();
+  f.scene.background = null;
+  let reads = 0;
+  for (let i = 0; i < 400; i++) {
+    const prop = new THREE.Mesh(f.geometry, f.material), shown = prop.visible;
+    Object.defineProperty(prop, 'visible', { get() { reads++; return shown; } });
+    f.parent.add(prop);
+  }
+  const holder = new THREE.Group(), under = new THREE.Mesh(f.geometry, f.material), off = new THREE.Mesh(f.geometry, f.material);
+  const hidden = new THREE.Mesh(f.geometry, f.material), away = new THREE.Mesh(f.geometry, f.material), moved = new THREE.Mesh(f.geometry, f.material);
+  for (const object of [under, off, hidden, away, moved]) drawLate(object);
+  holder.add(under, hidden); hidden.visible = false; off.layers.mask = 0; f.fx.add(moved); // (one late object on another)
+  f.scene.add(holder, off);
+  const owner = new LateFxSceneView(f.scene);
+  f.camera.layers.set(LATE_FX_LAYER);
+  /** What the old walk of the whole scene met: every object on the layer that shows. */
+  const walked = () => { const out = []; f.scene.traverseVisible((object) => { if (object.isMesh && object.layers.test(f.camera.layers)) out.push(object); }); return out; };
+  const listed = () => { const view = owner.select(f.camera), out = []; assert.ok(view !== f.scene); for (const child of view.children) child.traverseVisible((object) => out.push(object)); return out; };
+  const same = (label) => assert.deepEqual(new Set(listed().map((o) => o.id)), new Set(walked().map((o) => o.id)), label);
+  reads = 0;
+  assert.equal(listed().length, 3, 'the shown ones: one under a group, one on another late object');
+  assert.equal(reads, 0, 'and no prop of the world is read');
+  same('as built');
+  assert.equal(new Set(listed()).size, listed().length, 'each once');
+  holder.visible = false; same('a hidden parent'); holder.visible = true;
+  hidden.visible = true; off.layers.set(LATE_FX_LAYER); same('shown again, and back on the layer');
+  f.scene.add(away); same('put in the scene later'); f.scene.remove(holder); same('taken out with its parent');
+  f.scene.visible = false; assert.equal(owner.select(f.camera).children.length, 0, 'a hidden scene draws nothing'); f.scene.visible = true;
+  // (and only drawLate puts an object there: one set on the layer by hand would not be drawn)
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const src = new URL('../', import.meta.url);
+  for (const file of readdirSync(src, { recursive: true })) {
+    if (!file.endsWith('.ts') || file === 'fx/layers.ts') continue;
+    for (const [call, receiver] of readFileSync(new URL(file, src), 'utf8').matchAll(/([\w.]+)\.layers\.(?:set|enable)\(LATE_FX_LAYER\)/g)) {
+      assert.match(receiver, /camera$/i, `${file}: ${call} — an object goes on the late layer through fx/layers.ts drawLate`);
+    }
+  }
 }
 
 console.log('lateFxSceneView.selftest: pinned ownership, graph, callbacks, matrix and lifetime contracts PASS');

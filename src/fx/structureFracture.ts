@@ -155,7 +155,9 @@ export interface StructureFracture {
   lowerOver(structureIdx: number, storey: number, dropM: number, baked: boolean): void;
   /** Per frame (after the pool's step): the strikes' drawing within its budget, live bodies' poses, still ones baked. */
   update(): void;
-  /** Finish every queued strike's drawing now (receipts, a settle), or one building's (a storey dropping with its face). */
+  /** One building's queued drawing goes first (a storey waits for its last wall's face to be drawn before it drops). */
+  hurry(structureIdx: number): void;
+  /** Finish every queued strike's drawing now (receipts, a settle), or one building's (a new event on a storey's drop). */
   flush(structureIdx?: number): void;
   /** Bodies in the pool now (the pool steps while any owner has some). */
   liveBodies(): number;
@@ -2394,6 +2396,10 @@ export function createStructureFracture(o: StructureFractureOptions): StructureF
       live.roofCorners = null; live.sagSignature = '';
       live.version++;
       live.seam.touchShadows();
+    },
+    hurry(structureIdx) {
+      let at = 0;
+      for (let i = 0; i < work.length; i++) if (work[i]!.live.seam.structureIdx === structureIdx) work.splice(at++, 0, ...work.splice(i, 1));
     },
     flush(structureIdx) {
       if (structureIdx !== undefined) { const live = lives.get(structureIdx); if (live) advanceWork(Infinity, live); return; }

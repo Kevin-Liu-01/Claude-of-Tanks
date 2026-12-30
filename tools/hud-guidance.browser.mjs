@@ -93,7 +93,8 @@ try {
           controls: all(controls), guidance: document.body.dataset.hudGuidance ?? '', step: document.querySelector('.cot-tut.is-open')?.dataset.step ?? null,
           plan: document.body.dataset.hudGuidancePlan ?? null,
           vars: Object.fromEntries(['--hud-guidance-card-top', '--hud-guidance-card-left', '--hud-guidance-card-max-h', '--hud-battle-notices-top',
-            '--hud-battle-notices-left'].map((name) => [name, document.body.style.getPropertyValue(name)])),
+            '--hud-battle-notices-left'].map((name) => [name, getComputedStyle((name.includes('battle-notices')
+            && document.querySelector('.cot-battle-notices')) || document.body).getPropertyValue(name)])),
           region: one('.cot-battle-notices'),
         };
       }, CONTROLS);

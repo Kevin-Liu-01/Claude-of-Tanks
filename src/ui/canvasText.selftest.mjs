@@ -38,7 +38,7 @@ globalThis.document = {
   fonts: new EventTarget(),
 };
 
-const { createCanvasText } = await import('./canvasText.ts');
+const { createCanvasText, textWidth } = await import('./canvasText.ts');
 const parent = new Element('div');
 const layer = createCanvasText(parent, 'cot-ret-text');
 assert.equal(layer.root.className, 'cot-ctext cot-ret-text');
@@ -99,4 +99,12 @@ layer.end();
 assert.equal(layer.run(3).style.color, 'rgba(208,221,232,0.8)');
 assert.equal(layer.run(3).style.font, '600 11.5px Cot');
 assert.equal(layer.run(3).style['-webkit-text-stroke'] ?? '', '', 'no halo unless asked');
+
+// textWidth: a text is measured once in a font, and again once a font loads
+measured = 0;
+assert.deepEqual([textWidth('12.4', '700 16px Cot'), textWidth('12.4', '700 16px Cot'), textWidth('12.4', '500 11px Cot')], [32, 32, 32]);
+assert.equal(measured, 2, 'one measurement a text and font');
+document.fonts.dispatchEvent(new Event('loadingdone'));
+textWidth('12.4', '700 16px Cot');
+assert.equal(measured, 3, 'a loaded font measures again');
 console.log('canvasText.selftest: runs land at the canvas anchor by alignment and baseline, write only changes, hide when left out PASS');

@@ -30,7 +30,7 @@
  * composer's frozen round (composeFiringMoment) is a pooled static entry of the same draw, aged on the effects clock.
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import { tankSeedId } from '../vehicles/tankIdAliases.ts';
 import { gunshipRoundOf } from './gunshipRounds.ts';
 
@@ -483,7 +483,7 @@ export function createProjectileTracers(o: TracerOptions): ProjectileTracers {
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 24.5;
-  mesh.layers.set(LATE_FX_LAYER);
+  drawLate(mesh);
   mesh.visible = false;
   // the pixel widths need the target the late pass draws into (the composer's internal resolution)
   const _vp = new THREE.Vector4();

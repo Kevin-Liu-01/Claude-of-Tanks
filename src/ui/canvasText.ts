@@ -11,6 +11,7 @@
  * - a halo (the canvas's strokeText under the fill) is -webkit-text-stroke at the same width, painted under the fill;
  * - a repaint is begin(), the runs it places, end(): a run not placed again hides; a run writes only what changed (text,
  *   font, place, ink, alpha, halo), and its metrics are measured once per text and font (and again when a font loads).
+ * A caller that lays its words out before placing them asks textWidth(), which keeps what it measured.
  * src/ui/uiCanvasCensus.selftest.mjs pins the canvas text left anywhere else; the readouts' data-datum marks go on
  * their runs (run()).
  */
@@ -97,6 +98,31 @@ function measuring(): CanvasRenderingContext2D | null {
     document.fonts?.addEventListener?.('loadingdone', () => { fontEpoch++; });
   }
   return measurer;
+}
+
+/** Measured widths by font, then text; dropped when a font loads. A battle's sight words are a few hundred, the zoom's
+ *  and the range's figures included. */
+const widths = new Map<string, Map<string, number>>();
+let widthsEpoch = 0, widthsKept = 0;
+const WIDTHS_KEPT = 4096;
+
+/** `text`'s width in `font` in CSS px, as ctx.measureText gives it, measured once until a font loads. Setting an on-page
+ *  canvas's font makes the browser bring the page's styles up to date there and then, so a sight laid out every frame
+ *  asks here rather than its own context. */
+export function textWidth(text: string, font: string): number {
+  const ctx = measuring();
+  if (!ctx) return 0;
+  if (widthsEpoch !== fontEpoch || widthsKept >= WIDTHS_KEPT) { widthsEpoch = fontEpoch; widthsKept = 0; widths.clear(); }
+  let known = widths.get(font);
+  if (!known) widths.set(font, known = new Map());
+  let width = known.get(text);
+  if (width === undefined) {
+    ctx.font = font;
+    width = ctx.measureText(text).width;
+    known.set(text, width);
+    widthsKept++;
+  }
+  return width;
 }
 
 const alignShare = (align: string): number => (align === 'center' ? 0.5 : align === 'right' || align === 'end' ? 1 : 0);

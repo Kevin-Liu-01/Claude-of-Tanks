@@ -31,7 +31,7 @@
  * draws while no trail lives.
  */
 import * as THREE from 'three';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import type { MissileTrail } from './missileLooks.ts';
 import type { SceneLightUniforms } from './sceneLight.ts';
 
@@ -412,7 +412,7 @@ export function createMissileTrails(light: SceneLightUniforms, depth: SceneDepth
   mesh.receiveShadow = false;
   // the late pass: over the battle smoke (21), just under the volumetric media (21.4)
   mesh.renderOrder = 21.3;
-  mesh.layers.set(LATE_FX_LAYER);
+  drawLate(mesh);
   mesh.visible = false;
   const _vp = new THREE.Vector4();
   mesh.onBeforeRender = (renderer) => {

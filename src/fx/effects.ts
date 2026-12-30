@@ -39,7 +39,7 @@ import { configureGunshipMaterials, GUNSHIP_BANK_RAD, loadedGunshipAirframe, loa
 import { waterContactMaskAt } from '../world/waterContactMask.ts';
 import { createParticleSystem, mulberry32, makeFbm } from './particles.ts';
 import { createFxScopes, FX_STREAM_ENTRIES, type FxForked, type FxStreamDebug } from './fxStreams.ts';
-import { LATE_FX_LAYER } from './layers.ts';
+import { drawLate } from './layers.ts';
 import { registerFxClock, noteFxClockShift, registerPopTrail, onTurretLanding } from './clock.ts';
 import { createImpactDecalsSteps } from './impactDecals.ts';
 import { shooterVelocityGain, subjectPointVelocity, syncSubjectEmitterAnchor } from './effectAttachments.ts';
@@ -1924,7 +1924,7 @@ function* createFxSteps(
   atgmFlares.count = 0;
   atgmFlares.frustumCulled = false;
   atgmFlares.renderOrder = 26;
-  atgmFlares.layers.set(LATE_FX_LAYER);
+  drawLate(atgmFlares);
   atgmFlares.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   // (ac130-fx-228 r2, the motion critic: every Hellfire launch in the gunner's lens "pops a flat, hard-edged white
   // 12-sided polygon (unlit disc, no soft falloff)") the motor's hot core is a glow, not a solid: bright where the sphere
@@ -2072,7 +2072,7 @@ function* createFxSteps(
     // player's field is (under an AC-130's orbit, outside its gimbal's view) and its draw must still reach the late pass
     m.frustumCulled = false;
     m.renderOrder = 20;
-    m.layers.set(LATE_FX_LAYER);
+    drawLate(m);
     group.add(m);
     shockRings.push({ mesh: m, mat, bornAt: -1e9 });
   }
@@ -2142,7 +2142,7 @@ function* createFxSteps(
     m.visible = false;
     m.frustumCulled = false; // (ac130-fx-228 r3) as the pressure rings: its covered warm draw reaches the late pass
     m.renderOrder = 23;
-    m.layers.set(LATE_FX_LAYER);
+    drawLate(m);
     group.add(m);
     muzzleRings.push({ mesh: m, mat, bornAt: -1e9, att: 1, dir: new THREE.Vector3(0, 0, 1), origin: new THREE.Vector3(),
       carry: new THREE.Vector3() });

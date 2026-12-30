@@ -1,5 +1,6 @@
 import { HUD_PARTS, hudCenter, hudProfile, readHudPreferences } from './hudPreferences.ts';
 import { layoutViewportSize } from './responsiveLayout.ts';
+import { hudQueryAll } from './hudQuery.ts';
 /** Event-driven overrides layered on the normal layout owner; no frame-loop work. */
 export function installHudCustomization():()=>void {
   let preferences=readHudPreferences(),frame=0;
@@ -10,7 +11,7 @@ export function installHudCustomization():()=>void {
     // the same viewport the HUD root is sized to (a pinch changes neither); positions are layout coordinates
     const {width:w,height:h}=layoutViewportSize(window);
     const profile=hudProfile(w,h,document.body.classList.contains('cot-touch-layout'));
-    for(const part of HUD_PARTS)for(const node of document.querySelectorAll<HTMLElement>(part.selector)){
+    for(const part of HUD_PARTS)for(const node of hudQueryAll<HTMLElement>(part.selector)){
       if(node.closest('.cot-hud-editor'))continue;
       if(!observed.has(node)){observed.add(node);resize.observe(node);}
       const entry=preferences[profile][part.id];
