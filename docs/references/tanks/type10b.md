@@ -81,3 +81,13 @@ is therefore procedural-only frames + the shared-base gate row (type10
   clean-room. Guards type90 **518e88f0** / type90a **71208238**
   byte-held under this lane's files (clean-room A/B at 7b85fe43).
 - npm test EXIT 0 + production build EXIT 0. Delivered UNCOMMITTED.
+
+## Cheek wedges turned level (292)
+
+Kevin, verbatim (2026-12-30): "do the orzel chevron fix on the type 10 b as well". The add-on wedge over each cheek (267) stood
+as an upright edge at |x| 0.84-0.94; its ridge now runs level across the cheek at 1.865 m, |x| 0.49 to 1.42, 2.86 m forward
+inboard and swept back 24 degrees, an upper and a lower face meeting at it 0.78 m ahead of their breaks. A dark strip marks the
+ridge. `type10MarkArmor.ts` `TYPE10B_WEDGE` draws the wedge and lays its plates; their values are unchanged (90 mm spaced, KE 279,
+CE 953), and the reach keeps the mean path of a level shot through them. The foot under the turret's nose stays on the left only,
+as the TK-X's does: on the right the wedge's inner face meets the coaxial recess's wall. The TK-X, the Type 10 and the Kaitaku are
+unchanged.

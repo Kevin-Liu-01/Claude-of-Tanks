@@ -8,7 +8,7 @@
 // - the TK-X's trial cheek modules: bolt-on composite boxes over the cheeks, the Leopard 2A5's bolt-on cheek chevrons'
 //   values (turret_chevron_*: 90 mm spaced, KE 220, CE 750);
 // - the TK-X's glacis trial plate: 40 mm of bolted rolled steel, spaced over the glacis (KE and CE its thickness);
-// - the 10B's add-on wedges: the Leopard 2A5/2A6 add-on wedge module's values (turret_wedge_*: 90 mm spaced, KE 279,
+// - the 10B's add-on wedges (turned to a level ridge in 292, their values kept): the Leopard 2A5/2A6 add-on wedge module's values (turret_wedge_*: 90 mm spaced, KE 279,
 //   CE 953), the same class of upgrade package.
 import { plate, type ArmorPlate, type Vec3Tuple } from './specHelpers.ts';
 
@@ -21,19 +21,27 @@ export const TKX_TRIAL_MODULE = Object.freeze({ xi: 0.49, xo: 1.40, z0: 1.62, z1
 export const TKX_GLACIS_PLATE = Object.freeze({ halfW: 0.75, z0: 2.62, z1: 3.24, t: 0.04 });
 /** The glacis' top line under the trial plate. */
 export const tkxGlacisY = (z: number): number => 1.339 - (z - 2.898) * ((1.370 - 1.3065) / (3.3137 - 2.50));
-/** The 10B's wedge over each cheek, as stations [z, |x| inner, |x| outer, y low, y high] from the cheek's face to its nose. */
-export const TYPE10B_WEDGE_ROWS = Object.freeze([
-  [1.62, 0.49, 1.42, 1.58, 2.15], [2.30, 0.62, 1.18, 1.61, 2.11], [2.86, 0.84, 0.94, 1.68, 1.98],
-] as const);
+/** The 10B's wedge over each cheek (292, Kevin 2026-12-30: "do the orzel chevron fix on the type 10 b as well"): its ridge
+ *  runs level across the cheek, an upper and a lower face meeting at it, a "<" from the side as on the Leopard 2A5. |x|
+ *  xi..xo; its back on the cheek's face at backZ; level from there to the breaks, `reach` behind the ridge; the ridge at
+ *  noseZ inboard, swept back by `sweep` metres a metre. The reach keeps a level shot's mean path through the front plates
+ *  the upright edge's (its two raked cheeks and blunt nose, 262-291). */
+export const TYPE10B_WEDGE = Object.freeze({ xi: 0.49, xo: 1.42, backZ: 1.62, y0: 1.58, ridgeY: 1.865, y1: 2.15,
+  noseZ: 2.86, sweep: 0.45, reach: 0.78 });
+/** The wedge's ridge line in plan at |x|. */
+export const type10bRidgeZ = (x: number): number => TYPE10B_WEDGE.noseZ - (x - TYPE10B_WEDGE.xi) * TYPE10B_WEDGE.sweep;
+/** The wedge's side section at |x|, [z, y] round from the back's foot. */
+export function type10bWedgeSection(x: number): readonly (readonly [number, number])[] {
+  const W = TYPE10B_WEDGE, ridge = type10bRidgeZ(x), at = ridge - W.reach;
+  return [[W.backZ, W.y0], [at, W.y0], [ridge, W.ridgeY], [at, W.y1], [W.backZ, W.y1]];
+}
 /** The foot under the Type 10's nose (267, the shrink-only roof-pocket ledger): a mark's add-on beside the mantlet walled
  *  the air under the nose's sloped underside, a slot that read as a see-through pocket. The foot fills it flush with the
  *  nose's tip from the mantlet's side (|x| xinL; on the right the coaxial recess's wall, xinR) to the add-on (xo), y y0..y1,
  *  z z0..z1. */
 const NOSE_FOOT = { xinL: 0.20, xinR: 0.50, y0: 1.62, y1: 1.80, z0: 2.22, z1: 2.49 } as const;
-/** The 10B's wedges' foot, both sides. */
-export const TYPE10B_WEDGE_FOOT = Object.freeze({ ...NOSE_FOOT, xo: 0.70 });
-/** The TK-X's trial module's foot, the left only: on the right the recess's wall meets the module's inner face (0.49). */
-export const TKX_MODULE_FOOT = Object.freeze({ ...NOSE_FOOT, xo: 0.52 });
+/** The marks' add-on's foot, the left only: on the right the recess's wall meets the add-on's inner face (0.49). */
+export const MARK_ADDON_FOOT = Object.freeze({ ...NOSE_FOOT, xo: 0.52 });
 
 const CHEVRON = { kind: 'spaced', keMm: 220, ceMm: 750 } as const;
 const WEDGE = { kind: 'spaced', keMm: 279, ceMm: 953 } as const;
@@ -60,7 +68,7 @@ export function tkxTrialPlates(): { turret: ArmorPlate[]; hull: ArmorPlate[] } {
       facing(`tkx_trial_module_${tag}`, 90, p(xo, y0, z0), p(xo, y0, z1), p(xo, y1, z0), [s, 0, 0], CHEVRON),
       facing(`tkx_trial_module_${tag}`, 90, p(xi, y0, z0), p(xi, y0, z1), p(xi, y1, z0), [-s, 0, 0], CHEVRON));
   }
-  const F = TKX_MODULE_FOOT, foot = (x: number, y: number, z: number): Vec3Tuple => local([-x, y, z]);
+  const F = MARK_ADDON_FOOT, foot = (x: number, y: number, z: number): Vec3Tuple => local([-x, y, z]);
   turret.push(facing('tkx_trial_module_L', 90, foot(F.xinL, F.y0, F.z1), foot(F.xo, F.y0, F.z1), foot(F.xinL, F.y1, F.z1), [0, 0, 1], CHEVRON));
   const { halfW, z0: g0, z1: g1, t } = TKX_GLACIS_PLATE;
   const hull = [facing('tkx_glacis_trial_plate', 40, [-halfW, tkxGlacisY(g0) + t, g0], [halfW, tkxGlacisY(g0) + t, g0],
@@ -68,22 +76,29 @@ export function tkxTrialPlates(): { turret: ArmorPlate[]; hull: ArmorPlate[] } {
   return { turret, hull };
 }
 
-/** The 10B's add-on wedges (turret frame): each face between two stations, outer, inner and top, the nose and the foot. */
+/** A flat convex plate through `points` in order round its edge, whose normal looks along `out`. */
+function polygon(name: string, mm: number, points: readonly Vec3Tuple[], out: Vec3Tuple, o: Parameters<typeof plate>[5]): ArmorPlate {
+  const quad = facing(name, mm, points[0], points[1], points[points.length - 1], out, o);
+  const forward = quad.verts[1] === points[1];
+  return { ...quad, verts: forward ? [...points] : [points[0], ...points.slice(1).reverse()], convexPolygon: true };
+}
+
+/** The 10B's add-on wedges (turret frame): the level top, the chevron's upper and lower faces, both ends, and the left
+ *  one's foot. */
 export function type10bWedgePlates(): ArmorPlate[] {
-  const out: ArmorPlate[] = [], R = TYPE10B_WEDGE_ROWS;
+  const out: ArmorPlate[] = [], { xi, xo } = TYPE10B_WEDGE, inner = type10bWedgeSection(xi), outer = type10bWedgeSection(xo);
   for (const s of [-1, 1]) {
-    const tag = s > 0 ? 'R' : 'L', name = `type10b_wedge_${tag}`, p = (x: number, y: number, z: number): Vec3Tuple => local([s * x, y, z]);
-    for (let k = 0; k < R.length - 1; k++) {
-      const [za, ia, oa, la, ha] = R[k], [zb, ib, ob, lb, hb] = R[k + 1];
-      out.push(
-        facing(name, 90, p(oa, la, za), p(ob, lb, zb), p(oa, ha, za), [s, 0, 1], WEDGE),
-        facing(name, 90, p(ia, la, za), p(ib, lb, zb), p(ia, ha, za), [-s, 0, 1], WEDGE),
-        facing(name, 90, p(ia, ha, za), p(oa, ha, za), p(ib, hb, zb), [0, 1, 0], WEDGE));
-    }
-    const [zn, inn, on, ln, hn] = R[R.length - 1];
-    out.push(facing(name, 90, p(inn, ln, zn), p(on, ln, zn), p(inn, hn, zn), [0, 0, 1], WEDGE));
-    const F = TYPE10B_WEDGE_FOOT, xin = s > 0 ? F.xinR : F.xinL;
-    out.push(facing(name, 90, p(xin, F.y0, F.z1), p(F.xo, F.y0, F.z1), p(xin, F.y1, F.z1), [0, 0, 1], WEDGE));
+    const name = `type10b_wedge_${s > 0 ? 'R' : 'L'}`;
+    const p = (x: number, [z, y]: readonly [number, number]): Vec3Tuple => local([s * x, y, z]);
+    const [, footI, ridgeI, topI, backI] = inner, [, footO, ridgeO, topO, backO] = outer;
+    out.push(
+      polygon(name, 90, [p(xi, backI), p(xo, backO), p(xo, topO), p(xi, topI)], [0, 1, 0], WEDGE),
+      facing(name, 90, p(xi, topI), p(xo, topO), p(xi, ridgeI), [0, 1, 1], WEDGE),
+      facing(name, 90, p(xi, footI), p(xo, footO), p(xi, ridgeI), [0, -1, 1], WEDGE),
+      polygon(name, 90, outer.map((q) => p(xo, q)), [s, 0, 0], WEDGE),
+      polygon(name, 90, inner.map((q) => p(xi, q)), [-s, 0, 0], WEDGE));
   }
+  const F = MARK_ADDON_FOOT, foot = (x: number, y: number): Vec3Tuple => local([-x, y, F.z1]);
+  out.push(facing('type10b_wedge_L', 90, foot(F.xinL, F.y0), foot(F.xo, F.y0), foot(F.xinL, F.y1), [0, 0, 1], WEDGE));
   return out;
 }
