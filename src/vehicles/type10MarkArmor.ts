@@ -79,14 +79,15 @@ const wedgeSides = (() => {
   } satisfies Record<string, HalfSpace>;
 })();
 /** The turret's upper surfaces carried forward (3-4 mm under its own, which cover them): the raised roof, the lower shelf,
- *  the bevel on the roof's step ahead of z 2.03 and the plane that takes it back into the step's wall at z 1.60. */
+ *  the bevel on the roof's step ahead of z 2.03 and the plane that takes it back into the step's wall at z 1.60. Both
+ *  lie nearer level than upright, so they take the roof's paint, not the side's. */
 const wedgeTops = (() => {
   const W = TYPE10B_WEDGE;
   return {
     roof: [0, 1, W.roofFall, W.roofY + W.roofFall * 1.90],
     shelf: [0.05, 1, 0.05, W.shelfY + 0.05 * 1.15 + 0.05 * 1.90],
-    bevel: [1, 0.9, 0, W.stepX + 0.9 * 2.09],
-    fade: [1, 0.9, -0.335, W.stepX + 0.9 * 2.09 - 0.335 * 2.03],
+    bevel: [1, 1.15, 0, W.stepX + 1.15 * 2.09],
+    fade: [1, 1.15, -0.43, W.stepX + 1.15 * 2.09 - 0.43 * 2.03],
   } satisfies Record<string, HalfSpace>;
 })();
 /** The wedge's three convex parts: under the raised roof carried forward, under the lower shelf outboard of the roof's step
