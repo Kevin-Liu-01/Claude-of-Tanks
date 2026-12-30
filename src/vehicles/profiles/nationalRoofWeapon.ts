@@ -288,7 +288,7 @@ function roofChute({add,q}:Pick<Built,'add'|'q'>,side:1|-1,half:number,x:number,
 function sight({add,q}:Built,l:NationalRoofLoadout,w:number):void {
  const half=supportHalfWidth(l,w),side=-l.feedSide as 1|-1,foot=side*(w/2-.025);
  add('paint',bevelled(.060,.235,.110,.006,.006),foot,.0875,.015);
- sightHead(add,q,{x:side*(half+.162),y:.205,z:.075,w:.150,h:.180,d:.220,inner:-side as 1|-1,cradleX:foot,hood:.050});
+ sightHead(add,q,{x:side*(half+.162),y:.2005,z:.075,w:.150,h:.171,d:.220,inner:-side as 1|-1,cradleX:foot,hood:.050});
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -445,7 +445,7 @@ function casemateFeed({g,add,q,at:[x,y,z]}:Built,l:NationalRoofLoadout,w:number)
 function casemateSight({add,q}:Built,l:NationalRoofLoadout,w:number):void {
  const half=supportHalfWidth(l,w),side=-l.feedSide as 1|-1,foot=side*(w/2-.025);
  add('paint',bevelled(.060,.235,.110,.006,.006),foot,.0875,.015);
- sightHead(add,q,{x:side*(half+.162),y:.205,z:.075,w:.190,h:.170,d:.240,inner:-side as 1|-1,cradleX:foot,hood:.045});
+ sightHead(add,q,{x:side*(half+.162),y:.2005,z:.075,w:.190,h:.161,d:.240,inner:-side as 1|-1,cradleX:foot,hood:.045});
 }
 
 /** The illuminator: a searchlight boresighted with the weapon (the runtime's narrow searchlight cone, on the station's

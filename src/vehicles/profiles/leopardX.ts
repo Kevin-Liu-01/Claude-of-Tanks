@@ -1148,7 +1148,9 @@ function a4RemoteMount(P:TankBuilderPort,d:Datum): void {
   for(const s of [-1,1]as const)serviceHatch(add,q,s,.271,2.712,0,.070,.190);
   for(const f of [-1,1])bolts(add,'steel',[-.18,0,.18].map((a):XYZ=>[a,2.705,f*.202]),f>0?'z+':'z-',.009,.007);
   for(const [a,b]of [[-.205,.150],[.205,-.150]]as const)liftingEye(add,q,a,2.776,b,.015);
-  trunnionArms(placed(add,.023,0,0),q,{arm:.112,t:.022,foot:2.776,low:[-.070,.060],boss:.036,cradle:.046,drive:1,y:3.043,z:-.007});
+  // each arm's shaft ends 2.5 mm off the gun's can (left) and the head of the cradle's pin (right), which turn with the gun
+  for(const [side,cradle] of [[-1,.0997],[1,.0757]]as const)
+    trunnionArms(placed(add,.023,0,0),q,{arm:.112,t:.022,sides:[side],foot:2.776,low:[-.070,.060],boss:.036,cradle,drive:side>0?1:0,y:3.043,z:-.007});
   // 2026-10-08 (owner, 6763d7cc0): the original 7.62 mm station is activated (automatic), its support captured. A remote
   // station's gun has no crew butt, so the owner's own seat and stretch put its receiver back on the source stations
   // (push 5's leopardX receipt: rear -1.214, barrel -0.087). The lane's round-4 forward shift (-0.925, stretch 1.609)

@@ -18,7 +18,8 @@ import * as THREE from 'three';
 import { KIT, FITTINGS } from './kit.ts';
 import { reserveDecorVolume } from './fieldChest.ts';
 import { captureAuxiliaryStock } from './auxiliaryStation.ts';
-import { armouredCase, boltedPlate, bolts, opticEyes, ringPoints, serviceHatch, sideBracket, sideChute, sightWindow, trunnionArms } from './remoteGunStation.ts';
+import { armouredCase, boltedPlate, bolts, opticEyes, ringPoints, serviceHatch, sideBracket, sightWindow, trunnionArms } from './remoteGunStation.ts';
+import { feedChute } from './remoteCannonStation.ts';
 import { bevelled, turned, type XYZ } from './stationHardware.ts';
 import { bucketSink, placed } from './stationSlots.ts';
 import { auxiliaryWeaponProfile } from '../auxiliaryWeapons.ts';
@@ -148,6 +149,15 @@ function flwReach(mg: THREE.Object3D, depression: number, elevation: number) {
   return {
     minX: pivot.x + minX,
     maxX: pivot.x + maxX,
+    /** How far the moving parts reach to a side (as |x|) within r of the trunnion's axis, at rest and recoiled. */
+    atTrunnion(side: number, r: number): number {
+      let out = 0;
+      for (let i = 0; i < points.length; i += 3) {
+        const z = points[i + 2]!;
+        if (Math.abs(points[i + 1]!) < r && z > -r && z < r + stroke) out = Math.max(out, side * (pivot.x + points[i]!));
+      }
+      return out;
+    },
     /** The cells over [x0, x1] x [z0, z1] the moving parts come lower than y in (heights from the gun's origin). */
     slot(y: number, x0: number, x1: number, z0: number, z1: number): FlwSlot | null {
       let sx0 = Infinity, sx1 = -Infinity, sz0 = Infinity, sz1 = -Infinity;
@@ -233,7 +243,7 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
   const podH = F.podH, foot = full ? deckTop - 0.004 : Y + 0.054;
   for (const side of [-1, 1] as const) {
     trunnionArms(add, q, { arm: Math.abs(armX(side)), t: armT, sides: [side], foot, low: full ? [trunnion.z - 0.085, trunnion.z + 0.062] : [-0.046, 0.062],
-      boss: full ? 0.040 : 0.030, cradle: (side < 0 ? -reach.minX : reach.maxX) - 0.030, drive: full ? (side > 0 ? 1 : 0) : 0, y: pinY, z: trunnion.z });
+      boss: full ? 0.040 : 0.030, cradle: Math.min(reach.atTrunnion(side, 0.055) + 0.0025, Math.abs(armX(side)) - armT / 2 - 0.006) + 0.006, drive: full ? (side > 0 ? 1 : 0) : 0, y: pinY, z: trunnion.z });
   }
   bolts(add, 'steel', ringPoints(q ? 10 : 6, 0.196 * s, 0.31).map(([a, b]): XYZ => [a, Y + 0.054, b]), 'y+', 0.007, 0.006);
   let podX = 0, podZ = 0.42 * s, podY = F.podRise === null ? pedTop - 0.045 * s : Y + F.podRise;
@@ -241,7 +251,7 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
     const plate = (side: number): number => armX(side) + side * (armT / 2 + 0.034);
     for (const side of [-1, 1] as const) {
       // the tie across the deck to the arm's foot, and the flank armour on its two stand-offs
-      add('paint', bevelled(0.050, 0.026, 0.150, 0.004, 0.004), armX(side) - side * 0.020, deckTop - 0.012, trunnion.z - 0.012);
+      add('paint', bevelled(0.036, 0.026, 0.150, 0.004, 0.004), armX(side) - side * 0.013, deckTop - 0.012, trunnion.z - 0.012);
       const px = plate(side), y0 = deckTop + 0.030, y1 = pinY - 0.046;
       boltedPlate(add, [[px, y0, -0.165], [px, y0, 0.190], [px, y0 + 0.050, 0.225], [px, y1 - 0.030, 0.225], [px, y1, 0.180], [px, y1, -0.150], [px, y1 - 0.035, -0.185], [px, y0 + 0.035, -0.185]],
         0.014, 0.003, [0, y0, 0], 0.016, 0.006);
@@ -251,8 +261,10 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
     const w = 0.135 * ws, binX = plate(-1) - w / 2 - 0.006, binY = pinY - 0.095, binH = 0.150;
     armouredCase(add, 'paint', { x: binX, y: binY, z: -0.02, w, h: binH, d: 0.27 }, ['z+'], 0.010);
     serviceHatch(add, q, -1, -(binX - w / 2), binY - 0.012, -0.02, 0.085, 0.150);
-    const box0 = placed(add, 0, pinY, trunnion.z);
-    sideChute(box0, q, -1, -binX, binY + binH / 2 - pinY, 0.052, -armX(-1), -0.034, 0.080, [-reach.minX - 0.030, 0.034]);
+    // its mouth stops beside the cradle: the belt's last links turn with the gun
+    const chuteTop = Math.max(binY + binH / 2 - pinY + 0.045, 0.072), lid = -binX;
+    feedChute(placed(add, 0, pinY, trunnion.z), q, [[-(lid - 0.012), binY + binH / 2 - pinY], [-(lid - 0.030), chuteTop - 0.006], [armX(-1) - 0.012, chuteTop],
+      [reach.minX - 0.018, chuteTop]], -0.034, 0.080, 0.030);
     // the IR pointer on the +X flank plate
     const irX = plate(1) + 0.026, irY = deckTop + 0.075;
     add('paint', bevelled(0.030, 0.024, 0.060, 0.004, 0.004), plate(1) + 0.012, irY, 0.110);

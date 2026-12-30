@@ -11,7 +11,6 @@ import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { bolts, liftingEye, opticEyes, ringPoints, serviceHatch, sightWindow } from './remoteGunStation.ts';
 import { bevelled, turnedX, type XYZ } from './stationHardware.ts';
 import { bucketSink, placed } from './stationSlots.ts';
-import { sweptTube } from '../accessoryPrimitives.ts';
 import { addT14CornerJunction, sourceCornerZ } from './t14XCorner.ts';
 import { markEraHitFaces, markEraFurniture } from './eraHitFaces.ts';
 import { t14XReturnRollers } from './t14XReturnRollers.ts';
@@ -581,7 +580,7 @@ function addRwsCradle(P: TankBuilderPort): void {
   }
   // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured fork is dressed as armour: a bolted foot flange, bearing
   // caps on the gun's own trunnion line, a hinged hatch and bolted plates on its walls, lifting eyes, the sight's framed
-  // window and eyes under a hood in the sloping front, and the cable to the gun
+  // window and eyes under a hood in the sloping front
   // its lenses are dark steel, not glass: the station draws paint and steel, as it did
   const q = Boolean(P.q), add = bucketSink((bucket, g, x, y, z) => P.addEquipment(bucket === 'turretGlass' ? 'turretDark' : bucket, g, x, y, z), 0, localY(0), localZ(0), q, true);
   const trunnion: XYZ = [0, 1.352 - localY(0), -1.4213 - localZ(0)];
@@ -603,7 +602,6 @@ function addRwsCradle(P: TankBuilderPort): void {
   sightWindow(face, -.050, .010, .002, .150, .100);
   opticEyes(face, q, .002, [[.080, .036, .026], [.080, -.034, .016]]);
   face('paint', bevelled(.330, .012, .070, .003, .003), -.005, .080, .030);
-  add('steel', sweptTube([[-.200, 2.780, -1.760], [-.206, 2.830, -1.800], [-.190, 2.900, -1.790], [-.165, 2.930, -1.740]], .010, 6, q ? 9 : 6));
   // Source Object_15 is a full-depth positive-X support beside the weapon,
   // not an empty fork across this entire width. The narrow negative-X gap
   // and forward receiver clearance remain genuinely open.

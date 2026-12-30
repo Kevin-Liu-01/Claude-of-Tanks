@@ -298,11 +298,13 @@ export function buildLeopardRevolution(P: TankBuilderPort): void {
   rws('paint', bevelled(0.420, 0.030, 0.330, 0.006, 0.006), 0, -0.222, -0.040);
   rws('paint', turnedY([[0, -0.210], [0.052, -0.210], [0.046, -0.170], [0, -0.170]], q ? 16 : 10), 0, 0, -0.036);
   bolts(rws, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [a * 0.180, -0.207, -0.040 + b * 0.135]), 'y+', 0.008, 0.007);
-  trunnionArms(rws, q, { arm: 0.096, t: 0.020, foot: -0.208, low: [-0.070, 0.060], boss: 0.036, cradle: 0.030, drive: 0 });
+  // each arm's shaft ends 2.5 mm off the cradle's cheek (left) and the head of its pin (right), which turn with the gun
+  for (const [side, cradle] of [[-1, 0.0405], [1, 0.0735]] as const)
+    trunnionArms(rws, q, { arm: 0.096, t: 0.020, sides: [side], foot: -0.208, low: [-0.070, 0.060], boss: 0.036, cradle, drive: 0 });
   gunTub(rws, q, { x0: -0.134, x1: 0.134, foot: -0.208, top: 0.050, back: -0.195, front: 0.120, lip: 0.050, rear: false });
   armouredCase(rws, 'paint', { x: 0.262, y: -0.080, z: -0.046, w: 0.150, h: 0.190, d: 0.270 }, ['x+', 'z+'], 0.012);
   sideBracket(rws, 0.160, 0.188, -0.140, [-0.120, 0.030], 0.10);
-  sideChute(rws, q, 1, 0.262, 0.016, 0.066, 0.134, 0.004, 0.070, [0.060, 0.034]);
+  sideChute(rws, q, 1, 0.262, 0.016, 0.066, 0.134, 0.004, 0.070, [0.088, 0.058]);
   armouredCase(rws, 'paint', { x: -0.272, y: -0.110, z: -0.016, w: 0.170, h: 0.170, d: 0.250 }, ['x-'], 0.012);
   sideBracket(rws, -0.160, -0.188, -0.150, [-0.080, 0.050], 0.10);
   sightWindow(rws, -0.272, -0.106, 0.109, 0.116, 0.092);

@@ -3734,7 +3734,8 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
       trunnionArms(rwsAdd, q3, { arm: s < 0 ? 0.236 : 0.200, t: 0.026, sides: [s], foot: -0.288, low: [-0.100, 0.058], boss: 0.046,
         cradle: s < 0 ? 0.212 : 0.146, drive: s > 0 ? 1 : 0 });
     }
-    roofHatch(rwsAdd, q3, 0, -0.288, -0.400, 0.200, 0.180);
+    // set back so its handle lies behind the receiver's rear at full elevation
+    roofHatch(rwsAdd, q3, 0, -0.288, -0.450, 0.200, 0.130);
     // the inner sight head on its shelf outboard of the can, and the outer one beside the other arm
     rwsAdd('paint', bevelled(0.300, 0.022, 0.150, 0.004, 0.004), -0.300, -0.278, -0.213);
     rwsAdd('paint', cutPlate([[-0.270, -0.272], [-0.156, -0.272], [-0.170, -0.200], [-0.256, -0.200]], 0.090, 0.004), -0.350, 0, 0);

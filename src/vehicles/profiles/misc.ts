@@ -2330,7 +2330,7 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
     sections: [{ z: -0.37, half: 0.196, roof: 0.150, top: -0.050 }, { z: -0.30, half: 0.210, roof: 0.176, top: 0 },
       { z: 0.010, half: 0.210, roof: 0.190, top: 0 }, { z: 0.050, half: 0.200, roof: 0.180, top: -0.022 }],
     window: [-0.094, 0.050, 0.170, 0.080], hatch: [0.200, -0.150, 0.170] });
-  gunShield(xlr, { x: 0, w: 0.50, low: -0.128, top: 0.153, z: 0.203, rake: -0.182, notch: [0.054, 0.085], stay: [-0.130, 0.050] });
+  gunShield(xlr, { x: 0, w: 0.50, low: -0.128, top: 0.153, z: 0.203, rake: -0.182, notch: [0.054, 0.080], stay: [-0.130, 0.050] });
   gunTub(xlr, !!P.q, { x0: -0.112, x1: 0.088, foot: -0.002, top: 0.135, back: -0.2155, front: 0.05, lip: 0, rear: true });
   {
     const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: 0.08, seed: 104, scale: 0.78, ammo: true,

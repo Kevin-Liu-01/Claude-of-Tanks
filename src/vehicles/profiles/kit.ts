@@ -2309,8 +2309,8 @@ function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: Fi
   // roof-guns-292: the coffin is an issue ammunition box in the army's drab (with its belt's brass in the same mesh)
   const canY = headY + context.headDrop / 2 + 0.008 * s, canX = -(coffinIn + 0.118 * s);
   issueCan(gun, s, [canX, canY, -0.01 * s], [0.226, 0.250, 0.330], -1);
-  // its bracket off the receiver's flank: two arms and the plate the box is bolted to
-  for (const dz of [-0.105, 0.045]) gun.add('dark', bevelled((coffinIn - 0.050 * s), 0.024 * s, 0.032 * s, 0.006 * s, 0.004 * s),
+  // its bracket off the receiver's flank, both arms ahead of the trunnion's fixed bracket (one passed through it)
+  for (const dz of [-0.012, 0.045]) gun.add('dark', bevelled((coffinIn - 0.050 * s), 0.024 * s, 0.032 * s, 0.006 * s, 0.004 * s),
     -(coffinIn + 0.060 * s) / 2, recY - 0.004 * s, dz * s + 0.09 * s);
   gun.add('dark', box(0.10 * s, 0.10 * s, 0.18 * s),
     -0.17 * s, recY - 0.02 * s, 0.24 * s, 0, -0.22, 0);
