@@ -28,13 +28,21 @@
 //     from the keyframe alone every part as the old hull's (the bloom, the slew, the last speed, the rollover's clock, the
 //     held posture, the rock and the spring among the movement checkpoint's, and the pose exact); from a newer row only its
 //     drive (the bloom, the slew, the spool and the turn rate: round 1 review, the rest belongs with the pose the row seats).
+// [9] the rounds in flight (292): from the keyframe alone the new host holds each as the old host did (a bot's, and by the
+//     codec a roof station's, an airstrike's and one through a target), and numbers its own on from them; from a newer
+//     frame it takes none (one may have landed in the rows already). A keyframe past its size sheds them first.
+// Every case runs on each of MAPS (292). They ran on Verdant alone, whose deployments hid two losses: a round in flight at
+// the keyframe there hit nothing for 8 s (on Airfield it burst, and the bots parted 0.006 m), and its opening had left the
+// Infected ring's next sector at 0, a fresh host's (on Orchard and Airfield it stood at 1 and 2).
 // 276: a resume replays its window where it can (migrationState.ts replayWindow; migrationTwins holds it). Every case here
 // with a newer frame is the reading a resume takes where it cannot (a window past MAX_REPLAY_STEPS, a keyframe from before
 // the battle clock): the resume below drops the replay, as resumeStateFromRetained leaves it out then.
 import { Vector3 } from 'three';
 import { createMatchActor } from '../../../server/match/matchActor.ts';
 import { captureEntityRow, captureMeta, createEraIndexer } from '../../../server/match/entityRows.ts';
-import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, resumeStateFromRetained } from './migrationState.ts';
+import { applyResumeState, captureEntityExtras, decodeMigrationKeyframe, encodeMigrationKeyframe, encodeMigrationKeyframeWithin, MIGRATION_CHUNK_BYTES, resumeStateFromRetained } from './migrationState.ts';
+import { MIGRATION_MAX_CHUNKS } from '../match/migrationStore.ts';
+import { captureShells, restoreShells } from '../../sim/shellCheckpoint.ts';
 import { ensureAuthorityFleet } from '../../vehicles/authorityFleet.ts';
 import { matchRulesetFor } from '../../sim/matchRuleset.ts';
 
@@ -43,7 +51,11 @@ const ok = (cond, label) => { if (cond) console.log(`  ok  ${label}`); else { fa
 const spec = 'm1a1_abrams_hc';
 await ensureAuthorityFleet([spec]);
 const seats = [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: spec }];
-const world = { mapId: 'verdant', heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
+const MAPS = ['verdant', 'orchard', 'airfield'];
+// (the cases stand at the file's margin inside this loop)
+for (const mapId of MAPS) {
+console.log(`==== ${mapId}`);
+const world = { mapId, heightField: { getHeightAt: () => 0, getGroundType: () => 'hard', getNormalAt: () => new Vector3(0, 1, 0) }, getObstacles: () => [] };
 const inputs = new Map();
 function hostFrame(actor, tick, era, hidden = false) {
   // the battle clock's milliseconds (a resumed host's frames carry the battle's, matchActor.ts metaOnBattleClock)
@@ -84,7 +96,7 @@ const fmt = (p) => (p ? `(${p.x.toFixed(1)}, ${p.z.toFixed(1)})` : 'none');
 
 const hordeBots = Array.from({ length: 10 }, (_, i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec }));
 const hordeRules = (extra = {}) => { const horde = matchRulesetFor('endless_horde'); return { ...horde, horde: { ...horde.horde, spawnOutOfSight: false, waveSize: 12, maxAlive: 6, maxAliveCap: 6, ...extra } }; };
-const makeHorde = (rules) => (resumed) => createMatchActor({ roomId: 'mode-window', mapId: 'verdant', seed: 7, seats, bots: hordeBots, ruleset: rules,
+const makeHorde = (rules) => (resumed) => createMatchActor({ roomId: 'mode-window', mapId, seed: 7, seats, bots: hordeBots, ruleset: rules,
   world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
 
 console.log('[1] the battle clock: the trickle falls on the old host\'s ticks');
@@ -203,7 +215,7 @@ console.log('[3] an Infected arrival stood up in the window: its ring\'s draws a
   const infected = matchRulesetFor('infected');
   const rules = { ...infected, infectionBots: { ...infected.infectionBots, arrival: { ...infected.infectionBots.arrival, spawnOutOfSight: false } } };
   const bots = [...[0, 1].map((i) => ({ playerId: `z-${i}`, name: `Z${i}`, team: 'bravo', specId: spec })), ...[0, 1, 2].map((i) => ({ playerId: `s-${i}`, name: `S${i}`, team: 'alpha', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-infected', mapId: 'verdant', seed: 7, seats, bots, ruleset: rules, world,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-infected', mapId, seed: 7, seats, bots, ruleset: rules, world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -225,6 +237,7 @@ console.log('[3] an Infected arrival stood up in the window: its ring\'s draws a
   ok(sealedTeams.get('s-0') === 'bravo' && keyframe.modeCheckpoint.mode.rng[1] !== a.rng[1], `the case is built: s-0 fell before the keyframe and rose infected `
     + `on the ring after it, drawing from the arrival points' stream (${keyframe.modeCheckpoint.mode.rng[1]} -> ${a.rng[1]})`);
   ok(b.rng[1] === a.rng[1], `the new host's arrival points' stream is where the old host's ring arrival left it (${b.rng[1]} against ${a.rng[1]})`);
+  ok(Number.isInteger(a.ringSector) && b.ringSector === a.ringSector, `and the ring's sector due next (${b.ringSector} against ${a.ringSector}; ${keyframe.modeCheckpoint.mode.ringSector} at the keyframe)`);
   const sa = old.authority.modeController.huntSearchOf(old.authority.entityById.get('s-0')), sb = fresh.authority.modeController.huntSearchOf(fresh.authority.entityById.get('s-0'));
   ok(!!sa?.lead && !!sb?.lead && Math.hypot(sa.lead.x - sb.lead.x, sa.lead.z - sb.lead.z) < 1, `its hunter drives on to the old host's lead (${fmt(sb?.lead)} against ${fmt(sa?.lead)})`);
   old.stop(); fresh.stop();
@@ -319,7 +332,7 @@ console.log('[4] the stranded tracker: a cut-off hostile benched on the old host
 console.log('[5] the bots\' role deals and their clocks');
 for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
   const bots = [...[0, 1, 2].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })), ...[0, 1, 2].map((i) => ({ playerId: `b-${i}`, name: `B${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-deals', mapId: 'verdant', seed: 9, seats, bots, ruleset: matchRulesetFor(mode), world,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-deals', mapId, seed: 9, seats, bots, ruleset: matchRulesetFor(mode), world,
     countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -339,10 +352,12 @@ for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
     const target = actor.authority.modeController.botTarget(e);
     return `${e.id} ${target?.mission ?? '-'}${!target ? '' : ` ${Math.round(target.x)},${Math.round(target.z)}`}`;
   }).join('; ');
-  let same = 0, apart = null, widest = 0, targets = 0, dealsAlike = 0, dealsApart = null;
+  let same = 0, apart = null, widest = 0, targets = 0, dealsAlike = 0, dealsApart = null, draws = null;
+  const streamOf = (actor) => actor.authority.captureModeCheckpoint().host.stream;
   for (let k = 1; k <= 60 * 8; k++) {
     step(old); step(fresh);
     const a = errands(old), b = errands(fresh);
+    if (draws === null && streamOf(old) !== streamOf(fresh)) draws = k;
     if (a === b) same++; else if (apart === null) apart = `step ${k}: ${a.slice(0, 160)} / ${b.slice(0, 160)}`;
     // the deals themselves (the capture's view: a restore that dropped a part shows here)
     const da = JSON.stringify(deals(old)), db = JSON.stringify(deals(fresh));
@@ -360,6 +375,8 @@ for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
   // whatever the deal until each hull rode the keyframe exact)
   ok(targets === 0 && widest === 0, `${mode}: and send their bots to the same places: every route push alike (${targets} apart), the hulls `
     + `to the bit (${widest.toFixed(3)} m)`);
+  // (a hull parts long after a roll does: Airfield's round burst at step 57 and the first hull parted at step 359)
+  ok(draws === null, `${mode}: and draw every combat roll alike (${draws === null ? 'the stream alike on every step' : `the stream first apart at step ${draws}`})`);
   old.stop(); fresh.stop();
 }
 
@@ -367,7 +384,7 @@ console.log('[5b] Frontline\'s hold ranks: the defenders re-ranked on the old ho
 {
   const bots = [...Array.from({ length: 2 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 6 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-hold', mapId: 'verdant', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-hold', mapId, seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -403,7 +420,7 @@ console.log('[6] a keyframe sealed in the resume hold carries a begun advance\'s
 {
   const bots = [...Array.from({ length: 3 }, (_, i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })),
     ...Array.from({ length: 8 }, (_, i) => ({ playerId: `d-${i}`, name: `D${i}`, team: 'bravo', specId: spec }))];
-  const make = (resumed) => createMatchActor({ roomId: 'mode-window-line', mapId: 'verdant', seed: 7, seats, bots,
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-line', mapId, seed: 7, seats, bots,
     ruleset: matchRulesetFor('frontline_assault'), world, countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
   const old = make(null), sim = old.authority;
   sim.onMatchReady();
@@ -528,5 +545,47 @@ console.log('[8] the hull a row rounds or does not carry: every part from the ke
   for (const actor of [old, fresh, withNewer, seated]) actor.stop();
 }
 
+console.log('[9] the rounds in flight: as the old host had them from the keyframe alone, none from a newer frame');
+{
+  const bots = [...[0, 1, 2].map((i) => ({ playerId: `a-${i}`, name: `A${i}`, team: 'alpha', specId: spec })), ...[0, 1, 2].map((i) => ({ playerId: `b-${i}`, name: `B${i}`, team: 'bravo', specId: spec }))];
+  const make = (resumed) => createMatchActor({ roomId: 'mode-window-rounds', mapId, seed: 9, seats, bots, ruleset: matchRulesetFor('turbo_ball'), world,
+    countdownS: 0, autoStart: false, now: () => 0, schedule: () => () => {}, resume: resumed });
+  const old = make(null), sim = old.authority;
+  sim.onMatchReady();
+  const { clock, step } = stepper(old);
+  step(old, 6 * 60 + 17);
+  const hostOf = (actor) => actor.authority.captureModeCheckpoint().host;
+  const era = createEraIndexer(), keyframe = sealKeyframe(old, clock.tick, era), sealed = keyframe.modeCheckpoint.host;
+  const alone = resume(make, keyframe, null, []);
+  ok(sealed.shells?.length > 0 && JSON.stringify(hostOf(alone).shells) === JSON.stringify(sealed.shells) && hostOf(alone).nextShellId === sealed.nextShellId,
+    `the new host holds the ${sealed.shells?.length ?? 0} in flight as sealed, and numbers its own from ${hostOf(alone).nextShellId} (${sealed.nextShellId})`);
+  step(old, 30);
+  const newer = resume(make, keyframe, hostFrame(old, clock.tick, era), []);
+  ok(!hostOf(newer).shells && hostOf(newer).nextShellId === sealed.nextShellId, `from a frame 0.5 s newer it holds none (${hostOf(newer).shells?.length ?? 0}), its own still numbered on`);
+
+  // every kind of round through the keyframe's JSON: a shell of the shooter's own, and those that are none of them
+  const shooter = sim.entityById.get('a-0'), shooterOf = (id) => sim.entityById.get(id);
+  const own = shooter.spec.gun.shells[0], foreign = { ...own, name: 'GAU', velocityMps: 987.654321 };
+  const round = (id, over) => ({ id, shooterId: 'a-0', isPlayer: true, spec: own, pos: new Vector3(id + 0.1, 2.3, -4.7), prevPos: new Vector3(id + 0.1, 2.3, -4.7), vel: new Vector3(801.1, -3.3, 0.7),
+    ageS: 0.1 + 0.2, distM: 241.7, dead: false, penRollDone: false, remainingPenMm: 0, dmgRoll: 0, bounces: 0, carriedThrough: false, gravityMps2: 9.81 * 0.6, rocket: false, thinned: false, ...over });
+  const rounds = [round(3, {}), round(4, { spec: foreign, roofStation: true, thinned: true }), round(5, { spec: foreign, isPlayer: false, strikeId: 7 }),
+    round(6, { penRollDone: true, freshPenRollMm: 612.3, remainingPenMm: 88.8, dmgRoll: 401.2, bounces: 1, carriedThrough: true, rocket: true, weaponModuleRolls: new Map([['b-0', new Set(['atgm'])]]) })];
+  const packed = JSON.parse(JSON.stringify(captureShells([...rounds, round(8, { dead: true }), round(9, {})], shooterOf, new Set([9]))));
+  const plain = (list) => JSON.stringify(list.map((s) => ({ ...s, weaponModuleRolls: s.weaponModuleRolls ? [...s.weaponModuleRolls].map(([k, v]) => [k, [...v]]) : null })).map((s) => Object.fromEntries(Object.entries(s).sort(([x], [y]) => (x < y ? -1 : 1)))));
+  const back = restoreShells(packed, shooterOf);
+  ok(plain(back) === plain(rounds) && packed[0].spec === 0 && back[0].spec === own, `each kind reads back whole, a dead one and a drone's airframe left out (${back.length} of 6)`);
+  const broken = [null, { ...packed[0], n: packed[0].n.slice(1) }, { ...packed[0], n: packed[0].n.with(3, null) }, { ...packed[0], spec: 99 }, { ...packed[0], by: 'nobody' }];
+  ok(restoreShells(broken, shooterOf).length === 0 && restoreShells(undefined, shooterOf).length === 0, 'one that does not read whole is left out');
+
+  // past the keyframe's size the rounds go first, and the brains stay
+  const crowd = Array.from({ length: 900 }, (_, i) => ({ ...packed[1], id: i }));
+  const over = { ...keyframe, modeCheckpoint: { ...keyframe.modeCheckpoint, host: { ...sealed, shells: crowd } } };
+  const { bytes, shed } = encodeMigrationKeyframeWithin(over);
+  ok(encodeMigrationKeyframe(over).byteLength > MIGRATION_CHUNK_BYTES * MIGRATION_MAX_CHUNKS && shed.join() === 'shells' && !decodeMigrationKeyframe(bytes).modeCheckpoint.host.shells
+    && decodeMigrationKeyframe(bytes).entities.some((entry) => entry.brain), `a keyframe past its size sheds the rounds alone (${shed.join(', ') || 'nothing'})`);
+  for (const actor of [old, alone, newer]) actor.stop();
+}
+}
+
 if (failures) { console.error(`modeWindowMigration.selftest: ${failures} failure(s)`); process.exit(1); }
-console.log('modeWindowMigration.selftest: the battle clock (from the keyframe or a newer frame), the lead seed, a window\'s ring arrivals (Infected and a refused Horde arrival), a begun wave\'s refused arrivals, the stranded tracker, the role deals, the hold ranks, a resume hold\'s due arrivals, the authority\'s own state and the hull exact carry over as the old host had them');
+console.log('modeWindowMigration.selftest: the battle clock (from the keyframe or a newer frame), the lead seed, a window\'s ring arrivals (Infected and a refused Horde arrival), a begun wave\'s refused arrivals, the stranded tracker, the role deals, the hold ranks, a resume hold\'s due arrivals, the authority\'s own state, the hull exact and the rounds in flight carry over as the old host had them, on ' + MAPS.join(', '));

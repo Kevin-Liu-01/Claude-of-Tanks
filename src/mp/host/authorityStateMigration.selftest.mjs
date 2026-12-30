@@ -4,11 +4,12 @@
 // state of its own beside its hulls: ledgers keyed by hull (who set a fire, who hurt a hull last, a press on a prop, a
 // ram pair's cooldown), clocks, counters and the world's indices. The kill-credit ledgers (death-flow-275) lived there
 // and rode no keyframe until 279, and neither census could see them. This one reads sim/authoritativeMatch.ts: every
-// `let` of createAuthoritativeMatch and every `const` it builds as a Map, a Set or a create*() instance is either carried
+// `let` of createAuthoritativeMatch and every `const` it builds as a Map, a Set, a list or a create*() instance is either carried
 // to a migrated host (and where: the proof is the receipt named beside it) or named with the reason it need not be. A
 // new one fails here until it is decided; a name listed that the source no longer declares fails as stale. Its first run
 // found two more lost to a migration (a crush press under way, the ram pairs' cooldown, both on the authority's own
-// clock); both ride since (pressAndRamMigration). A name whose reason begins OPEN is a known loss, printed below.
+// clock); both ride since (pressAndRamMigration). It passed over the lists until 292, and the rounds in flight were one:
+// lost to every migration, with their next id's reason here resting on it (modeWindowMigration [9]). A name whose reason begins OPEN is a known loss, printed below.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
@@ -26,6 +27,10 @@ const CARRIED = new Map([
   ['recentDamage', 'NewModeCheckpoint.host.recentDamage on the battle clock, 279 (killCreditMigration)'],
   ['crushPress', 'NewModeCheckpoint.host.crushPresses by the record\'s static obstacle index, on the battle clock, 279 (pressAndRamMigration [1])'],
   ['ramPairTime', 'NewModeCheckpoint.host.ramPairs on the battle clock, the pairs still cooling, 279 (pressAndRamMigration [2])'],
+  ['shells', 'NewModeCheckpoint.host.shells, 292 (modeWindowMigration [5], [9]; windowReplay [2b])'],
+  ['nextShellId', 'NewModeCheckpoint.host.nextShellId, 292 (modeWindowMigration [9])'],
+  ['auxiliarySmokeScreens', 'the frame meta\'s smoke screens -> restoreSmokeScreens (resumeSmoke)'],
+  ['destroyedObstacleIndices', 'the frame\'s destroyed list -> restoreDestroyedObstacles (migrationState.selftest)'],
   ['destruction', 'the destruction log the seat was told of -> restoreDestruction (windowReplay [6])'],
   ['destroyedObstacleSet', 'the frame\'s destroyed list -> restoreDestroyedObstacles (migrationState.selftest)'],
   ['destructibleRevision', 'the frame meta\'s revision -> restoreDestroyedObstacles (migrationState.selftest)'],
@@ -40,7 +45,6 @@ const CARRIED = new Map([
 /** Not carried, each with its reason. */
 const NOT_CARRIED = new Map([
   ['timeS', 'the authority\'s own clock: restarts at 0 on a new host by design; what a keyframe carries is on the battle clock or aged into this one'],
-  ['nextShellId', 'the ids of the rounds this host fires: no round in flight rides a keyframe (frame.shells is empty), and no rule reads an id\'s value'],
   ['modeEventSerial', 'the host\'s own count of mode events, read to know when to send the mode\'s state again (matchHostCore); no peer compares it'],
   ['airReveal', 'a view bound at construction (Air Support\'s reveal)'],
   ['botNavigation', 'the world\'s navigation grid, built afresh on the new host (or the standby\'s prepared ground)'],
@@ -66,6 +70,27 @@ const NOT_CARRIED = new Map([
   ['_supportPose', 'a step\'s scratch'],
   ['eventSources', 'keyed by an event waiting to be sent: no pending event rides a keyframe (the new host drops its own opening events, waveStartMigration)'],
   ['withheldCopies', 'the same: a pending event\'s per-viewer copy'],
+  ['pendingEvents', 'the events waiting to be sent: every seat heard the old host\'s'],
+  ['entities', 'the roster\'s hulls, built from the boot configuration; each one\'s state is its row and extras (migrationHull)'],
+  ['destroyedObstacleFalls', 'which way a listed prop fell: a keyframe names indices only, and a restored prop lies as an unseen fall does'],
+  ['destroyedObstacleFallTeams', 'the same: who may read it'],
+  ['navigationWrecks', 'a step\'s scratch: filled from the wrecks before the grid re-tests them'],
+  ['pendingBlasts', 'a step\'s scratch: the blasts the step resolves'],
+  ['pendingBlastSources', 'the same: whose they are'],
+  ['destructionEvents', 'a step\'s scratch: the stages it reached, emitted within it'],
+  ['breachEvents', 'the same: the holes'],
+  ['craterEvents', 'the same: the craters'],
+  ['bladeEvents', 'the same: the blades\' strikes'],
+  ['pendingCrush', 'a step\'s scratch: cleared every step'],
+  ['pendingRams', 'a step\'s scratch: cleared every step'],
+  ['nearbyObstacles', 'a query\'s scratch'],
+  ['activeBodyEntities', 'a step\'s scratch: the hulls on the field'],
+  ['repairedModules', 'a step\'s scratch: the modules it repaired'],
+  ['withWrecks', 'a query\'s scratch'],
+  ['hardObstacles', 'a query\'s scratch'],
+  ['blastCandidates', 'a blast\'s scratch'],
+  ['blastFelled', 'a blast\'s scratch'],
+  ['_lightCoverScratch', 'a round\'s sweep\'s scratch'],
 ]);
 
 const text = readFileSync(SOURCE, 'utf8');
@@ -75,7 +100,7 @@ const body = text.slice(start);
 const declared = [];
 for (const match of body.matchAll(/^ {2}(let|const) ([A-Za-z_$][\w$]*)\b[^=\n]*=\s*([^\n]*)/gm)) {
   const [, kind, name, rhs] = match;
-  if (kind === 'let' || /^(create[A-Z]\w*(<[^\n(]*>)?\(|new (Map|Set|WeakMap)\b)/.test(rhs)) declared.push(name);
+  if (kind === 'let' || /^(create[A-Z]\w*(<[^\n(]*>)?\(|new (Map|Set|WeakMap)\b|\[\];)/.test(rhs)) declared.push(name);
 }
 assert.ok(declared.length > 40, `the census reads the factory's state (${declared.length} declarations)`);
 const both = [...CARRIED.keys()].filter((name) => NOT_CARRIED.has(name));

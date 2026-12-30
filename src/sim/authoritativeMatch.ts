@@ -83,6 +83,7 @@ import type {
 } from './spotting.ts';
 import { captureWorldSnapshot } from './worldSnapshot.ts';
 import { createRotaryShotThinning } from './fireCycleFloor.ts';
+import { captureShells, restoreShells, type ShellCheckpoint } from './shellCheckpoint.ts';
 import { createWreckEnvironment, createWreckTurrets, wreckGroundSampler } from './wreckTurrets.ts';
 import { appendNavigationWrecks } from './airframeVolumes.ts';
 import { sweepLightCover, type LightCoverQuery } from './shellLightCover.ts';
@@ -411,6 +412,11 @@ export interface NewModeCheckpoint {
     /** (279) Each ram pair's last ram on the battle clock (RAM_PAIR_COOLDOWN_S): a pair cooling on the old host stays cooling
      *  on the new. Absent: none, or an older keyframe. */
     ramPairs?: [pairKey: string, atS: number][];
+    /** (292) The rounds in flight (sim/shellCheckpoint.ts), where the play goes on from the keyframe itself (a resume that
+     *  reads a newer frame without replaying the window leaves them out: migrationState.ts restoreFrom). Absent: none. */
+    shells?: ShellCheckpoint[];
+    /** (292) The next round's id: a new host numbers on, so no round of its own takes the id of one in flight. */
+    nextShellId?: number;
   };
 }
 
@@ -3133,6 +3139,12 @@ export function createAuthoritativeMatch({
       if (presses.length) host.crushPresses = presses;
       const cooling = [...ramPairTime].filter(([, atS]) => battleS - atS < RAM_PAIR_COOLDOWN_S);
       if (cooling.length) host.ramPairs = cooling;
+      // the rounds in flight (292), a drone's airframe apart: its flight carries it
+      const flown = new Set<number>();
+      for (const { id, flight } of flightStates) { const shellId = flight.shell ? droneShellId(entityById.get(id)!) : null; if (shellId !== null) flown.add(shellId); }
+      const inFlight = captureShells(shells, (id) => entityById.get(id), flown);
+      if (inFlight.length) host.shells = inFlight;
+      host.nextShellId = nextShellId;
       return { mode: modeController.captureCheckpoint(battleS), flights: flightStates, ...(pillboxes.length ? { fortified: pillboxes } : {}), host };
     },
     restoreModeCheckpoint(checkpoint) {
@@ -3162,6 +3174,9 @@ export function createAuthoritativeMatch({
       // the mode clock stays on the battle clock (resumedAtS): the checkpoint's elapsedS is the sealed keyframe's,
       // up to a keyframe interval older than the newest frame the match resumed from
       modeController.restoreCheckpoint(checkpoint.mode);
+      // the rounds in flight (292), after the mode: a Gun Game stage is the hull's gun, which a round names its shell in
+      if (host?.shells) { shells.length = 0; shells.push(...restoreShells(host.shells, (id) => entityById.get(id))); }
+      if (Number.isInteger(host?.nextShellId)) nextShellId = Math.max(nextShellId, host!.nextShellId!);
       for (const entry of checkpoint.flights) { const entity = entityById.get(entry.id); if (entity) restoreAerial(entity, entry.flight, nextAerialShellId, launchAerialShell); }
       if (Array.isArray(checkpoint.fortified)) fortified.restore(checkpoint.fortified);
     },

@@ -122,7 +122,9 @@ export interface MigrationKeyframe {
  */
 // 2 (sword-tanks-281): the extras' blade (MigrationEntityExtras.blade), Sword Tanks' blade state.
 // 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
-export const MIGRATION_KEYFRAME_LAYOUT = 3;
+// 4 (migration-map-drift, 292): the rounds in flight and the next one's id (NewModeCheckpoint.host.shells, nextShellId), and
+// the Infected ring's sector due next (ModeCheckpoint.ringSector).
+export const MIGRATION_KEYFRAME_LAYOUT = 4;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
   const packet = encodeMessage(buildSnapshotPacket(keyframe.frame, null));
@@ -135,11 +137,19 @@ export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array
   return out;
 }
 
+/** A checkpoint without the rounds in flight (292). */
+function withoutShells(checkpoint: NewModeCheckpoint): NewModeCheckpoint {
+  if (!checkpoint.host?.shells) return checkpoint;
+  const { shells: _shells, ...host } = checkpoint.host;
+  return { ...checkpoint, host };
+}
+
 /**
  * The keyframe's bytes within what MIGRATION_MAX_CHUNKS chunks carry once sealed (275). A blob over it is no keyframe at all
  * (chunkMigrationBlob throws, and the seats keep an older one), and a full field's (42 hulls, CTF, a minute in) came near
- * it with the brains. Past it the keyframe sheds the 275 and 276 parts, the brains first, then the hulls (276: each live
- * hull exact), then the spotting, each a part a new host does without as gaps 274's did; `shed` names what went.
+ * it with the brains. Past it the keyframe sheds the rounds in flight (292: a battle that sealed its brains before still
+ * does), then the 275 and 276 parts, the brains first, then the hulls (276: each live hull exact), then the spotting, each a
+ * part a new host does without as gaps 274's did; `shed` names what went.
  */
 export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { bytes: Uint8Array; shed: string[] } {
   const limit = MIGRATION_CHUNK_BYTES * MAX_CHUNKS - IV_BYTES - SEAL_TAG_BYTES;
@@ -147,6 +157,7 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   let current = keyframe;
   let bytes = encodeMigrationKeyframe(current);
   const cuts: [string, (k: MigrationKeyframe) => MigrationKeyframe][] = [
+    ['shells', (k) => (k.modeCheckpoint?.host?.shells ? { ...k, modeCheckpoint: withoutShells(k.modeCheckpoint) } : k)],
     ['brains', (k) => ({ ...k, entities: k.entities.map(({ brain: _brain, ...rest }) => rest) })],
     ['hulls', (k) => ({ ...k, entities: k.entities.map(({ hull: _hull, ...rest }) => rest) })],
     ['spotting', (k) => (k.modeCheckpoint?.host ? { ...k, modeCheckpoint: { ...k.modeCheckpoint, host: { ...k.modeCheckpoint.host,
@@ -154,7 +165,9 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   ];
   for (const [what, cut] of cuts) {
     if (bytes.byteLength <= limit) break;
-    current = cut(current);
+    const next = cut(current);
+    if (next === current) continue; // (no round in flight to shed)
+    current = next;
     shed.push(what);
     bytes = encodeMigrationKeyframe(current);
   }
@@ -990,7 +1003,9 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // seat was told of the window between them (gaps 274 fix-up r1)
     const known = resumeWindow(state, state.modeCheckpoint, extrasTick, frameGapS);
     const checkpoint = checkpointAfterRevives(state.modeCheckpoint, revived, known);
-    actor.authority.restoreModeCheckpoint(state.frame.tick > extrasTick ? checkpointAtNewestFrame(checkpoint, state.frame.modeStateJson, known) : checkpoint);
+    // (a round in flight at the keyframe has flown on by a newer frame, and may have landed in its rows: put back where it
+    // was it would strike again, so only a play from the keyframe itself takes it; 292)
+    actor.authority.restoreModeCheckpoint(state.frame.tick > extrasTick ? withoutShells(checkpointAtNewestFrame(checkpoint, state.frame.modeStateJson, known)) : checkpoint);
   }
   let restored = 0;
   let skipped = 0;
