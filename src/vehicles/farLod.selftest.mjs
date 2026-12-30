@@ -63,27 +63,21 @@ const farHullShown = (visual) => { let shown = false; visual.root.traverse((o) =
   assert.ok(Math.abs(joined.getAttribute('normal').getY(0)) < 1e-6, 'and their normals average');
 }
 {
-  // (weld-292) a spent ERA block's corners all stand at one place (tankFactoryCore.ts stripEra): the search by UV joins
-  // exactly what the search one after another did, and reads a few corners for each, not all those before it
-  const spent = 6_000, crowd = new THREE.BufferGeometry(), cu = (i) => ((i * 7919) % spent) / 600, cv = (i) => ((i * 104729) % spent) / 600;
-  crowd.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0, ...Array.from({ length: spent }, () => [0, -1000, 0]).flat()], 3));
-  crowd.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: spent + 3 }, () => [0, 0, 1]).flat(), 3));
-  crowd.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, ...Array.from({ length: spent }, (_, i) => [cu(i), cv(i)]).flat()], 2));
-  const uvs = crowd.getAttribute('uv'), tolerance = 2 * 0.05 * Math.sqrt(3) + 1e-6, first = [];
-  const joined = Array.from({ length: spent + 3 }, (_, v) => {
-    let at = first.findIndex((w) => (v < 3 || w >= 3) && Math.abs(uvs.getX(v) - uvs.getX(w)) <= tolerance && Math.abs(uvs.getY(v) - uvs.getY(w)) <= tolerance);
-    if (at < 0) at = first.push(v) - 1;
-    return at;
-  });
+  // (weld-292) a spent ERA block's corners all stand at one place 1,000 m down (tankFactoryCore.ts stripEra): they are left
+  // out, so what is left is the part without the block, and each is read a few times, not compared with all before it
+  const box = new THREE.BoxGeometry(2, 1, 3, 20, 10, 30).toNonIndexed(), kept = box.getAttribute('position').count, spent = 6_000;
+  const crowd = new THREE.BufferGeometry();
+  for (const [name, size, at] of [['position', 3, () => [0, -1000, 0]], ['normal', 3, () => [0, 0, 1]], ['uv', 2, (i) => [i * 0.37, i * 0.73]]]) {
+    crowd.setAttribute(name, new THREE.Float32BufferAttribute([...box.getAttribute(name).array, ...Array.from({ length: spent }, (_, i) => at(i)).flat()], size));
+  }
+  crowd.applyMatrix4(new THREE.Matrix4().makeTranslation(0, 1.5, 2)); // (a far hull's parts are clustered in their owner's frame)
+  const uvs = crowd.getAttribute('uv'), getX = uvs.getX;
   let reads = 0;
-  const getX = uvs.getX;
-  uvs.getX = function read(i) { reads++; return getX.call(this, i); };
-  const whole = clusterGeometry(crowd, 0.05);
-  const kept = [];
-  for (let t = 0; t < spent + 3; t += 3) { const [p, q, r] = joined.slice(t, t + 3); if (p !== q && q !== r && p !== r) kept.push(p, q, r); }
-  assert.deepEqual([...whole.index.array], kept, 'a crowded cell joins the first corner near in UV, as a search of all of them does');
-  assert.deepEqual([...whole.getAttribute('uv').array], first.flatMap((v) => [Math.fround(uvs.array[v * 2]), Math.fround(uvs.array[v * 2 + 1])]));
-  assert.ok(first.length > 500 && reads < spent * 40, `${first.length} corners kept, ${reads} UVs read for ${spent} at one place`);
+  uvs.getX = function read(i) { if (i >= kept) reads++; return getX.call(this, i); };
+  const out = clusterGeometry(crowd, 0.25), alone = clusterGeometry(box.clone().translate(0, 1.5, 2), 0.25);
+  for (const name of ['position', 'normal']) assert.deepEqual([...out.getAttribute(name).array], [...alone.getAttribute(name).array], `a spent block leaves the part's ${name} alone`);
+  assert.deepEqual([...out.index.array], [...alone.index.array], 'and its triangles');
+  assert.ok(reads <= spent * 4, `${reads} UVs read for ${spent} spent corners`);
 }
 // ---- one build at a time, spaced by its own cost
 assert.equal(claimFarLodBuild(1e9), true);
