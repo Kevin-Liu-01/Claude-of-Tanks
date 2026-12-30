@@ -45,7 +45,7 @@ export const LONGWEI_FAMILY: readonly LongweiFamilyMember[] = Object.freeze([
   Object.freeze({
     id: 'ztz99a2_qinglong', name: 'ZTZ-99A2 Qinglong', host: 'ztz99a2', number: '911',
     kit: Object.freeze({ revision: 'longwei-qinglong-r264', pivot: ZTZ99A2_HULL_RING, faceEra: 'grid', sideEra: true,
-      roofGun: 'rws', protection: 'gl5-plus', bustle: 'boxes', bustleCage: false, floodlight: false, blockCamo: false }),
+      roofGun: 'rws', protection: 'gl5-plus', bustle: 'boxes', bustleCage: false, floodlight: false, blockCamo: false, gunShield: 'cheek-matched' }),
     summary: 'the ZTZ-99A2 hull under a heavy modernized Longwei turret: a 3 x 2 grid of FY-5 cassettes on each arrowhead face, two rows on each side module, a remote 12.7 mm station, the GL-5-style suite with a rear launcher pair and closed armoured stowage round the bustle',
     listedHeightM: 3.28,
     gunPitchByYawDeg: ZTZ99A2_HULL_GUN_STOPS,
@@ -54,7 +54,7 @@ export const LONGWEI_FAMILY: readonly LongweiFamilyMember[] = Object.freeze([
     id: 'vt4a1_baihu', name: 'VT-4A1 Baihu', host: 'vt4a1', number: '941',
     // owner 2026-10-28: "add a big floodlight on thhe baihu"
     kit: Object.freeze({ revision: 'longwei-baihu-r264', pivot: ZTZ99A2_HULL_RING, faceEra: 'chevron', sideEra: true,
-      roofGun: 'pintle', protection: 'lwr', bustle: 'bins', bustleCage: true, floodlight: true, blockCamo: true }),
+      roofGun: 'pintle', protection: 'lwr', bustle: 'bins', bustleCage: true, floodlight: true, blockCamo: true, gunShield: 'cheek-matched' }),
     summary: 'the VT-4A1 hull under an export Longwei turret: V-ridged chevron cassettes on the arrowhead faces and cassettes on the side modules, a big searchlight right of the gun, laser-warning receivers in place of the hard-kill suite, the QJC-88 on its pintle and a slat screen round the bustle',
     listedHeightM: 3.014,
     gunPitchByYawDeg: ZTZ99A2_HULL_GUN_STOPS,
@@ -62,7 +62,7 @@ export const LONGWEI_FAMILY: readonly LongweiFamilyMember[] = Object.freeze([
   Object.freeze({
     id: 't72b3_zhuque', name: 'T-72B3 Zhuque', host: 't72b3_qilin', number: '921',
     kit: Object.freeze({ revision: 'longwei-zhuque-r264', pivot: T72B3_RING, faceEra: 'pair', sideEra: true,
-      roofGun: 'pintle', protection: 'gl5', bustle: 'boxes', bustleCage: false, floodlight: false, blockCamo: true }),
+      roofGun: 'pintle', protection: 'gl5', bustle: 'boxes', bustleCage: false, floodlight: false, blockCamo: true, gunShield: 'cheek-matched' }),
     summary: 'the Qilin\'s T-72B3 hull and Chinese package under the Longwei turret: its two large dual-reactive modules a face, cassettes on the side modules, the GL-5-style suite, the QJC-88 on its pintle and closed armoured stowage round the bustle',
     listedHeightM: 2.851,
     // its gun stops (tools/gun-depression-sweep.mjs, no mount conflict): the glacis fittings at 22-33 (to -4.9), the
@@ -75,7 +75,7 @@ export const LONGWEI_FAMILY: readonly LongweiFamilyMember[] = Object.freeze([
     // Kunlun and Qilin (release 227: "the more classic machine gunn emplacement")
     // owner 2026-10-28 ("properly varies"): its faces carry small tiles, so each of the four wears its own face pattern
     kit: Object.freeze({ revision: 'longwei-xuanwu-r264', pivot: T72B3M_RING, faceEra: 'tiles', sideEra: true,
-      roofGun: 'pintle', protection: 'eyes', bustle: 'bins', bustleCage: false, floodlight: false, blockCamo: true }),
+      roofGun: 'pintle', protection: 'eyes', bustle: 'bins', bustleCage: false, floodlight: false, blockCamo: true, gunShield: 'cheek-matched' }),
     summary: 'the Kunlun\'s T-72B3M hull and Chinese package under an assault Longwei turret: four columns of three small reactive tiles on each arrowhead face and cassettes on the side modules, infrared dazzlers and laser warners, and the QJC-88 on its pintle',
     listedHeightM: 2.903,
     // its gun stops (tools/gun-depression-sweep.mjs, no mount conflict): the glacis fittings and the skirts' fronts at

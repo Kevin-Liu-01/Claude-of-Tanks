@@ -7,7 +7,7 @@
 
 import { TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
-import { leftSidePlate, rightSidePlate } from './specHelpers.ts';
+import { leftSidePlate, plate, rightSidePlate } from './specHelpers.ts';
 import { LONGWEI_FAMILY, LONGWEI_FAMILY_IDS } from './longweiFamilyConfig.ts';
 import type { FleetTankSpec } from './specContracts.ts';
 
@@ -18,6 +18,22 @@ for (const m of LONGWEI_FAMILY) {
   entries[m.id] = s;
 }
 registerFleetSpecs(bindFleetRegistries(TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS), LONGWEI_FAMILY_IDS, entries);
+
+/** The cheek-matched gun shield (292, profiles/longwei.ts addCheekMatchedShield) in the turret frame: the throat's width less
+ * its clearance, the lower lip at the nose, the slope at the height the Longwei's mantlet gives way to its brow, and the
+ * crown under the roof line. */
+const SHIELD_HALF_W = 0.277, SHIELD_LIP = [0.12, 1.66], SHIELD_BREAK = [0.54, 1.22], SHIELD_CROWN = [0.76, 0.91];
+/** The Longwei's upright mantlet and brow plates laid on the shield's slope. Strengths, names and the height each covers are
+ * the Longwei's; both lift with the gun, as the drawn shield does. */
+function seatShieldPlates(plates: FleetTankSpec['armor']['turretPlates']): void {
+  for (const [name, [y0, z0], [y1, z1]] of [['mantlet', SHIELD_LIP, SHIELD_BREAK], ['turret_brow', SHIELD_BREAK, SHIELD_CROWN]] as const) {
+    const at = plates.findIndex((p) => p.name === name);
+    if (at < 0) throw new Error(`Longwei family: the Longwei turret has no ${name} plate`);
+    const { thicknessMm, keMm, ceMm } = plates[at];
+    plates[at] = plate(name, thicknessMm, [-SHIELD_HALF_W, y0, z0], [SHIELD_HALF_W, y0, z0], [-SHIELD_HALF_W, y1, z1],
+      { keMm, ceMm, gunFollow: true });
+  }
+}
 
 let synchronized = false;
 /** Runs after the national modernization sync (the Qilin's and Kunlun's rows are final then), before the fleet's era
@@ -35,6 +51,7 @@ export function synchronizeLongweiFamilyMetadata(): void {
     // the host's hull plates, hull modules and hull crew; the Longwei's turret plates, turret modules and turret crew
     s.armor = structuredClone(turret.armor);
     s.armor.hullPlates = structuredClone(host.armor.hullPlates);
+    if (m.kit.gunShield === 'cheek-matched') seatShieldPlates(s.armor.turretPlates);
     const turretModules = turret.armor.modules.filter((x) => x.turretLocal);
     const moved = new Set(turretModules.map((x) => x.module));
     s.armor.modules = structuredClone([...host.armor.modules.filter((x) => !x.turretLocal && !moved.has(x.module)), ...turretModules]);

@@ -3,11 +3,13 @@
 // cheeks in plan that flank the open gun channel, a diamond side section (lower plates rake out, upper plates
 // rake in), a gunner sight in the right (-x) cheek roof, a commander panoramic sight beside his hatch, a remote
 // 12.7 mm station on the roof (Kevin 12-14: "add a remote turret on top"), and the single Spike cell in an armoured box
-// carried off the left (+x) shell on two arms. The gun, cradle, ring,
-// pivots and the channel the cradle sweeps through (cheek faces x 0.275, shell front z 0.17) are as before.
+// carried off the left (+x) shell on two arms. The gun, ring,
+// pivots and the channel the gun sweeps through (cheek faces x 0.275, shell front z 0.17) are as before; since 292 a
+// shield on the cheeks' own planes fills that channel and lifts with the gun.
 import {KIT,muzzleBore} from './kit.ts';
 import { antennaPart } from './antennaPart.ts';
 import {sectionSolid} from './sectionSolid.ts';
+import {shieldAcross,type ZY} from './cheekMatchedShield.ts';
 import {weaponAssembly} from './weaponStock.ts';
 import {strappedPack,attachedCage} from './modernizationFittings.ts';
 import {addEscortFieldKit} from './escortFieldKit.ts';
@@ -39,6 +41,19 @@ export const UPIOR_RWS_SEAT=[.42,.545,-.80] as const;
 /** Shell: bottom half-width, waist half-width at y .30, roof half-width, roof height. */
 function shellRing(bottom:number,waist:number,roof:number,top:number,floor=-.01):Ring {
   return [[-bottom,floor],[bottom,floor],[waist,.30],[roof,top],[-roof,top],[-waist,.30]];
+}
+/** The cheeks' crown line at the channel (cheek rings' inner top edge) in the gun frame (trunnion y .35, z .76): 7.6
+ *  degrees down from the shell to z .60, then 20.7 degrees to the nose at .97, and on past it at that slope. */
+const upiorCrownY=(z:number):number=>z<=-.16?.17+(-.16-z)*(.06/.45):.17-(z+.16)*(.14/.37);
+/** The shield stands 2.3 cm off the channel faces; its front carries on the cheeks' plan sweep (.44 m out over .37 m back)
+ *  from the cheek noses to the gun, cut square within SHIELD_POINT_X. */
+const SHIELD_HALF_W=.252,SHIELD_POINT_X=.12;
+/** One side section of the shield at |x| = a: crown on the cheeks' two slopes, a front edge at the cheeks' waist height
+ *  (.27) with the lower plate raked back under it, and an underside inside the drum the pitch sweep clears. */
+function upiorShieldSection(a:number):ZY[] {
+  const front=.215+(SHIELD_HALF_W-Math.max(a,SHIELD_POINT_X))*(.37/.44);
+  return [[-.46,-.05],[-.46,upiorCrownY(-.46)],[-.16,.17],[.205,upiorCrownY(.205)],[front,upiorCrownY(front)],[front,-.09],
+    [front-.07,-.25],[-.05,-.285],[-.30,-.17]];
 }
 /** One cheek, x from the channel face out; mirrored for side -1. */
 function cheekRing(side:number,outer:number,top:number):Ring {
@@ -103,13 +118,19 @@ export function buildUpiorUpgrade(P:TankBuilderPort):void {
   // Meteorological mast at the rear centre of the roof.
   P.addEquipment('turretDetail',cylY(.035,.04,.26,10),0,.71,-1.18);
   P.addEquipment('turretDark',box(.06,.06,.06),0,.86,-1.18);
-  // Gun: cradle and mantlet unchanged so the pitch sweep keeps its channel.
-  P.add('gunMount',cylX(.205,.54,28),0,0,-.06);
+  // Gun shield (292, Kevin 12-29): the cheeks' own planes carried across the channel, elevating with the gun, a squared
+  // housing round the tube standing out of it. The trunnion drum it hides sits inside the crown line.
+  P.add('gunMount',cylX(.115,.54,28),0,0,-.06);
+  P.add('gunMount',shieldAcross([0,SHIELD_POINT_X,SHIELD_HALF_W],upiorShieldSection));
+  const housing=(w:number,lo:number,hi:number,c:number):Ring=>[[-w+c,lo],[w-c,lo],[w,lo+c],[w,hi-c],[w-c,hi],[-w+c,hi],[-w,hi-c],[-w,lo+c]];
   P.add('gunMount',sectionSolid([
-    {z:-.46,ring:[[-.25,-.10],[.25,-.10],[.25,.18],[-.25,.18]]},
-    {z:.22,ring:[[-.25,-.18],[.25,-.18],[.25,.19],[-.25,.19]]},
-    {z:.50,ring:[[-.09,-.08],[.09,-.08],[.09,.08],[-.09,.08]]},
+    {z:-.10,ring:housing(.115,-.11,.11,.035)},
+    {z:.26,ring:housing(.115,-.11,.11,.035)},
+    {z:.50,ring:housing(.088,-.085,.085,.03)},
   ]));
+  P.add('gunMountDark',cylZ(.082,.03,P.q?24:14),0,0,.505);
+  // bolted joint of the shield's crown plates, on the cheeks' break line
+  for(const side of [-1,1])for(const z of [-.36,-.24])P.add('gunMountDark',cylY(.012,.012,.012,8),side*.20,upiorCrownY(z)+.004,z);
   KIT.buildGun(P,{len:2.40,r:.035,sleeve:false,collar:true,baseR:.085});
   muzzleBore(P,{len:2.40,r:.035});
   // Coaxial port in the +x cheek front face, beside the channel.

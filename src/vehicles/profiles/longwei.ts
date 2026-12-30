@@ -29,11 +29,11 @@ import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { markEraFurniture, markEraHitFaces } from './eraHitFaces.ts';
 import { addGunFloodlight } from './gunFloodlight.ts';
 import { nationalRoofWeapon } from './nationalRoofWeapon.ts';
+import { loftX, shieldAcross, type ZY } from './cheekMatchedShield.ts';
 import type { NationalRoofLoadout } from '../nationalRoofConfig.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
 type Vec3 = [number, number, number];
-type ZY = readonly [number, number];
 
 const D2R = Math.PI / 180;
 
@@ -102,35 +102,19 @@ export interface LongweiTurretKit {
   /** Each cheek block and bustle box takes its own patch of the camouflage (userData.camoUvOffset, the Sabra Mk 2 cheek
    * covers' precedent), so on a busy or dark coat the blocks read as separate plates, not a band under one pattern. */
   readonly blockCamo: boolean;
+  /** The gun's armour: the Longwei's slim cast mantlet with its canvas boot under a fixed brow, or (292) a full-throat
+   * shield that continues the cheek wedges' own planes and wears the kit's face pattern (addCheekMatchedShield). */
+  readonly gunShield: 'cast' | 'cheek-matched';
 }
 /** The Longwei's own kit. */
 export const LONGWEI_TURRET_KIT: LongweiTurretKit = Object.freeze({
   revision: 'longwei-arrowhead-r262', pivot: PIVOT,
   faceEra: 'pair', sideEra: false, roofGun: 'pintle', protection: 'gl5', bustle: 'bins', bustleCage: false, floodlight: false,
-  blockCamo: false,
+  blockCamo: false, gunShield: 'cast',
 });
 
 function mirrorRing(ring: readonly SectionPoint[]): SectionPoint[] {
   return ring.map(([x, y]) => [-x, y] as const).reverse();
-}
-
-function signedArea(ring: readonly SectionPoint[]): number {
-  let area = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length];
-    area += a[0] * b[1] - b[0] * a[1];
-  }
-  return area;
-}
-
-/** A closed solid lofted along +X from per-station (z, y) profiles: sectionSolid's loft turned onto the X axis. */
-function loftX(stations: readonly { x: number; ring: readonly ZY[] }[]): THREE.BufferGeometry {
-  const sorted = [...stations].sort((a, b) => a.x - b.x);
-  let rings: SectionPoint[][] = sorted.map(({ ring }) => ring.map(([z, y]) => [-z, y] as const));
-  if (signedArea(rings[0]) < 0) rings = rings.map((ring) => [...ring].reverse());
-  const geometry = sectionSolid(sorted.map((station, i) => ({ z: station.x, ring: rings[i] })));
-  // (a, y, x) -> (x, y, -a): a proper rotation, so the outward winding holds
-  return geometry.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1));
 }
 
 // ---------------------------------------------------------------------------
@@ -445,7 +429,7 @@ function dressLongweiHull(P: TankBuilderPort): void {
 
 /** The welded core: a long body with a lower chamfer belt, inward-leaning upper walls and a roof chamfer; the bustle's
  * underside lifts from 0.02 to 0.34 over z -1.10..-1.75 so it clears the raised engine deck at every yaw. */
-function addTurretCore(P: TankBuilderPort): void {
+function addTurretCore(P: TankBuilderPort, kit: LongweiTurretKit): void {
   const ring = (yb: number, xb: number, xs: number, xt: number, xr: number, roof = ROOF_Y): SectionPoint[] => [
     [-xb, yb], [xb, yb], [xs, yb + 0.14], [xt, roof - 0.08], [xr, roof], [-xr, roof], [-xt, roof - 0.08], [-xs, yb + 0.14],
   ];
@@ -460,9 +444,12 @@ function addTurretCore(P: TankBuilderPort): void {
   P.add('turret', KIT.cylY(1.08, 1.12, 0.13, P.q ? 32 : 20), 0, -0.025, 0);
   // the brow over the gun throat from the core's front to where the cheeks' tops meet the roof beside it (no further:
   // ahead of that the throat's tops fall away and a longer brow stood out over them)
+  // (292: the cheek-matched shield's drum crown closes the throat up to the roof itself, so it carries no brow)
   const browFront = CHEEK_TIP_Z - CHEEK_TOP_RUN_PER_RISE * (ROOF_Y - 0.02 - CHEEK_THROAT_TOP_Y);
-  P.add('turret', KIT.box(THROAT_X * 2 + 0.04, ROOF_Y - BROW_UNDER_Y, browFront - CORE_FRONT_Z), 0, (ROOF_Y + BROW_UNDER_Y) / 2,
-    (browFront + CORE_FRONT_Z) / 2);
+  if (kit.gunShield === 'cast') {
+    P.add('turret', KIT.box(THROAT_X * 2 + 0.04, ROOF_Y - BROW_UNDER_Y, browFront - CORE_FRONT_Z), 0, (ROOF_Y + BROW_UNDER_Y) / 2,
+      (browFront + CORE_FRONT_Z) / 2);
+  }
   // the throat's floor between the wedges under the mantlet (critic round 3: the gap read as a hole into the turret);
   // its top 1.3 cm under the mantlet's lowest corner at full depression
   P.add('turret', KIT.box(THROAT_X * 2 + 0.02, 0.05, CHEEK_TIP_Z - CORE_FRONT_Z), 0, 0.005, (CHEEK_TIP_Z + CORE_FRONT_Z) / 2);
@@ -719,6 +706,83 @@ function addMantlet(P: TankBuilderPort): void {
     .map(([z, w, h, e]) => ({ z, ring: boot(w, h, e) })), { smoothSideEdges: Array.from({ length: n }, (_, i) => i) }));
   P.add('gunMountDark', cylZ(0.122, 0.035, n), 0, 0, 0.71);
   P.add('gunMountDark', cylZ(0.032, 0.03, 12), -0.15, -0.07, 0.405);
+}
+
+/** The cheek-matched shield (292, gun frame): 2.3 cm clear of the throat walls each side, its crown an arc about the
+ * trunnion 1 cm under the roof line, so it closes the throat under the roof at every pitch. */
+const SHIELD_HALF_W = THROAT_X - 0.023;
+const SHIELD_CROWN_R = 0.45;
+/** Where the crown leaves its arc for the cheeks' top plane, and where the arrow's point is cut square round the gun. */
+const SHIELD_ARC_FRONT_Z = 0.15, SHIELD_SLOPE_TOP_Y = 0.405, SHIELD_POINT_X = 0.13;
+/** The cheek front line and its top edge carried on across the throat to |x| = a, in the gun frame. */
+const shieldTipZ = (a: number): number => cheekFrontZ(a) - TRUNNION[2];
+const shieldTipTopY = (a: number): number => cheekFrontTopY(a) - TRUNNION[1];
+/** The cheeks' top plane carried on across the throat: z at |x| = a and height y, and y at z. */
+const shieldSlopeZ = (a: number, y: number): number => shieldTipZ(a) - CHEEK_TOP_RUN_PER_RISE * (y - shieldTipTopY(a));
+const shieldSlopeY = (a: number, z: number): number => shieldTipTopY(a) + (shieldTipZ(a) - z) / CHEEK_TOP_RUN_PER_RISE;
+
+/** The shield's side section at |x| = a: the root inside the core's front, the crown's arc, the cheeks' top plane down
+ * to the cheeks' front line, and an underside that climbs forward to clear the throat's floor and the deck at full
+ * depression. */
+function shieldSection(a: number): ZY[] {
+  const front = Math.min(shieldTipZ(a), shieldTipZ(SHIELD_POINT_X));
+  const arc = [-0.25, -0.17, -0.09, -0.01, 0.07, SHIELD_ARC_FRONT_Z].map((z): ZY => [z, Math.sqrt(SHIELD_CROWN_R ** 2 - z * z)]);
+  return [[-0.25, -0.20], ...arc, [shieldSlopeZ(a, SHIELD_SLOPE_TOP_Y), SHIELD_SLOPE_TOP_Y], [front, shieldSlopeY(a, front)],
+    [front, -0.145], [0.32, -0.20]];
+}
+
+/** Each kit's plates on the shield's slope, the pattern its cheek faces wear: columns a side between |x| 0.012 and 0.255,
+ * the rows' shares of the slope's height, and a ridge down the middle (the chevron kit's gable). */
+const SHIELD_PLATES: Readonly<Record<LongweiTurretKit['faceEra'], { columns: number; rows: readonly number[]; ridge: number }>> = Object.freeze({
+  pair: { columns: 1, rows: [1], ridge: 0 },
+  grid: { columns: 1, rows: [0.34, 0.33, 0.33], ridge: 0 },
+  chevron: { columns: 1, rows: [1], ridge: 0.028 },
+  tiles: { columns: 2, rows: [0.25, 0.25, 0.25, 0.25], ridge: 0 },
+});
+
+/** Kevin 2026-12-29 (292): "adding a gun assembly that matches the slope and angles of the turret cheeks and plates like we
+ * do for the ztz 99a2". The arrowhead's two wedges carried on across the gun throat as one elevating solid: the same top
+ * plane and the same 37-degree front line, meeting at the gun; a squared housing round the tube stands out of it to a
+ * collar, and bolted plates in the kit's own cheek pattern dress the slope. */
+function addCheekMatchedShield(P: TankBuilderPort, kit: LongweiTurretKit): void {
+  const { cylZ } = KIT, n = P.q ? 28 : 16;
+  P.add('gunMount', shieldAcross([0, SHIELD_POINT_X, SHIELD_HALF_W], shieldSection));
+  const ring = (w: number, lo: number, hi: number, c: number): SectionPoint[] => [
+    [-w + c, lo], [w - c, lo], [w, lo + c], [w, hi - c], [w - c, hi], [-w + c, hi], [-w, hi - c], [-w, lo + c]];
+  P.add('gunMount', sectionSolid([
+    { z: 0.10, ring: ring(0.185, -0.165, 0.170, 0.05) },
+    { z: 0.62, ring: ring(0.185, -0.165, 0.170, 0.05) },
+    { z: 0.96, ring: ring(0.142, -0.135, 0.142, 0.045) },
+  ]));
+  P.add('gunMount', cylZ(0.134, 0.07, n), 0, 0, 0.985);
+  P.add('gunMountDark', cylZ(0.139, 0.022, n), 0, 0, 1.012);
+  // the coaxial port in the right front face, between the housing and the throat wall
+  const coaxX = 0.215;
+  P.add('gunMountDark', cylZ(0.024, 0.05, 12), -coaxX, -0.106, shieldTipZ(coaxX) - 0.005);
+  // the kit's plates on the slope
+  const { columns, rows, ridge } = SHIELD_PLATES[kit.faceEra], x0 = 0.012, x1 = 0.255, gap = 0.014, thick = 0.022;
+  const yTop = SHIELD_SLOPE_TOP_Y - 0.03;
+  for (const sign of [-1, 1]) {
+    // the slope's outward normal on this side
+    const at = (a: number, y: number): THREE.Vector3 => new THREE.Vector3(sign * a, y, shieldSlopeZ(a, y));
+    const normal = new THREE.Vector3().crossVectors(at(x1, 0).sub(at(x0, 0)), at(x0, 0.2).sub(at(x0, 0))).normalize();
+    if (normal.y < 0) normal.negate();
+    const pitch = (x1 - x0 + gap) / columns;
+    for (let c = 0; c < columns; c++) {
+      const a0 = x0 + c * pitch, a1 = a0 + pitch - gap;
+      const low = shieldTipTopY(a1) + 0.035, span = yTop - low;
+      let from = 0;
+      for (const share of rows) {
+        const y0 = low + span * from + (from > 0 ? gap / 2 : 0);
+        from += share;
+        const y1 = low + span * from - (from < 1 - 1e-9 ? gap / 2 : 0);
+        const lift = (a: number, y: number, out: number): THREE.Vector3 => at(a, y).addScaledVector(normal, out);
+        const base = [lift(a0, y0, -0.004), lift(a1, y0, -0.004), lift(a1, y1, -0.004), lift(a0, y1, -0.004)];
+        const top = [lift(a0, y0, thick + ridge), lift(a1, y0, thick), lift(a1, y1, thick), lift(a0, y1, thick + ridge)];
+        P.add('gunMount', hexahedron(base, top));
+      }
+    }
+  }
 }
 
 /** Release 264, the Baihu's searchlight (owner 2026-10-28: "add a big floodlight on thhe baihu"): a drum half again the
@@ -1017,10 +1081,11 @@ function addTurretRoof(P: TankBuilderPort, kit: LongweiTurretKit): void {
 export function buildLongweiTurret(P: TankBuilderPort, kit: LongweiTurretKit = LONGWEI_TURRET_KIT): void {
   P.turretG.position.set(...kit.pivot);
   P.gunG.position.set(...TRUNNION);
-  addTurretCore(P);
+  addTurretCore(P, kit);
   addCheekWedges(P, kit);
   addSideModules(P, kit);
-  addMantlet(P);
+  if (kit.gunShield === 'cheek-matched') addCheekMatchedShield(P, kit);
+  else addMantlet(P);
   // release 264 (owner 2026-10-28: "add a big floodlight on thhe baihu"): a drum half again the Luna's, right of the gun
   // over the cheek's top, its back ahead of the wedge's top at full depression and its bracket's foot in the mantlet
   if (kit.floodlight) addLongweiFloodlight(P);
@@ -1033,7 +1098,7 @@ export function buildLongweiTurret(P: TankBuilderPort, kit: LongweiTurretKit = L
     muzzleWorldZM: kit.pivot[2] + TRUNNION[2] + GUN_LENGTH,
     roofLocalY: ROOF_Y, cheekTipZ: CHEEK_TIP_Z, cheekSweepDeg: Math.atan(CHEEK_SWEEP) / D2R,
     widthOverModulesM: 1.57 * 2, lengthM: CHEEK_TIP_Z - (CORE_REAR_Z - 0.41),
-    throatHalfWidthM: THROAT_X, mantletHalfWidthM: MANTLET_HALF_W,
+    throatHalfWidthM: THROAT_X, mantletHalfWidthM: kit.gunShield === 'cast' ? MANTLET_HALF_W : SHIELD_HALF_W, gunShield: kit.gunShield,
     kit: Object.freeze({ faceEra: kit.faceEra, sideEra: kit.sideEra, roofGun: kit.roofGun, protection: kit.protection,
       bustle: kit.bustle, bustleCage: kit.bustleCage, floodlight: kit.floodlight, blockCamo: kit.blockCamo }),
     cheekCassettesPerSide: faceLayoutColumns(FACE_LAYOUTS[kit.faceEra]).length * FACE_LAYOUTS[kit.faceEra].rows.length,
