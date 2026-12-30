@@ -362,9 +362,11 @@ html[data-flight=drone] .cot-touch .flight-climb:active{box-shadow:var(--ring-ac
 }
 @media(pointer:coarse) and (orientation:portrait){
  .cot-flight-hud[data-kind=gunship] .flight-console{width:calc(100% - 24px);bottom:max(128px,calc(env(safe-area-inset-bottom) + 118px))}
- /* (on FIRE's floor, their words on one line: 12 px higher, its word stood off FIRE's at 390x844 and 320x568, gauntlet r17;
-    its top let go: a phone's arc seats SCOPE by its top, which stood it on the console's first card, waste-292) */
- html[data-flight=gunship] .cot-touch .scope{top:auto!important;bottom:max(22px,env(safe-area-inset-bottom))!important}
+ /* (on FIRE's floor, their words on one line: 12 px higher, its word stood off FIRE's at 390x844 and 320x568, gauntlet r17) */
+ html[data-flight=gunship] .cot-touch .scope{bottom:max(22px,env(safe-area-inset-bottom))!important}
+ /* (its top let go: a phone's arc seats SCOPE by its top, which stood it on the console's first card; the arc's own
+    selector and the flight outrank it, battleHudLayout.css, waste-292) */
+ html[data-flight=gunship] body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout .cot-touch .round.scope{top:auto}
 }
 /* (notices-polish-277) a short landscape's console in one row of six, its designation off: two rows and the designation
    stood 104 px tall at 844x390, into the event lane's seat under the sight (guidancePlan.ts eventSeat; the overlap probe's

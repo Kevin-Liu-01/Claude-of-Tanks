@@ -794,9 +794,18 @@ try {
     }
     // (waste-292) the gunship seats SCOPE itself on a portrait phone, by its foot: with the arc's top still on it, it stood
     // on the console's first card and hid its icon (390x844)
-    assert.match(readFileSync(new URL('./aerialHud.css', import.meta.url), 'utf8'),
-      /html\[data-flight=gunship\] \.cot-touch \.scope\{top:auto!important;bottom:max\(22px,env\(safe-area-inset-bottom\)\)!important\}/,
-      'the gunship\'s SCOPE lets go of the arc\'s top where it takes a foot of its own');
+    // (by its selector's strength, no !important: the attributes and classes named outnumber the arc's; Watch's ride up to
+    // 340 px wide hides the items over the portrait sheet's own display the same way)
+    {
+      const sheet = (name) => readFileSync(new URL(name, import.meta.url), 'utf8'), arc = sheet('./battleHudLayout.css');
+      const strength = (selector) => selector.replace(/:is\(([^,)]*)[^)]*\)/g, '$1').match(/[.[]/g).length;
+      const selectorOf = (css, rule) => { const m = css.match(rule); assert.ok(m, `the sheet keeps ${rule}`); return m[1]; };
+      const gunship = selectorOf(sheet('./aerialHud.css'), /\n (html\[data-flight=gunship\][^{\n]*\.scope)\{top:auto\}/);
+      const seat = selectorOf(arc, /\n(body[^{\n]*\.round:is\(\.scope,\.autoaim,\.freelook\))\{right:auto/);
+      assert.ok(strength(gunship) >= strength(seat), 'the gunship\'s SCOPE lets go of the arc\'s top where it takes a foot of its own');
+      const ride = selectorOf(sheet('./watchHud.ts'), /\n (html\[data-watch=ride\][^{\n]*:is\(\.cot-vehicle-controls,\.cot-cons,\.cot-special\))\{display:none\}/);
+      for (const m of arc.matchAll(/\n(body[^{\n]*\.cot-cons)\{display:/g)) assert.ok(strength(ride) >= strength(m[1]), `riding hides the items over ${m[1]}`);
+    }
     // the sheets seat what the solver measures: the touch chip under the sight is the canvas chip's ink box, 24 px tall,
     // placed by its custom properties; the vision switch's mirror seat mirrors the mouse seat (its 180 px edge, 112 px
     // for the compact plate), and waits hidden (r10 critic: no receipt read either rule)
