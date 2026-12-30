@@ -12,8 +12,11 @@ import * as THREE from 'three';
 import { antennaPart } from './antennaPart.ts';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
 import { FITTINGS, KIT, muzzleBore } from './kit.ts';
-import { beginAuxiliaryStation } from './auxiliaryStation.ts';
-import { addPintleAmmo, addPintleBarrel, addPintleReceiver, createPintleLayout } from '../machineGunGeometry.ts';
+import { libraryStationGun } from './libraryRoofMg.ts';
+import { armouredCase, liftingEye, opticEyes, railCradle, roofHatch, serviceHatch, sideChute, sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { sourceMachineGun } from './sourceMachineGun.ts';
+import { bevelled, cutPlate } from './stationHardware.ts';
+import { stationSink } from './stationSlots.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { profileSkirtGeometry, type ProfileSkirt } from './profileSkirt.ts';
 import { buildHollowPairedRoadWheel } from '../hollowRoadWheelStock.ts';
@@ -414,7 +417,6 @@ const RWS_ID = 'challenger3_td_rws';
 /** Yaw centre on the roof (oracle frame) and the station's true-metre heights above it. */
 const RWS_SEAT = [0.80, 2.70, 0.13] as const;
 function buildRemoteStation(P: TankBuilderPort): void {
-  const { box, cylX: cx, cylY: cy } = KIT;
   const base = [RWS_SEAT[0] * S, (RWS_SEAT[1] - PIVOT[1]) * S, (RWS_SEAT[2] - PIVOT[2]) * S] as const;
   const at = (dx: number, dy: number, dz: number): [number, number, number] => [base[0] + dx, base[1] + dy, base[2] + dz];
   // every elevating part stays inside |x| 0.20 (the M2's right-hand feed reaches it) and 3 cm over the housing at the
@@ -422,54 +424,41 @@ function buildRemoteStation(P: TankBuilderPort): void {
   // the roof so the receiver's back, 0.58 m behind it, keeps over the loader's hatch at full elevation (43 deg):
   // roof-station-sweep.mjs holds the moving stock 25 mm off the fixed
   const pivot = at(0, 0.58, 0.02);
-  // the gun: the fleet's Browning M2 construction, remote form (solenoid back plate, right-hand feed)
-  const gun = new THREE.Group();
-  gun.name = 'challenger3TdRemoteM2';
-  // a new station publishes the muzzle it draws, so it carries the M2's true barrel (crewL), not the fleet's station datum
-  const layout = createPintleLayout({ cls: 'm2', remote: true, ammo: true, feed: 'right', datumBarrel: false,
-    detail: P.q ? 1 : 0 }, {
-    add(slot, geometry, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
-      const material = slot === 'detail' ? P.mats.detail : P.mats.weaponSteel ?? P.mats.dark;
-      const mesh = new THREE.Mesh(geometry, material);
-      P.disposables.push(geometry);
-      mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, rz); mesh.castShadow = mesh.receiveShadow = true;
-      mesh.name = `challenger3TdRemoteM2_${slot}`;
-      gun.add(mesh);
-    },
-  });
-  addPintleReceiver(layout); addPintleBarrel(layout); addPintleAmmo(layout);
-  // the trunnion on the station's pivot; the muzzle is the barrel's datum length ahead of it
-  gun.position.set(pivot[0], pivot[1] - layout.trunY, pivot[2] - layout.trunZ);
-  const muzzleZ = 0.10 * layout.s + layout.barrelLength + layout.cls.flashL * layout.s;
-  const station = beginAuxiliaryStation(P, {
-    name: 'challenger3TdRemoteStation', caliberMm: 12.7,
-    yaw: at(0, 0, 0), pivot, muzzle: [pivot[0], pivot[1], pivot[2] + muzzleZ],
-  });
-  // traversing body: the turntable ring on the roof, the low housing (its top edges chamfered 4 cm) and the two cradle
-  // cheeks; the ring's foot keeps 7 cm from the loader's hatch hinges and stays on the roof proper short of the brow step
-  P.add('turretDark', cy(0.28, 0.30, 0.05, P.q ? 32 : 16), ...at(0, 0.025, 0));
-  P.add('turretDetail', planeSolid([[1, 0, 0, 0.25], [-1, 0, 0, 0.25], [0, 0, 1, 0.22], [0, 0, -1, 0.22], [0, 1, 0, 0.10],
-    [0, -1, 0, 0.07], [1, 1, 0, 0.31], [-1, 1, 0, 0.31], [0, 1, 1, 0.28], [0, 1, -1, 0.28]]), ...at(0, 0.12, 0));
-  for (const side of [-1, 1]) {
-    P.add('turretDetail', box(0.04, 0.43, 0.26), ...at(side * 0.28, 0.435, 0.02));
-    P.add('turretDark', cx(0.03, 0.03, 10), ...at(side * 0.255, 0.58, 0.02));              // trunnion pins, cheek-borne
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the station is one weapon fitting of few draws (it was a mesh a part),
+  // its gun the fleet's M2 on the same trunnion with the same muzzle, in a cut cradle between bored trunnion arms on a
+  // faceted turntable, with a cased belt box and a cased sight head
+  const q = Boolean(P.q), muzzleZ = 0.97;
+  const gun = sourceMachineGun(P, [0, 0, 0], { name: 'challenger3TdRemoteStation', caliberMm: 12.7,
+    yaw: at(0, 0, 0), pivot, muzzle: [pivot[0], pivot[1], pivot[2] + muzzleZ] }, { merged: true });
+  const put = stationSink(gun, pivot[0], pivot[1], pivot[2], q);
+  // traversing body: the bolted turntable ring on the roof, the low faceted housing and the two arms; the ring's foot keeps
+  // 7 cm from the loader's hatch hinges and stays on the roof proper short of the brow step
+  const body: typeof put = (slot, ...part) => put(slot === 'steel' ? 'paint' : slot, ...part);
+  gun.stage('yaw');
+  slewBearing(body, q, 0, -0.02, -0.580, -0.508, 0.290, q ? 32 : 18);
+  slewHousing(body, -0.512, [{ z: -0.262, half: 0.196, roof: 0.150, top: -0.420 }, { z: -0.200, half: 0.300, roof: 0.262, top: -0.366 },
+    { z: 0.150, half: 0.300, roof: 0.262, top: -0.366 }, { z: 0.212, half: 0.196, roof: 0.150, top: -0.420 }], 0.014);
+  for (const s of [-1, 1] as const) {
+    serviceHatch(body, q, s, 0.292, -0.446, -0.030, 0.080, 0.200);
+    liftingEye(body, q, s * 0.170, -0.367, -0.150, 0.018);
   }
-  station.mark('yaw');
-  // elevating mass: the day/thermal sight head on a post over the receiver, its window forward, and the ready box
-  const sight = new THREE.Group();
-  const part = (g: THREE.BufferGeometry, material: THREE.Material, x: number, y: number, z: number): void => {
-    const mesh = new THREE.Mesh(g, material); mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true;
-    P.disposables.push(g);
-    mesh.name = 'challenger3TdRemoteSight'; sight.add(mesh);
-  };
-  part(box(0.04, 0.07, 0.06), P.mats.detail, pivot[0], pivot[1] + 0.115, pivot[2] - 0.04);
-  part(box(0.15, 0.12, 0.24), P.mats.detail, pivot[0], pivot[1] + 0.20, pivot[2] + 0.02);
-  part(box(0.11, 0.07, 0.012), P.mats.glass, pivot[0], pivot[1] + 0.20, pivot[2] + 0.146);
-  part(box(0.10, 0.17, 0.26), P.mats.detail, pivot[0] + 0.10, pivot[1] - 0.04, pivot[2] - 0.02);
-  const pitching = new THREE.Group();
-  pitching.add(gun, sight);
-  FITTINGS.markExact(gun, 'pintleMG');
-  station.attachPitch(pitching);
+  roofHatch(body, q, 0, -0.366, -0.060, 0.190, 0.170);
+  trunnionArms(body, q, { arm: 0.272, t: 0.030, foot: -0.367, low: [-0.115, 0.115], boss: 0.058, cradle: 0.226, drive: 1 });
+  // elevating mass: the cradle's rails and tray, its beam out to the trunnion lugs, the belt box on the beam, and the
+  // day/thermal sight head on its bracket over the receiver
+  gun.stage('pitch');
+  libraryStationGun(gun, { cls: 'm2', x: pivot[0], boreY: pivot[1], pivotZ: pivot[2], muzzleZ: pivot[2] + muzzleZ });
+  railCradle(put, 0.082, -0.090, -0.036, -0.300, 0.150);
+  put('paint', bevelled(0.430, 0.026, 0.070, 0.005, 0.005), 0, -0.103, 0);
+  for (const s of [-1, 1]) put('paint', cutPlate([[-0.034, -0.112], [0.034, -0.112], [0.030, -0.010], [0.018, 0.026], [-0.018, 0.026], [-0.030, -0.010]], 0.014, 0.003), s * 0.209, 0, 0);
+  armouredCase(put, 'drab', { x: -0.147, y: -0.014, z: -0.040, w: 0.100, h: 0.152, d: 0.270 }, ['z+', 'z-'], 0.007);
+  sideChute(put, q, -1, 0.147, 0.062, 0.050, 0, -0.030, 0.084, [0.060, 0.058]);
+  for (const s of [-1, 1]) put('paint', cutPlate([[0.030, -0.064], [0.096, -0.064], [0.080, 0.140], [0.020, 0.140]], 0.012, 0.003), s * 0.082, 0, 0);
+  armouredCase(put, 'paint', { x: 0, y: 0.200, z: 0.020, w: 0.186, h: 0.126, d: 0.240 }, ['x+', 'x-'], 0.012);
+  sightWindow(put, -0.030, 0.208, 0.140, 0.078, 0.062);
+  opticEyes(put, q, 0.140, [[0.056, 0.222, 0.018], [0.056, 0.176, 0.011]]);
+  put('paint', bevelled(0.196, 0.010, 0.080, 0.003, 0.003), 0, 0.266, 0.140);
+  gun.finish();
   P.turretG.userData.challenger3TdRemoteStation = Object.freeze({ seat: base, pivot, muzzleZ });
 }
 

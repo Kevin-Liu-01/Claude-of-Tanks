@@ -3,6 +3,9 @@ import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { antennaPart } from './antennaPart.ts';
 import { addModernFieldCage } from './modernFieldCage.ts';
 import { beginAuxiliaryStation, captureAuxiliaryStock } from './auxiliaryStation.ts';
+import { armouredCase, bolts, liftingEye, opticEyes, roofHatch, serviceHatch, sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, cutPlate, turned, type XYZ } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 // src/vehicles/profiles/challenger.ts — the Challenger family profile module
 // (§5.75 owner consistency order, 2026-08-08: one family per module; PURE
@@ -3712,36 +3715,51 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
     // shoe, giving the station a continuous armored load path.
     P.add('turret', frustum(0.27, 0.25, -0.25, 0.22, 0.20, -0.20, 0, 0.24),
       0.72, 0.59, -0.22);
-    P.add('turret', box(0.64, 0.12, 0.58), 0.72, C3H, -0.22);                   // roof shoe: foundation overlaps its underside
-    P.add('turret', cylY(0.18, 0.24, 0.14, 8), 0.72, C3H + 0.06, -0.18);         // octagonal pedestal
-    // Release 230 (the owner's field-equipment standard: nothing that moves passes through what does not): the M2
-    // (stretched 1.55 along its bore) pitched and recoiled through this stock. Its receiver's rear swung down into the
-    // body and the junction tier from about 20 degrees of elevation and through the rear cover at rest, the receiver
-    // passed through the cradle bar between the fork cheeks, the can through the left cheek and the inner sensor, and the
-    // pitching spine and rails enclosed the receiver's front, the can and the barrel. The body and the junction tier now
-    // crown under the receiver's sweep (world 2.79), the fork cheeks stand clear of the gun's sides and carry its
-    // trunnions alone (no bar across its path), the inner sensor stands outboard of the can, the rear cover is gone (the
-    // receiver's own butt closes the station), and the cradle the gun rides in (spine, rails and cross bar) runs under
-    // the gun and forward of its can.
+    // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the station's blocks are cut and dressed on the same clearances: a
+    // bolted shoe and bearing, a faceted body with its hatches, trunnion arms on the gun's own axis, two cased sight heads
+    // on brackets, and a forward cradle of cut rails with the barrel's guide ring.
+    const q3 = Boolean(P.q), station = [0.72, C3H + 0.5215, -0.007] as const; // the M2's trunnion
+    const rwsFixed = bucketSink((_bucket, g, x, y, z) => P.add('turret', g, x, y, z), 0.72, C3H, -0.22, q3, true);
+    const rwsAdd = bucketSink((bucket, g, x, y, z) => P.add(bucket, g, x, y, z), ...station, q3, true);
+    rwsFixed('paint', bevelled(0.64, 0.12, 0.58, 0.012, 0.012));                 // roof shoe: foundation overlaps its underside
+    bolts(rwsFixed, 'steel', [-0.28, 0.28].flatMap((x) => [-0.24, 0, 0.24].map((z): XYZ => [x, 0.059, z])), 'y+', 0.012, 0.010);
+    slewBearing(rwsFixed, q3, 0, 0.04, 0.056, 0.126, 0.225);
     const finishRwsBody = rwsStock();
-    P.add('turretDetail', frustum(0.27, 0.28, -0.28, 0.20, 0.22, -0.22, 0, 0.115),
-      0.72, C3H + 0.12, -0.22);                                                  // low faceted open-mount body
-    for (const sx of [-1, 1]) P.add('turretDetail', box(0.075, 0.34, 0.10), 0.72 + (sx < 0 ? -0.25 : 0.22), C3H + 0.33, -0.22);
+    slewHousing(rwsAdd, -0.404, [{ z: -0.560, half: 0.200, roof: 0.160, top: -0.318 }, { z: -0.510, half: 0.230, roof: 0.190, top: -0.287 },
+      { z: 0.010, half: 0.262, roof: 0.215, top: -0.287 }, { z: 0.066, half: 0.220, roof: 0.180, top: -0.330 }], 0.012);
+    for (const s of [-1, 1] as const) {
+      serviceHatch(rwsAdd, q3, s, 0.236, -0.352, -0.300, 0.070, 0.220);
+      liftingEye(rwsAdd, q3, s * 0.130, -0.288, -0.470, 0.016);
+      // the arms clear the gun's sides: its can stands out to 0.20 on the left
+      trunnionArms(rwsAdd, q3, { arm: s < 0 ? 0.236 : 0.200, t: 0.026, sides: [s], foot: -0.288, low: [-0.100, 0.058], boss: 0.046,
+        cradle: s < 0 ? 0.212 : 0.146, drive: s > 0 ? 1 : 0 });
+    }
+    roofHatch(rwsAdd, q3, 0, -0.288, -0.400, 0.200, 0.180);
+    // the inner sight head on its shelf outboard of the can, and the outer one beside the other arm
+    rwsAdd('paint', bevelled(0.300, 0.022, 0.150, 0.004, 0.004), -0.300, -0.278, -0.213);
+    rwsAdd('paint', cutPlate([[-0.270, -0.272], [-0.156, -0.272], [-0.170, -0.200], [-0.256, -0.200]], 0.090, 0.004), -0.350, 0, 0);
+    armouredCase(rwsAdd, 'paint', { x: -0.350, y: -0.118, z: -0.213, w: 0.176, h: 0.180, d: 0.200 }, ['x-'], 0.012);
+    sightWindow(rwsAdd, -0.366, -0.110, -0.113, 0.096, 0.082);
+    opticEyes(rwsAdd, q3, -0.113, [[-0.286, -0.086, 0.014], [-0.286, -0.136, 0.010]]);
+    rwsAdd('paint', bevelled(0.260, 0.022, 0.150, 0.004, 0.004), 0.280, -0.278, -0.140);
+    rwsAdd('paint', cutPlate([[-0.200, -0.272], [-0.080, -0.272], [-0.096, -0.170], [-0.184, -0.170]], 0.100, 0.004), 0.345, 0, 0);
+    armouredCase(rwsAdd, 'paint', { x: 0.345, y: -0.066, z: -0.140, w: 0.170, h: 0.216, d: 0.220 }, ['x+'], 0.014);
+    sightWindow(rwsAdd, 0.345, -0.032, -0.030, 0.112, 0.076);
+    opticEyes(rwsAdd, q3, -0.030, [[0.318, -0.122, 0.019], [0.374, -0.122, 0.013]]);
+    rwsAdd('paint', bevelled(0.182, 0.012, 0.070, 0.003, 0.003), 0.345, 0.046, -0.020);
     finishRwsBody();
-    const finishRwsSpine = rwsStock('pitch');
-    P.addEquipment('turret', box(0.28, 0.056, 0.336), 0.745, C3H + 0.3695, 0.262);       // receiver spine: mount body -> recoil rails
-    finishRwsSpine();
-    const finishRwsInnerSensor = rwsStock();
-    P.add('turretDark', cylY(0.105, 0.12, 0.18, 8), 0.385, C3H + 0.40, -0.22);  // faceted sensor head
-    P.add('turretGlass', box(0.14, 0.08, 0.02), 0.385, C3H + 0.40, -0.11);
-    finishRwsInnerSensor();
-    // Forward open cradle follows the source RWS component's measured
-    // z=.67..2.70 world run.  Twin rails + a faceted terminal optic give the
-    // right silhouette mass without substituting the print's Boxer cannon
-    // for the required M2.
+    // Forward open cradle: its spine under the receiver, the two rails out along the barrel and the guide at their end
     const finishRwsRails = rwsStock('pitch');
-    for (const x of [0.61, 0.88]) P.add('turretDetail', box(0.045, 0.045, 0.7145), x, C3H + 0.42, 0.583);
-    P.add('turretDetail', box(0.31, 0.045, 0.045), 0.745, C3H + 0.42, 0.93);
+    rwsAdd('paint', bevelled(0.280, 0.056, 0.336, 0.006, 0.006), 0.025, -0.152, 0.269);
+    for (const z of [0.160, 0.270, 0.380]) rwsAdd('paint', bevelled(0.240, 0.012, 0.030, 0.003, 0.003), 0.025, -0.183, z);
+    for (const x of [-0.110, 0.160]) {
+      rwsAdd('paint', cutPlate([[0.233, -0.126], [0.947, -0.116], [0.947, -0.086], [0.900, -0.080], [0.480, -0.070], [0.233, -0.070]], 0.024, 0.004), x, 0, 0);
+      bolts(rwsAdd, 'steel', [0.290, 0.360, 0.900].map((z): XYZ => [x + Math.sign(x) * 0.012, -0.100, z]), x > 0 ? 'x+' : 'x-', 0.009, 0.007);
+    }
+    for (const z of [0.560, 0.735]) rwsAdd('paint', bevelled(0.262, 0.018, 0.030, 0.003, 0.003), 0.025, -0.104, z);
+    rwsAdd('paint', bevelled(0.310, 0.036, 0.040, 0.004, 0.004), 0.025, -0.100, 0.930);
+    rwsAdd('paint', cutPlate([[0.916, -0.090], [0.944, -0.090], [0.940, -0.040], [0.920, -0.040]], 0.060, 0.003));
+    rwsAdd('paint', turned([[0.036, 0.916], [0.054, 0.916], [0.054, 0.944], [0.036, 0.944], [0.036, 0.916]], q3 ? 18 : 11));
     finishRwsRails();
     // The forward optic is turret-face equipment, not a pod hanging from the
     // elevated gun rails.  Seat its tapered body and neck directly into the
@@ -3751,11 +3769,6 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
       0.75, 0.075, 0.93);
     P.add('turretDetail', box(0.22, 0.20, 0.14), 0.75, 0.18, 0.82);
     P.add('turretGlass', box(0.18, 0.09, 0.016), 0.75, 0.245, 1.05);
-    const finishRwsOuterSensor = rwsStock();
-    P.add('turretDark', frustum(0.14, 0.13, -0.13, 0.11, 0.09, -0.09, 0, 0.23),
-      1.01, C3H + 0.34, -0.15);                                                  // measured outer RWS sensor at x .87..1.15
-    P.add('turretDetail', box(0.14, 0.20, 0.12), 0.94, C3H + 0.24, -0.17);      // sensor bracket overlaps mount body and pod
-    finishRwsOuterSensor();
     // Independent rear-left panoramic sight.  The source connected-component
     // seat is x -.59..-.14 / world z -1.21..-.86: the old front-center tower
     // was both misplaced and an unbroken rectangular proxy.
@@ -3791,19 +3804,8 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
     P.add('turretDetail', frustum(0.16, 0.14, -0.14, 0.11, 0.10, -0.10, 0, 0.19),
       -0.83, C3H + 0.03, -1.02, 0, -0.18, 0);
     P.add('turretGlass', box(0.16, 0.07, 0.012), -0.83, C3H + 0.15, -0.90, 0, -0.18, 0);
-    // uk round: RWS ammunition/junction tier BEHIND the mount (§B3 named
-    // equipment) — the batch-47 ref's own side tops at z_w 0.35..0.48 read
-    // 2.575..2.607 (its boxy RCWS base runs rearward; ours ended z_w 0.555
-    // and those columns fell to the 2.38 roof). Top 2.60w; front columns
-    // unchanged (the 2.85 mount body owns x -0.13..-0.47 tops).
-    const finishRwsRearBody = rwsStock();
-    P.add('turretDetail', frustum(0.22, 0.16, -0.16, 0.18, 0.13, -0.13, 0, 0.205),
-      0.72, C3H + 0.03, -0.42);                                                  // faceted ammunition/junction tier
-    finishRwsRearBody();
+    // the ammunition and junction tier behind the mount is the station body's own rear (above)
     P.add('turret', box(0.40, 0.25, 0.28), 0.72, 0.755, -0.42);                 // buried roof-to-tier service trunk
-    const finishRwsRearCover = rwsStock();
-    P.add('turretDark', box(0.34, 0.025, 0.23), 0.72, C3H + 0.228, -0.42);       // lid seam
-    finishRwsRearCover();
     {
       const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'm2', remoteControlled: true, ridingCradle: true, tone: 'two-tone', seed: 31, elev: 0.05, ammo: true });
       mg.position.set(0.72, C3H + 0.22, -0.10);
