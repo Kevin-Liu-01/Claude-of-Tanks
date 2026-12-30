@@ -38,9 +38,9 @@ const rest = tankPoseFromState({ pos: new THREE.Vector3(), yaw: 0, visualPitch: 
 function checkWedge(tank, label) {
   const drawn = [], ray = new THREE.Raycaster();
   tank.root.traverse((o) => { if (o.isMesh && o.name === 'turretDetail') drawn.push(o); });
-  for (const side of [-1, 1]) for (const x of [0.60, 0.95, 1.30]) for (const dy of [-0.15, -0.06, 0.06, 0.15]) {
+  for (const side of [-1, 1]) for (const x of [0.65, 0.95, 1.30]) for (const dy of [-0.15, -0.06, 0.03, 0.06]) {
     const from = new THREE.Vector3(side * x, WEDGE.ridgeY + dy, 5), at = `${label}: the wedge at (${side * x}, ${dy})`;
-    const half = dy > 0 ? WEDGE.y1 - WEDGE.ridgeY : WEDGE.ridgeY - WEDGE.y0, z = type10bRidgeZ(x) - WEDGE.reach * Math.abs(dy) / half;
+    const z = type10bRidgeZ(x) - Math.abs(dy) / (dy > 0 ? WEDGE.rise : WEDGE.fall);
     ray.set(from, new THREE.Vector3(0, 0, -1));
     const seen = ray.intersectObjects(drawn, false)[0];
     assert.ok(seen && Math.abs(seen.point.z - z) < 0.003, `${at} is drawn at ${seen?.point.z.toFixed(3)}, expected ${z.toFixed(3)}`);

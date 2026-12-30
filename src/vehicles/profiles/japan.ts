@@ -10,8 +10,7 @@ import { addType10DozerKit } from './type10Dozer.ts';
 import { addType10DozerFieldKit } from './type10DozerFieldKit.ts';
 import { buildType10X, TYPE10_X_DATUMS, TYPE10_X_SIDE_WALL } from './type10X.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
-import { MARK_ADDON_FOOT, TKX_TRIAL_MODULE, TKX_GLACIS_PLATE, tkxGlacisY, TYPE10B_WEDGE, type10bRidgeZ, type10bWedgeSection } from '../type10MarkArmor.ts';
-import { loftX } from './cheekMatchedShield.ts';
+import { MARK_ADDON_FOOT, TKX_TRIAL_MODULE, TKX_GLACIS_PLATE, tkxGlacisY, TYPE10B_WEDGE, type10bRidgeStrip, type10bRidgeZ, type10bWedgeParts, type SolidFace } from '../type10MarkArmor.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun, libraryStationGunBounds } from './libraryRoofMg.ts';
 import { buildType90B } from './type90B.ts';
@@ -522,24 +521,37 @@ function addType10BReactiveArmor(P: JapaneseBuilderPort): void {
   }
 }
 
-/** The upgrade's add-on armour (owner 2026-11-01: "different ... armor"): a wedge module over each cheek with a level ridge
- *  (292; type10MarkArmor.ts TYPE10B_WEDGE, which its plates share), a dark strip along the ridge and bolt rows on its top. */
+/** A convex solid from its faces (type10MarkArmor.ts), mirrored onto the -X side for side -1. */
+function facesSolid(faces: readonly SolidFace[], side: number): THREE.BufferGeometry {
+  const position: number[] = [], normal: number[] = [];
+  for (const { points, normal: n } of faces) {
+    const ring = side < 0 ? [...points].reverse() : points;
+    for (let i = 1; i < ring.length - 1; i++) for (const p of [ring[0], ring[i], ring[i + 1]]) {
+      position.push(side * p[0], p[1], p[2]);
+      normal.push(side * n[0], n[1], n[2]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(position.length / 3 * 2), 2));
+  return g;
+}
+
+/** The upgrade's add-on armour (owner 2026-11-01: "different ... armor"): a wedge over each cheek with a level ridge, its
+ *  faces laid on the turret's own planes (292; type10MarkArmor.ts TYPE10B_WEDGE, which its plates share), a dark strip
+ *  along the ridge and bolt rows on its upper face. */
 function addType10BWedges(P: JapaneseBuilderPort): void {
   const { box, cylY } = KIT, F = MARK_ADDON_FOOT, W = TYPE10B_WEDGE;
   P.add('turretDetail', box(F.xo - F.xinL, F.y1 - F.y0, F.z1 - F.z0),            // the foot under the nose, beside the mantlet
     ...tl(-(F.xinL + F.xo) / 2, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2));
-  const fall = (W.y1 - W.ridgeY) / W.reach, strip = (x: number): [number, number][] => {
-    const z = type10bRidgeZ(x);
-    return [[z - 0.045, W.ridgeY - 0.014], [z + 0.008, W.ridgeY - 0.014], [z + 0.008, W.ridgeY + 0.014], [z - 0.045, W.ridgeY + 0.014]];
-  };
   for (const side of [-1, 1]) {
-    const across = (section: (x: number) => readonly (readonly [number, number])[]) =>
-      loftX([W.xi, W.xo].map((x) => ({ x: side * x, ring: section(x) })));
-    P.add('turretDetail', across(type10bWedgeSection), ...tl(0, 0, 0));
-    P.add('turretDark', across(strip), ...tl(0, 0, 0));
-    for (const back of [0.12, W.reach - 0.10]) for (let i = 0; i < 4; i++) {      // bolts along the upper face's two edges
-      const x = W.xi + 0.10 + i * (W.xo - W.xi - 0.20) / 3, bolt = cylY(0.016, 0.016, 0.012, 8);
-      P.add('turretDark', bolt.rotateX(Math.atan(fall)), ...tl(side * x, W.ridgeY + back * fall + 0.004, type10bRidgeZ(x) - back));
+    for (const part of type10bWedgeParts()) P.add('turretDetail', facesSolid(part, side), ...tl(0, 0, 0));
+    P.add('turretDark', facesSolid(type10bRidgeStrip(), side), ...tl(0, 0, 0));
+    for (const back of [0.13, 0.27]) for (let i = 0; i < 4; i++) {                // bolts along the upper face, square to it
+      const x = 0.68 + i * 0.20, bolt = cylY(0.016, 0.016, 0.012, 8);
+      bolt.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(side * W.rise * W.sweep, 1, W.rise).normalize()));
+      P.add('turretDark', bolt, ...tl(side * x, W.ridgeY + back * W.rise + 0.004, type10bRidgeZ(x) - back));
     }
   }
 }

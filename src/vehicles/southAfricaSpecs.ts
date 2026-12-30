@@ -8,6 +8,7 @@
 // lineage never stepping down to the Mk 2.
 import './classicFleetSpecs.ts';
 import './olifantMk2Specs.ts';
+import { seatOlifantTurret } from './olifantTurretSeat.ts';
 import './additionalFleetSpecs.ts';
 import { ALL_TANK_IDS, MODEL_SOURCE, TANK_SPECS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
@@ -366,6 +367,8 @@ ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1],
   [49, -9.4], [63, -9.4], [65, -10], [99, -10], [108, -9.7], [109, -9.7], [110, -8.6], [120, -8.5], [124, -8.5],
   [125, -9.3], [141, -8.8], [142, -8.1], [143, -6], [144, -4.5], [145, -3.8], [148, -3.3], [152, -3.3], [153, -2],
   [154, -1.7], [158, -1.2], [159, -0.8], [165, -0.8], [169, -1.5], [180, -1.5]];
+
+for (const spec of [olifant_mk1b, olifant_optimum_2]) seatOlifantTurret(spec);
 
 registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast', 'olifant_optimum_2'],
   { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast, olifant_optimum_2 });
