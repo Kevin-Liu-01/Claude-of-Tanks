@@ -215,6 +215,10 @@ ring follows every pane. Battle Again keeps the screen the battle had.
   pane's. `initHud` and `installBattleHudLayout` bind `document` and `window` to the root's own document; the page's HUD
   is the view with no `HudView`. The pane's document carries the page's style sheets (copied, and kept in step as the
   page adds more) and the page's own responsive bands, never a narrow window's (the solo HUD's sizes, below).
+  A helper the HUD calls takes that document as an argument and never defaults to the page's (292: one that did wrote every
+  pane's places into the page). `tools/couch-panes.browser.mjs` holds each pane's panels to the places recorded in
+  `tools/couch-panes.places.json`, at 2, 4 and 8 panes; record them again with `--write-places` after a HUD change that
+  moves them on purpose.
 - **The per-view context.** Each pane's HUD frame (`game/battleHudFrameRuntime.ts`) and aim controller
   (`game/aimController.ts`) read a view of the battle whose player is the seat's tank (`Object.create(game)` with its
   own `player`), the pane's camera and the pane's rig, so the HUD's player, camera, reticle, shells, damage panel and

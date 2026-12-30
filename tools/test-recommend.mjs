@@ -29,7 +29,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { MANUAL_SUITES, STALE_GUARDS, manualSuiteFiles } from './selftest-tiers.mjs';
+import { MANUAL_SUITES, PAGE_READS, STALE_GUARDS, manualSuiteFiles } from './selftest-tiers.mjs';
 import { balanceChanges, balanceInputs, builderMoves, builderObservables, builderPaths, changedMaps, changedPaths, changedTankIds,
   chooseBase, createReadIndex, exitWithParent, fleetPartition, hitResolutionMoves, laneReadOf, receiptRunTimes, roman, TOOLS_ROOT,
   withBaseSources, withoutScheduleReads } from './test-diff.mjs';
@@ -50,6 +50,12 @@ export const RECEIPT_FILE = /\.(selftest|test-support)\.mjs$/;
 export const readsReceiptFile = (cache, root, textOf) => (file, path) => !RECEIPT_FILE.test(path) || path === file
   || cache.runSetOf(resolve(root, file)).has(resolve(root, path)) || textOf(file).includes(path)
   || Boolean(cache.observedOf?.(file)?.reads.has(path));
+/** Whether the suite command `tool` answers for the page source `path` (PAGE_READS), by the cache's closures. */
+export function pageReadOf(cache, root, pages = PAGE_READS) {
+  const sources = new Map(Object.entries(pages).map(([tool, { closures, files }]) => [tool,
+    new Set([...files.map((file) => resolve(root, file)), ...closures.flatMap((file) => [...cache.closureOf(resolve(root, file))])])]));
+  return (tool, path) => Boolean(sources.get(tool)?.has(resolve(root, path))) && !RECEIPT_FILE.test(path);
+}
 /** The regional kits' own receipts (world suite): the lane runs them itself when its diff touches a kit (Main, 2026-11-08). */
 const REGIONAL_KIT_RECEIPTS = Object.freeze(['regionalArchitecture', 'facade', 'phoneIdentity'].map((name) => `src/world/maps/regional/${name}.selftest.mjs`));
 const list = (items, count = 5) => `${items.slice(0, count).join(', ')}${items.length > count ? `, +${items.length - count} more` : ''}`;
@@ -77,6 +83,7 @@ const minutes = (ms) => (ms < 90_000 ? `~${Math.max(1, Math.round(ms / 60_000))}
  * nothing moved, a `hits` suite drops its reads of those paths; with tanks moved, balance names them.
  * When closure reads alone warrant a suite and they reach at most a quarter of its receipts, the command names just
  * those (`--only=`), timed by `subsetWallMs(files)`.
+ * A command that reads the page (PAGE_READS) is named by itself beside them.
  * Returns one row per suite: { suite, warranted, line, run }.
  */
 export function recommend({ suites = MANUAL_SUITES, guards = STALE_GUARDS, readers, balance = null, hits = [], builders = null,
@@ -147,9 +154,11 @@ export function recommend({ suites = MANUAL_SUITES, guards = STALE_GUARDS, reade
     let timeMs = wallMs[name];
     const onlyReads = warranted && !onMaps.length && !ofTanks.length && !(name === 'balance' && balance?.length) && !hitMove && !built && !entry.idScoped;
     const readFiles = [...reading.keys()].filter((file) => entry.files.includes(file));
-    if (onlyReads && readFiles.length === reading.size && readFiles.length <= entry.files.length / 4) {
-      run = `npm run test:heavy -- ${name} --only=${readFiles.join(',')}`;
-      if (subsetWallMs) timeMs = subsetWallMs(readFiles);
+    const pages = entry.commands.filter((command) => PAGE_READS[command[1]] && reading.has(command[1]));
+    if (onlyReads && readFiles.length + pages.length === reading.size && readFiles.length <= entry.files.length / 4) {
+      run = [...(readFiles.length ? [`npm run test:heavy -- ${name} --only=${readFiles.join(',')}`] : []), ...pages.map((command) => command.join(' '))].join(' && ');
+      // (a command's own time is in no snapshot)
+      timeMs = pages.length ? undefined : subsetWallMs ? subsetWallMs(readFiles) : timeMs;
     }
     const time = timeMs === undefined ? '' : ` (${minutes(timeMs)})`;
     rows.push({ suite: name, warranted, line: `${name}${time}: ${parts.join('; ') || 'nothing it checks changed'}`, run });
@@ -191,12 +200,13 @@ async function main(argv) {
     if (!texts.has(file)) { try { texts.set(file, readFileSync(join(root, file), 'utf8')); } catch { texts.set(file, ''); } }
     return texts.get(file);
   };
-  const runsOrReads = readsReceiptFile(cache, root, textOf);
+  const runsOrReads = readsReceiptFile(cache, root, textOf), pageRead = pageReadOf(cache, root);
   const readers = new Map();
   for (const [name, entry] of Object.entries(MANUAL_SUITES)) {
     const reading = new Map();
     for (const file of [...manualSuiteFiles(registered, [name]), ...entry.commands.map((command) => command[1])]) {
-      const paths = diff.paths.filter((path) => READS.has(readOf(file, path)) && readsOnPurpose(path, textOf(file)) && runsOrReads(file, path));
+      const paths = diff.paths.filter((path) => pageRead(file, path)
+        || (READS.has(readOf(file, path)) && readsOnPurpose(path, textOf(file)) && runsOrReads(file, path)));
       if (paths.length) reading.set(file, paths);
     }
     readers.set(name, reading);
