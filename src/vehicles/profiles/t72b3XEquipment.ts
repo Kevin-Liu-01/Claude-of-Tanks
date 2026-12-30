@@ -3,8 +3,7 @@
 import * as THREE from 'three';
 import {KIT} from './kit.ts';
 import {sectionSolid,type SectionPoint} from './sectionSolid.ts';
-import {beamBetween,roofSheet} from './measuredPrimitives.ts';
-import {sourceMachineGun} from './sourceMachineGun.ts';
+import {roofSheet} from './measuredPrimitives.ts';
 import {T72B3_X_SOURCE_DATUMS} from '../t72b3XArmor.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 const SHIFT=.172150015831,YAW=T72B3_X_SOURCE_DATUMS.turretPivot;
@@ -74,39 +73,6 @@ function caseBrackets(P:TankBuilderPort):void{
 }
 export function addT72B3Stowage(P:TankBuilderPort):void{
   sideCase(P,-1);sideCase(P,1);rearCase(P);caseBrackets(P);
-}
-
-type MachineGun=ReturnType<typeof sourceMachineGun>;
-export function addT72B3MgMount(mg:MachineGun):void{
-  // Two real 16.8mm fork cheeks leave the center open in front of the pivot.
-  for(const x of [-.6819,-.5742])mg.add('turretDetail',sectionSolid([
-    [-.85605,2.51590],[-.811,2.5586],[-.80355,2.6281],[-.76505,2.6213],[-.70285,2.4703],
-  ].map(([z,top])=>({z,ring:[[x-.0084,2.4269],[x+.0084,2.4269],[x+.0084,top],[x-.0084,top]]}))),0,0,0);
-  mg.add('turretDetail',KIT.box(.1314,.0052,.0995),-.6159,2.4295,-.74660);
-  mg.add('turretDetail',roofSheet([[-.84685,-.6672,-.5641,2.6096,2.6096],
-    [-.81235,-.6672,-.5641,2.6314,2.6314],[-.77365,-.6672,-.5641,2.6206,2.6206]],.004),0,0,0);
-  mg.add('turretDetail',beamBetween([-.94,2.459,-.700],[ -.572,2.432,-.700],.009,4),0,0,0);
-  // Ammunition box's inclined lid and clipped outboard shoulder.
-  const rows=[-.5758,-.37015,-.3265].map(x=>{
-    const top=Math.min(2.6959+.258*(x+.45),2.6533-3.112*(x+.35));
-    return{z:x,ring:[[1.01535,2.5175],[1.12675,2.5175],[1.12675,top],[1.01535,top]] as readonly SectionPoint[]};
-  });
-  mg.add('turretDark',sectionSolid(rows).rotateY(Math.PI/2),0,0,0);
-}
-export function addT72B3MgBracket(mg:MachineGun):void{
-  for(const x of [-.5738,-.6549])mg.add('turretDetail',beamBetween([x,2.5265,-1.29555],[x,2.449,-.70505],.02225,4),0,0,0);
-  mg.add('turretDetail',sectionSolid([
-    {z:-1.28085,ring:[[-.6633,2.5253],[-.5656,2.5253],[-.5656,2.5559],[-.6633,2.5559]]},
-    {z:-.80515,ring:[[-.6633,2.5253],[-.5656,2.5253],[-.5656,2.6303],[-.6633,2.6303]]},
-  ]),0,0,0);
-  // Narrow rising link and its locally beveled top pivot; no high flat rail.
-  const linkRing:readonly SectionPoint[]=[[.79775,2.6066],[.83915,2.6066],[.95845,2.7261],[.91705,2.7261]];
-  mg.add('turretDetail',sectionSolid([{z:-.5539,ring:linkRing},{z:-.5418,ring:linkRing}]).rotateY(Math.PI/2),0,0,0);
-  const boss=sectionSolid([
-    {z:-.6074,ring:[[.87665,2.7232],[.99885,2.7232],[.99885,2.8229],[.87665,2.8229]]},
-    {z:-.53,ring:[[.86035,2.7099],[1.01515,2.7099],[1.01515,2.8362],[.86035,2.8362]]},
-  ]).rotateY(Math.PI/2);
-  mg.add('turretDetail',boss,0,0,0);
 }
 
 function commanderOptic(P:TankBuilderPort):void{

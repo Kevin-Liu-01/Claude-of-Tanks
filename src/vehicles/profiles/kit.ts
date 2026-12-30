@@ -2271,7 +2271,7 @@ function addAmericanRwsWeaponSystem(context: AmericanRwsBuildContext, cradle: Fi
   const { layout: probe, dy, dz } = americanRwsGun(context);
   const layout = createPintleLayout({cls:'m2',scale:s,remote:true,ammo:false,mount:'external-cradle',feed:'left',
     barrelLength:probe.barrelLength},{
-    add(slot:string,geometry:THREE.BufferGeometry,x=0,y=0,z=0,rx=0,ry=0,rz=0){
+    add(_slot:string,geometry:THREE.BufferGeometry,x=0,y=0,z=0,rx=0,ry=0,rz=0){
       gun.add('dark',KIT.xform(geometry,x,y,z,rx,ry,rz),0,dy,dz);
     },
   });
@@ -2817,7 +2817,7 @@ function openYokeTrunnion(context: OpenYokeBuildContext): { readonly pinR: numbe
 }
 
 function addOpenYokeBase(context: OpenYokeBuildContext): void {
-  const {box,cylX}=KIT;
+  const {cylX}=KIT;
   const {body,parts,s,yokeCenterY}=context;
   // Buried slew bearing and gearbox: every upper member resolves to this
   // broad roof foot, so the station never reads as a floating gun prop.
@@ -2883,7 +2883,7 @@ function addOpenYokeBase(context: OpenYokeBuildContext): void {
 function addOpenYokeWeapon(context: OpenYokeBuildContext, cradle: FittingParts, gun: FittingParts): void {
   if (!context.hasWeapon) return;
   const {box,cylX}=KIT;
-  const {ammoSide,body,receiverY,receiverZ,s,yokeCenterY}=context;
+  const {ammoSide,receiverY,receiverZ,s,yokeCenterY}=context;
   // 2026-10-08 (tank-accessories round 5; wave 253 on the SEPv3 station: "a shoebox with a gun stuck on its face,
   // with no sensor window detail, feed chute, cable run or flash hider, so it reads as a simplified toy"): the M2 in
   // the cradle is the fleet's Browning construction in its remote form (the M2HB's true receiver section, feed cover

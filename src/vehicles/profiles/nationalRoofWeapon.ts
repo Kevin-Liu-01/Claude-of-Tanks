@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import {KIT,FITTINGS,orientedSlab} from './kit.ts';
 import {mount} from './fittingMount.ts';
-import {boxSections,blindTube,beamBetween} from './measuredPrimitives.ts';
-import {MG_CLASSES,addPintleBarrel,addPintleReceiver,createPintleLayout,machinedRing,type MgClassKey} from '../machineGunGeometry.ts';
+import {MG_CLASSES,addPintleBarrel,addPintleReceiver,createPintleLayout,type MgClassKey} from '../machineGunGeometry.ts';
 import {sourceMachineGun} from './sourceMachineGun.ts';
 import {stationSink} from './stationSlots.ts';
 import {ammunitionBox,chainGunBarrel,chainGunReceiver,feedChute,recoilCylinders,sightHead,type StationSink} from './remoteCannonStation.ts';

@@ -10,7 +10,7 @@ import { bevelled, cutPlate, turned, turnedX, turnedY, type RZ, type XY, type XY
 import { bucketSink } from './stationSlots.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
-const { box, cylX, cylY, cylZ } = KIT;
+const { box, cylX } = KIT;
 
 /**
  * One hull station: [z, roof, bottom, outer half-width, inner half-width, sponson floor]. The tub between the tracks runs

@@ -4,6 +4,11 @@ import * as THREE from 'three';
 import {KIT} from './kit.ts';
 import {sectionSolid} from './sectionSolid.ts';
 import {beamBetween} from './measuredPrimitives.ts';
+import {bolts} from './remoteGunStation.ts';
+import {bevelled,turnedX} from './stationHardware.ts';
+import {bucketSink} from './stationSlots.ts';
+import {sweptTube} from '../accessoryPrimitives.ts';
+import type {StationSink} from './remoteCannonStation.ts';
 import {T90_AW_X_SOURCE_DATUMS} from '../t90AwXArmor.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 const PIVOT=T90_AW_X_SOURCE_DATUMS.turretPivot;
@@ -60,6 +65,37 @@ function forwardCanister(P:TankBuilderPort):void{
   part(P,beamBetween([-.8481,2.55,.1119],[-.682,2.55,.1564],.017));
   part(P,beamBetween([-.773,2.501,.000],[ -.742,2.666,.032],.009));
 }
+// roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured cases keep their faces and gain what makes them read as
+// ammunition cases: lid straps with over-centre latches, hinges, pressed ribs, carrying handles and the side cover's bolts.
+// Everything stands within 14 mm of the measured faces, all in the cases' own mesh.
+const inYaw=(P:TankBuilderPort,yaw:number):StationSink=>
+  bucketSink((_bucket,g,x,y,z)=>part(P,g.translate(x,y,z),yaw),0,0,0,Boolean(P.q),true);
+function dressCases(P:TankBuilderPort):void{
+  const sides=P.q?6:4,hinge=()=>turnedX([[0,-.024],[.007,-.024],[.007,.024],[0,.024]],P.q?8:6);
+  const near=inYaw(P,.78522);
+  near('paint',bevelled(.133,.008,.018,.002,.002),-.617,2.858,-.790);
+  near('steel',sweptTube([[-.655,2.852,-.660],[-.650,2.871,-.660],[-.584,2.871,-.660],[-.579,2.852,-.660]],.0045,5,sides));
+  near('paint',bevelled(.010,.205,.018,.003,.003),-.682,2.650,-.790);
+  for(const y of [2.585,2.780])near('paint',bevelled(.008,.012,.240,.003,.003),-.681,y,-.735);
+  near('steel',bevelled(.012,.050,.030,.003,.003),-.684,2.775,-.660);
+  near('steel',sweptTube([[-.645,2.700,-.905],[-.645,2.705,-.922],[-.590,2.705,-.922],[-.590,2.700,-.905]],.0045,5,sides));
+  const cover=inYaw(P,.78573);
+  for(const y of [2.640,2.765])cover('paint',bevelled(.008,.012,.330,.003,.003),-.534,y,-.760);
+  bolts(cover,'steel',[2.606,2.810].flatMap(y=>[-.960,-.830,-.700,-.575].map(z=>[-.5348,y,z] as const)),'x+',.007,.005);
+  const front=inYaw(P,-.41816);
+  for(const x of [-.960,-.760]){
+    front('paint',bevelled(.022,.006,.171,.002,.002),x,2.8095,.5666);
+    for(const s of [-1,1]){
+      front('paint',bevelled(.022,.050,.006,.002,.002),x,2.786,.5666+s*.0838);
+      front('paint',bevelled(.022,.215,.008,.003,.003),x,2.650,.5665+s*.0780);
+    }
+    front('steel',bevelled(.030,.054,.012,.003,.003),x,2.752,.4830);
+    front('steel',hinge(),x,2.764,.6500);
+  }
+  front('paint',bevelled(.110,.070,.006,.002,.002),-.810,2.610,.4885);
+  for(const [end,out] of [[-1.094,-1],[-.628,1]] as const)
+    front('steel',sweptTube([[end,2.690,.535],[end+out*.014,2.690,.538],[end+out*.014,2.690,.595],[end,2.690,.598]],.0045,5,sides));
+}
 export function addT90AWAAContainers(P:TankBuilderPort):void{
-  narrowCanister(P);thinSideCover(P);forwardCanister(P);
+  narrowCanister(P);thinSideCover(P);forwardCanister(P);dressCases(P);
 }

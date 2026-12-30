@@ -598,7 +598,6 @@ function addRwsCradle(P: TankBuilderPort): void {
   bolts(add, 'steel', [-1.700, -1.520].flatMap((z) => [2.636, 2.720].map((y): XYZ => [-.337, y, z])), 'x-', .006, .005);
   add('paint', bevelled(.010, .200, .040, .003, .003), -.333, 2.930, -1.790);
   liftingEye(add, q, .080, 3.150, -1.690, .016);
-  liftingEye(add, q, -.300, 3.148, -1.690, .014);
   const face = placed(add, -.112, 2.676, -1.404, -.278);
   sightWindow(face, -.050, .010, .002, .150, .100);
   opticEyes(face, q, .002, [[.080, .036, .026], [.080, -.034, .016]]);

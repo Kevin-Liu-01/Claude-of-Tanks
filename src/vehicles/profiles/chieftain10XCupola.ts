@@ -3,7 +3,6 @@
 // source mesh arrays or materials participate in these runtime primitives.
 import * as THREE from 'three';
 import { KIT } from './kit.ts';
-import { sectionSolid } from './sectionSolid.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';

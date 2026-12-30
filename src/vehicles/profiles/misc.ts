@@ -2240,7 +2240,7 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
   // 2026-10-09 (owner): the field net and garnish (ghillieFleetSuits.ts), laid on the assembled build
   addVehicleGhillieSuit(P);
   buildLeclerc(P, 'xlr');
-  const { box, cylY, cylZ, torus, periscope } = KIT;
+  const { box, cylZ, torus, periscope } = KIT;
   const slab = orientedSlab;
 
   // SCORPION/XLR passive bow and shoulder package.  The upper edges follow
@@ -2313,7 +2313,6 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
   const xlrRwsX = -0.67;
   const xlrRwsZ = -0.33;
   const xlrRoofY = 0.752;
-  const xlrShoeH = 0.055;
   const xlrShoeTopY = 0.807;
   const xlrBodyTopY = 0.987;
   // 2026-10-08 (the owner's 2A5M precedent in main 6763d7cc0: activate the original station, do not remove it): the
@@ -2331,7 +2330,7 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
     sections: [{ z: -0.37, half: 0.196, roof: 0.150, top: -0.050 }, { z: -0.30, half: 0.210, roof: 0.176, top: 0 },
       { z: 0.010, half: 0.210, roof: 0.190, top: 0 }, { z: 0.050, half: 0.200, roof: 0.180, top: -0.022 }],
     window: [-0.094, 0.050, 0.170, 0.080], hatch: [0.200, -0.150, 0.170] });
-  gunShield(xlr, !!P.q, { x: 0, w: 0.50, low: -0.128, top: 0.153, z: 0.203, rake: -0.182, notch: [0.054, 0.085], stay: [-0.130, 0.050] });
+  gunShield(xlr, { x: 0, w: 0.50, low: -0.128, top: 0.153, z: 0.203, rake: -0.182, notch: [0.054, 0.085], stay: [-0.130, 0.050] });
   gunTub(xlr, !!P.q, { x0: -0.112, x1: 0.088, foot: -0.002, top: 0.135, back: -0.2155, front: 0.05, lip: 0, rear: true });
   {
     const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: 0.08, seed: 104, scale: 0.78, ammo: true,
@@ -2371,7 +2370,7 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
 // pitchable gun-owned package.
 function buildAMX56(P: MiscBuilderPort): void {
   buildLeclerc(P, 'leclerc_s1');
-  const { box, cylY, cylZ, periscope } = KIT;
+  const { box, cylZ, periscope } = KIT;
   const slab = orientedSlab;
 
   // Glacis ERA: broken rows follow the raked plate; the central driver path
@@ -2452,7 +2451,7 @@ function buildAMX56(P: MiscBuilderPort): void {
       { z: 0.130, half: 0.212, roof: 0.200, top: -0.018 }, { z: 0.170, half: 0.200, roof: 0.180, top: -0.040 }],
     window: [-0.108, 0.170, 0.150, 0.074], hatch: [0.207, -0.010, 0.190] });
   s1('paint', turnedY([[0, -0.024], [0.060, -0.024], [0.054, 0], [0, 0]], P.q ? 16 : 10), 0, 0, 0.015);
-  gunShield(s1, !!P.q, { x: 0, w: 0.52, low: -0.145, top: 0.155, z: 0.228, rake: -0.161, notch: [0.062, 0.110], stay: [-0.150, 0.170] });
+  gunShield(s1, { x: 0, w: 0.52, low: -0.145, top: 0.155, z: 0.228, rake: -0.161, notch: [0.062, 0.110], stay: [-0.150, 0.170] });
   gunTub(s1, !!P.q, { x0: -0.185, x1: 0.130, foot: -0.020, top: 0.215, back: -0.21, front: 0.17, lip: 0, rear: false });
   {
     mg.name = 'amx56RoofRwsGun';

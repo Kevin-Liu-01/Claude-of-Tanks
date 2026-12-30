@@ -768,7 +768,7 @@ function coaxHousing(P: TankBuilderPort, stage: Ztz20StageDeltas): void {
  * at the left under the production station's twin-cell launcher (x -0.47, top 3.02) and the electronics box at the right
  * (x 0.31-0.55, top 2.85). */
 function weaponStation(P: TankBuilderPort, stage: Ztz20StageDeltas): void {
-  const sz = -0.78, roof = ztz20TurretRoofY(sz), n = P.q ? 20 : 12, gx = -0.07, gy = 2.86;
+  const sz = -0.78, roof = ztz20TurretRoofY(sz), gx = -0.07, gy = 2.86;
   const station = beginAuxiliaryStation(P, {
     name: 'ztz20RemoteWeaponStation', caliberMm: 12.7,
     yaw: [0, ty(roof + 0.10), tz(sz)], pivot: [gx, ty(gy), tz(sz)], muzzle: [gx, ty(gy), tz(sz + 1.15)],

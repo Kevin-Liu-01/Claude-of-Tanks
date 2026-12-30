@@ -46,7 +46,7 @@ import { markEraFurniture, markEraHitFaces } from './eraHitFaces.ts';
 import { rubberSkirtRun } from './rubberSkirt.ts';
 import { skirtSections } from './rubberSkirtSheets.ts';
 import { ammunitionBox, feedChute, sightHead } from './remoteCannonStation.ts';
-import { armouredCase, boltedPlate, bolts, collimator, liftingEye, louvres, opticEyes, railCradle, roofHatch, searchlightDrum, serviceHatch, sideBracket, sideChute,
+import { armouredCase, boltedPlate, bolts, collimator, louvres, opticEyes, railCradle, searchlightDrum, serviceHatch, sideBracket, sideChute,
   sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
 import { miniTurretHull, miniTurretMantlet } from './roofStationArmour.ts';
 import { bevelled, cutPlate, turned, turnedX, turnedY, type XYZ } from './stationHardware.ts';

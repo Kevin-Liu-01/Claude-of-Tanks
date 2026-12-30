@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { antennaPart } from './antennaPart.ts';
 import { ConvexGeometry } from 'three/addons/geometries/ConvexGeometry.js';
-import { FITTINGS, KIT, muzzleBore } from './kit.ts';
+import { KIT, muzzleBore } from './kit.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { armouredCase, liftingEye, opticEyes, railCradle, roofHatch, serviceHatch, sideChute, sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';

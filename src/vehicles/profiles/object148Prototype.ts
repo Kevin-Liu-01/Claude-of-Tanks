@@ -3,6 +3,7 @@
 // dimensions are carried forward. All dimensions are metres in the rig frame.
 import { KIT } from '../tankFactoryCore.ts';
 import { FITTINGS, muzzleBore } from './kit.ts';
+import { reserveDecorVolume } from './fieldChest.ts';
 import { sectionSolid, type SectionPoint, type SolidSection } from './sectionSolid.ts';
 import { beginAuxiliaryStation } from './auxiliaryStation.ts';
 import { chainGunBarrel, feedChute, recoilCylinders, sightHead } from './remoteCannonStation.ts';
@@ -240,7 +241,7 @@ function buildObservationTower(P: Port): void {
 function buildRoofCannon(P: Port): void {
   const x=-.57,z=-.91,deck=.94,axisY=1.21,pivotZ=-.68,muzzleZ=.94;
   // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the 30 mm station rebuilt on the same axes and muzzle: a bolted race, cut
-  // trunnion arms, a jointed cowl with its hatch and louvres, a latched ammunition box on the trunnion's hollow axle, a
+  // trunnion arms, a jointed cowl cut up at the tail so it clears the roof at full elevation, with its hatch and louvres, a latched ammunition box on the trunnion's hollow axle, a
   // hooded sight head, recoil cylinders, and a barrel with its spring and slotted brake
   const q=Boolean(P.q),stock=bucketSink((bucket,g,px,py,pz)=>P.addEquipment(bucket,g,px,py,pz),x,axisY,pivotZ,q,true);
   const foot=deck-axisY,zc=z-pivotZ,yoke=foot+.125;
@@ -249,6 +250,8 @@ function buildRoofCannon(P: Port): void {
   const station=beginAuxiliaryStation(P,{name:'t14_primary_remote_weapon',caliberMm:30,
     yaw:[x,deck+.045,z],pivot:[x,axisY,pivotZ],muzzle:[x,axisY,muzzleZ]});
   station.root.userData.stationVariant='object148-development-30mm';
+  // the decor's whip and loads keep off the station's race and housing (fieldChest.ts reserveDecorVolume)
+  reserveDecorVolume(P.turretG,[x-.30,deck,-1.27],[x+.30,axisY+.17,-.45]);
   stock('paint',turnedY([[0,foot+.047],[.200,foot+.047],[.200,foot+.072],[.192,foot+.080],[.180,yoke-.006],[0,yoke-.006]],q?28:16),0,0,zc);
   // the head plate the arms stand on, running forward from the race to the trunnion
   stock('paint',cutPlate([[zc-.140,yoke-.030],[.120,yoke-.030],[.120,yoke-.006],[.104,yoke+.004],[zc-.126,yoke+.004],[zc-.140,yoke-.006]],.380,.004));
@@ -257,20 +260,20 @@ function buildRoofCannon(P: Port): void {
   const add=bucketSink((bucket,g,px,py,pz)=>P.addEquipment(bucket,g,px,py,pz),x,axisY,pivotZ,q);
   // the cowl over the receiver: the old armour's outline with its joint, hatch, louvres, eyes and bolted front collar
   const ring=(w:number,t:number,b:number,c:number):XY[]=>[[-w+.030,b],[w-.030,b],[w,b+.030],[w,t-c],[w-c,t],[-w+c,t],[-w,t-c],[-w,b+.030]];
-  add('paint',sectionSolid([{z:-.470,ring:ring(.100,.086,-.066,.036)},{z:-.425,ring:ring(.128,.115,-.084,.046)},
+  add('paint',sectionSolid([{z:-.410,ring:ring(.100,.086,.016,.036)},{z:-.370,ring:ring(.128,.115,-.016,.046)},{z:-.290,ring:ring(.129,.115,-.074,.046)},
     {z:.090,ring:ring(.130,.115,-.104,.046)},{z:.180,ring:ring(.092,.084,-.084,.034)}]));
   add('paint',sectionSolid([{z:-.150,ring:ring(.1335,.1185,-.098,.047)},{z:-.122,ring:ring(.1335,.1185,-.099,.047)}]));
   bolts(add,'steel',[-.060,0,.060].map((u):XYZ=>[u,.1185,-.136]),'y+',.007,.006);
-  serviceHatch(add,q,1,.128,.004,-.290,.100,.170);
-  louvres(add,0,.116,-.390,-.270,.120,4);
+  serviceHatch(add,q,1,.128,.004,-.222,.100,.130);
+  louvres(add,0,.116,-.355,-.240,.120,4);
   liftingEye(add,q,0,.114,.050,.018);
   add('steel',turned([[.030,.176],[.072,.176],[.079,.184],[.079,.218],[.072,.226],[.030,.226]],q?20:12));
   // the ammunition box on the axle through the right arm, its belt running over the arm into the cowl
   add('steel',turnedX([[0,.180],[.030,.180],[.030,.194],[0,.194]],q?14:9).rotateY(Math.PI));
-  armouredCase(add,'paint',{x:-.288,y:0,z:-.150,w:.194,h:.226,d:.420},['x-','z-'],.014);
-  add('steel',bevelled(.204,.026,.400,.008,.006),-.288,.122,-.150);
-  for(const c of [-.290,-.010])add('steel',box(.012,.044,.026),-.388,.098,c);
-  feedChute(add,q,[[-.270,.134],[-.240,.170],[-.150,.172],[-.080,.140],[-.060,.104]],-.150,.150,.040);
+  armouredCase(add,'paint',{x:-.288,y:.026,z:-.060,w:.194,h:.226,d:.360},['x-','z-'],.014);
+  add('steel',bevelled(.204,.026,.340,.008,.006),-.288,.148,-.060);
+  for(const c of [-.170,.050])add('steel',box(.012,.044,.026),-.388,.124,c);
+  feedChute(add,q,[[-.270,.158],[-.240,.186],[-.150,.182],[-.080,.144],[-.060,.104]],-.080,.150,.040);
   // the sight head beside the left arm on the same axle
   add('steel',turnedX([[0,.180],[.030,.180],[.030,.192],[0,.192]],q?14:9));
   sightHead(add,q,{x:.262,y:.004,z:.020,w:.150,h:.190,d:.230,inner:-1,cradleX:.190,hood:.045});

@@ -32,7 +32,6 @@ import { bevelled, turned } from './stationHardware.ts';
 import { stationSink } from './stationSlots.ts';
 import { addModernFieldCage } from './modernFieldCage.ts';
 import { beamBetween } from './measuredPrimitives.ts';
-import { sectionSolid } from './sectionSolid.ts';
 import { fieldChestParts, reserveDecorVolume } from './fieldChest.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { TYPE10_DOZER_HULL_APPLIQUE, TYPE10_DOZER_TURRET_APPLIQUE } from '../type10DozerArmor.ts';

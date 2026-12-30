@@ -67,7 +67,7 @@ export interface ShieldShape {
 }
 /** A raked gun shield with an embrasure for the barrel: one cut plate with broken corners, its lower doubler, bolts, the
  *  hem round the embrasure and two stays back to the station's body. */
-export function gunShield(add: StationSink, q: boolean, { x, w, low, top, z, rake, notch: [n, floor], stay: [sy, sz] }: ShieldShape): void {
+export function gunShield(add: StationSink, { x, w, low, top, z, rake, notch: [n, floor], stay: [sy, sz] }: ShieldShape): void {
   const m = (low + top) / 2, a = w / 2, f = (u: number, y: number): XYZ => [x + u, y, z + (y - m) * rake];
   add('paint', facePlate([f(-a + .045, low), f(a - .045, low), f(a, low + .055), f(a, top - .045), f(a - .055, top), f(n + .010, top), f(n, top - .010), f(n, floor),
     f(-n, floor), f(-n, top - .010), f(-n - .010, top), f(-a + .055, top), f(-a, top - .045), f(-a, low + .055)], .020, .004, [x, m, z - 1]));
