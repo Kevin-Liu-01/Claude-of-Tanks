@@ -7,6 +7,7 @@ import { sectionSolid } from './sectionSolid.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';
+import { cupolaGunFork } from './cupolaGunMount.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 
 type Point = readonly [number, number, number];
@@ -61,20 +62,6 @@ function hatch(P: TankBuilderPort, pivot: Point): void {
   part(P, pivot, 'turretDetail', cylX(.013, .265, 20), -.49, 2.760, -.315);
 }
 
-function mount(P: TankBuilderPort, pivot: Point): void {
-  // Source mg_mount_v has two separate inclined supports beside the gun,
-  // not a solid pedestal under the complete 428 mm furniture envelope.
-  for (const x of [-.415, -.296]) {
-    const g = sectionSolid([[.006, 2.620, 2.644], [.200, 2.681, 2.712],
-      [.272, 2.704, 2.736]].map(([z, low, high]) => ({ z,
-      ring: [[x - .012, low], [x + .012, low], [x + .012, high], [x - .012, high]],
-    })));
-    part(P, pivot, 'turretDetail', g, 0, 0, 0);
-  }
-  part(P, pivot, 'turretDetail', box(.142, .025, .055), -.3555, 2.708, .202);
-  part(P, pivot, 'turretDetail', cylX(.030, .155, 24), -.3555, 2.731, .247);
-}
-
 function machineGun(P: TankBuilderPort, pivot: Point): void {
   const mg = sourceMachineGun(P, pivot);
   // Independent source barrel sections fix X−.35805/Y2.7961. The earlier
@@ -83,6 +70,8 @@ function machineGun(P: TankBuilderPort, pivot: Point): void {
   // cupola's L37 is the fleet's 7.62 mm construction at true length (libraryRoofMg.ts libraryStationGun, remote: the
   // commander fires it from inside the No. 15 cupola) on the source barrel's axis, in place of the drawn sections
   libraryStationGun(mg, { cls: 'mag', x: -.35805, boreY: 2.7961, pivotZ: .184 });
+  // roof-guns-292: the gun rides a fork on a socket bolted to the cupola's crown, where two sloping bars stood beside it
+  cupolaGunFork(P, mg, { name: 'chieftain10XCupolaGpmg', pivot, trunnion: [-.35805, 2.7961, .1305], gunZ: .0535, seat: -.176, box: .056 });
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the exact gun is a working station (auxiliaryStation.ts)
   stationFromDrawnGun(mg.finish(), { name: 'chieftain10XCupolaGpmg', caliberMm: 7.62 });
 }
@@ -90,6 +79,5 @@ function machineGun(P: TankBuilderPort, pivot: Point): void {
 export function addChieftain10XCupola(P: TankBuilderPort, pivot: Point): void {
   bearing(P, pivot);
   hatch(P, pivot);
-  mount(P, pivot);
   machineGun(P, pivot);
 }

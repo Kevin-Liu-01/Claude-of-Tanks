@@ -10,6 +10,9 @@ import { KIT, FITTINGS } from './kit.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
 import { lathedWheelSection, type AxialWheelStation } from './lathedWheelStock.ts';
 import { buildFleetTrackShoe } from './abramsSourceXTrackShoe.ts';
+import { armouredCase, boltedPlate, bolts, serviceHatch, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, type XYZ } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { GRIFFIN_HULL_LENGTH_SCALE as H, lengthenGriffinHull, reduceGriffinTurret } from './griffinProportions.ts';
 
@@ -410,7 +413,10 @@ function turretOpticalReceivers(P: TankBuilderPort, add: EquipmentAdder): void {
 function griffinRoofM2(P: TankBuilderPort, add: EquipmentAdder): void {
   const p=P.turretG.position;
   // Elevated weapon cradle retains the real open fork and the shared M2 rig.
-  add('turretDetail',box(.198,.090,.203),0,3.042,-.239);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): cut arms on the gun's own trunnion with their bearings and drive, a
+  // faceted turntable on a bolted bearing, bolted flank plates and a cased belt box, on the old plain blocks' outlines
+  const q=Boolean(P.q),part=bucketSink((bucket,g,x,y,z)=>add(bucket,g,x,y,z),0,3.7065,-.239,q,true);
+  slewBearing(part,q,0,0,-.709,-.622,.150);
   const roofGun=FITTINGS.pintleMG({mats:P.mats,cls:'m2',scale:1.28,tone:'two-tone',ammo:false,seed:5017});
   roofGun.position.set(-p.x,3.32-p.y,-.37-p.z);
   // the barrel axis: the height of the barrel's own vertices at its muzzle (fitting-local, unscaled fitting)
@@ -426,10 +432,19 @@ function griffinRoofM2(P: TankBuilderPort, add: EquipmentAdder): void {
     yaw:[-p.x,3.0-p.y,-.239-p.z],
     pivot:[roofGun.position.x,axisY,roofGun.position.z],
     muzzle:[roofGun.position.x,axisY,roofGun.position.z+tipZ]});
-  add('turretDetail',box(.445,.153,.240),0,3.163,-.239);
-  for(const x of [-.165,.162])add('turretDetail',box(.104,.40,.240),x,3.437,-.239);
-  for(const x of [-.238,.236])add('turretDetail',box(.045,.428,.488),x,3.493,-.034);
-  add('turretDetail',box(.330,.207,.123),0,3.476,-.056);
+  slewHousing(part,-.626,[{z:-.170,half:.186,roof:.160,top:-.500},{z:-.128,half:.222,roof:.196,top:-.467},
+    {z:.160,half:.222,roof:.196,top:-.467},{z:.236,half:.176,roof:.150,top:-.510}],.012);
+  for(const s of [-1,1]as const){serviceHatch(part,q,s,.216,-.545,.010,.080,.190);
+    bolts(part,'steel',[-.10,.02,.13].map((z):XYZ=>[s*.120,-.466,z]),'y+',.010,.008);}
+  trunnionArms(part,q,{arm:.150,t:.030,foot:-.467,low:[-.140,.090],boss:.054,cradle:.104,drive:1,z:-.131});
+  // the flank plates on their stand-offs from the arms
+  for(const s of [-1,1]as const){
+    boltedPlate(part,[[s*.247,-.425,-.040],[s*.247,-.425,.410],[s*.247,-.385,.449],[s*.247,-.050,.449],[s*.247,0,.390],[s*.247,0,.010],[s*.247,-.040,-.040]],.018,.004,[0,-.2,.2],.026,.009);
+    for(const [y,z]of [[-.350,.030],[-.200,-.012]]as const)part('steel',cylX(.014,.082,q?10:7),s*.199,y,z);
+    for(const y of [-.350,-.210])part('paint',bevelled(.100,.030,.040,.005,.004),s*.190,y,.240);
+  }
+  // the belt box between the plates, on their brackets, its lid under the barrel
+  armouredCase(part,'paint',{x:0,y:-.262,z:.240,w:.290,h:.190,d:.170},['z+'],.010);
   station.mark('yaw');
   // one physical gun is one weapon fitting: the station root carries it
   delete roofGun.userData.fittingRoot;

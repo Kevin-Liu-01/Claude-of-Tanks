@@ -1,4 +1,9 @@
 import { beginAuxiliaryStation, stationFromGun } from './auxiliaryStation.ts';
+import { libraryStationGun } from './libraryRoofMg.ts';
+import { armouredCase, bolts, sideBracket, sideChute, trunnionArms } from './remoteGunStation.ts';
+import { sourceMachineGun } from './sourceMachineGun.ts';
+import { bevelled, cutPlate, turnedX, turnedY } from './stationHardware.ts';
+import { bucketSink, stationSink } from './stationSlots.ts';
 import { antennaPart } from './antennaPart.ts';
 import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { drainTankBuild, tankProfileCheckpoint, type TankProfileBuild } from '../tankBuildCooperation.ts';
@@ -581,13 +586,33 @@ function localCommanderStation(C: EquipmentContext, a1: boolean): void {
   // commander weapon and low trunnion cradle are primary-photo inferences.
   const label = a1 ? 'A1Station' : 'A2SCWS';
   emit(C, `${label}Race`, tubeY(.315, .284, .032, 40), [-.507216, 2.641, -.3524195]);
-  for (const s of [-1, 1]) box(C, `${label}WeaponEar${s}`, [.035, .172, .112],
-    [-.507216 + s * .071, 2.723, -.014]);
-  box(C, `${label}WeaponCradle`, [.177, .028, .184], [-.507216, 2.794, -.014]);
-  // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the commander's M2 is a working station, pitching on
-  // the cradle ears' trunnion (y 2.80, z -0.014) and turning about it
-  stationFromGun(sourceM2(C, `${label}CommanderM2`, [-.507216, 2.863, .050], 'turret'),
-    { name: `abramsSourceX${label}Station`, caliberMm: 12.7, pivot: [0, -.063, -.064], muzzle: [0, 0, 1.279] });
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the commander's M2 is the fleet's own gun at true length (it was a box,
+  // a tube and hoops) in a cut cradle, on a turning fork whose carriage is clamped to the skate race, its belt from an issue
+  // can on the fork. VH.14 (coordinator ruling 2026-10-14: every drawn gun works): it works on the drawn trunnion and muzzle.
+  const q = Boolean(C.P.q), X = -.507216, Y = 2.80, Z = -.014, ahead = .114;
+  const race = bucketSink((_bucket, g, x, y, z) => emit(C, `${label}WeaponCarriage`, g, [x, y, z]), X, Y, Z, q, true);
+  race('paint', bevelled(.190, .030, .110, .005, .005), 0, -.128, -.046);
+  race('paint', bevelled(.150, .044, .030, .005, .005), 0, -.146, .006);
+  race('paint', turnedY([[0, -.116], [.062, -.116], [.062, -.108], [0, -.108]], q ? 20 : 12));
+  bolts(race, 'steel', [-1, 1].flatMap((s) => [-.080, -.014].map((z): XYZ => [s * .080, -.114, z])), 'y+', .009, .008);
+  const gun = sourceMachineGun(C.P, C.frame.turret, { name: `abramsSourceX${label}Station`, caliberMm: 12.7,
+    yaw: [X, Y, Z], pivot: [X, Y, Z], muzzle: [X, 2.863, 1.329] }, { merged: true });
+  const add = stationSink(gun, X, Y, Z, q), fork: typeof add = (slot, ...part) => add(slot === 'steel' ? 'paint' : slot, ...part);
+  gun.stage('yaw');
+  fork('paint', bevelled(.244, .014, .110, .004, .004), 0, -.103, .004);
+  trunnionArms(fork, q, { arm: .106, t: .016, foot: -.098, low: [-.046, .056], boss: .032, cradle: .084, drive: 0 });
+  sideBracket(fork, -.114, -.130, -.030, [-.020, .052], .080);
+  armouredCase((slot, ...part) => fork(slot === 'steel' ? 'drab' : slot, ...part), 'drab', { x: -.186, y: -.026, z: .064, w: .108, h: .176, d: .290 }, ['z+'], .007);
+  gun.stage('pitch');
+  libraryStationGun(gun, { cls: 'm2', crew: true, ammo: false, x: X, boreY: 2.863, pivotZ: Z + ahead, muzzleZ: 1.329 });
+  const steel: typeof add = (_slot, ...part) => add('steel', ...part);
+  // the cradle: two cut rails and the ribbed tray under the receiver
+  for (const s of [-1, 1]) steel('steel', cutPlate([[-.136, -.012], [.224, -.012], [.244, .002], [.244, .028], [.120, .028], [.100, .014], [-.040, .014], [-.060, .028], [-.136, .028]], .012, .003), s * .074, 0, 0);
+  steel('steel', bevelled(.152, .012, .360, .003, .003), 0, -.008, .044);
+  for (const z of [-.110, .030, .200]) steel('steel', KIT.box(.130, .022, .020), 0, .006, z);
+  for (const s of [-1, 1]) steel('steel', turnedX([[0, -.008], [.026, -.008], [.026, .008], [0, .008]], q ? 14 : 9), s * .080, 0, 0);
+  sideChute(steel, q, -1, .186, .060, .040, .106, ahead - .030, .080, [.060, .118]);
+  gun.finish().userData.crewServed = true;
 }
 
 function shieldPanel(C: EquipmentContext, name: string, a: XYZ, b: XYZ, bottom: number, top: number): void {
