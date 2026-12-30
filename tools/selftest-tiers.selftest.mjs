@@ -6,13 +6,13 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SELFTEST_SUITES } from './selftest-suites.mjs';
-import { MANUAL_SUITES, MANUAL_SUITE_NAMES, MERGED_RECEIPTS, MUST_KEEP, RETIRED_RECEIPTS, STALE_GUARDS, defaultTierFiles,
+import { MANUAL_SUITES, MANUAL_SUITE_NAMES, MERGED_RECEIPTS, MUST_KEEP, PAGE_READS, RETIRED_RECEIPTS, STALE_GUARDS, defaultTierFiles,
   manualSuiteFiles, manualSuiteOf, namedIds, parseSuiteNames } from './selftest-tiers.mjs';
 import { selftestCommand, selftestReadOf, SELFTEST_DECLARED_INPUTS, SELFTEST_FIXTURE_KEYED_FILES, SELFTEST_FRESH_FILES } from './run-selftests.mjs';
 import { createSelftestCache, REPO_ROOT } from './selftest-cache.mjs';
 import { selectReceipts } from './selftest-schedule.mjs';
 import { laneControl, selectLane } from './test-lane.mjs';
-import { recommend, reportLines, tierList } from './test-recommend.mjs';
+import { pageReadOf, recommend, reportLines, tierList } from './test-recommend.mjs';
 import { balanceChanges, builderMoves, builderPaths, changedMaps, changedTankIds, createReadIndex, HIT_RESOLUTION_ENTRIES, hitResolutionMoves,
   laneReadOf, withoutScheduleReads } from './test-diff.mjs';
 import { ENTRY_HTML, readsOnPurpose, readsReceiptFile, RECEIPT_FILE } from './test-recommend.mjs';
@@ -280,6 +280,24 @@ const lane = (changed, naming = new Map()) => selectLane({ defaults: ['r/default
   const many = recommend({ readers: none, ids: new Map([['leo2a4', ['x']], ['t90a', ['y']]]), idPinsDeferred: 400, wallMs: {} });
   assert.equal(many.find((row) => row.suite === 'tanks').line, 'tanks: 2 tanks changed (leo2a4, t90a): their 400 pins are more than lane mode runs');
   assert.equal(many.find((row) => row.suite === 'tanks').warranted, true);
+  // (waste-292) a command that judges the page in a browser answers for the page's sources, which no closure shows
+  const panes = 'tools/couch-panes.browser.mjs', layoutPath = 'src/ui/battleHudLayout.ts';
+  const page = recommend({ readers: new Map([['ui', new Map([[panes, [layoutPath]], ['tools/hud-self-measure.browser.selftest.mjs', [layoutPath]]])]]),
+    wallMs: { ui: 600_000 }, subsetWallMs: () => 60_000 }).find((row) => row.suite === 'ui');
+  assert.deepEqual([page.line, page.run], [`ui: 2 of its ${MANUAL_SUITES.ui.files.length + MANUAL_SUITES.ui.commands.length} checks read the change (${layoutPath})`,
+    `npm run test:heavy -- ui --only=tools/hud-self-measure.browser.selftest.mjs && node ${panes} --layouts=2,4,8`], 'the command is named by itself');
+  assert.equal(recommend({ readers: new Map([['ui', new Map([[panes, [layoutPath]]])]]), wallMs: {} }).find((row) => row.suite === 'ui').run,
+    `node ${panes} --layouts=2,4,8`);
+  const reads = pageReadOf(createSelftestCache({ root: REPO_ROOT }), REPO_ROOT);
+  for (const path of [layoutPath, 'src/ui/battleHudLayout.css', 'src/ui/layoutVars.ts', 'src/ui/hudQuery.ts', 'src/ui/touchThumbZones.ts', 'src/ui/battleSight.ts',
+    'src/ui/hud.ts', 'src/app/couchPaneViews.ts', 'src/game/couchPanes.ts']) assert.ok(reads(panes, path), `couch-panes answers for ${path}`);
+  for (const path of ['src/ui/battleHudLayout.selftest.mjs', 'src/ui/garage.ts', 'src/sim/armor.ts', 'docs/COUCH-MODE.md']) {
+    assert.ok(!reads(panes, path), `and not for ${path}`);
+  }
+  for (const [tool, { closures, files }] of Object.entries(PAGE_READS)) {
+    assert.ok(Object.values(MANUAL_SUITES).some((entry) => entry.commands.some((command) => command[1] === tool)), `${tool}: a page reader is a suite command`);
+    for (const path of [...closures, ...files]) assert.ok(existsSync(join(REPO_ROOT, path)), `${tool}: ${path} exists`);
+  }
   const ids = recommend({ readers: none, ids: new Map([['leo2a4', ['x']]]), idPins: 3, wallMs: {} });
   assert.equal(ids.find((row) => row.suite === 'tanks').warranted, false, 'changed ids alone: lane mode runs their pins');
   assert.equal(ids.find((row) => row.suite === 'tanks').run, 'npm run test:heavy -- tanks --ids=leo2a4');
