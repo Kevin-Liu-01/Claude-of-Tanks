@@ -18,6 +18,9 @@
 // Armour only in the armour buckets: the ERA through eraField, the belly plate and the wall cassettes through
 // addExternalArmor; every cage, rail, rack, bin, tool and fitting is equipment or detail.
 import * as THREE from 'three';
+import { armouredCase, bolts, liftingEye, ringPoints, serviceHatch, sightWindow, slewBearing, slewHousing } from './remoteGunStation.ts';
+import { bevelled, turnedY, type XYZ } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 import { KIT, FITTINGS, orientedSlab } from './kit.ts';
 import { antennaPart } from './antennaPart.ts';
 import { lineAt } from './leopard2Hull.ts';
@@ -638,14 +641,25 @@ function wallCassettes(P: TankBuilderPort): void {
 /** The 12.7 mm remote weapon station on the bustle roof behind the hatches and the aft lifting arch (the old
  *  addLeo2A6MRoofRCWS): bearing, housing, cap, sensor head and the working remote M2. */
 function roofRcws(P: TankBuilderPort, ctx: Leopard2A4KitContext): void {
-  const { box, cylY, torus } = KIT;
-  const x = 0.08, z = -1.62, seat = T.roofY - 0.01, seg = P.q ? 20 : 14;
-  P.addEquipment('turret', cylY(0.20, 0.22, 0.08, seg), x, seat + 0.04, z);
-  P.addEquipment('turretDark', torus(0.19, 0.018, seg, 8), x, seat + 0.085, z);
-  P.addEquipment('turret', box(0.36, 0.16, 0.34), x, seat + 0.175, z);
-  P.addEquipment('turretDetail', box(0.32, 0.025, 0.30), x, seat + 0.2675, z);
-  P.addEquipment('turretDark', box(0.14, 0.16, 0.15), x + 0.24, seat + 0.185, z - 0.03);
-  P.addEquipment('turretGlass', box(0.10, 0.07, 0.014), x + 0.24, seat + 0.195, z + 0.052);
+  const x = 0.08, z = -1.62, seat = T.roofY - 0.01, q = !!P.q;
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): a bolted bearing, a faceted armoured housing with its hatches, louvres
+  // and roof race, and a cased sight head with a framed window; it was a drum, a box, a lid and a dark box
+  const add = bucketSink((bucket, g, px, y, pz) => P.addEquipment(bucket, g, px, y, pz), x, seat, z, q);
+  slewBearing(add, q, 0, 0, 0.004, 0.100, 0.222);
+  slewHousing(add, 0.094, [{ z: -0.172, half: 0.165, roof: 0.120, top: 0.215 }, { z: -0.120, half: 0.182, roof: 0.158, top: 0.262 },
+    { z: 0.110, half: 0.182, roof: 0.158, top: 0.262 }, { z: 0.172, half: 0.165, roof: 0.140, top: 0.200 }], 0.014);
+  add('paint', turnedY([[0, 0.256], [0.112, 0.256], [0.112, 0.274], [0.106, 0.280], [0, 0.280]], q ? 24 : 14), 0, 0, 0.05);
+  bolts(add, 'steel', ringPoints(q ? 10 : 6, 0.098, 0.2).map(([a, b]): XYZ => [a, 0.279, 0.05 + b]), 'y+', 0.007, 0.006);
+  serviceHatch(add, q, -1, 0.170, 0.170, -0.005, 0.090, 0.170);
+  for (const s of [-1, 1] as const) liftingEye(add, q, s * 0.128, 0.260, -0.098, 0.014);
+  for (let i = 0; i < 3; i++) add('steel', bevelled(0.170, 0.010, 0.012, 0.002, 0.002), 0, 0.124 + i * 0.022, -0.173);
+  bolts(add, 'steel', ([[-0.115, 0.120], [0.115, 0.120], [-0.115, 0.180], [0.115, 0.180]] as const).map(([a, b]): XYZ => [a, b, 0.172]), 'z+', 0.008, 0.007);
+  add('paint', bevelled(0.150, 0.052, 0.014, 0.004, 0.004), 0, 0.150, 0.174);
+  // the sight head on its shelf, its framed window forward
+  add('paint', bevelled(0.080, 0.018, 0.120, 0.004, 0.004), 0.200, 0.114, -0.030);
+  armouredCase(add, 'paint', { x: 0.244, y: 0.190, z: -0.030, w: 0.142, h: 0.156, d: 0.150 }, ['x+'], 0.010);
+  sightWindow(add, 0.244, 0.200, 0.045, 0.096, 0.066);
+  add('paint', bevelled(0.156, 0.012, 0.050, 0.003, 0.003), 0.244, 0.262, 0.056);
   const mg = FITTINGS.pintleMG({ remoteControlled: true, ridingCradle: true, mats: P.mats, cls: 'm2', scale: 0.72,
     tone: 'two-tone', elev: 0.035, ammo: true, shield: false, ring: false, seed: ctx.seed + 24 });
   mg.name = 'leo2A6MRemoteMachineGun';

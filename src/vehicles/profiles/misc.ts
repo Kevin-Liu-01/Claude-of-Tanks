@@ -35,7 +35,10 @@ import { buildType74Family } from './type74Family.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import type { VehicleProfileRecord } from '../profileBuilderAdapter.ts';
 import { addVehicleGhillieSuit } from '../ghillieSuit.ts';
-import { stationOnSweptRiser, stationSweptPocket, stockBoxesWithPocket } from '../stationSweptFloor.ts';
+import { stationOnSweptRiser } from '../stationSweptFloor.ts';
+import { gunShield, gunTub, lowStationBody } from './roofStationArmour.ts';
+import { bevelled, turnedY } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 import { drainTankBuild, steppedBuilder, withBuildSteps, type TankProfileBuild } from '../tankBuildCooperation.ts';
 import { arieteLampCluster, arieteSideLouvre } from './arieteMkParts.ts';
 import { arieteDriverHatch, arieteGlacisGrille, arieteHatch, arietePanoHead, arieteTowClevis, arieteTurmsSight, arieteVentDome,
@@ -164,36 +167,6 @@ const geometryXform = KIT.xform as (
 // ---------------------------------------------------------------------------
 // Family machinery
 // ---------------------------------------------------------------------------
-
-// Release 230 (the owner's field-equipment standard: nothing that moves passes through what does not): a roof RWS's
-// gun shield with an embrasure in its top edge. The plate (w x h x t at x, y, z, tilted rx about x) is drawn as its two
-// wings and the panel under the embrasure (nw wide, its floor nd under the plate's top edge), so the gun's barrel and
-// receiver pass through the embrasure over the station's whole pitch range and recoil, not through the plate.
-function embrasuredShield(P: MiscBuilderPort, w: number, h: number, t: number, x: number, y: number, z: number, rx: number,
-  nw: number, nd: number): void {
-  const { box } = KIT;
-  const wing = (w - nw) / 2;
-  for (const side of [-1, 1]) P.addEquipment('turret', box(wing, h, t), x + side * (nw + wing) / 2, y, z, rx, 0, 0);
-  P.addEquipment('turret', box(nw, h - nd, t), x, y - nd / 2 * Math.cos(rx), z - nd / 2 * Math.sin(rx), rx, 0, 0);
-}
-
-// 267 round 5 (the owner's field standard: nothing that moves passes through what does not): an open black housing round
-// a roof station's riding gun, as the Saumur Leclercs' remote mount reads. Side walls 2 cm outside the gun's x range
-// (gx0..gx1 in the fitting frame; pitch never moves a part sideways) rise from the foot (y) to the pivot height (h); a
-// back wall at zBack (null: none, where the gun's recoiled reach overhangs its station's body) and a front lip of height
-// lip at zFront (both in the fitting frame), the turntable plate on a roof station (plate). Call it inside the station's
-// captureAuxiliaryStock window so the housing yaws with the gun.
-function rwsHousing(P: MiscBuilderPort, x: number, y: number, z: number, gx0: number, gx1: number, h: number,
-  zBack: number, zFront: number, lip: number, plate: boolean, back = true): void {
-  const { box, cylY } = KIT;
-  // (267 round 5c, both critics, critic11: the black housing "reads like a hole in the render", "an open bin": a mount is
-  // painted bodywork, so it takes the camouflaged detail bucket and shows its lit faces; the gun stays gunmetal)
-  const t = 0.025, xl = gx0 - 0.02 - t / 2, xr = gx1 + 0.02 + t / 2, w = xr - xl + t, depth = zFront - zBack;
-  for (const xs of [xl, xr]) P.add('turretDetail', box(t, h, depth), x + xs, y + h / 2, z + (zBack + zFront) / 2);
-  if (back) P.add('turretDetail', box(w, h, t), x + (xl + xr) / 2, y + h / 2, z + zBack - t / 2);
-  if (lip > 0) P.add('turretDetail', box(w, lip, t), x + (xl + xr) / 2, y + lip / 2, z + zFront + t / 2);
-  if (plate) P.add('turretDetail', cylY(0.20, 0.20, 0.02, 18), x, y + 0.01, z);
-}
 
 // (268b: the armored optics housing helper `sightBox`, used only by the C1 Preserie's old left-hand TURMS, is gone with
 // it; its TURMS is arieteTurretParts.ts's arieteTurmsSight.)
@@ -2004,7 +1977,11 @@ function* buildLeclercSteps(P: MiscBuilderPort, variant: 's2' | 'xlr' | 'leclerc
           elev: -0.18, seed: 11, scale: 0.78, ammo: true, barrelBridge: true, working: true, ridingCradle: true, riser }),
         { riser: -0.03, standY: 0.020, clearanceM: 0.005, radius: 0.20 });
         const finishAnf1 = captureAuxiliaryStock(P, 'leclercRoofAnf1');
-        rwsHousing(P, -0.85, 0.610, 0.413, -0.083, 0.113, 0.18 + anf1Lift, -0.30, 0.20, 0.04, true);
+        // roof-guns-292: the housing's cut and bolted plates on their turntable, on the same clear width and reach
+        const tub = bucketSink((bucket, g, x, y, z) => P.add(bucket, g, x, y, z), -0.85, 0.610, 0.413, !!P.q, true);
+        tub('paint', turnedY([[0, -0.004], [0.215, -0.004], [0.215, 0.006], [0.209, 0.010], [0, 0.010]], P.q ? 26 : 16));
+        tub('paint', bevelled(0.262, 0.014, 0.528, 0.003, 0.003), 0.015, 0.0125, -0.046);
+        gunTub(tub, !!P.q, { x0: -0.103, x1: 0.133, foot: 0.018, top: 0.18 + anf1Lift, back: -0.30, front: 0.20, lip: 0.030, rear: true });
         anf1.name = 'leclercRoofAnf1';
         anf1.position.set(-0.85, 0.610, 0.413);
         anf1.userData.roofContactY = 0.610;
@@ -2338,7 +2315,6 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
   const xlrRoofY = 0.752;
   const xlrShoeH = 0.055;
   const xlrShoeTopY = 0.807;
-  const xlrBodyH = 0.18;
   const xlrBodyTopY = 0.987;
   // 2026-10-08 (the owner's 2A5M precedent in main 6763d7cc0: activate the original station, do not remove it): the
   // owner's roof RWS (refactored 2026-08-29) is the XLR's working roof weapon; its shoe, body, sight and shield are the
@@ -2347,18 +2323,16 @@ function buildLeclercXLR(P: MiscBuilderPort): void {
   // 267 round 5 (both critics, critic7: "the machine gun is mounted high on a box, top-heavy; the photos show a low black
   // remote weapon station box", 6954): the gun sits on a stub column (the shared pintle's negative riser) and the shield
   // comes down with it; (round 5c) the shoe and body in detail paint, as the housing
-  P.add('turretDetail', cylY(0.27, 0.27, xlrShoeH, 16),
-    xlrRwsX, xlrRoofY + xlrShoeH / 2, xlrRwsZ);
-  P.add('turretDetail', box(0.42, xlrBodyH, 0.42),
-    xlrRwsX, xlrShoeTopY + xlrBodyH / 2, xlrRwsZ);
-  P.add('turretDark', box(0.26, 0.14, 0.025), xlrRwsX, 0.9395, -0.105);
-  P.add('turretGlass', box(0.16, 0.10, 0.025), xlrRwsX, 0.9595, -0.088);
-  // The shield follows the roof drop and the weapon receiver advances into
-  // its rear plane. This makes shield, gun and body one continuous load path.
-  // Release 230: the barrel crossed the plate's top at rest and through 22 degrees of elevation; it rides in an
-  // embrasure 108 mm wide whose floor clears the barrel's lowest pass at full depression.
-  embrasuredShield(P, 0.50, 0.28, 0.045, xlrRwsX, 1.0395 - 0.04, 0.01, -0.18, 0.108, 0.067);
-  rwsHousing(P, xlrRwsX, xlrBodyTopY, -0.17, -0.092, 0.068, 0.135, -0.2155, 0.05, 0, false);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the shoe is a bolted race, the body a faceted housing with its framed
+  // window and hatches, the shield one cut plate with an embrasure (release 230: 108 mm wide, its floor under the barrel's
+  // lowest pass) on two stays, and the gun's cheeks and back plate cut and bolted. Drawn round the gun's foot.
+  const xlr = bucketSink((bucket, g, x, y, z) => P.add(bucket, g, x, y, z), xlrRwsX, xlrBodyTopY, -0.17, !!P.q, true);
+  lowStationBody(xlr, !!P.q, { roof: xlrRoofY - xlrBodyTopY, foot: xlrShoeTopY - xlrBodyTopY, top: 0, z: -0.16, r: 0.27,
+    sections: [{ z: -0.37, half: 0.196, roof: 0.150, top: -0.050 }, { z: -0.30, half: 0.210, roof: 0.176, top: 0 },
+      { z: 0.010, half: 0.210, roof: 0.190, top: 0 }, { z: 0.050, half: 0.200, roof: 0.180, top: -0.022 }],
+    window: [-0.094, 0.050, 0.170, 0.080], hatch: [0.200, -0.150, 0.170] });
+  gunShield(xlr, !!P.q, { x: 0, w: 0.50, low: -0.128, top: 0.153, z: 0.203, rake: -0.182, notch: [0.054, 0.085], stay: [-0.130, 0.050] });
+  gunTub(xlr, !!P.q, { x0: -0.112, x1: 0.088, foot: -0.002, top: 0.135, back: -0.2155, front: 0.05, lip: 0, rear: true });
   {
     const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'mag', tone: 'dark', elev: 0.08, seed: 104, scale: 0.78, ammo: true,
       remoteControlled: true, ridingCradle: true, riser: -0.04 });
@@ -2465,20 +2439,21 @@ function buildAMX56(P: MiscBuilderPort): void {
   // 267 round 5 (both critics, critic7: "the MG stands high on a thin post above a small dome; the photo mount is a compact
   // black box with the gun close on top"): a stub column (the shared pintle's negative riser), the shield down with the
   // gun; (round 5c) the base and body in detail paint, as the housing
-  P.add('turretDetail', cylY(0.24, 0.24, 0.08, 16), amxRwsX, 0.792, amxRwsZ);
   // fleet-reds-281 (Main, 12-02): the gun first, then the body with a pocket 5 mm clear of its swing (its receiver swung
   // 1.2 cm into the top at full elevation; stationSweptFloor.ts); the station stands at (amxRwsX, 1.012, -0.23)
   const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'heavy', tone: 'dark', elev: 0.06, seed: 56, scale: 0.82, ammo: true,
     remoteControlled: true, ridingCradle: true, riser: -0.035 });
-  const mgPocket = stationSweptPocket(mg, { topY: 0, clearanceM: 0.005, over: { x0: -0.20, x1: 0.20, z0: -0.21, z1: 0.17 } });
-  for (const b of stockBoxesWithPocket({ w: 0.40, h: 0.18, d: 0.38, x: amxRwsX, y: 0.922, z: -0.25 }, mgPocket, [amxRwsX, 1.012, -0.23])) {
-    P.add('turretDetail', box(b.w, b.h, b.d), b.x, b.y, b.z);
-  }
-  P.add('turretGlass', box(0.15, 0.10, 0.025), amxRwsX, 0.942, -0.04);
-  // release 230: the receiver's front swept 4 cm into the shield's top edge from full depression to 2 degrees of
-  // elevation; it passes through an embrasure 124 mm wide and 44 mm deep
-  embrasuredShield(P, 0.52, 0.30, 0.045, amxRwsX, 1.052 - 0.035, -0.025, -0.16, 0.124, 0.044);
-  rwsHousing(P, amxRwsX, 1.012, -0.23, -0.165, 0.110, 0.215, -0.21, 0.17, 0, false, false);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): a bolted race, a faceted body whose roof lies 18 mm under the gun's
+  // foot (its receiver swings 1.2 cm under it at full elevation) with a boss for the gun's column, a framed window, cut
+  // cheeks and one cut shield with an embrasure 124 mm wide and 44 mm deep (release 230). Drawn round the gun's foot.
+  const s1 = bucketSink((bucket, g, x, y, z) => P.add(bucket, g, x, y, z), amxRwsX, 1.012, -0.23, !!P.q, true);
+  lowStationBody(s1, !!P.q, { roof: -0.260, foot: -0.180, top: -0.018, z: amxRwsZ + 0.23, r: 0.24,
+    sections: [{ z: -0.225, half: 0.200, roof: 0.170, top: -0.040 }, { z: -0.190, half: 0.212, roof: 0.200, top: -0.018 },
+      { z: 0.130, half: 0.212, roof: 0.200, top: -0.018 }, { z: 0.170, half: 0.200, roof: 0.180, top: -0.040 }],
+    window: [-0.108, 0.170, 0.150, 0.074], hatch: [0.207, -0.010, 0.190] });
+  s1('paint', turnedY([[0, -0.024], [0.060, -0.024], [0.054, 0], [0, 0]], P.q ? 16 : 10), 0, 0, 0.015);
+  gunShield(s1, !!P.q, { x: 0, w: 0.52, low: -0.145, top: 0.155, z: 0.228, rake: -0.161, notch: [0.062, 0.110], stay: [-0.150, 0.170] });
+  gunTub(s1, !!P.q, { x0: -0.185, x1: 0.130, foot: -0.020, top: 0.215, back: -0.21, front: 0.17, lip: 0, rear: false });
   {
     mg.name = 'amx56RoofRwsGun';
     mg.position.set(amxRwsX, 1.012, -0.23);
