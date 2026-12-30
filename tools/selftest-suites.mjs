@@ -3725,6 +3725,9 @@ export const SELFTEST_SUITES = Object.freeze({
     // 274: the battle's guidance in one place (Kevin: "one unified thing"): the tutorial's card, the toasts and the centre
     // notices never on each other or on a control, at every recorded HUD size
     'src/ui/guidancePlan.selftest.mjs',
+    // the large map and its neighbours on a mouse layout (Kevin 2026-12-29: the scope's vision switch, the binoculars' call-ins
+    // and the spectate bar lay under it)
+    'src/ui/cornerMapPlan.selftest.mjs',
     // mobile-hud-274 (registered at the 274.0 merge): the first-use hints' rules (a combat notice preempts a hint, one at a
     // time, never twice) and the one "what do I press" resolver the hints, the controls strip and the battle's tiles read
     'src/ui/firstUseHintPolicy.selftest.mjs',

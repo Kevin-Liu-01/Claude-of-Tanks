@@ -15,15 +15,15 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 
 | Decision | Receipts | CPU-min |
 |---|---:|---:|
-| KEEP | 2049 | 443.6 |
+| KEEP | 2050 | 443.6 |
 | MERGE | 0 | 0.0 |
 | MANUAL | 702 | 1257.2 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2752 | 1701.2 | 285.5 |
-| After: the default tier | 2049 | 443.6 | 71.7 |
+| Before: every receipt (npm test without the tiers) | 2753 | 1701.2 | 285.5 |
+| After: the default tier | 2050 | 443.6 | 71.7 |
 
 Default tier: 26.1 % of the whole registry's CPU; 48.4 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.1 min pool, 18.4 min browser receipts.
 
@@ -854,7 +854,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
 
-## KEEP (2049)
+## KEEP (2050)
 
 | Receipt | Run (s) | Decision | Reason | Coverage now |
 |---|---:|---|---|---|
@@ -2888,6 +2888,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/sim/hullField.selftest.mjs` | 0.0 | KEEP | simulation rule, 0.0 s: 273 (Main: fix the class): a hull off the field (modeActive false) is off it for every reader of the hull list | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/battleNoticeEvents.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: (notices-audit-275, Kevin 2026-11-21) the battle notices' event lane: the ladder, repeats, cooldown, staleness | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/components/readyControl.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: owner 2026-11-19: one two-state Ready on the Play menu, the Garage strip and the end screen | default tier (npm test, the release gate; lane mode by its closure) |
+| `src/ui/cornerMapPlan.selftest.mjs` | n/a | KEEP | interface contract, n/a s: the large map and its neighbours on a mouse layout (Kevin 2026-12-29: the scope's vision switch, the binocular | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/pointerIntent.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: battle-retention-280: a Battle control's intent is the player's own act (a parked cursor under a shown Garage | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/pointers/pointerPlan.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: guidance-pointers-275 (Kevin: "for stuff for you to follow, its on ground. for the warnings / indicators thats | default tier (npm test, the release gate; lane mode by its closure) |
 | `src/ui/settingsQualityLevels.selftest.mjs` | 0.0 | KEEP | interface contract, 0.0 s: texture-diet-277: every graphics level's preview and note match engine/quality.ts | default tier (npm test, the release gate; lane mode by its closure) |

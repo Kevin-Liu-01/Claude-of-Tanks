@@ -8,6 +8,7 @@ import { scratchCanvas } from './uiCanvas.ts';
 import { addPlateObstacle, addSightFurniture, addSightNoticeCut, clearSightFurniture, setSightNotice, settleSightFurniture } from './sightFurniture.ts';
 import { battleSightShift as sightShiftIn, onBattleSightShift as onSightShiftIn, publishBattleBands as publishBandsIn,
   type BattleBandBox } from './battleSight.ts';
+import { cornerMapCap, spectateBarSeat } from './cornerMapPlan.ts';
 import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTICE_GAP, TOUCH_ONE_ROW, touchSightKeepOut, type TouchBox, type TouchSize } from './touchNoticePlan.ts';
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
@@ -1270,8 +1271,10 @@ export function installBattleHudLayout(root: HTMLElement): void {
     }
     // (the spectate bar, centred on the floor, ends 8 px short of a map in its band: at 720 px it met the map's larger step
     // at 1440x900, gauntlet r14's overlap receipt)
-    const specRoom = map && map.left > width / 2 && map.bottom > height - 16 - 64 ? 2 * (map.left - 8 - width / 2) : 0;
-    setBodyVar('--hud-spec-max', specRoom > 0 ? `${Math.floor(specRoom)}px` : '');
+    // (or, where the map leaves it less than it reads at, fills the gap left of the map: cornerMapPlan.ts)
+    const spec = spectateBarSeat(map, width, height, document.body.dataset.cotWidth === 'tablet');
+    setBodyVar('--hud-spec-max', spec ? `${Math.floor(spec.max)}px` : '');
+    setBodyVar('--hud-spec-x', spec?.x ? `${Math.round(spec.x)}px` : '');
     // (the stick's centre over the floor: the drone's climb button sits level with it, 20-25 px under it it lined up with
     // nothing, gauntlet r15)
     const joy = touch ? read('.cot-touch.on .joy') : null;
@@ -1332,7 +1335,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
       // lifted over the map floating mid-screen at 1024x600).
       const seatTop = watchView === 'drone';
       if (document.body.hasAttribute('data-watch-top') !== seatTop) document.body.toggleAttribute('data-watch-top', seatTop);
-      const watchTop = Math.ceil(Math.max(headTop, crosses(fixedMap) && fixedMap.top < height / 2 ? fixedMap.bottom : 0,
+      // (a map in the upper half: the large step in the lower corner also starts over the middle, and the bar hung under it,
+      // off the floor, at 1280x720 and 1366x768)
+      const watchTop = Math.ceil(Math.max(headTop, crosses(fixedMap) && (fixedMap.top + fixedMap.bottom) / 2 < height / 2 ? fixedMap.bottom : 0,
         crosses(toolbar) && toolbar.top < height / 2 ? toolbar.bottom : 0) + 8);
       setBodyVar('--hud-watch-top', `${watchTop}px`);
       watchBand = watchTop + watchBar.height;
@@ -1414,6 +1419,12 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // log's left edge, gauntlet r8)
     const sightStop = touch ? Infinity
       : Math.max(176, width / 2 - Math.max(Math.min(width, height) * 0.15 + 8, 80) - (mapNow ? width - mapNow.right : 12));
+    // (and in the lower right corner it keeps off the scope's vision switch and, at the large step, the controls a view has
+    // up: cornerMapPlan.ts)
+    const mapRows = mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0;
+    const besideCap = mapNow ? cornerMapCap(mapNow, width, height, Math.max(Math.min(width, height) * 0.15 + 8, 80),
+      root.querySelector<HTMLElement>('.cot-minimap')?.dataset.zoom === MAP_LARGE_STEP
+        ? hudQueryAll(VIEW_CONTROL_SELECTOR).map((node) => shownBox(node)).filter((box): box is DOMRect => !!box) : []) : Infinity;
     // (couch-split-274: a split-screen pane keeps the solo HUD's sizes, so a pane under 1000 px wide keeps the TV's inline
     // tray, which leaves the map no room beside it at its solo size: the map stands over the tray's systems row instead,
     // on the pane's right edge, capped by the sight and the score, never by the right roster: the pane's fit gives up the
@@ -1431,9 +1442,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
     const consCap = mapBoxNow && consUnder.length
       ? Math.min(...consUnder.map((box) => box.top)) - 8 - mapBoxNow.top - Math.max(0, mapBoxNow.height - mapBoxNow.width) : Infinity;
     const mapCap = liftMap
-      ? Math.min(sightStop, systemsTop - 8 - scoreBottom - 8 - (mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0))
+      ? Math.min(sightStop, systemsTop - 8 - scoreBottom - 8 - mapRows)
       : Math.min(!touch && rackRight > width / 2 ? width - 16 - rackRight - 12 : Infinity, sightStop,
-        mapRoom - (mapNow ? Math.max(0, mapNow.height - mapNow.width) : 0), consCap, thumbMapCap(width, height));
+        mapRoom - mapRows, consCap, besideCap, thumbMapCap(width, height));
     setBodyVar('--hud-map-max', mapCap < Infinity ? `${Math.floor(mapCap)}px` : '');
     // (as many tiles as the rack has slots: each tile stands over its slot, as wide, the separator's gap with it, so the
     // row's dividers are the rack's, gauntlet r4; otherwise the tiles share the rack's width evenly)

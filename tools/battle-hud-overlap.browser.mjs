@@ -24,11 +24,14 @@
 // condition lane over the middle, the event lane in one seat too, nothing but the kill card in the kill card's seat (judge
 // laneProblems); every kind's lane
 // is its raise's (judge kindLanes, held in Node by the judge's receipt: no kind in two lanes).
+// Both sizes of the map (a player's own choice, M, kept from battle to battle): every state runs with the map at rest and again
+// at its large step (<state>@large), each page told its size before it loads. The size used to pass from the large-map state
+// to every state and window after it, so whether 900x700 was measured under a large map hung on which windows ran before it.
 // The judge is tools/battle-hud-overlap-judge.mjs (Node receipt: tools/battle-hud-overlap-judge.selftest.mjs).
 // The full rendered regression (tools/battle-hud-layout.browser.mjs, Playwright) covers more windows and locales; this
 // probe is the cheap pass over every state, and runs on Puppeteer against an existing dev server:
 //   node tools/battle-hud-overlap.browser.mjs --url=http://127.0.0.1:5189 [--case=1440x900,390x844] [--state=gunship]
-//     [--notices-only] [--plant] [--out=outputs/battle-hud-overlap]
+//     [--map=rest|large] [--notices-only] [--plant] [--out=outputs/battle-hud-overlap]
 // A --case outside CASES runs as its own window: WxH with a mouse, WxHt on touch (--case=1210x702t,744x1001t, 820x1180t, the
 // iPads). --notices-only runs only the <state>+notices states; --shots writes a PNG of each.
 import { launchGuardedBrowser } from './browser-launch.mjs';
@@ -58,6 +61,10 @@ export const STATES = ['idle', 'countdown', 'hints', 'notifications', 'notices',
  *  the gunship's sight and Air Support's binoculars; and a mode whose sectors' banner and badges stand over the centre (the
  *  condition lane pushed onto the map and the lanes, combined-arms-276's probe), with Combined Arms' drone docked and flying. */
 export const NOTICE_STATES = ['idle', 'sniper', 'drone', 'gunship', 'binoculars', 'mode-zone_control', 'mode-combined_arms', 'combined-drone'];
+/** The map's sizes, as hud.ts keeps them (cot.hud.mapSize): at rest, and the large step M opens. */
+const MAPS = { rest: '1', large: '2' };
+/** The states that set the map's size themselves. */
+const MAP_STATES = ['large-map'];
 /** The notice states that look through another view than the tank's: the tank's own notices are held there (notices-276b). */
 const VIEW_STATES = ['drone', 'gunship', 'binoculars', 'combined-drone'];
 const plant = process.argv.includes('--plant');
@@ -104,12 +111,15 @@ try {
     .map((name) => { const [width, height] = name.replace('t', '').split('x').map(Number); return [name, width, height, name.endsWith('t')]; });
   for (const [name, width, height, touch] of [...CASES, ...extra]) {
     if (arg('case', '') && !arg('case', '').split(',').includes(name)) continue;
-    const runs = [...(noticesOnly ? [] : STATES.map((state) => [state, false])), ...NOTICE_STATES.map((state) => [state, true])];
-    // (notices-polish-277) each lane's seat in every +notices state of this window: one place per lane (laneProblems)
-    const laneSeen = [];
-    for (const [state, notices] of runs) {
+    const runs = Object.keys(MAPS).filter((map) => !arg('map', '') || arg('map', '') === map).flatMap((map) => [
+      ...(noticesOnly ? [] : STATES.filter((state) => map === 'rest' || !MAP_STATES.includes(state)).map((state) => [state, false, map])),
+      ...NOTICE_STATES.map((state) => [state, true, map])]);
+    // (notices-polish-277) each lane's seat in every +notices state of this window, at one map size: one place per lane
+    // (laneProblems)
+    const laneSeen = { rest: [], large: [] };
+    for (const [state, notices, map] of runs) {
       if (arg('state', '') && !arg('state', '').split(',').includes(state)) continue;
-      const label = notices ? `${state}+notices` : state;
+      const label = `${state}${notices ? '+notices' : ''}${map === 'large' ? '@large' : ''}`;
       const page = await browser.newPage();
       await page.setViewport({ width, height, deviceScaleFactor: 1, isMobile: touch, hasTouch: touch });
       // the notices' holds (alerts 2.4 s, medals 3.4 s, kill rows 5.2 / 6.2 s) last while the probe measures
@@ -117,6 +127,7 @@ try {
         const later = window.setTimeout;
         window.setTimeout = function (fn, ms, ...rest) { if ([2400, 3400, 5200, 6200].includes(ms)) ms *= 50; return later.call(this, fn, ms, ...rest); };
       });
+      await page.evaluateOnNewDocument((step) => localStorage.setItem('cot.hud.mapSize', step), MAPS[map]);
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       await page.goto(`${url}/tools/fixtures/battle-hud-layout.html?state=${state}${notices ? '&notices=1' : ''}`, { waitUntil: 'networkidle0', timeout: 120000 });
@@ -136,7 +147,7 @@ try {
         problems.push('fixture: no live battle scope (a condition raised outside a battle is never shown)');
       }
       let coverage = null;
-      if (notices) laneSeen.push({ state: label, rects });
+      if (notices) laneSeen[map].push({ state: label, rects });
       if (notices) {
         coverage = noticeCoverage(rects, await page.evaluate(() => document.body.dataset.hudGuidance ?? ''));
         if (coverage.event !== 'shown') problems.push('notice: the event lane shows nothing');
@@ -194,15 +205,17 @@ try {
       failures += problems.length;
       report.push({ case: name, state: label, problems, others, rects, markers: seen, coverage, plants });
       if (others.length) console.log(`     others (the plain state's verdict): ${others.join(' | ')}`);
-      console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(9)} ${label.padEnd(26)} markers ${String(seen).padStart(2)}`
+      console.log(`${problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(9)} ${label.padEnd(32)} markers ${String(seen).padStart(2)}`
         + `${coverage ? ` event ${coverage.event} condition ${coverage.condition}` : ''} ${problems.join(' | ')}`);
       await page.close();
     }
-    if (laneSeen.length > 1) {
-      const lanes = laneProblems(laneSeen, height);
+    for (const [map, seen] of Object.entries(laneSeen)) {
+      if (seen.length < 2) continue;
+      const label = map === 'large' ? 'lanes@large' : 'lanes';
+      const lanes = laneProblems(seen, height);
       failures += lanes.problems.length;
-      report.push({ case: name, state: 'lanes', problems: lanes.problems, notes: lanes.notes, lanes: lanes.record });
-      console.log(`${lanes.problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(9)} ${'lanes'.padEnd(26)} `
+      report.push({ case: name, state: label, problems: lanes.problems, notes: lanes.notes, lanes: lanes.record });
+      console.log(`${lanes.problems.length ? 'FAIL' : 'ok  '} ${name.padEnd(9)} ${label.padEnd(32)} `
         + `${Object.entries(lanes.record).map(([lane, at]) => `${lane} ${[...new Set(Object.values(at).map((b) => b[1]))].join('/') || '-'}`).join(' ')} ${lanes.problems.join(' | ')}`);
       for (const note of lanes.notes) console.log(`     note: ${note}`);
     }
@@ -211,6 +224,6 @@ try {
   await browser.close();
 }
 await writeFile(resolve(out, 'report.json'), JSON.stringify(report, null, 1));
-console.log(`battle-hud-overlap: ${failures ? `FAIL (${failures})` : 'PASS'}; ${report.filter((r) => r.state !== 'lanes').length} states measured, `
+console.log(`battle-hud-overlap: ${failures ? `FAIL (${failures})` : 'PASS'}; ${report.filter((r) => !r.state.startsWith('lanes')).length} states measured, `
   + `the lanes in ${report.filter((r) => r.state === 'lanes').length} windows; ${resolve(out, 'report.json')}`);
 process.exitCode = failures ? 1 : 0;

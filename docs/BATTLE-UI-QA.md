@@ -103,6 +103,28 @@ Not cleared: centre notices on the mouse windows laptop-short, small-desktop, sh
 phone-mouse and chinese-laptop; the pre-battle countdown over the reticle's ring on short landscapes
 (`tools/hud-touch-notices.browser.mjs`); clipped "你" in the kill feed at chinese-landscape; clipped pseudo-locale text.
 
+### Both sizes of the map (2026-12-29)
+
+`tools/battle-hud-overlap.browser.mjs` runs every state twice: with the map at rest and at its large step (M, kept from
+battle to battle; `<state>@large`, `--map=rest|large` for one). Before, the large-map state's size passed to every state and
+window after it, so what a run measured hung on its order, and the release's order hid these at the large step:
+
+- The scope's vision switch lay under the map from 800x600 to 1366x768. The map now keeps off the switch's seat whether the
+  sight is up or not, so it does not change size with the zoom. At 1280x720 the large step is 294 px wide instead of 360.
+- The spectate bar's way out to the Garage lay under it from 768 to 1366 px wide. The bar ends short of the map, or, where
+  that leaves a centred bar under 480 px, fills the gap left of the map.
+- The binoculars' call-ins lay under it at 900x700. The map steps back while they are up, never under its first step.
+- Watch's bar, DRIVE with it, was seated below the window at 1280x720 and 1366x768: it hung under any map that starts over
+  the middle, a large one in the lower corner too.
+
+The arithmetic is `src/ui/cornerMapPlan.ts`. The overlap check weighs thumb controls drawn as circles as circles.
+
+Not cleared, with the map at rest at 1024x600 and also on 291.1: with the binoculars up the kill card has no room over the
+call-ins and lies on the condition notice, or on Combined Arms' zone chips. Not cleared, at windows outside the check's
+eight: the call-ins' row is wider than the gap between the speedometer and
+the map, at rest too, at 768x1024 and 800x600 (and runs off the edge at 700x900, as Watch's bar does); the large map leaves
+the controls strip 12 px short on each side at the same two.
+
 ## Map and battlefield agreement
 
 Pickups are independent of the objective type: Mars renders both capture zones
