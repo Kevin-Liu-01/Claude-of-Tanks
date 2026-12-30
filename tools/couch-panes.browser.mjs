@@ -9,6 +9,8 @@
 //   and rounds show different figures, each its own), its own camera and its own spotting;
 // - checks spotting per seat on every pane's draw: no pane draws an enemy its own seat's side has not spotted, and the
 //   pane HUD's spotting read (the minimap's and the markers') agrees with the seat's own;
+// - holds every pane's panels (the feeds, the rosters, the map, the score, the hull, the tray and the systems row) to the
+//   places recorded in tools/couch-panes.places.json, and checks that each pane's HUD is laid out in its own document;
 // - with --measure, samples whole frames through the frame-budget probe's timer (tools/frame-pass-timer.mjs: one GPU
 //   timer query a frame, the main thread's render path) and projects them onto the mid-range laptop (the RTX 4050
 //   Laptop proxy, docs/PERFORMANCE.md "Frame budget").
@@ -16,8 +18,9 @@
 //   node tools/couch-panes.browser.mjs [--layouts=2,4] [--sides=teams] [--measure [--no-baseline]] [--frames=180]
 //     [--max-load=10] [--load-wait-min=0]
 //     [--view-gate] (every pane's scene pass judged by the occlusion oracle, tools/occlusion-census.mjs)
+//     [--write-places] (record the panes' places again, after a HUD change that moves them) [--places=<file>]
 //     [--preview=<root with dist>] [--port=5298] [--out=.qa-dev/couch-panes]
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import { resolve } from 'node:path';
@@ -51,6 +54,22 @@ const previewRoot = arg('preview', '');
 const map = arg('map', 'verdant');
 const port = Number(arg('port', 5298));
 const outDir = resolve(root, arg('out', '.qa-dev/couch-panes'));
+/** (waste-292) Where every pane's panels stand, per layout, on the default map and sides: the HUD's layout once wrote a
+ *  pane's places into the page's document, and each pane lost its rosters and its map with every other check passing. A
+ *  HUD change that moves a panel on purpose writes them again (--write-places). */
+const placesFile = resolve(root, arg('places', 'tools/couch-panes.places.json'));
+const places = existsSync(placesFile) ? JSON.parse(readFileSync(placesFile, 'utf8')) : { map, sides, layouts: {} };
+const writePlaces = flag('write-places');
+const PLACE_SLACK_PX = 2;
+const PLACED_PARTS = { feedLeft: '.cot-kill-lane.l', feedRight: '.cot-kill-lane.r', rosterLeft: '.cot-ear.l', rosterRight: '.cot-ear.r',
+  minimap: '.cot-minimap', score: '.cot-top', ammunition: '.cot-shells', hull: '.cot-dp', systems: '.cot-vehicle-controls',
+  objective: '.cot-mode-status.show' };
+/** The other tanks of every battle here, so each seat drives the same one each run: a pane's tray and systems row, and so
+ *  what it gives up at eight panes, are its tank's. */
+const ROSTER = ['ztz100_prototype', 'type100', 'griffin50mm', 'abramsx', 'ztz20', 'm1a2_abrams_sepv3', 't14_armata', 't15_armata', 'object195',
+  'kurganets25', 'bmp3m_dragun125', 'ztz20_prototype', 'ztz99a2'];
+/** Variables the layout gives every pane, each read from a part that uses it. */
+const PLACED_VARS = { 'kill-left-top': '.cot-kill-lane.l', 'kill-right-top': '.cot-kill-lane.r', 'roster-left-height': '.cot-ear.l', 'alert-top': '.cot-alert' };
 mkdirSync(outDir, { recursive: true });
 const HOLD_MS = 18 * 60 * 1000;
 let startedAt = Date.now();
@@ -89,7 +108,7 @@ try {
   while (measure && os.loadavg()[0] > maxLoad && Date.now() < waitUntil) await sleep(30_000);
   report.loadAtStart = os.loadavg().map((v) => Math.round(v * 10) / 10);
   if (measure) console.log(`load ${report.loadAtStart.join(' ')} (quiet under ${maxLoad}: ${report.loadAtStart[0] <= maxLoad})`);
-  captureHold = await openCaptureHold({ label: 'couch-panes', timeoutMs: 4 * 60 * 60 * 1000, lockClass: 'timing', command: 'tools/couch-panes.browser.mjs' });
+  captureHold = await openCaptureHold({ label: 'couch-panes', timeoutMs: 4 * 60 * 60 * 1000, lockClass: measure ? 'timing' : 'render', command: 'tools/couch-panes.browser.mjs' });
   startedAt = Date.now();
   report.loadAtGrant = os.loadavg().map(Math.round);
   const origin = `http://127.0.0.1:${port}`;
@@ -261,6 +280,7 @@ try {
     await desktop.evaluate(() => document.querySelector('.cot-couch-view [data-value="split"]')?.click());
     if (count === layouts[0]) await (await desktop.$('.cot-couch-modal'))?.screenshot({ path: resolve(outDir, 'lobby.png') });
     report.step = `layout ${count}: battle`;
+    await desktop.evaluate((list) => Object.assign(window.__DEBUG.flags, { forceRoster: list, rosterExact: true }), ROSTER);
     await desktop.evaluate(() => document.querySelector('.cot-couch-modal .cot-c-btn--primary')?.click());
     // Start opens the room's briefing (docs/COUCH-MODE.md "The briefing"): the host steps it through to GO
     await desktop.waitForSelector('.cot-couch-brief', { timeout: 15_000 });
@@ -449,6 +469,58 @@ try {
       }
     }
 
+    // every pane's panels, with three kills a side in the feeds (last in the battle: the kills are events alone)
+    report.step = `layout ${count}: places`;
+    await desktop.evaluate(() => {
+      const { bus, game } = window.__DEBUG;
+      const seated = new Set(window.__COT_COUCH.paneViews.panes.map((pane) => pane.entityId));
+      const [a, b] = [...new Set(game.tanks.map((tank) => tank.team))].map((team) => game.tanks.filter((tank) => tank.team === team && !seated.has(tank.id)));
+      const kill = (victim, killer) => {
+        const at = victim.state?.pos ?? { x: 0, y: 0, z: 0 };
+        bus.emit('tank:destroyed', { id: victim.id, specId: victim.specId, killerId: killer.id, cause: 'shot', pos: [at.x, at.y, at.z] });
+      };
+      for (let i = 0; i < 3; i++) {
+        if (b?.[i] && a?.[0]) kill(b[i], a[0]);
+        if (a?.[i + 1] && b?.[4]) kill(a[i + 1], b[4]);
+      }
+    });
+    await sleep(900);
+    const placed = await desktop.evaluate((parts, vars) => window.__COT_COUCH.paneViews.panes.map((pane) => {
+      const box = (selector) => {
+        const el = pane.doc.querySelector(selector);
+        if (!el?.checkVisibility()) return null;
+        const b = el.getBoundingClientRect();
+        return b.width >= 1 && b.height >= 1 ? [b.left, b.top, b.right, b.bottom].map(Math.round) : null;
+      };
+      const unset = Object.entries(vars).filter(([name, selector]) => {
+        const el = pane.doc.querySelector(selector);
+        return el && !pane.doc.defaultView.getComputedStyle(el).getPropertyValue(`--hud-${name}`);
+      }).map(([name]) => name);
+      return { seat: pane.seat, tank: window.__DEBUG.game.tanks.find((tank) => tank.id === pane.entityId)?.specId, dropped: [...pane.dropped].sort(), boxes: Object.fromEntries(Object.entries(parts).map(([part, selector]) => [part, box(selector)])), unset };
+    }), PLACED_PARTS, PLACED_VARS);
+    report[`places${count}`] = placed;
+    await desktop.screenshot({ path: resolve(outDir, `places-${count}.png`) });
+    check(`${count}: every pane's HUD is laid out in its own document`, placed.every((pane) => !pane.unset.length),
+      placed.map((pane) => `${pane.seat}: ${pane.unset.join(' ') || 'set'}`).join(' | '));
+    const kept = placed.map(({ seat, tank, dropped, boxes }) => ({ seat, tank, dropped, boxes }));
+    if (writePlaces) {
+      places.map = map; places.sides = sides; places.layouts[count] = kept;
+    } else if (places.map === map && places.sides === sides && places.layouts[count]) {
+      const moved = [];
+      places.layouts[count].forEach((want, i) => {
+        const have = kept[i];
+        if (have?.tank !== want.tank) moved.push(`${want.seat} is ${have?.tank}, not ${want.tank}`);
+        if (String(have?.dropped) !== String(want.dropped)) moved.push(`${want.seat} gave up [${have?.dropped}], not [${want.dropped}]`);
+        for (const [part, box] of Object.entries(want.boxes)) {
+          const now = have?.boxes[part] ?? null;
+          if (box && now ? box.some((edge, k) => Math.abs(edge - now[k]) > PLACE_SLACK_PX) : box !== now) moved.push(`${want.seat} ${part} ${now ?? 'gone'}, not ${box ?? 'gone'}`);
+        }
+      });
+      check(`${count}: every pane's panels stand in their places`, !moved.length, moved.join('; ') || `${kept.length} panes, ${Object.keys(PLACED_PARTS).length} parts`);
+    } else {
+      console.log(`   ${count} panes on ${map} (${sides}): no recorded places to hold them to`);
+    }
+
     report.step = `layout ${count}: leave`;
     await desktop.evaluate(() => window.__DEBUG.leaveBattleToGarage());
     await desktop.waitForFunction(readinessExpression('garage'), { timeout: 300_000, polling: 250 });
@@ -480,6 +552,9 @@ try {
   report.failure = `${report.step}: ${String(error?.stack ?? error).slice(0, 800)}`;
   console.error('couch-panes failed at', report.step, error);
 } finally {
+  if (writePlaces && !report.failure) {
+    writeFileSync(placesFile, `${JSON.stringify(places, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, ' ')}]`)}\n`);
+  }
   writeFileSync(resolve(outDir, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
   try { await phoneBrowser?.close(); } catch { /* gone */ }
   try { await browser?.close(); } catch { /* gone */ }
