@@ -1,4 +1,4 @@
-import type { SnapGroupOptions } from '../tankFactoryCore.ts';
+import type { SnapGroupOptions, TankBuilderPort } from '../tankFactoryCore.ts';
 import { antennaPart } from './antennaPart.ts';
 import { tankSeedId } from '../tankIdAliases.ts';
 import {addRearFieldStowage} from './rearFieldStowage.ts';
@@ -13,6 +13,11 @@ import {pushConvexQuad} from '../factoryGeometry.ts';
 import { beginAuxiliaryStation } from './auxiliaryStation.ts';
 import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
+import { libraryStationGun } from './libraryRoofMg.ts';
+import { armouredCase, bolts, liftingEye, louvres, opticEyes, railCradle, ringPoints, roofHatch, sideChute, sightWindow, slewBearing, slewHousing, trunnionArms, windowFrame } from './remoteGunStation.ts';
+import { sourceMachineGun } from './sourceMachineGun.ts';
+import { bevelled, cutPlate, turned, turnedX, turnedY, type RZ, type XYZ } from './stationHardware.ts';
+import { bucketSink, stationSink } from './stationSlots.ts';
 import { ammoCanParts, fieldChestParts, reserveDecorVolume } from './fieldChest.ts';
 import { beamBetween } from './measuredPrimitives.ts';
 import { addM1A1VariantIdentity } from './abramsM1A1Identity.ts';
@@ -8395,44 +8400,87 @@ function addM1E3Gun(P: AbramsBuilderPort): void {
   P.muzzleZ = L;
 }
 
-// EOS R400-class station on a tall pedestal left of the gun: turntable, cradle
-// with the stand-in M2-class weapon, sensor head, ammunition box and the
-// launcher pod on its arm. Every lens backs the optics module.
+// EOS R400-class station on a tall pedestal left of the gun: a flanged pedestal and slew bearing on the roof; the traversing
+// head with its stepped housing, trunnion arms, sensor head and launcher electronics; the elevating M2 in its cradle with
+// the belt box, and the launcher tube on the trunnion's outer end.
+// roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the head was plain blocks fixed to the roof under a gun that turned
+// above them. It turns with its gun now, on the pedestal's axis; the gun's axes and muzzle are where they were.
 function addM1E3RemoteWeaponStation(P: AbramsBuilderPort): void {
   // On a 0.30 m pedestal at the roof's front-left, as the demonstrator carries it (the photographs).
-  const x = 0.55, z = -0.28, base = m1e3RoofY(z) - 0.008, top = base + 0.30;
-  P.addEquipment('turret', cylY(0.15, 0.19, 0.06, 18), x, base + 0.03, z);
-  P.addEquipment('turret', cylY(0.11, 0.13, 0.30, 16), x, base + 0.15, z);
+  const x = 0.55, axisZ = -0.18, q = Boolean(P.q), base = m1e3RoofY(axisZ) - 0.008;
+  const pivot = [x, base + 1.1415, axisZ + 0.06] as const, muzzle = [x, pivot[1] + 0.004, pivot[2] + 0.931] as const;
+  // heights below are off the trunnion: the roof, the pedestal's head, the turning ring's top, the two decks
+  const roof = base - pivot[1], head = roof + 0.30, ring = head + 0.12, deck = -0.600, top = -0.366, z0 = -0.06;
+  const fixed = bucketSink((bucket, g, px, py, pz) => P.addEquipment(bucket, g, px, py, pz), ...pivot, q, true);
+  const n = q ? 24 : 14;
+  fixed('paint', turnedY([[0, roof - 0.004], [0.190, roof - 0.004], [0.190, roof + 0.018], [0.184, roof + 0.024], [0.136, roof + 0.024], [0.128, roof + 0.034],
+    [0.112, head - 0.030], [0.150, head - 0.014], [0.150, head + 0.004], [0, head + 0.004]], n), 0, 0, z0);
+  bolts(fixed, 'steel', ringPoints(q ? 8 : 6, 0.166, 0.3).map(([a, b]): XYZ => [a, roof + 0.024, z0 + b]), 'y+', 0.010, 0.009);
   for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-    P.add('turretDetail', box(0.02, 0.20, 0.10), x + 0.12 * Math.sin(a), base + 0.11, z + 0.12 * Math.cos(a), 0, a, 0);
+    fixed('paint', cutPlate([[0.100, roof + 0.014], [0.180, roof + 0.014], [0.180, roof + 0.030], [0.142, head - 0.012], [0.100, head - 0.012]], 0.016, 0.003), 0, 0, z0, 0, a + Math.PI / 4);
   }
-  P.addEquipment('turret', cylY(0.20, 0.23, 0.12, 18), x, top + 0.06, z);
-  P.addEquipment('turret', box(0.66, 0.09, 0.62), x, top + 0.165, z);
-  P.add('turretDark', torus(0.19, 0.014, 18), x, top + 0.12, z);
-  P.addEquipment('turret', box(0.30, 0.32, 0.64), x, top + 0.37, z - 0.02);
-  P.addEquipment('turret', box(0.32, 0.34, 0.50), x + 0.32, top + 0.38, z - 0.06);
-  P.add('turretDetail', box(0.012, 0.018, 0.42), x + 0.482, top + 0.38, z - 0.06, Math.PI / 4);
-  P.add('turretDetail', box(0.012, 0.018, 0.42), x + 0.482, top + 0.38, z - 0.06, -Math.PI / 4);
-  P.addEquipment('turret', box(0.26, 0.30, 0.30), x - 0.30, top + 0.39, z + 0.06);
-  P.add('turretDark', box(0.21, 0.24, 0.02), x - 0.30, top + 0.40, z + 0.215);
-  P.addModuleVisual('optics', 'turretGlass', cylZ(0.055, 0.012, 14), x - 0.35, top + 0.44, z + 0.226);
-  P.addModuleVisual('optics', 'turretGlass', box(0.07, 0.07, 0.012), x - 0.24, top + 0.35, z + 0.226);
-  const gun = FITTINGS.pintleMG({ remoteControlled: true, ridingCradle: true,
-    mats: P.mats, cls: 'm2', scale: 1.0, tone: 'dark', seed: 93,
-    ammoSlot: 'dark', machineGunFinish: 'gunmetal',
-    shield: false, elev: 0.035, rotation: [0, 0, 0],
-  });
-  gun.name = 'm1a3RemoteWeaponTower';
-  gun.userData.remoteControlled = true;
-  gun.position.set(x, top + 0.54, z + 0.10);
-  P.turretG.add(gun);
-  P.addEquipment('turret', box(0.06, 0.20, 0.10), x + 0.20, top + 0.62, z - 0.12);
-  P.addEquipment('turret', cylZ(0.075, 1.10, P.q ? 16 : 10), x + 0.20, top + 0.78, z + 0.06);
-  P.addEquipment('turret', cylZ(0.088, 0.10, P.q ? 16 : 10), x + 0.20, top + 0.78, z + 0.58);
-  P.addEquipment('turret', box(0.20, 0.17, 0.18), x + 0.20, top + 0.79, z - 0.52);
-  P.addModuleVisual('optics', 'turretGlass', box(0.12, 0.08, 0.012), x + 0.20, top + 0.80, z - 0.43);
-  P.add('turretDark', sweptTube([[x + 0.12, top + 0.55, z - 0.27], [x + 0.06, top + 0.68, z - 0.36],
-    [x + 0.16, top + 0.72, z - 0.44]], 0.028, P.q ? 8 : 6), 0, 0, 0);
+  fixed('steel', sweptTube([[0.060, roof + 0.010, z0 - 0.250], [0.060, roof + 0.030, z0 - 0.190], [0.050, roof + 0.120, z0 - 0.128], [0.050, head - 0.060, z0 - 0.120], [0.040, head + 0.010, z0 - 0.134]], 0.013, 6, q ? 10 : 6));
+  slewBearing(fixed, q, 0, z0, head, ring, 0.220);
+
+  const gun = sourceMachineGun(P as unknown as TankBuilderPort, [0, 0, 0], { name: 'm1a3RemoteWeaponTower', caliberMm: 12.7,
+    yaw: [x, base + 0.840, axisZ], pivot, muzzle }, { merged: true });
+  const put = stationSink(gun, ...pivot, q);
+  // the head's painted stock and its small steel share the paint mesh
+  const body: typeof put = (slot, ...part) => put(slot === 'steel' ? 'paint' : slot, ...part);
+  gun.stage('yaw');
+  slewHousing(body, ring - 0.006, [{ z: z0 - 0.310, half: 0.270, roof: 0.250, top: deck - 0.030 }, { z: z0 - 0.270, half: 0.330, roof: 0.312, top: deck },
+    { z: z0 + 0.250, half: 0.330, roof: 0.312, top: deck }, { z: z0 + 0.310, half: 0.250, roof: 0.230, top: deck - 0.040 }], 0.012);
+  slewHousing(body, deck - 0.004, [{ z: z0 - 0.250, half: 0.200, roof: 0.176, top: top - 0.050 }, { z: z0 - 0.205, half: 0.266, roof: 0.262, top },
+    { z: 0.120, half: 0.266, roof: 0.262, top }, { z: 0.180, half: 0.190, roof: 0.166, top: top - 0.070 }], 0.012);
+  roofHatch(body, q, 0, top, -0.075, 0.200, 0.190);
+  louvres(body, 0, top + 0.002, 0.070, 0.110, 0.200, 3);
+  for (const s of [-1, 1] as const) liftingEye(body, q, s * 0.215, top, -0.215, 0.018);
+  trunnionArms(body, q, { arm: 0.246, t: 0.030, foot: top, low: [-0.115, 0.115], boss: 0.058, cradle: 0.212, drive: -1 });
+  // the sensor head beside the right arm: its case on a shelf, the big day/thermal window, the second channel and the
+  // rangefinder's eye, a hood over them and the cable into the body
+  const sx = -0.425, sy = top - 0.090, face = z0 + 0.170;
+  body('paint', bevelled(0.260, 0.024, 0.280, 0.005, 0.005), -0.395, deck - 0.004, z0 + 0.010);
+  armouredCase(body, 'paint', { x: sx, y: sy, z: z0 + 0.020, w: 0.230, h: 0.300, d: 0.300 }, ['x-', 'z-'], 0.018);
+  windowFrame(put, sx - 0.034, sy + 0.050, face, 0.104, 0.104);
+  put('glass', box(0.108, 0.108, 0.008), sx - 0.034, sy + 0.050, face + 0.003);
+  opticEyes(put, q, face, [[sx + 0.066, sy + 0.074, 0.020], [sx + 0.066, sy + 0.012, 0.014]]);
+  windowFrame(put, sx - 0.010, sy - 0.076, face, 0.130, 0.046);
+  put('glass', box(0.134, 0.050, 0.008), sx - 0.010, sy - 0.076, face + 0.003);
+  body('paint', bevelled(0.244, 0.012, 0.090, 0.003, 0.003), sx, sy + 0.142, face + 0.020);
+  for (const s of [-1, 1]) body('paint', cutPlate([[face - 0.010, sy - 0.020], [face + 0.004, sy - 0.020], [face + 0.058, sy + 0.138], [face - 0.010, sy + 0.138]], 0.008, 0.002), sx + s * 0.116, 0, 0);
+  put('steel', sweptTube([[sx + 0.040, sy + 0.020, z0 - 0.126], [sx + 0.044, sy + 0.010, z0 - 0.180], [-0.270, sy - 0.020, z0 - 0.205], [-0.225, sy - 0.030, z0 - 0.180]], 0.012, 6, q ? 10 : 6));
+  // the launcher's electronics box beside the other arm on its own shelf, cross-braced as the old one was
+  body('paint', bevelled(0.200, 0.024, 0.400, 0.005, 0.005), 0.390, deck - 0.004, z0);
+  armouredCase(body, 'paint', { x: 0.393, y: deck + 0.100, z: z0, w: 0.166, h: 0.190, d: 0.390 }, ['z+', 'z-'], 0.012);
+  for (const a of [-1, 1]) body('paint', bevelled(0.012, 0.018, 0.330, 0.003, 0.003), 0.476, deck + 0.090, z0, a * 0.36);
+  body('paint', bevelled(0.016, 0.040, 0.040, 0.004, 0.004), 0.478, deck + 0.090, z0);
+
+  gun.stage('pitch');
+  libraryStationGun(gun, { cls: 'm2', x, boreY: muzzle[1], pivotZ: pivot[2], muzzleZ: muzzle[2] });
+  railCradle(put, 0.082, -0.090, -0.034, -0.300, 0.150);
+  put('paint', bevelled(0.424, 0.026, 0.070, 0.005, 0.005), 0, -0.103, 0);
+  for (const s of [-1, 1]) put('paint', cutPlate([[-0.034, -0.112], [0.034, -0.112], [0.030, -0.010], [0.018, 0.026], [-0.018, 0.026], [-0.030, -0.010]], 0.014, 0.003), s * 0.205, 0, 0);
+  armouredCase(put, 'drab', { x: -0.145, y: -0.014, z: -0.040, w: 0.100, h: 0.152, d: 0.270 }, ['z+', 'z-'], 0.007);
+  sideChute(put, q, -1, 0.145, 0.062, 0.050, 0, -0.030, 0.084, [0.060, 0.058]);
+  // the launcher tube on the trunnion's outer end: its saddle, two clamp bands, the ribbed tube, its front cover and
+  // rear closure, and the launch unit's sight on top behind
+  const tx = 0.400, r = 0.075, mid = -0.100;
+  put('steel', turnedX([[0, 0.255], [0.028, 0.255], [0.028, 0.316], [0, 0.316]], q ? 14 : 9));
+  put('paint', bevelled(0.018, 0.110, 0.300, 0.005, 0.005), 0.316, 0, mid + 0.060);
+  bolts(put, 'steel', [-0.115, 0.115].flatMap((c) => [-0.036, 0.036].map((v): XYZ => [0.307, v, mid + 0.060 + c])), 'x-', 0.008, 0.006);
+  const band = (c: number): RZ[] => [[r, c - 0.020], [r + 0.008, c - 0.016], [r + 0.008, c + 0.016], [r, c + 0.020]];
+  put('paint', turned([[0, mid - 0.550], [r - 0.012, mid - 0.550], [r + 0.012, mid - 0.538], [r + 0.012, mid - 0.470], [r, mid - 0.460], ...band(mid - 0.200), ...band(mid - 0.050),
+    ...band(mid + 0.170), ...band(mid + 0.330), [r, mid + 0.460], [r + 0.013, mid + 0.468], [r + 0.013, mid + 0.550], [r + 0.004, mid + 0.550], [r - 0.004, mid + 0.536], [0, mid + 0.536]], q ? 18 : 12), tx, 0, 0);
+  put('steel', turned([[0, mid + 0.532], [r - 0.010, mid + 0.532], [r - 0.024, mid + 0.544], [0, mid + 0.548]], q ? 18 : 11), tx, 0, 0);
+  put('steel', turned([[0, mid - 0.566], [0.034, mid - 0.564], [0.040, mid - 0.546], [0, mid - 0.546]], q ? 14 : 9), tx, 0, 0);
+  for (const c of [-0.050, 0.170]) {
+    put('steel', torus(r + 0.008, 0.005, q ? 20 : 12), tx, 0, mid + c);
+    put('steel', bevelled(0.022, 0.022, 0.030, 0.003, 0.003), tx, -(r + 0.012), mid + c);
+  }
+  put('paint', bevelled(0.070, 0.040, 0.120, 0.004, 0.004), tx, r + 0.012, mid - 0.320);
+  armouredCase(put, 'paint', { x: tx, y: r + 0.086, z: mid - 0.320, w: 0.150, h: 0.120, d: 0.190 }, ['x+', 'z-'], 0.010);
+  sightWindow(put, tx, r + 0.088, mid - 0.224, 0.090, 0.058);
+  gun.finish().userData.machineGunFinish = 'gunmetal';
 }
 
 // The M1A3's roof kit on the M1 turret: the gunner's sight doghouse, the
