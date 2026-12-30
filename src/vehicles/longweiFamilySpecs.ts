@@ -20,9 +20,10 @@ for (const m of LONGWEI_FAMILY) {
 registerFleetSpecs(bindFleetRegistries(TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS), LONGWEI_FAMILY_IDS, entries);
 
 /** The cheek-matched gun shield (292, profiles/longwei.ts addCheekMatchedShield) in the turret frame: the throat's width less
- * its clearance, the lower lip at the nose, the slope at the height the Longwei's mantlet gives way to its brow, and the
- * crown under the roof line. */
-const SHIELD_HALF_W = 0.277, SHIELD_LIP = [0.12, 1.66], SHIELD_BREAK = [0.54, 1.22], SHIELD_CROWN = [0.76, 0.91];
+ * its clearance, the lower lip, the slope at the height the Longwei's mantlet gives way to its brow, and the crown under the
+ * roof line. The lip stops at the cheek tips' 1.55 (drawn 1.66): further out it would stretch the plate frame combatAnatomy.ts
+ * fits to the measured turret and push every other plate back. */
+const SHIELD_HALF_W = 0.277, SHIELD_LIP = [0.12, 1.55], SHIELD_BREAK = [0.54, 1.22], SHIELD_CROWN = [0.76, 0.91];
 /** The Longwei's upright mantlet and brow plates laid on the shield's slope. Strengths, names and the height each covers are
  * the Longwei's; both lift with the gun, as the drawn shield does. */
 function seatShieldPlates(plates: FleetTankSpec['armor']['turretPlates']): void {

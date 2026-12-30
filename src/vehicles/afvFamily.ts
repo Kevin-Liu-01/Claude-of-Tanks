@@ -600,10 +600,11 @@ AFV_FAMILY_SPECS.bmpt_terminator.armor.turretPlates =
 
 {
   // 292: the gun shield fills the cheeks' channel on their slope (profiles/upiorUpgrade.ts): the mantlet plate lies on it, from
-  // its lower lip to its crown across its full width. Strengths unchanged.
+  // its lower lip to its crown across its full width. The lip stops at the donor plate's 1.01 (drawn 1.06): further out it
+  // would stretch the plate frame combatAnatomy.ts fits to the measured turret. Strengths unchanged.
   const plates = AFV_FAMILY_SPECS.upior.armor.turretPlates, at = plates.findIndex((p) => p.name === 'mantlet');
   const { physicalMm, keMm, ceMm } = plates[at];
-  plates[at] = plate('mantlet', physicalMm, [-0.252, 0.10, 1.06], [0.252, 0.10, 1.06], [-0.252, 0.55, 0.55], { keMm, ceMm, gunFollow: true });
+  plates[at] = plate('mantlet', physicalMm, [-0.252, 0.10, 1.01], [0.252, 0.10, 1.01], [-0.252, 0.55, 0.55], { keMm, ceMm, gunFollow: true });
 }
 applyEscortFieldKitArmor(AFV_FAMILY_SPECS.upior,ESCORT_FIELD_KITS.upior);
 
