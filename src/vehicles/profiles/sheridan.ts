@@ -1,3 +1,5 @@
+import { ammunitionBox, chainGunBarrel, chainGunReceiver, feedChute, lowTurntable, recoilCylinders, saddleCradle, sideShelf, sightHead,
+  type StationSink } from './remoteCannonStation.ts';
 import type { SnapGroupOptions } from '../tankFactoryCore.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { antennaPart } from './antennaPart.ts';
@@ -487,73 +489,40 @@ function pointOnArmorFrame(
 }
 
 
-// Purpose-built remote 30 mm station for the M551A1 TTS. This deliberately
-// does not reuse the AbramsX XM914 silhouette: a low hexagonal turntable,
-// split asymmetric shield, side ammunition coffin and separate sight head
-// give the Sheridan demonstrator its own compact airborne-vehicle solution.
-// The group remains one exact fitting for equipment census purposes.
+// Purpose-built remote 30 mm station for the M551A1 TTS: a low open mount for an M230LF/XM914-class chain gun, its
+// receiver, recoil slides and feed in plain sight, with the ammunition box on the gun's left and the sight head on its
+// right. The group remains one exact fitting for equipment census purposes.
+// roof-guns-292 (Kevin, 2026-12-29: "make these older auto cannon/ auto turret / machine guns a lot more realistic"): the
+// plain breech block, cheek slabs and roof plate are gone. The datum (yaw centre, trunnion, bore, muzzle), the barrel's
+// 94 mm tube and the old envelope stay, so the traverse and depression limits below still hold.
 function sheridanTtsAutocannon(P: SheridanBuilderPort): THREE.Group {
   const station=beginAuxiliaryStation(P,{name:'m551a1TtsRemoteAutocannon',caliberMm:30,
     yaw:[-.49,.942,-.43],pivot:[-.49,1.205,-.28],muzzle:[-.49,1.345,1.51]});
-  const body: THREE.BufferGeometry[] = [];
-  const dark: THREE.BufferGeometry[] = [];
-  const detail: THREE.BufferGeometry[] = [];
-  const glass: THREE.BufferGeometry[] = [];
-  const { box, cylX, cylY, cylZ, frustum, torus, xform } = KIT;
+  const { cylY, xform } = KIT, q=Boolean(P.q);
+  // the parts are drawn round the bore, their origin on it over the receiver's middle
+  const at=[-.49,1.345,-.06] as const, axis=[1.205-at[1],-.28-at[2]] as const;
+  const add:StationSink=(slot,geometry,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{
+    const part=xform(xform(geometry,x,y,z,rx,ry,rz),...at);
+    if(slot==='paint')P.addEquipment('turret',part);
+    else if(slot==='drab'){part.userData.issueDrab=true;P.addEquipment('turret',part);}
+    else P.add(slot==='glass'?'turretGlass':'turretDark',part);
+  };
 
   // Foundation is buried through the commander's roof ring so the station
   // has a visible load path instead of hovering over the old manned mount.
-  body.push(xform(cylY(0.285, 0.335, 0.185, P.q ? 20 : 14), -0.49, 0.846, -0.43));
-  dark.push(xform(torus(0.275, 0.030, P.q ? 22 : 16), -0.49, 0.942, -0.43));
-  body.push(xform(frustum(0.31, 0.27, -0.28, 0.27, 0.24, -0.24, 0.93, 1.16),
-    -0.49, 0, -0.43));
-  dark.push(xform(cylX(0.085, 0.66, P.q ? 18 : 12), -0.49, 1.205, -0.28));
+  P.addEquipment('turret',xform(cylY(0.285, 0.335, 0.185, P.q ? 20 : 14), -0.49, 0.846, -0.43));
+  lowTurntable(add,q,{ring:.942-at[1],top:1.072-at[1],z:-.43-at[2],axis,lug:.206});
+  station.mark('yaw');
 
-  for(const g of body)P.addEquipment('turret',g);
-  for(const g of dark)P.add('turretDark',g);
-  body.length=0;dark.length=0;station.mark('yaw');
-
-  // Breech and recoil cradle. Angled cheek plates leave a service gap below
-  // the weapon while the top bridge joins both halves along a straight line.
-  body.push(xform(box(0.46, 0.25, 0.58), -0.49, 1.30, -0.06));
-  for (const side of [-1, 1]) {
-    body.push(xform(box(0.115, 0.49, 0.66), -0.49 + side * 0.285, 1.34, -0.06,
-      0, 0, side * 0.18));
-    dark.push(xform(box(0.040, 0.30, 0.48), -0.49 + side * 0.215, 1.31, -0.02));
-  }
-  body.push(xform(box(0.62, 0.09, 0.62), -0.49, 1.59, -0.06));
-  detail.push(xform(box(0.54, 0.025, 0.54), -0.49, 1.648, -0.06));
-
-  // 30 mm barrel, articulated sleeve and block muzzle all face vehicle +Z.
-  dark.push(xform(cylZ(0.047, 1.18, P.q ? 20 : 14), -0.49, 1.345, 0.80));
-  body.push(xform(cylZ(0.083, 0.28, P.q ? 20 : 14), -0.49, 1.345, 0.30));
-  dark.push(xform(cylZ(0.062, 0.12, P.q ? 18 : 12), -0.49, 1.345, 1.43));
-  dark.push(xform(cylZ(0.021, 0.020, P.q ? 14 : 10), -0.49, 1.345, 1.50));
-  for (const z of [0.45, 0.67, 0.89]) {
-    dark.push(xform(torus(0.055, 0.008, P.q ? 18 : 12), -0.49, 1.345, z));
-  }
-
-  // Asymmetric ammunition coffin and protected feed bridge distinguish the
-  // TTS station from the AbramsX's open feed-wheel architecture.
-  body.push(xform(box(0.36, 0.42, 0.54), -0.88, 1.34, -0.16, 0, -0.08, 0));
-  detail.push(xform(box(0.38, 0.035, 0.56), -0.88, 1.565, -0.16, 0, -0.08, 0));
-  dark.push(xform(box(0.16, 0.13, 0.28), -0.70, 1.42, 0.10, 0, -0.28, 0));
-  for (const y of [1.23, 1.43]) {
-    detail.push(xform(box(0.025, 0.025, 0.46), -1.07, y, -0.16, 0, -0.08, 0));
-  }
-
-  // Independent gun-right EO head with two apertures and a laser-warning
-  // crown. It is armored, but remains visibly separate from the feed box.
-  body.push(xform(box(0.28, 0.34, 0.30), -0.11, 1.43, -0.12, 0, 0.10, 0));
-  dark.push(xform(box(0.245, 0.27, 0.028), -0.095, 1.43, 0.045, 0, 0.10, 0));
-  glass.push(xform(box(0.095, 0.105, 0.024), -0.145, 1.48, 0.066, 0, 0.10, 0));
-  glass.push(xform(box(0.060, 0.060, 0.024), -0.035, 1.37, 0.075, 0, 0.10, 0));
-  detail.push(xform(cylY(0.045, 0.055, 0.085, P.q ? 14 : 10), -0.11, 1.645, -0.12));
-
-  for(const g of body)P.addEquipment('turret',g);
-  for(const g of dark)P.add('turretDark',g);
-  for(const g of detail)P.add('turretDetail',g);
-  for(const g of glass)P.add('turretGlass',g);
+  saddleCradle(add,q,axis,.158);
+  chainGunReceiver(add,q,-1,-.28,.26);
+  recoilCylinders(add,q,.310,.520,.047);
+  chainGunBarrel(add,q,{root:.340,tip:1.51-at[2],r:.047,bore:.015,spring:false});
+  const can={x:-.402,y:.020,z:-.085,w:.290,h:.360,d:.460,out:-1} as const;
+  ammunitionBox(add,q,can);
+  sideShelf(add,-.158,-.254,-.100,[-.030,.100]);
+  feedChute(add,q,[[-.360,.215],[-.335,.262],[-.250,.268],[-.165,.190],[-.108,.080]],-.10,.128,.056);
+  sightHead(add,q,{x:.350,y:.115,z:-.060,w:.196,h:.270,d:.280,inner:-1,cradleX:.156,hood:.090});
   station.mark('pitch');
   // VH.02 (2026-10-14): the traverse that keeps the barrel out of the roof M2, the two antenna masts and the right-hand
   // stowage (tools/roof-station-arcs.mjs: clear -150..37° level to full elevation; 2° margin each side), and over the

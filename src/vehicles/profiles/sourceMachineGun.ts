@@ -5,6 +5,8 @@ import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { paintAmmoVertexColours, prepareWeaponFinishGeometry } from '../weaponFinish.ts';
 
 type Slot = 'turretDark' | 'turretDetail' | 'turretGlass' | 'turretAmmo';
+/** `turretRounds`: belted cartridges, brass-coloured runs of the ammunition mesh (no mesh or draw of their own). */
+type AuthoredSlot = Slot | 'turretRounds';
 type Point = readonly [number, number, number];
 
 /** A station's paint: `drabShade` darkens its issue-drab parts (1 = the army's drab; the JGSDF Type 90's M2 and cradle
@@ -28,11 +30,11 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
   const drab = rendered && P.mats.ammoDrab ? P.mats.ammoDrab : null;
   const material = (slot:Slot): THREE.Material => slot==='turretDark' ? (P.mats.weaponSteel ?? P.mats.dark)
     : slot==='turretGlass' ? P.mats.glass : slot==='turretAmmo' && drab ? drab : rendered ? P.mats.hull : P.mats.detail;
-  const finish = (slot:Slot, geometry:THREE.BufferGeometry): THREE.BufferGeometry => {
+  const finish = (slot:Slot, geometry:THREE.BufferGeometry, rounds:readonly (readonly [number,number])[] = []): THREE.BufferGeometry => {
     const m = material(slot);
     if (slot==='turretAmmo' && drab) {
       prepareWeaponFinishGeometry(geometry, KIT.boxUV);
-      paintAmmoVertexColours(geometry, drab, false);
+      paintAmmoVertexColours(geometry, drab, false, rounds);
       const shade = look.drabShade ?? 1, colour = geometry.getAttribute('color') as THREE.BufferAttribute | undefined;
       if (shade !== 1 && colour) for (let i = 0; i < colour.array.length; i++) (colour.array as Float32Array)[i] *= shade;
       return geometry;
@@ -50,9 +52,12 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
   return {
     stage(value: 'yaw'|'pitch'): void { stage=value; },
     markSupport(): void { station?.mark('yaw'); },
-    add(authored: Slot, geometry: THREE.BufferGeometry, x: number, y: number, z: number, rx=0, ry=0, rz=0): void {
-      const slot: Slot = authored==='turretAmmo' && !drab ? 'turretDetail' : authored;
+    add(authored: AuthoredSlot, geometry: THREE.BufferGeometry, x: number, y: number, z: number, rx=0, ry=0, rz=0): void {
+      // without the drab (receipt builds) the box files with the painted solids and its rounds with the steel
+      const slot: Slot = authored==='turretRounds' ? (drab ? 'turretAmmo' : 'turretDark')
+        : authored==='turretAmmo' && !drab ? 'turretDetail' : authored;
       const part=KIT.xform(geometry, x-yaw[0], y-yaw[1], z-yaw[2], rx, ry, rz);
+      if (authored==='turretRounds') part.userData.ammoCartridge=true;
       if (station && stage==='yaw') {
         const finished=finish(slot, part);
         const mesh=new THREE.Mesh(finished, material(slot));
@@ -65,7 +70,14 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
       const group = new THREE.Group();
       for (const slot of ['turretDark', 'turretDetail', 'turretGlass', 'turretAmmo'] as const) {
         if (!parts[slot].length) continue;
-        const geometry = finish(slot, KIT.mergeAll(parts[slot]));
+        const rounds: [number, number][] = [];
+        let first = 0;
+        for (const part of parts[slot]) {
+          const count = part.index?.count ?? part.getAttribute('position').count;
+          if (part.userData.ammoCartridge) rounds.push([first, count]);
+          first += count;
+        }
+        const geometry = finish(slot, KIT.mergeAll(parts[slot]), rounds);
         // mergeAll owns flattened intermediates, but indexed authored inputs
         // remain ours. Their CPU-only resources must not be retained either.
         for (const part of parts[slot]) if (part.index) part.dispose();

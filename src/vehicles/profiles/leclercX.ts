@@ -336,7 +336,7 @@ export function buildLeclercX(P: TankBuilderPort): void {
   roofEquipment(P);
   rearRack(P);
   weapons(P);
-  addFieldRoofWeapon(P,[-.82,.67123545,-.38],30,'Leclerc XLR remote 30 mm cannon');
+  addFieldRoofWeapon(P,[-.82,.67123545,-.38],30,'Leclerc XLR remote 30 mm cannon',0,1,'cowl');
   addLeclercFieldProtection(P);
   addRearFieldStowage(P);
 }
