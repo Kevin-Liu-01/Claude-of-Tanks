@@ -43,3 +43,15 @@ own procedural geometry (`OLIFANT_OPTIMUM_PACKAGE`, `buildOlifantWedges`, `build
 | 6 | the commander's panoramic sight, the gunner's roof sight | a stabilised head on its column ahead of the cupola; the gunner's sight in an armoured doghouse at the roof's front right |
 | 7 | stowage | side bins along the bustle, a basket across its back with packs, two rolled camouflage nets and four jerrycans, a spare-link course on the left flank, the hull kit of the torsion-bar marks (tow cables in the rear guards, links on the nose plate, a stowage bin on the rear plate, bow flaps) |
 | 8 | the SANDF's 1994 three colours | `paint_olifant_mk1b_optimum`: MRG Stone under large soft blotches of Buffalo Green and Military Dark Earth (the blotch painter), told from the Mk 1B's bands and the TTD's sand and greens |
+
+## Turret ring half as tall (292)
+
+Kevin, verbatim (2026-12-30), after the Mk 1B, the Optimum 2 and the GT-9: "lower the other two olifants to match". The
+collar under the turret stood 0.20 m over the hull's roof and now stands 0.10 m. The whole turret comes down with it: the
+drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`, so the
+turret roof stands at 2.53 m. The rear deck's louvres sit lower so the turret still clears them all round, and
+the gun's stops by turret angle were measured again on the lower seat. Protection values, the gun and mobility are
+unchanged.
+
+The mantlet's underside rises toward its face, the gun's bellows are 18 mm slimmer and the driver's hatch sits 3 cm
+deeper, so the gun still dips over the hull's roof. DEPRESSION

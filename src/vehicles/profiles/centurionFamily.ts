@@ -186,7 +186,7 @@ const LOGGIM_GUN_FITS: Readonly<Partial<Record<CenturionMark, LoggimGunFit>>> = 
 const OLIFANT_GT9_TURRET: LoggimTurretDatums = Object.freeze({ ...OLIFANT_MK2_TURRET, barrelM: 5.40 });
 /** (292) The mantlet's foot at its face on the turret seated lower: the underside rises to it from the slot, so the gun
  * still dips its full depression over the hull's roof. Gun frame. */
-const GT9_CHIN_Y = -0.275;
+const LOGGIM_CHIN_Y = -0.275;
 const OLIFANT_GT9_FIT: LoggimLargeBoreFit = Object.freeze({
   caliberMm: 120, mantletScale: 1, collarR: 0.19, sleeveRootR: 0.124, sleeveR: 0.104,
   evacuatorZ: Object.freeze([2.05, 2.80] as const), evacuatorR: 0.148, bandZs: Object.freeze([1.30, 3.50, 4.35]), muzzleR: 0.096,
@@ -1890,7 +1890,7 @@ function buildOptimumMantlet(P: TankBuilderPort, T: OlifantPackage, gy: number, 
     { z: z0, ring: ring(T.roof - gy, T.bottom - gy + 0.02) },
     // (292: seated lower, the wedge's underside rises over its whole length, so the gun still dips over the hull's roof)
     { z: z1, ring: ring(T.roof - gy, drop ? -0.140 : T.bottom - gy + 0.02) },
-    { z: z2, ring: T.edge ? ring(0.19, drop ? -0.145 : -0.19, noseHw) : ring(W.topY - gy + 0.02, W.botY - gy - 0.02, noseHw) },
+    { z: z2, ring: T.edge ? ring(0.19, drop ? -0.145 : -0.19, noseHw) : ring(W.topY - gy + 0.02, drop ? -0.145 : W.botY - gy - 0.02, noseHw) },
   ]));
   P.add('gunMountDark', box(hw + noseHw + 0.01, 0.012, 0.012), 0, (T.roof - gy + W.topY - gy) / 2, (z1 + z2) / 2);
   P.add('gunMountDark', cylZ(0.022, 0.03, 8), T.edge ? 0.15 : 0.17, T.edge ? -0.12 : -0.05, z2 + 0.012);
@@ -2510,13 +2510,13 @@ export function* centurionFamilySteps(P: TankBuilderPort, mark: CenturionMark): 
   }
   yield 'centurionTurretFittings';
   if (m.turret === 'loggim' && m.gun === 'gt9') {
-    const len = buildLoggimLargeBoreGun(P, OLIFANT_GT9_TURRET, OLIFANT_GT9_FIT, GT9_CHIN_Y);
-    buildOlifantLoggimMantletFace(P, OLIFANT_GT9_TURRET, GT9_CHIN_Y);
+    const len = buildLoggimLargeBoreGun(P, OLIFANT_GT9_TURRET, OLIFANT_GT9_FIT, LOGGIM_CHIN_Y);
+    buildOlifantLoggimMantletFace(P, OLIFANT_GT9_TURRET, LOGGIM_CHIN_Y);
     P.gunG.userData.olifantGt9Receipt = Object.freeze({ caliberMm: OLIFANT_GT9_FIT.caliberMm, calibres: 52, muzzleZ: len,
       boreEvacuator: true, sleeve: true, muzzleReference: true });
   } else if (m.turret === 'loggim') {
-    buildLoggimMantletAndGun(P, OLIFANT_MK2_TURRET, LOGGIM_GUN_FITS[mark] ?? OLIFANT_MK2_GUN_FIT);
-    buildOlifantLoggimMantletFace(P, OLIFANT_MK2_TURRET);
+    buildLoggimMantletAndGun(P, OLIFANT_MK2_TURRET, LOGGIM_GUN_FITS[mark] ?? OLIFANT_MK2_GUN_FIT, LOGGIM_CHIN_Y);
+    buildOlifantLoggimMantletFace(P, OLIFANT_MK2_TURRET, LOGGIM_CHIN_Y);
   } else {
     if (isOptimum(m)) buildOptimumMantlet(P, olifantPackageOf(m), trunnionY(m), TRUNNION.z, drop);
     else if (m.kit === 'olifant') buildOlifantMantlet(P, true, drop);

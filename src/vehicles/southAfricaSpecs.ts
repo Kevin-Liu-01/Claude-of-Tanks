@@ -371,7 +371,8 @@ ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1],
   [125, -9.3], [141, -8.8], [142, -8.1], [143, -6], [144, -4.5], [145, -3.8], [148, -3.3], [152, -3.3], [153, -2],
   [154, -1.7], [158, -1.2], [159, -0.8], [165, -0.8], [169, -1.5], [180, -1.5]];
 
-for (const spec of [olifant_mk1b, olifant_optimum_2]) seatOlifantTurret(spec);
+// (the Mk 2 is seated here, after every spec above has been cloned from it)
+for (const spec of [olifant_mk1b, olifant_mk1b_optimum, olifant_optimum_2, registries.tankSpecs.olifant_mk2]) seatOlifantTurret(spec);
 
 registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast', 'olifant_optimum_2'],
   { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast, olifant_optimum_2 });
