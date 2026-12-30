@@ -17,12 +17,12 @@ Run times: `tools/selftest-durations.json`, else this machine's latest observati
 |---|---:|---:|
 | KEEP | 2057 | 443.7 |
 | MERGE | 0 | 0.0 |
-| MANUAL | 703 | 1257.2 |
+| MANUAL | 703 | 1257.6 |
 | RETIRE | 2 | 0.7 |
 
 | Suite run | Receipts | CPU-min | Simulated wall (min) |
 |---|---:|---:|---:|
-| Before: every receipt (npm test without the tiers) | 2761 | 1701.3 | 285.5 |
+| Before: every receipt (npm test without the tiers) | 2761 | 1701.7 | 285.6 |
 | After: the default tier | 2057 | 443.7 | 71.7 |
 
 Default tier: 26.1 % of the whole registry's CPU; 48.4 % of the 916 CPU-min the snapshot gave for the 1,863 receipts it timed. Its wall: 0.2 min exclusive receipts, 53.1 min pool, 18.4 min browser receipts.
@@ -34,7 +34,7 @@ Default tier: 26.1 % of the whole registry's CPU; 48.4 % of the 916 CPU-min the 
 | `balance` | 3 | 1.1 | fleet round-robin duels on the authoritative battle path and the balance tables they hold; then `node tools/balance-matchups.mjs --check` |
 | `pacing` | 14 | 94.2 | whole-match pacing (the 132 default lobbies in eight shards and their judge), placement and deployment on every map |
 | `bots` | 9 | 40.4 | bot behaviour played out on the authority (every mode, objectives, levels, approaches) |
-| `sims` | 17 | 6.2 | drone, missile, escort and counter-drone scenario runs |
+| `sims` | 17 | 6.6 | drone, missile, escort and counter-drone scenario runs |
 | `perf` | 4 | 2.5 | host-time budgets (tick cost, soaks, heap plateaus, restore timing): they measure the machine as much as the code |
 | `fleet` | 66 | 290.1 | fleet-wide vehicle sweeps: every playable tank built (the HIGH, LOW and default fleet passes, the lazy facade, floor clearance, vertex colours, national and fleet-wide fitting sweeps) and the whole-fleet anatomy check (tank:anatomy:check); then `node tools/gen-combat-anatomy.mjs --check --jobs=4`, `node tools/gen-crew-seats.mjs --check --jobs=4`, `node tools/gen-vehicle-marking-seats.mjs --check`, `node tools/module-hit-probe.mjs`, `node tools/tank-assets-check.mjs --views armorSide,modulesSide,crewSide --skip-bore`, `node tools/spare-track-placement-check.mjs --ids=all --ledger=docs/geometry-gate/spare-track.json --check --quiet`, `node tools/interior-fill-exposure.mjs --all --check --jobs=4`, `node tools/hitbox-fit-census.mjs --all --ledger=docs/geometry-gate/hitbox-fit-ledger.json --check` |
 | `tanks` | 430 | 345.7 | per-tank and per-family pins (id-scoped: lane mode and tank:release:check run the ones naming or reading the lane's ids) |
@@ -526,6 +526,7 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/world/hedgeTrees.selftest.mjs` | 25 | MANUAL (world) | world: world-wide map builds, 25 s: Trees lane (2026-10-06, the map lanes' request; Saltmere's Léon bocage first): a map's hedge trees (vegetation | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/maps/riverReedContact.selftest.mjs` | 25 | MANUAL (world) | world: world-wide map builds, 25 s | test:heavy -- world; test:recommend flags it when its inputs change |
 | `src/world/maps/winterLakeGeometry.selftest.mjs` | 25 | MANUAL (world) | world: world-wide map builds, 25 s | test:heavy -- world; test:recommend flags it when its inputs change |
+| `src/game/frameRateBattle.selftest.mjs` | 24 | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, 24 s: fps-292: one solo battle drawn at 60, 120, 144 and 165 a second ends on the same steps and states (MANUAL 'sim | test:heavy -- sims; test:recommend flags it when its inputs change |
 | `src/vehicles/profiles/chineseFuelDrum.selftest.mjs` | 24 | MANUAL (tanks) | per-tank pin (vt4a1, ztz99a, ztz99a2, t80u_yun, ...), 24 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/leopard1A5Source.selftest.mjs` | 24 | MANUAL (tanks) | per-tank pin (leo1a5), 24 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `src/vehicles/profiles/t72buXGeometry.selftest.mjs` | 24 | MANUAL (tanks) | per-tank pin (t72bu), 24 s | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
@@ -853,7 +854,6 @@ None. Folding receipts saves only process starts (about a second each) and would
 | `src/vehicles/profiles/warriorShellSymmetry.selftest.mjs` | 1.4 | MANUAL (tanks) | per-tank pin (fv510, fv510_milan), 1.4 s: The Warrior's hull shell is level across its tub (warrior-fix-284; Main WF3). The redesigned band (uk.ts) hang | test:heavy -- tanks; lane mode and tank:release:check run it for its ids |
 | `tools/media-r5/fleet-coverage.selftest.mjs` | 1.4 | MANUAL (media) | media: the media lane's fleet backlog, 1.4 s: 267: the fleet's media backlog (every vehicle leads a take, the survey bars): the manual media suite | test:heavy -- media; test:recommend flags it when its inputs change |
 | `src/game/ai.watchResumeLevels.selftest.mjs` | 1.1 | MANUAL (bots) | bots: bot behaviour played out on the authority (every mode, objectives, levels, approaches), 1.1 s: 2026-11-02 audit M7 (round 6 V4): the hand-back's cases that repeat ai.watchResume's, split off it, and the wa | test:heavy -- bots; test:recommend flags it when its inputs change |
-| `src/game/frameRateBattle.selftest.mjs` | n/a | MANUAL (sims) | sims: drone, missile, escort and counter-drone scenario runs, n/a s: fps-292: one solo battle drawn at 60, 120, 144 and 165 a second ends on the same steps and states (MANUAL 'sim | test:heavy -- sims; test:recommend flags it when its inputs change |
 
 ## KEEP (2057)
 
