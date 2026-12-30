@@ -8,7 +8,7 @@ import { KIT } from './kit.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
 import { bevelled, boltHead, cutPlate, faceBolts, facePlate, turned, turnedX, turnedY, type Facing, type RZ, type XY, type XYZ } from './stationHardware.ts';
 import { sectionSolid } from './sectionSolid.ts';
-import type { StationSink, StationSlot } from './remoteCannonStation.ts';
+import { feedChute, type StationSink, type StationSlot } from './remoteCannonStation.ts';
 
 const { box, xform } = KIT;
 type Side = 1 | -1;
@@ -171,4 +171,119 @@ export function louvres(add: StationSink, x: number, y: number, z0: number, z1: 
 /** A lifting eye standing on a roof plate. */
 export function liftingEye(add: StationSink, q: boolean, x: number, y: number, z: number, r = .016): void {
   add('steel', sweptTube([[x - r, y - .004, z], [x - r * .8, y + r * 1.5, z], [x + r * .8, y + r * 1.5, z], [x + r, y - .004, z]], .005, 4, q ? 6 : 4));
+}
+
+// ---- the older fleets' stations (round 2: "Yes, do the rest", 2026-12-30) ----------------------------------------------
+
+export interface HousingSection { readonly z: number; readonly half: number; readonly roof: number; readonly top: number }
+/** A low armoured slewing housing lofted along the station from the same foot: `half` wide at the foot, `roof` at the top,
+ *  the roof's edges broken by `c`. */
+export function slewHousing(add: StationSink, foot: number, sections: readonly HousingSection[], c = .012, x = 0): void {
+  add('paint', sectionSolid(sections.map(({ z, half, roof, top }) => {
+    const k = Math.min(c, (top - foot) * .4), low = foot + Math.min(.014, (top - foot) * .4);
+    return { z, ring: [[-half, foot], [half, foot], [half, low], [roof, top - k], [roof - k, top], [-roof + k, top], [-roof, top - k], [-half, low]] as XY[] };
+  })), x, 0, 0);
+}
+
+export interface TrunnionArms {
+  /** the arms' centre lines and thickness, and which sides stand (default both) */
+  readonly arm: number; readonly t: number; readonly sides?: readonly Side[];
+  /** the deck they are bolted to, their depth on it, and the boss round the bore */
+  readonly foot: number; readonly low: readonly [back: number, front: number]; readonly boss: number;
+  /** the cradle's outer half width the shafts run into, and the arm that carries the elevation drive (0: none) */
+  readonly cradle: number; readonly drive: Side | 0;
+  /** the trunnion's own height and station off the bore's datum */
+  readonly y?: number; readonly z?: number;
+}
+/** Cut trunnion arms standing on a deck: each a bevelled plate rising to a round boss, its foot doubler and bolts, the
+ *  bearing cap with its bolt circle, the shaft into the cradle, and on one of them the elevation drive with its cable. */
+export function trunnionArms(add: StationSink, q: boolean, { arm, t, sides = [-1, 1], foot, low: [z0, z1], boss, cradle, drive, y = 0, z = 0 }: TrunnionArms): void {
+  const arc = q ? 8 : 5, n = q ? 14 : 9, step = foot + Math.min(.030, (y - foot) * .25);
+  const outline: XY[] = [[z0, foot - .004], [z1, foot - .004], [z1, step], [z + boss * .96, y - boss * .30]];
+  for (let i = 0; i <= arc; i++) { const a = -.10 + (Math.PI + .20) * i / arc; outline.push([z + boss * Math.cos(a), y + boss * Math.sin(a)]); }
+  outline.push([z - boss * .96, y - boss * .30], [z0, step]);
+  for (const s of sides) {
+    const facing = s > 0 ? 'x+' as const : 'x-' as const, face = arm + t / 2;
+    add('paint', cutPlate(outline, t, Math.min(.005, t * .25)), s * arm, 0, 0);
+    // the foot flange, bolted down outside the arm, and the rib up its outer face
+    const mid = (z0 + z1) / 2, d = z1 - z0;
+    add('paint', bevelled(.034, .012, d - .010, .003, .003), s * (face + .012), foot + .005, mid);
+    bolts(add, 'steel', [-.36, 0, .36].map((u): XYZ => [s * (face + .015), foot + .010, mid + d * u]), 'y+', .007, .007);
+    if (y - foot > .16) add('paint', cutPlate([[z - .010, foot + .010], [z + .010, foot + .010], [z + .007, y - boss * .8], [z - .007, y - boss * .8]], .016), s * (face + .006), 0, 0);
+    const put = (g: THREE.BufferGeometry): THREE.BufferGeometry => s > 0 ? g : xform(g, 0, 0, 0, 0, Math.PI);
+    const R = boss * .80;
+    add('steel', put(turnedX([[R, face - .003], [R, face + .009], [R * .70, face + .013], [R * .66, face + .007], [0, face + .007]], n)), 0, y, z);
+    bolts(add, 'steel', ringPoints(q ? 5 : 4, R * .84, .4).map(([a, b]): XYZ => [s * (face + .010), y + b, z + a]), facing, .005, .004);
+    const pin = boss * .56;
+    add('steel', put(turnedX([[0, cradle - .006], [pin, cradle - .006], [pin, arm - t / 2 - .006], [pin * 1.35, arm - t / 2 - .006], [pin * 1.35, arm]], n)), 0, y, z);
+  }
+  if (!drive) return;
+  const dx = drive * (arm + t / 2 + .016), dy = Math.max(foot + .055, y - boss - .040);
+  add('steel', bevelled(.034, .060, .070, .006, .006), dx, dy, z + .004);
+  add('steel', turned([[0, -.055], [.019, -.055], [.019, .040], [.014, .048], [0, .048]], q ? 10 : 7), dx + drive * .002, dy - .020, z - .060);
+  add('steel', sweptTube([[dx, dy - .022, z - .112], [dx - drive * .004, dy - .034, z - .126], [dx - drive * .024, foot + .014, z - .110], [dx - drive * .060, foot + .004, z - .080]], .0065, 5, q ? 8 : 5));
+}
+
+/** A window's raised bezel on a face looking forward. */
+export function windowFrame(add: StationSink, x: number, y: number, z: number, w: number, h: number): void {
+  const b = .012;
+  for (const s of [-1, 1]) {
+    add('steel', bevelled(w + b * 2, b, .020, .003, .003), x, y + s * (h + b) / 2, z + .004);
+    add('steel', bevelled(b, h + .004, .020, .003, .003), x + s * (w + b) / 2, y, z + .004);
+  }
+}
+/** A framed window in an armoured face looking forward: a raised bezel, the glass set back in it and a wiper. */
+export function sightWindow(add: StationSink, x: number, y: number, z: number, w: number, h: number): void {
+  windowFrame(add, x, y, z, w, h);
+  add('glass', box(w + .004, h + .004, .008), x, y, z + .003);
+  add('steel', box(.005, h * .80, .004), x - w * .18, y - h * .06, z + .010, 0, 0, .30);
+}
+/** Optic eyes in a flat face looking forward: a machined bezel and its domed glass each. */
+export function opticEyes(add: StationSink, q: boolean, z: number, eyes: readonly (readonly [x: number, y: number, r: number])[]): void {
+  for (const [x, y, r] of eyes) {
+    const n = Math.round((r > .02 ? 18 : 12) * (q ? 1 : .7));
+    add('steel', turned([[r + .008, -.002], [r + .007, .014], [r, .014], [r, .002]], n), x, y, z);
+    add('glass', turned([[r + .001, 0], [r * .7, .005], [0, .006]], n), x, y, z + .004);
+  }
+}
+
+/** A service hatch on a side face: a raised plate on two hinges with a turn-latch. */
+export function serviceHatch(add: StationSink, q: boolean, s: Side, x: number, y: number, z: number, h: number, d: number): void {
+  add('paint', bevelled(.012, h, d, .004, .004), s * x, y, z);
+  for (const u of [-.30, .30]) add('steel', turnedY([[0, -.013], [.0065, -.013], [.0065, .013], [0, .013]], q ? 8 : 6), s * (x + .008), y + h / 2, z + d * u);
+  add('steel', turnedX([[0, -.005], [.012, -.005], [.012, .005], [0, .005]], q ? 10 : 6), s * (x + .008), y - h * .30, z);
+  add('steel', box(.009, .008, .028), s * (x + .014), y - h * .30, z);
+}
+/** A hatch on a flat roof: its plate, two hinges at the back, a grab handle and the lock. */
+export function roofHatch(add: StationSink, q: boolean, x: number, y: number, z: number, w: number, d: number): void {
+  add('paint', bevelled(w, .016, d, .005, .005), x, y + .006, z);
+  for (const s of [-1, 1]) add('steel', turnedX([[0, -.018], [.009, -.018], [.009, .018], [0, .018]], q ? 8 : 6), x + s * w * .32, y + .012, z - d / 2);
+  add('steel', sweptTube([[x - w * .18, y + .012, z + d * .20], [x - w * .17, y + .034, z + d * .20], [x + w * .17, y + .034, z + d * .20], [x + w * .18, y + .012, z + d * .20]], .0055, 5, q ? 7 : 5));
+  add('steel', turnedY([[0, 0], [.014, 0], [.014, .008], [0, .010]], q ? 10 : 6), x + w * .30, y + .013, z + d * .32);
+}
+
+/** The flexible chute from a side box's lid (its middle at |x| `box`, its top at `lid`) over the arm at height `over` into
+ *  the receiver's feedway. */
+export function sideChute(add: StationSink, q: boolean, side: Side, box: number, lid: number, over: number, arm: number, z: number, wide = .090, mouth: XY = [.045, .060]): void {
+  const top = Math.max(lid + .045, over + .020), at = (u: number, v: number): XY => [side * u, v];
+  feedChute(add, q, arm ? [at(box - .012, lid), at(box - .030, top - .006), at(arm + .012, top), at(arm - .045, top - .022), at(...mouth)]
+    : [at(box, lid), at(box - .016, top), at((box + mouth[0]) / 2, top + .004), at(...mouth)], z, wide, .030);
+}
+
+/** A sealed searchlight looking forward: a ribbed drum, its bezel ring and clamps, a domed back and the cable gland. The
+ *  glass is the vehicle's own lens. `front` is the bezel's face. */
+export function searchlightDrum(add: StationSink, q: boolean, x: number, y: number, front: number, back: number, r: number): void {
+  const d = front - back, rib = (u: number): RZ[] => [[r - .004, back + d * u - .006], [r + .003, back + d * u - .006], [r + .003, back + d * u + .006], [r - .004, back + d * u + .006]];
+  add('steel', turned([[0, back - .018], [r * .45, back - .016], [r * .82, back], [r - .004, back + .020], ...rib(.28), ...rib(.42), ...rib(.56),
+    [r - .004, front - .030], [r + .008, front - .028], [r + .008, front], [r - .010, front], [r - .010, front - .016]], q ? 22 : 13), x, y, 0);
+  for (const a of [.6, 2.54, 4.71]) add('steel', box(.018, .014, .030), x + (r + .008) * Math.cos(a), y + (r + .008) * Math.sin(a), front - .018, 0, 0, a);
+  add('steel', turned([[0, back - .036], [.010, back - .036], [.010, back - .006]], q ? 8 : 6), x, y - r * .30, 0);
+}
+
+/** A gunner's collimator sight: a turned tube with its hooded front lens, on the bracket off the receiver at `inner`. */
+export function collimator(add: StationSink, q: boolean, x: number, y: number, z: number, inner: number): void {
+  const n = q ? 14 : 9;
+  add('steel', turned([[0, -.060], [.018, -.060], [.018, .010], [.028, .024], [.028, .070], [.024, .070], [.024, .062]], n), x, y, z);
+  add('glass', turned([[.025, 0], [.016, .004], [0, .005]], n), x, y, z + .061);
+  add('steel', bevelled(Math.abs(x - inner) + .020, .014, .060, .003, .003), (x + inner) / 2, y - .024, z);
 }

@@ -10,12 +10,14 @@ import {sectionSolid} from './sectionSolid.ts';
 import {boxSections,roofSheet,beamBetween,blindTube,cappedTube,type Point3} from './measuredPrimitives.ts';
 import {markEraHitFaces,markEraFurniture} from './eraHitFaces.ts';
 import {sourceMachineGun} from './sourceMachineGun.ts';
-import { stationFromDrawnGun } from './auxiliaryStation.ts';
-import { libraryRoofMg } from './libraryRoofMg.ts';
+import { libraryRoofMg, libraryStationGun } from './libraryRoofMg.ts';
+import {bolts,collimator,trunnionArms} from './remoteGunStation.ts';
+import {bevelled,cutPlate,turned,turnedY,type XYZ} from './stationHardware.ts';
+import {bucketSink,stationSink} from './stationSlots.ts';
+import {sweptTube} from '../accessoryPrimitives.ts';
 import {T72B3_X_SOURCE_DATUMS} from '../t72b3XArmor.ts';
-import {addT72B3Stowage,addT72B3MgMount,addT72B3MgBracket,addT72B3Optics} from './t72b3XEquipment.ts';
+import {addT72B3Stowage,addT72B3Optics} from './t72b3XEquipment.ts';
 import {addT72B3RearDrums} from './t72b3XRearDrums.ts';
-import {addT72B3MachineGunBody} from './t72b3XMachineGunBody.ts';
 import type {TankBuilderPort} from '../tankFactoryCore.ts';
 
 const T72B3_X_DATUMS=T72B3_X_SOURCE_DATUMS;
@@ -379,17 +381,35 @@ function machineGun(P:TankBuilderPort):void {
     libraryRoofMg(P,{station:'t72b3CommanderNsvtStation',cls:'nsvt',seat:[-.62-YAW[0],2.45-YAW[1],-.70-YAW[2]],yaw:Math.PI});
     return;
   }
-  const mg=sourceMachineGun(P,YAW);
-  addT72B3MgMount(mg);
-  addT72B3MachineGunBody(mg);
-  addT72B3MgBracket(mg);
-  const group=mg.finish();
-  // Preserve the actual aft-pointing stock while making +Z in the fitting's
-  // own frame truthful. Counter-rotation leaves every world-space solid fixed.
-  for(const child of group.children)if(child instanceof THREE.Mesh)child.geometry.rotateY(Math.PI);
-  group.rotation.y=Math.PI;
-  // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the exact gun is a working station (auxiliaryStation.ts)
-  stationFromDrawnGun(group,{name:'t72b3XRoofNsvt',caliberMm:12.7});
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the gun is the fleet's NSVT in its crew form on the traced gun's bore,
+  // trunnion, muzzle and traverse axis; it was a traced low-poly body in a sheet fork that all pitched, with nothing under
+  // it. A cast bracket bolted to the cupola's drum now carries a pintle under the trunnion, low enough for the receiver to
+  // swing over it at full elevation. Authored facing forward and turned aft at rest.
+  const bore=[-.6155,2.5855,-1.1445]as const,muzzleZ=bore[2]+1.05816,q=Boolean(P.q);
+  const post=bucketSink((bucket,g,x,y,z)=>turretPart(P,bucket,g,x,y,z),...bore,q);
+  post('paint',cutPlate([[.490,-.250],[.420,-.254],[.330,-.330],[.040,-.330],[-.046,-.318],[-.052,-.350],[-.040,-.388],[.300,-.392],[.490,-.368]],.056,.006),0,0,0);
+  post('paint',bevelled(.150,.012,.330,.003,.003),0,-.390,.235);
+  post('paint',bevelled(.180,.112,.024,.006,.005),0,-.306,.470);
+  bolts(post,'steel',([[-.072,-.270],[.072,-.270],[-.072,-.342],[.072,-.342]]as const).map(([a,b]):XYZ=>[a,b,.458]),'z-',.009,.009);
+  post('paint',turnedY([[0,-.396],[.052,-.396],[.058,-.388],[.058,-.330],[.048,-.318],[.048,-.246],[.054,-.240],[.054,-.226],[0,-.226]],q?18:11));
+  post('steel',turnedY([[0,-.232],[.040,-.232],[.040,-.194],[0,-.194]],q?16:10));
+  const mg=sourceMachineGun(P,YAW,{name:'t72b3XRoofNsvt',caliberMm:12.7,yaw:[bore[0],bore[1]-.222,bore[2]],pivot:bore,muzzle:[bore[0],bore[1],muzzleZ]},{merged:true});
+  const add=stationSink(mg,...bore,q);
+  mg.stage('yaw');
+  // the fork's turning head on the pintle with its clamp lever, and the cast arm up to the trunnion on the gun's left
+  add('paint',turnedY([[0,-.218],[.056,-.218],[.062,-.212],[.062,-.184],[.054,-.176],[0,-.176]],q?18:11));
+  add('paint',bevelled(.150,.026,.086,.006,.005),.064,-.190,0);
+  add('steel',sweptTube([[-.050,-.198,.010],[-.082,-.200,.022],[-.120,-.214,.046]],.007,5,q?6:4));
+  add('steel',turned([[0,-.012],[.012,-.008],[.012,.008],[0,.012]],q?10:6),-.122,-.215,.048);
+  trunnionArms(add,q,{arm:.118,t:.022,sides:[1],foot:-.180,low:[-.046,.046],boss:.040,cradle:.080,drive:0});
+  mg.stage('pitch');
+  libraryStationGun(mg,{cls:'nsvt',x:bore[0],boreY:bore[1],pivotZ:bore[2],muzzleZ,crew:true});
+  add('steel',bevelled(.150,.014,.110,.003,.003),.004,-.070,.010);
+  add('steel',cutPlate([[-.060,-.074],[.070,-.074],[.070,-.052],[.032,-.018],[.032,.026],[-.032,.026],[-.032,-.018],[-.060,-.052]],.012,.003),.074,0,0);
+  collimator(add,q,.140,.062,.075,.060);
+  const station=mg.finish();
+  station.rotation.y=Math.PI;
+  station.userData.crewServed=true;
 }
 
 function mainGun(P:TankBuilderPort):void {

@@ -16,6 +16,9 @@
 import { KIT, FITTINGS } from './kit.ts';
 import { sectionSolid, type SectionPoint } from './sectionSolid.ts';
 import { boxSections, roofSheet, beamBetween, cappedTube } from './measuredPrimitives.ts';
+import { armouredPedestal, liftingEye, serviceHatch, slewBearing, windowFrame } from './remoteGunStation.ts';
+import { bevelled } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
 import { markFixedPaintedPanel } from './fixedPaintedPanel.ts';
 import { markVehicleNightLens } from '../vehicleNightLighting.ts';
 import { mount } from './fittingMount.ts';
@@ -305,8 +308,16 @@ function commanderCupola(P: TankBuilderPort, shield: boolean): void {
   P.addModuleVisual('optics', 'turretGlass', box(.16, .06, .012), x + .02, roof + .135, z + .345);
   for (const a of [-1.0, -.45, .45, 1.0]) P.addEquipment('turretDark', box(.07, .045, .05), x + Math.sin(a) * .33, roof + .08, z + Math.cos(a) * .33, 0, a, 0);
   // the Utyos mount's cast housing on the cupola's rear arc: the drive box the gun's cradle turns on, its sight window
-  P.addEquipment('turretDetail', box(.36, .30, .32), x - .02, roof + .25, z - .14);
-  P.addEquipment('turretDetail', box(.28, .04, .26), x - .02, roof + .42, z - .14);
+  // (roof-guns-292: an eight-sided armoured pedestal with its access cover, cable and side hatch, the sight's framed pod on
+  // its front and the bolted race the gun turns on; it was two plain boxes)
+  const q = Boolean(P.q), add = bucketSink((bucket, g, a, b, c) => P.addEquipment(bucket, g, a, b, c), x - .02, roof, z - .14, q);
+  armouredPedestal(add, q, 0, 0, .085, .404, [.168, .150], [.156, .144]);
+  slewBearing(add, q, 0, 0, .402, .441, .150);
+  add('paint', bevelled(.150, .098, .056, .008, .006), .12, .30, .139);
+  windowFrame(add, .12, .30, .163, .104, .054);
+  add('paint', bevelled(.166, .010, .050, .003, .003), .12, .352, .178);
+  for (const s of [-1, 1] as const) serviceHatch(add, q, s, .168, .215, -.030, .150, .170);
+  for (const [sx, sz] of [[-.125, .110], [.125, -.110]] as const) liftingEye(add, q, sx, .402, sz, .013);
   P.addModuleVisual('optics', 'turretGlass', box(.10, .05, .012), x + .10, roof + .30, z + .025);
   const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'nsvt', tone: 'dark', scale: 1, ammo: true, shield,
     remoteControlled: true, ridingCradle: true, feed: 'left', datumBarrel: false, seed: 6464 });

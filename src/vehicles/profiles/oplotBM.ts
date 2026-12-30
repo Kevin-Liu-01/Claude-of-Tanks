@@ -45,6 +45,11 @@ import { eraCassette, glacisEraCassette } from './modernizationFittings.ts';
 import { markEraFurniture, markEraHitFaces } from './eraHitFaces.ts';
 import { rubberSkirtRun } from './rubberSkirt.ts';
 import { skirtSections } from './rubberSkirtSheets.ts';
+import { ammunitionBox, feedChute, sightHead } from './remoteCannonStation.ts';
+import { armouredCase, boltedPlate, bolts, collimator, liftingEye, louvres, opticEyes, railCradle, roofHatch, searchlightDrum, serviceHatch, sideBracket, sideChute,
+  sightWindow, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, cutPlate, turned, turnedX, turnedY, type XYZ } from './stationHardware.ts';
+import { stationSink } from './stationSlots.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import type { MgClassKey } from '../machineGunGeometry.ts';
@@ -968,7 +973,7 @@ const RACE_Y = ROOF_Y + 0.08;
  * a cable gland. */
 function ringPedestal(P: TankBuilderPort, x: number, z: number, r: number, race = RACE_Y): void {
   P.addEquipment('turretDetail', cylY(r, r + 0.03, race - ROOF_Y + 0.012, P.q ? 32 : 20), x, (race + ROOF_Y - 0.012) / 2, z);
-  P.addEquipment('turretDark', cylY(r + 0.012, r + 0.012, 0.02, P.q ? 32 : 20), x, race - 0.01, z);
+  P.addEquipment('turretDark', cylY(r + 0.012, r + 0.012, 0.02, P.q ? 32 : 20), x, race - 0.008, z);
   if (race - RACE_Y > 0.05) {
     for (let i = 0; i < 6; i++) {
       const a = i * Math.PI / 3 + Math.PI / 6;
@@ -989,45 +994,50 @@ function cradleStation(P: TankBuilderPort, S: Station): THREE.Group {
   const muzzleZ = pivotZ + (heavy ? 1.32 : 0.86);
   ringPedestal(P, S.x, S.z, 0.28, race);
   const w = sourceMachineGun(P, [0, 0, 0], { name: S.name, caliberMm: S.caliber,
-    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] });
+    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, S.x, pivotY, pivotZ, q), seat = race - pivotY;
+  // roof-guns-292 (Kevin, 2026-12-29/30: the older mounts "a lot more realistic like our other realistic detailed machine
+  // gun emplacements ... do the rest"): a bolted slew bearing, a wedge housing cut down behind the gun, two cut arms with
+  // their bearings and drive, a railed cradle, a hinged sight-and-ammunition case or an issue box, and a hooded sight. They
+  // were plain discs, a slab, two flat cheeks and boxes; the tray swung through the slab at high elevation.
+  const arm = heavy ? 0.116 : 0.098, half = heavy ? 0.093 : 0.078, deck = heavy ? -0.200 : -0.170, foot = seat + 0.046;
   w.stage('yaw');
-  w.add('turretDetail', cylY(0.25, 0.26, 0.06, P.q ? 32 : 20), S.x, race + 0.03, S.z);
-  w.add('turretDetail', sectionSolid([
-    { z: S.z - 0.30, ring: [[S.x - 0.23, race + 0.05], [S.x + 0.23, race + 0.05], [S.x + 0.21, race + 0.21], [S.x - 0.21, race + 0.21]] },
-    { z: S.z + 0.16, ring: [[S.x - 0.23, race + 0.05], [S.x + 0.23, race + 0.05], [S.x + 0.21, race + 0.21], [S.x - 0.21, race + 0.21]] },
-    { z: S.z + 0.30, ring: [[S.x - 0.21, race + 0.05], [S.x + 0.21, race + 0.05], [S.x + 0.19, race + 0.12], [S.x - 0.19, race + 0.12]] },
-  ]), 0, 0, 0);
-  for (const side of [-1, 1]) {
-    w.add('turretDetail', sectionSolid([
-      { z: S.z - 0.18, ring: [[S.x + side * 0.115 - 0.015, race + 0.19], [S.x + side * 0.115 + 0.015, race + 0.19], [S.x + side * 0.115 + 0.015, pivotY - 0.02], [S.x + side * 0.115 - 0.015, pivotY - 0.02]] },
-      { z: pivotZ + 0.10, ring: [[S.x + side * 0.115 - 0.015, race + 0.19], [S.x + side * 0.115 + 0.015, race + 0.19], [S.x + side * 0.115 + 0.015, pivotY + 0.05], [S.x + side * 0.115 - 0.015, pivotY + 0.05]] },
-    ]), 0, 0, 0);
-    w.add('turretDark', cylX(0.036, 0.03, 16), S.x + side * 0.135, pivotY, pivotZ);
+  slewBearing(add, q, 0, S.z - pivotZ, seat - 0.004, seat + 0.052, 0.262);
+  slewHousing(add, foot, [{ z: -0.375, half: 0.205, roof: 0.190, top: foot + 0.030 }, { z: -0.150, half: 0.230, roof: 0.215, top: foot + 0.036 },
+    { z: -0.095, half: 0.230, roof: 0.205, top: deck }, { z: 0.095, half: 0.230, roof: 0.205, top: deck }, { z: 0.225, half: 0.205, roof: 0.180, top: foot + 0.055 }]);
+  for (const s of [-1, 1] as const) {
+    const at = (v: number): number => s * (0.230 - 0.025 * (v - foot) / (deck - foot) + 0.006);
+    boltedPlate(add, [[at(foot + 0.026), foot + 0.026, -0.075], [at(foot + 0.026), foot + 0.026, 0.075], [at(deck - 0.022), deck - 0.022, 0.075], [at(deck - 0.022), deck - 0.022, -0.075]], 0.012, 0.003, [0, foot, 0], 0.012, 0.005);
   }
+  louvres(add, 0, foot + 0.035, -0.335, -0.205, 0.22, 4);
+  trunnionArms(add, q, { arm, t: 0.026, foot: deck, low: [-0.085, 0.085], boss: 0.050, cradle: half, drive: heavy ? 1 : -1 });
   w.stage('pitch');
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // gun is the fleet's construction of its class (libraryRoofMg.ts libraryStationGun) on the cradle's bore and published
-  // muzzle, in place of the drawn receiver, cover, rods and hider; the cradle tray stays under it
-  const recv = heavy ? [0.15, 0.14, 0.58] : [0.10, 0.11, 0.42];
+  // muzzle, in place of the drawn receiver, cover, rods and hider; the cradle stays under it
   libraryStationGun(w, { cls: S.gun, x: S.x, boreY: pivotY, pivotZ, muzzleZ });
-  w.add('turretDetail', box(0.18, 0.035, recv[2] + 0.12), S.x, pivotY - recv[1] / 2 - 0.02, pivotZ + 0.02);
+  railCradle(add, half, heavy ? -0.105 : -0.088, 0.052, heavy ? -0.31 : -0.25, heavy ? 0.24 : 0.19);
   if (heavy) {
-    // the KT-12.7's armoured sight-and-ammunition box outboard of the gun (the print's: 0.54 x 0.31 x 0.40 m, its centre
-    // 0.36 outboard, level with the trunnion and 0.20 ahead of it), its sight window forward, a lid and hinges
-    const bx = S.x - 0.36, bz = pivotZ + 0.20;
-    w.add('turretDetail', box(0.54, 0.31, 0.40), bx, pivotY - 0.025, bz);
-    w.add('turretDark', box(0.56, 0.02, 0.42), bx, pivotY + 0.14, bz);
-    w.add('turretGlass', box(0.12, 0.09, 0.012), bx + 0.12, pivotY + 0.03, bz + 0.206);
-    w.add('turretDark', box(0.18, 0.13, 0.03), bx + 0.12, pivotY + 0.03, bz + 0.19);
-    for (const dz of [-0.12, 0.12]) w.add('turretDark', cylX(0.012, 0.05, 8), bx + 0.27, pivotY + 0.12, bz + dz);
-    w.add('turretDark', box(0.10, 0.05, 0.06), S.x - 0.08, pivotY - 0.02, pivotZ + 0.10);
+    // the KT-12.7's armoured sight-and-ammunition box outboard of the gun (the print's: 0.54 x 0.31 x 0.40 m, 0.20 ahead of
+    // the trunnion; its inner face stands clear of the arm's bearing), its sight window forward under a visor, its lid on
+    // hinges, a service hatch on its outer face and the chute into the gun
+    const inner = -0.172, outer = -0.630, bx = (inner + outer) / 2, bw = inner - outer, bz = 0.20, top = 0.13;
+    armouredCase(add, 'paint', { x: bx, y: -0.025, z: bz, w: bw, h: 0.31, d: 0.40 }, [], 0.016);
+    add('paint', bevelled(bw + 0.022, 0.020, 0.428, 0.006, 0.006), bx, top + 0.006, bz + 0.004);
+    for (const dz of [-0.13, 0.13]) add('steel', cylX(0.010, 0.05, 10), outer - 0.004, top + 0.004, bz + dz, 0, 0, Math.PI / 2);
+    for (const dz of [-0.11, 0.11]) add('steel', box(0.010, 0.046, 0.024), inner + 0.010, top - 0.016, bz + dz);
+    serviceHatch(add, q, -1, -outer + 0.003, -0.040, bz, 0.17, 0.24);
+    sightWindow(add, bx + 0.085, 0.020, bz + 0.200, 0.150, 0.105);
+    opticEyes(add, q, bz + 0.200, [[bx - 0.095, 0.045, 0.030], [bx - 0.095, -0.045, 0.018]]);
+    add('paint', bevelled(bw * 0.92, 0.012, 0.070, 0.003, 0.003), bx, 0.112, bz + 0.226);
+    add('steel', bevelled(0.11, 0.080, 0.012, 0.004, 0.004), bx + 0.02, -0.110, bz + 0.201);
+    sideBracket(add, -half + 0.004, inner - 0.004, -0.075, [0.110, 0.200], 0.10);
+    feedChute(add, q, [[inner - 0.050, top + 0.012], [inner - 0.030, top + 0.056], [-0.125, top + 0.058], [-0.080, 0.110], [-0.045, 0.062]], 0.045, 0.084, 0.030);
   } else {
-    w.add('turretAmmo', box(0.14, 0.22, 0.34), S.x - 0.18, pivotY - 0.02, pivotZ - 0.04);
-    w.add('turretDark', box(0.06, 0.05, 0.12), S.x - 0.10, pivotY + 0.05, pivotZ - 0.02);
-    w.add('turretDetail', box(0.15, 0.17, 0.24), S.x + 0.19, pivotY + 0.03, pivotZ + 0.04);
-    w.add('turretGlass', box(0.065, 0.065, 0.012), S.x + 0.16, pivotY + 0.06, pivotZ + 0.165);
-    w.add('turretGlass', box(0.04, 0.04, 0.012), S.x + 0.22, pivotY + 0.01, pivotZ + 0.165);
-    w.add('turretDark', box(0.17, 0.02, 0.27), S.x + 0.19, pivotY + 0.125, pivotZ + 0.06);
+    ammunitionBox(add, q, { x: -0.212, y: -0.010, z: -0.045, w: 0.130, h: 0.200, d: 0.330, out: -1 });
+    sideBracket(add, -half + 0.004, -0.150, -0.060, [-0.170, -0.090], 0.09);
+    sideChute(add, q, -1, 0.205, 0.100, 0.055, arm, -0.045, 0.070, [0.036, 0.048]);
+    sightHead(add, q, { x: 0.218, y: 0.055, z: 0.055, w: 0.140, h: 0.160, d: 0.230, inner: -1, cradleX: half - 0.010, hood: 0.045 });
   }
   return w.finish();
 }
@@ -1045,32 +1055,45 @@ function enclosedStation(P: TankBuilderPort, S: Station, searchlight = false, ow
   ringPedestal(P, S.x, S.z, 0.28, race);
   ownRingDone?.();
   const w = sourceMachineGun(P, [0, 0, 0], { name: S.name, caliberMm: S.caliber,
-    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] });
+    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, S.x, pivotY, pivotZ, q), seat = race - pivotY, zc = S.z - pivotZ;
   w.stage('yaw');
-  w.add('turretDetail', cylY(0.25, 0.26, 0.06, P.q ? 32 : 20), S.x, race + 0.03, S.z);
-  const ring = (half: number, top: number, roofHalf: number): [number, number][] =>
-    [[S.x - half, race + 0.05], [S.x + half, race + 0.05], [S.x + roofHalf, top], [S.x - roofHalf, top]];
-  w.add('turretDetail', sectionSolid([
-    { z: S.z - 0.40, ring: ring(0.22, race + 0.25 + roofRise, 0.19) },
-    { z: S.z - 0.20, ring: ring(0.27, race + 0.30 + roofRise, 0.22) },
-    { z: pivotZ - 0.10, ring: ring(0.27, race + 0.30 + roofRise, 0.22) },
-    { z: pivotZ + 0.03, ring: ring(0.25, race + 0.13, 0.23) },
-  ]), 0, 0, 0);
-  w.add('turretDark', box(0.32, 0.02, 0.22), S.x, race + 0.305 + roofRise, S.z - 0.05);
-  w.add('turretDetail', box(0.11, 0.16, 0.22), S.x + 0.32, race + 0.20, pivotZ - 0.15);
-  w.add('turretGlass', box(0.06, 0.06, 0.012), S.x + 0.32, race + 0.22, pivotZ - 0.035);
-  w.add('turretDark', box(0.13, 0.02, 0.26), S.x + 0.32, race + 0.29, pivotZ - 0.14);
+  slewBearing(add, q, 0, zc, seat - 0.004, seat + 0.058, 0.262);
+  // roof-guns-292: the same faceted hull with its edges broken, a hinged roof hatch, bolted side plates, a service hatch, rear
+  // louvres, lifting eyes, a framed gun port and a hooded sight pod; it was four plain boxes on a disc
+  const foot = seat + 0.05, roofY = seat + 0.30 + roofRise;
+  slewHousing(add, foot, [{ z: zc - 0.40, half: 0.22, roof: 0.19, top: roofY - 0.05 }, { z: zc - 0.20, half: 0.27, roof: 0.22, top: roofY },
+    { z: -0.10, half: 0.27, roof: 0.22, top: roofY }, { z: 0.03, half: 0.25, roof: 0.23, top: seat + 0.13 }], 0.016);
+  const wall = (v: number, s: number): number => s * (0.27 - 0.05 * (v - foot) / (roofY - foot) + 0.006);
+  for (const s of [-1, 1] as const) {
+    const y0 = foot + 0.040, y1 = roofY - 0.050, z0 = zc - 0.185, z1 = s > 0 ? -0.245 : -0.115;
+    boltedPlate(add, [[wall(y0, s), y0, z0], [wall(y0, s), y0, z1], [wall(y1, s), y1, z1], [wall(y1, s), y1, z0]], 0.012, 0.003, [0, 0, zc], 0.016, 0.006, 0.18);
+    liftingEye(add, q, s * 0.165, roofY - 0.002, zc - 0.170);
+  }
+  roofHatch(add, q, 0, roofY, zc - 0.045, 0.31, 0.21);
+  // the roof plate's joint, and louvres in the sloped back
+  add('paint', bevelled(0.442, 0.010, 0.024, 0.003, 0.003), 0, roofY + 0.001, -0.114);
+  for (let i = 0; i < 4; i++) add('steel', box(0.24, 0.008, 0.016), 0, foot + 0.075 + i * 0.036, zc - 0.402, 0.5);
+  // the port the mantlet lies in, on the sloped glacis: two cheeks and a sill
+  for (const s of [-1, 1]) add('paint', cutPlate([[-0.080, 0.090], [0.034, -0.082], [0.094, -0.082], [0.094, -0.030], [-0.020, 0.098]], 0.014, 0.003), s * 0.112, 0, 0);
+  add('paint', bevelled(0.236, 0.012, 0.070, 0.003, 0.003), 0, -0.085, 0.056);
+  // the sight pod on the wall, on its shelf
+  sightHead(add, q, { x: 0.325, y: 0.000, z: -0.155, w: 0.115, h: 0.165, d: 0.220, inner: -1, cradleX: 0.235, hood: 0.040 });
   w.stage('pitch');
-  w.add('turretDetail', box(0.19, 0.15, 0.13), S.x, pivotY, pivotZ + 0.05);
+  // the mantlet: a bevelled block with its bolts, side pins and the collar the barrel runs out of
+  add('paint', bevelled(0.190, 0.146, 0.130, 0.020, 0.012), 0, 0, 0.05);
+  add('steel', turned([[0.050, 0.108], [0.050, 0.132], [0.043, 0.138], [0.026, 0.138]], q ? 18 : 10));
+  bolts(add, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [a * 0.070, b * 0.050, 0.115]), 'z+', 0.007, 0.006);
+  add('steel', cylX(0.026, 0.236, q ? 14 : 9));
   // the gun behind the mantlet is the fleet's construction of its class, its barrel and hider through the mantlet to the
   // published muzzle (owner 2026-10-28, as the open cradles'); its receiver stands behind the trunnion under the
   // housing's flat roof, the M2's 0.46 m receiver further back than the 7.62's (at 0.08 m their fronts rose through the
   // sloped face: blind critic, 264; at 0.25 the 7.62's barrel collar stood 7 mm proud of it behind the mantlet: 268)
   libraryStationGun(w, { cls: S.gun, x: S.x, boreY: pivotY, pivotZ, muzzleZ, receiverBehind: heavy ? 0.32 : 0.28 });
   if (searchlight) {
-    w.add('turretDetail', box(0.07, 0.06, 0.10), S.x - 0.14, pivotY + 0.02, pivotZ + 0.05);
-    w.add('turretDark', cylZ(0.10, 0.20, P.q ? 24 : 16), S.x - 0.25, pivotY + 0.04, pivotZ + 0.06);
-    w.add('turretDark', cylZ(0.108, 0.025, P.q ? 24 : 16), S.x - 0.25, pivotY + 0.04, pivotZ + 0.15);
+    searchlightDrum(add, q, -0.25, 0.04, 0.166, -0.030, 0.100);
+    add('paint', bevelled(0.080, 0.040, 0.070, 0.006, 0.006), -0.125, 0.020, 0.050);
+    add('steel', turned([[0.101, 0.030], [0.107, 0.032], [0.107, 0.068], [0.101, 0.070]], q ? 22 : 13), -0.25, 0.04, 0);
   }
   return w.finish();
 }
@@ -1276,37 +1299,35 @@ function zsmuStation(P: TankBuilderPort, S: Station): THREE.Group {
   const muzzleZ = pivotZ + (heavy ? 1.30 : 0.84);
   ringPedestal(P, S.x, S.z, 0.28, race);
   const w = sourceMachineGun(P, [0, 0, 0], { name: S.name, caliberMm: S.caliber,
-    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] });
+    yaw: [S.x, race, S.z], pivot: [S.x, pivotY, pivotZ], muzzle: [S.x, pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, S.x, pivotY, pivotZ, q), seat = race - pivotY, zc = S.z - pivotZ;
+  // roof-guns-292: the low base with its bolted covers, one cut arm with its bearing and drive, the fleet's own gun in a
+  // railed cradle, an issue box with its chute and the hooded optronic head; the gun was boxes and bare rods
+  const foot = seat + 0.036, deck = seat + 0.150, half = heavy ? 0.093 : 0.078, armX = -0.150;
   w.stage('yaw');
-  w.add('turretDetail', cylY(0.25, 0.26, 0.05, P.q ? 32 : 20), S.x, race + 0.025, S.z);
-  const base = (half: number, top: number): [number, number][] =>
-    [[S.x - half, race + 0.04], [S.x + half, race + 0.04], [S.x + half - 0.03, top], [S.x - half + 0.03, top]];
-  w.add('turretDetail', sectionSolid([
-    { z: S.z - 0.30, ring: base(0.26, race + 0.15) }, { z: S.z + 0.22, ring: base(0.26, race + 0.15) },
-    { z: S.z + 0.28, ring: base(0.24, race + 0.10) },
-  ]), 0, 0, 0);
-  const armX = S.x - 0.22;
-  w.add('turretDetail', box(0.08, pivotY - race - 0.11, 0.26), armX, (race + 0.15 + pivotY + 0.04) / 2, pivotZ);
-  w.add('turretDark', cylX(0.042, 0.05, 14), armX + 0.05, pivotY, pivotZ);
-  w.add('turretDark', box(0.12, 0.10, 0.08), armX, race + 0.21, S.z - 0.24);
-  w.stage('pitch');
-  const recv = heavy ? [0.15, 0.14, 0.58] : [0.10, 0.11, 0.42];
-  w.add('turretDetail', box(0.30, 0.05, recv[2] + 0.10), S.x - 0.02, pivotY - recv[1] / 2 - 0.03, pivotZ);
-  w.add('turretDark', box(recv[0], recv[1], recv[2]), S.x, pivotY, pivotZ - 0.02);
-  w.add('turretDark', box(recv[0] - 0.01, 0.025, recv[2] * 0.65), S.x, pivotY + recv[1] / 2 + 0.01, pivotZ - 0.04);
-  w.add('turretDark', cylZ(heavy ? 0.03 : 0.022, 0.09, 16), S.x, pivotY, pivotZ + recv[2] / 2 + 0.04);
-  const barrelL = muzzleZ - (pivotZ + recv[2] / 2 + 0.09) - 0.07;
-  w.add('turretDark', cylZ(heavy ? 0.016 : 0.010, barrelL, P.q ? 14 : 10, heavy ? 0.019 : 0.012), S.x, pivotY, pivotZ + recv[2] / 2 + 0.09 + barrelL / 2);
-  w.add('turretDark', cylZ(heavy ? 0.022 : 0.016, 0.07, P.q ? 14 : 10), S.x, pivotY, muzzleZ - 0.035);
-  w.add('turretAmmo', box(0.16, heavy ? 0.26 : 0.22, heavy ? 0.40 : 0.32), S.x + 0.18, pivotY - 0.02, pivotZ - 0.04);
-  w.add('turretDark', box(0.17, 0.02, heavy ? 0.42 : 0.34), S.x + 0.18, pivotY + (heavy ? 0.12 : 0.10), pivotZ - 0.04);
-  // the ZMO head: day and thermal windows and the rangefinder's port forward, a visor over them
-  const hz = pivotZ + 0.06;
-  w.add('turretDetail', box(0.20, 0.17, 0.26), armX, pivotY + 0.15, hz);
-  w.add('turretDark', box(0.22, 0.02, 0.30), armX, pivotY + 0.245, hz + 0.02);
-  for (const [dx, dy, wd] of [[-0.045, 0.03, 0.07], [0.045, 0.03, 0.06], [0, -0.035, 0.04]] as const) {
-    w.add('turretGlass', box(wd, wd * 0.8, 0.012), armX + dx, pivotY + 0.15 + dy, hz + 0.136);
+  slewBearing(add, q, 0, zc, seat - 0.004, seat + 0.046, 0.262);
+  slewHousing(add, foot, [{ z: zc - 0.30, half: 0.24, roof: 0.22, top: foot + 0.028 }, { z: zc - 0.10, half: 0.26, roof: 0.24, top: foot + 0.034 },
+    { z: zc - 0.035, half: 0.26, roof: 0.23, top: deck }, { z: zc + 0.19, half: 0.26, roof: 0.23, top: deck }, { z: zc + 0.27, half: 0.24, roof: 0.21, top: seat + 0.090 }]);
+  for (const s of [-1, 1] as const) {
+    const at = (v: number): number => s * (0.26 - 0.03 * (v - foot) / (deck - foot) + 0.006);
+    boltedPlate(add, [[at(foot + 0.024), foot + 0.024, zc - 0.010], [at(foot + 0.024), foot + 0.024, zc + 0.170], [at(deck - 0.022), deck - 0.022, zc + 0.170], [at(deck - 0.022), deck - 0.022, zc - 0.010]], 0.012, 0.003, [0, foot, zc], 0.012, 0.005);
   }
+  bolts(add, 'steel', ([[0.05, 0.03], [0.19, 0.03], [0.05, 0.16], [0.19, 0.16]] as const).map(([a, b]): XYZ => [a, deck, zc + b]), 'y+', 0.008, 0.007);
+  add('paint', bevelled(0.190, 0.012, 0.170, 0.004, 0.004), 0.120, deck + 0.003, zc + 0.095);
+  louvres(add, 0, foot + 0.032, zc - 0.265, zc - 0.140, 0.26, 4);
+  trunnionArms(add, q, { arm: -armX, t: 0.044, sides: [-1], foot: deck, low: [-0.105, 0.095], boss: 0.056, cradle: half, drive: -1 });
+  w.stage('pitch');
+  libraryStationGun(w, { cls: S.gun, x: S.x, boreY: pivotY, pivotZ, muzzleZ, feed: 'left' });
+  railCradle(add, half, heavy ? -0.105 : -0.088, 0.052, heavy ? -0.31 : -0.25, heavy ? 0.24 : 0.19);
+  // the one arm's stub axle into the cradle's cheek, and a capped boss on its free side
+  add('steel', turnedX([[0.052, half - 0.004], [0.052, half + 0.008], [0.036, half + 0.014], [0, half + 0.014]], q ? 14 : 9));
+  const bw = 0.150, bx = half + 0.022 + bw / 2, h = heavy ? 0.250 : 0.215, d = heavy ? 0.390 : 0.315;
+  ammunitionBox(add, q, { x: bx, y: -0.025, z: -0.045, w: bw, h, d, out: 1 });
+  sideBracket(add, half - 0.004, half + 0.026, -0.070, heavy ? [-0.210, -0.110] : [-0.170, -0.090], 0.09);
+  sideChute(add, q, 1, bx, h / 2 - 0.013, 0.045, 0, -0.045, heavy ? 0.090 : 0.070, [0.040, 0.056]);
+  // the ZMO head over the arm: day and thermal windows and the rangefinder's port forward, a visor over them
+  sightHead(add, q, { x: -0.205, y: 0.170, z: 0.060, w: 0.200, h: 0.170, d: 0.260, inner: 1, cradleX: -half + 0.006, hood: 0.050 });
+  add('paint', bevelled(0.016, 0.115, 0.100, 0.004, 0.004), -half + 0.004, 0.030, 0.060);
   return w.finish();
 }
 
@@ -1483,7 +1504,7 @@ function buildT84UCupolaGun(P: TankBuilderPort): THREE.Group {
   // (264: 7 cm higher for the true-scale NSVT's longer receiver, whose grips swing 0.31 m down at full elevation)
   const cx = -0.62, cz = -0.42, pivotY = ROOF_Y + 0.67, gx = -0.86, pivotZ = -0.40, muzzleZ = pivotZ + 1.30;
   const w = sourceMachineGun(P, [0, 0, 0], { name: 'oplotUNsvt', caliberMm: 12.7,
-    yaw: [cx, ROOF_Y, cz], pivot: [gx, pivotY, pivotZ], muzzle: [gx, pivotY, muzzleZ] });
+    yaw: [cx, ROOF_Y, cz], pivot: [gx, pivotY, pivotZ], muzzle: [gx, pivotY, muzzleZ] }, { merged: true });
   // the yoke: a post on the cupola roof, a low cross-bar and two cheeks to the trunnions, all outside the gun's sweep
   // from -0.18 to +0.75 rad (the receiver's rear swings down between the cheeks, over the bar)
   w.stage('yaw');
@@ -1493,20 +1514,24 @@ function buildT84UCupolaGun(P: TankBuilderPort): THREE.Group {
   // 266 (accessoryContact): the parts are seated face to face. The post stands on the cupola's ring outboard of the
   // commander's hatch (it stood half through the lid) and carries the bar on its top; the bar is the cheeks' depth and
   // they stand on its ends (it ran 1.5 cm up through their feet); the trunnion caps sit on the cheeks' outer faces.
-  const barY = pivotY - 0.33, postX = gx - 0.045, footY = ROOF_Y + 0.13;
-  w.add('turretDetail', box(0.06, barY - 0.015 - footY, 0.06), postX, (footY + barY - 0.015) / 2, pivotZ);
-  w.add('turretDetail', box(0.425, 0.03, 0.10), gx, barY, pivotZ);
-  for (const sx of [-1, 1]) {
-    w.add('turretDetail', box(0.025, pivotY + 0.04 - (barY + 0.015), 0.10), gx + sx * 0.20, (pivotY + 0.04 + barY + 0.015) / 2, pivotZ);
-    w.add('turretDark', cylX(0.02, 0.03, 10), gx + sx * 0.2275, pivotY, pivotZ);
-  }
+  // roof-guns-292: the post is a turned pintle with its clamp collar and web, the yoke a bevelled beam with two cut arms,
+  // their doublers, bolts and bearing caps, and the gunner's collimator a turned sight on its bracket
+  const q = Boolean(P.q), add = stationSink(w, gx, pivotY, pivotZ, q), beam = -0.345, foot = ROOF_Y + 0.13 - pivotY;
+  add('paint', turnedY([[0, foot - 0.004], [0.050, foot - 0.004], [0.050, foot + 0.014], [0.034, foot + 0.022], [0.034, beam - 0.050], [0.044, beam - 0.046],
+    [0.044, beam - 0.012], [0.060, beam - 0.006], [0.060, beam + 0.004], [0, beam + 0.004]], q ? 16 : 10), -0.045, 0, 0);
+  add('steel', cylX(0.009, 0.110, 8), -0.045, beam - 0.029, 0);
+  add('steel', box(0.010, 0.012, 0.050), 0.012, beam - 0.029, 0.014);
+  for (const s of [-1, 1]) add('paint', cutPlate([[0.026, beam - 0.090], [0.034, beam - 0.090], [0.046, beam + 0.004], [0.026, beam + 0.004]].map(([a, b]): [number, number] => [s * a!, b!]), 0.012), -0.045, 0, 0);
+  add('paint', bevelled(0.424, 0.030, 0.100, 0.008, 0.005), 0, beam + 0.015, 0);
+  trunnionArms(add, q, { arm: 0.200, t: 0.022, foot: beam + 0.030, low: [-0.048, 0.048], boss: 0.040, cradle: 0.082, drive: 0 });
   w.stage('pitch');
+  add('steel', box(0.150, 0.016, 0.100), 0, -0.074, 0.010);
+  for (const s of [-1, 1]) add('steel', bevelled(0.012, 0.106, 0.090, 0.003, 0.003), s * 0.080, -0.026, 0);
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // commander's NSVT is the fleet's NSVT in its crew form (libraryRoofMg.ts libraryStationGun: grips, sight and its
   // ammunition box on its right) on the yoke's bore and published muzzle, in place of the drawn receiver, rods and box
   libraryStationGun(w, { cls: 'nsvt', x: gx, boreY: pivotY, pivotZ, muzzleZ, crew: true });
-  w.add('turretDetail', box(0.07, 0.08, 0.10), gx + 0.15, pivotY + 0.04, pivotZ + 0.10);
-  w.add('turretGlass', box(0.05, 0.04, 0.012), gx + 0.15, pivotY + 0.04, pivotZ + 0.156);
+  collimator(add, q, 0.150, 0.050, 0.080, 0.080);
   return w.finish();
 }
 
