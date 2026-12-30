@@ -50,14 +50,14 @@ const THIN_PART_SECTION_CELLS = 8;
 const THIN_PART_MIN_CELL_M = 0.005;
 const WHEEL_SEGMENTS = 10;
 
-/** Corners a cell holds before it is searched by UV instead of one after another. */
-const CROWDED = 16;
+/** Past this from its own origin (m) a corner is a spent block's: no vehicle's part reaches a tenth of it. */
+const SPENT_BEYOND_M = 500;
 
 /**
  * Simplify `source` by vertex clustering: vertices in one cell of `cellM` whose normals point the same way (each axis
  * in five bands) become one vertex: the cell's first such vertex's position and other attributes, its members' mean
  * normal and colour (a first vertex's own normal facets a curved part's shading: a barrel's sleeves turned lighter on top
- * at range); triangles that collapse are dropped. Null when nothing is left.
+ * at range); triangles that collapse are dropped, and so are a spent block's. Null when nothing is left.
  */
 export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): THREE.BufferGeometry | null {
   const position = source.getAttribute('position');
@@ -73,39 +73,24 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
   // cell and normal band hold vertices whose UVs jump; the first one's UV painted the other side's camouflage across.
   // A jump is a UV distance over twice what the surface's own gradient spans in a cell.
   const uvTolerance = uv ? 2 * uvPerMetre(position, uv, source.index) * cellM * Math.sqrt(3) + 1e-6 : Infinity;
-  const sameUv = (v: number, candidate: number): boolean => !uv || (Math.abs(uv.getX(v) - uv.getX(kept[candidate])) <= uvTolerance
-    && Math.abs(uv.getY(v) - uv.getY(kept[candidate])) <= uvTolerance);
-  // a spent ERA block's corners all stand at one place, so one cell can hold thousands: such a cell is searched by UV
-  const crowds = new Map<number, Map<number, number[]>>();
-  const uvCell = (value: number, step: number): number => Math.floor(value / (uvTolerance * 1.0001)) + step;
-  const uvKey = (u: number, w: number): number => Math.imul(u, 0x9e3779b1) ^ Math.imul(w, 0x85ebca6b);
-  const addTo = (near: Map<number, number[]>, u: number, w: number, candidate: number): void => {
-    const list = near.get(uvKey(u, w));
-    if (list) list.push(candidate); else near.set(uvKey(u, w), [candidate]);
-  };
+  // a spent ERA block's corners all stand at one place 1,000 m down (tankFactoryCore.ts stripEra) and draw nothing: up to
+  // 60,000 of them, each looked for among all before it, held a frame for 0.3 s and more (a Merkava 4B)
+  const spent = (v: number): boolean => Math.abs(position.getX(v)) + Math.abs(position.getY(v)) + Math.abs(position.getZ(v)) > SPENT_BEYOND_M;
   for (let v = 0; v < count; v++) {
+    if (spent(v)) continue;
     const direction = normal ? band(normal.getX(v)) * 25 + band(normal.getY(v)) * 5 + band(normal.getZ(v)) : 0;
     const key = ((index(position.getX(v)) * 1024 + index(position.getY(v))) * 1024 + index(position.getZ(v))) * 128 + direction;
     let candidates = cells.get(key);
     if (!candidates) cells.set(key, candidates = []);
     let out = -1;
-    if (candidates.length < CROWDED || !uv) {
-      for (const candidate of candidates) if (sameUv(v, candidate)) { out = candidate; break; }
-      if (out < 0) candidates.push(out = kept.push(v) - 1);
-    } else {
-      // the same first match, looked for among the corners whose UVs lie near
-      let near = crowds.get(key);
-      if (!near) {
-        crowds.set(key, near = new Map());
-        for (const candidate of candidates) addTo(near, uvCell(uv.getX(kept[candidate]), 0), uvCell(uv.getY(kept[candidate]), 0), candidate);
+    for (const candidate of candidates) {
+      const first = kept[candidate];
+      if (!uv || (Math.abs(uv.getX(v) - uv.getX(first)) <= uvTolerance && Math.abs(uv.getY(v) - uv.getY(first)) <= uvTolerance)) {
+        out = candidate;
+        break;
       }
-      for (let du = -1; du <= 1; du++) for (let dv = -1; dv <= 1; dv++) {
-        for (const candidate of near.get(uvKey(uvCell(uv.getX(v), du), uvCell(uv.getY(v), dv))) ?? []) {
-          if ((out < 0 || candidate < out) && sameUv(v, candidate)) out = candidate;
-        }
-      }
-      if (out < 0) { out = kept.push(v) - 1; addTo(near, uvCell(uv.getX(v), 0), uvCell(uv.getY(v), 0), out); }
     }
+    if (out < 0) { out = kept.length; candidates.push(out); kept.push(v); }
     representative[v] = out;
   }
   const triangles: number[] = [];
@@ -113,13 +98,14 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
   for (let t = 0; t + 2 < corners; t += 3) {
     const i0 = source.index ? source.index.getX(t) : t, i1 = source.index ? source.index.getX(t + 1) : t + 1;
     const i2 = source.index ? source.index.getX(t + 2) : t + 2;
+    if (spent(i0)) continue;
     const a = representative[i0], b = representative[i1], c = representative[i2];
     if (a !== b && b !== c && a !== c) triangles.push(a, b, c);
   }
   if (!triangles.length) return null;
   const out = new THREE.BufferGeometry();
   const members = new Uint32Array(kept.length);
-  for (let v = 0; v < count; v++) members[representative[v]]++;
+  for (let v = 0; v < count; v++) if (!spent(v)) members[representative[v]]++;
   for (const [name, attribute] of Object.entries(source.attributes)) {
     const plain = attribute as THREE.BufferAttribute;
     const size = plain.itemSize;
@@ -128,7 +114,7 @@ export function clusterGeometry(source: THREE.BufferGeometry, cellM: number): TH
     if ((name === 'normal' || name === 'color') && !plain.normalized && plain.array instanceof Float32Array) {
       // the members' mean (a normal renormalized)
       const sums = new Float64Array(kept.length * size);
-      for (let v = 0; v < count; v++) for (let k = 0; k < size; k++) sums[representative[v] * size + k] += plain.array[v * size + k];
+      for (let v = 0; v < count; v++) if (!spent(v)) for (let k = 0; k < size; k++) sums[representative[v] * size + k] += plain.array[v * size + k];
       for (let o = 0; o < kept.length; o++) {
         let length = 1;
         if (name === 'normal') {
