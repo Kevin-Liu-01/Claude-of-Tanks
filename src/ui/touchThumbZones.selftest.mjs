@@ -318,8 +318,8 @@ keepsKit(planAt(landscape(256)), landscape(256), '568x256');
     { name: '932x430', feedTop: 132, gauge: box(126, 339, 199, 412), hull: box(391, 382, 541, 422), right: box(825, 149, 921, 302), rows: 3 },
     { name: '740x360', feedTop: 132, gauge: box(126, 269, 199, 342), hull: box(295, 312, 445, 352), right: box(584, 128, 729, 232), rows: 3 },
     { name: '667x375', feedTop: 154, gauge: box(126, 284, 199, 357), hull: box(259, 327, 409, 367), right: box(511, 143, 656, 247), rows: 3 },
-    // (the Watch bar wraps to y 202 there: no row of the feed fits on the base either)
-    { name: '568x320', feedTop: 210, gauge: box(126, 229, 199, 302), hull: box(216, 272, 352, 312), right: box(412, 88, 557, 192), rows: 0 },
+    // (the feed starts under the objective's label, which hangs under the map there)
+    { name: '568x320', feedTop: 150, gauge: box(126, 229, 199, 302), hull: box(216, 272, 352, 312), right: box(412, 102, 557, 206), rows: 1 },
   ];
   for (const { name, feedTop, gauge, hull, right, rows } of RIDE) {
     const [width, height] = name.split('x').map(Number), ring = Math.min(width, height) * 0.15;

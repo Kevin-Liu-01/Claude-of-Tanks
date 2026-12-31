@@ -31,8 +31,9 @@ export function cornerMapCap(map: Box, width: number, height: number, visionReac
   return Math.max(cap, height * 0.32);
 }
 
-/** The least width Watch's bar reads at beside a short landscape phone's map; with less it hangs under the map. */
-const RIDE_LEAST = 460;
+/** The least width Watch's bar reads at beside a short landscape phone's map, and up to 600 px wide, where the seat drops its
+ *  word (watchHud.ts); with less it hangs under the map. */
+const RIDE_LEAST = 460, RIDE_LEAST_SMALL = 380;
 
 /**
  * Watch's bar beside a landscape phone's map in the upper left corner: its centre, as near the window's as the map leaves
@@ -42,7 +43,7 @@ const RIDE_LEAST = 460;
 export function rideBarSeat(map: Box | null, bar: number, width: number, edge: number): { max: number; x: number } | null {
   if (!map || map.left >= width / 2 || (width - bar) / 2 >= map.right) return null;
   const left = map.right + GAP, max = width - edge - left;
-  return max < RIDE_LEAST ? null : { max, x: left + Math.min(bar, max) / 2 };
+  return max < (width <= 600 ? RIDE_LEAST_SMALL : RIDE_LEAST) ? null : { max, x: left + Math.min(bar, max) / 2 };
 }
 
 /**

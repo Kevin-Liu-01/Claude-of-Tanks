@@ -323,7 +323,8 @@ function state(name) {
     hud.stageSpectateBar({id:seat.id,specId:seat.spec.id,name:seat.displayName,vehicle:seat.spec.name,count:allies.length,index:2,allies});
     if(name==='spectator-pick')requestAnimationFrame(()=>document.querySelector('.cot-spec .subject')?.click());
   }
-  // ?state=watch-ride | watch-drone: Watch mode's bar over the HUD (src/app/watchRuntime.ts), riding an ally or flying;
+  // ?state=watch-ride | watch-drive | watch-drone: Watch mode's bar over the HUD (src/app/watchRuntime.ts), riding an ally,
+  // driving it or flying;
   // watch-markers: the markers' frame under the bar, riding
   if(name.startsWith('watch-')){
     const view=name==='watch-markers'?'ride':name.slice(6), seat=tanks[3];
