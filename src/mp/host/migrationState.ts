@@ -124,10 +124,10 @@ export interface MigrationKeyframe {
 // 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
 // 4 (migration-map-drift, 292): the rounds in flight and the next one's id (NewModeCheckpoint.host.shells, nextShellId), and
 // the Infected ring's sector due next (ModeCheckpoint.ringSector); Turbo's and the boost gap's deadlines on the battle clock,
-// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond). Unreleased still when the wrecks joined it:
-// a destroyed hull and its thrown turret exact (MigrationEntityExtras.wreck, turret), the ground each respawn took
-// (NewModeCheckpoint.host.respawns), and when Frontline's attack was last planned (waves.line.attackAtS; 293).
-export const MIGRATION_KEYFRAME_LAYOUT = 4;
+// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond).
+// 5 (wreck-migration, 294): a destroyed hull and its thrown turret exact (MigrationEntityExtras.wreck, turret), the ground
+// each respawn took (NewModeCheckpoint.host.respawns), and when Frontline's attack was last planned (waves.line.attackAtS).
+export const MIGRATION_KEYFRAME_LAYOUT = 5;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
   const packet = encodeMessage(buildSnapshotPacket(keyframe.frame, null));
@@ -150,7 +150,7 @@ function withoutShells(checkpoint: NewModeCheckpoint): NewModeCheckpoint {
 /**
  * The keyframe's bytes within what MIGRATION_MAX_CHUNKS chunks carry once sealed (275). A blob over it is no keyframe at all
  * (chunkMigrationBlob throws, and the seats keep an older one), and a full field's (42 hulls, CTF, a minute in) came near
- * it with the brains. Past it the keyframe sheds the wrecks (293: their rows carry them to the millimetre) and the rounds
+ * it with the brains. Past it the keyframe sheds the wrecks (294: their rows carry them to the millimetre) and the rounds
  * in flight (292), so a battle that sealed its brains before still does, then the 275 and 276 parts, the brains first, then
  * the hulls (276: each live hull exact), then the spotting, each a part a new host does without as gaps 274's did; `shed`
  * names what went.
@@ -1042,7 +1042,7 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // physics lane (wire 5): a wreck's turret body where the newest row had it (asleep where it lay, or falling on)
     const body = row.wreckBody;
     if (body && combat.destroyed) {
-      // the keyframe's own body exact, mid-flight or settled (293), where the row still shows it there; else the row's
+      // the keyframe's own body exact, mid-flight or settled (294), where the row still shows it there; else the row's
       const exact = unpackTurret(extrasById.get(row.entityId)?.turret);
       if (exact) actor.authority.restoreWreckTurret(entity.id, { ...turretOfRow(body), exact });
       if (!exact || !rowReadsTurret(body, entity._wreckTurret)) actor.authority.restoreWreckTurret(entity.id, turretOfRow(body));
@@ -1110,7 +1110,7 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
       // bloom, the spool), the boosted flight with its burn aged by the gap, and held input
       const hull = lifeGoesOn && extras.hull ? unpackHull(extras.hull) : null;
       if (hull) restoreHull(entity as unknown as HullHolder, row, hull, gapS);
-      // a wreck exact where its row still shows it lying there (293); one shoved since, or a later life's, is the row's
+      // a wreck exact where its row still shows it lying there (294); one shoved since, or a later life's, is the row's
       const wreck = combat.destroyed && !revived.has(entity.id) && extras.wreck ? unpackHull(extras.wreck) : null;
       if (wreck && rowReadsHull(row, wreck)) restoreHull(entity as unknown as HullHolder, row, wreck, gapS);
       // a hull the old host stood up after the keyframe and drives (its newer row moving): its engine spooled up from the
@@ -1803,7 +1803,7 @@ export function captureEntityExtras(actor: MatchActor): MigrationEntityExtras[] 
       const way = entity.aiCtl?.captureDrive?.();
       if (way) extras.way = way;
     } else {
-      // the wreck exact, as a live hull (293), and its thrown turret: a bot drives round it and its allies shoot past it
+      // the wreck exact, as a live hull (294), and its thrown turret: a bot drives round it and its allies shoot past it
       const wreck = packHull(entity as unknown as HullHolder), turret = actor.authority.captureWreckTurret(entity.id);
       if (wreck) extras.wreck = wreck;
       if (turret) extras.turret = packTurret(turret);

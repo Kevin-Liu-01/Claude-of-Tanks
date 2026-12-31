@@ -417,7 +417,7 @@ export interface NewModeCheckpoint {
     shells?: ShellCheckpoint[];
     /** (292) The next round's id: a new host numbers on, so no round of its own takes the id of one in flight. */
     nextShellId?: number;
-    /** (293) The ground each hull risen since the start holds (matchPlacement.ts captureRespawns): the next respawn is
+    /** (294) The ground each hull risen since the start holds (matchPlacement.ts captureRespawns): the next respawn is
      *  searched clear of the same ground on the new host. Absent: none has risen, or an older keyframe. */
     respawns?: PlacedRespawn[];
   };

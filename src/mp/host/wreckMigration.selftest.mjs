@@ -1,4 +1,4 @@
-// What a destroyed tank leaves behind rides a migration keyframe exact (293): its hull and its thrown turret
+// What a destroyed tank leaves behind rides a migration keyframe exact (294): its hull and its thrown turret
 // (MigrationEntityExtras.wreck and turret, migrationState.ts packHull and packTurret), and the ground its respawn takes
 // (NewModeCheckpoint.host.respawns, sim/matchPlacement.ts), and with them when Frontline's attack was last planned
 // (waves.line.attackAtS, sim/matchModes.ts). The new host put a wreck back from its row (a pose to the

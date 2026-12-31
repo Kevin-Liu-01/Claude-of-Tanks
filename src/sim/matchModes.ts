@@ -578,7 +578,7 @@ interface WaveCheckpoint {
     zones: { id: string; control: number; owner: ObjectiveTeam | null; contested: boolean }[];
     /** The attack's plan per bot (round 8 Y2 fix-up r3: a migrated host staged every attacker afresh); absent if none. */
     attack?: [string, AttackStage][];
-    /** When that plan was last made (293; planAttack, once a second): a new host planned at once, on a beat of its own, and
+    /** When that plan was last made (294; planAttack, once a second): a new host planned at once, on a beat of its own, and
      *  its attackers pushed at other moments than the old host's. Absent before the first plan. */
     attackAtS?: number;
     /** The line the old host advanced to after this checkpoint's capture, as the elected seat's newest frame shows it, the

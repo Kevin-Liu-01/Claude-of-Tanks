@@ -447,7 +447,7 @@ export interface MatchPlacement {
   respawnNear(point: PlacementSpawn, key: string, occupied: readonly OccupiedPlacement[], maxShiftM: number): PlacementSpawn | null;
   pickup(point: PlacementPoint, occupied?: readonly OccupiedPlacement[]): PlacementPoint | null;
   /**
-   * The ground each hull holds since a respawn (293): its reservation moves to where it rose, and every later search (a
+   * The ground each hull holds since a respawn (294): its reservation moves to where it rose, and every later search (a
    * respawn, a pickup) keeps clear of it wherever the hull has driven since. A migrated host's were the construction's
    * slots, so it stood a tank up 8 m from where the old host did.
    */

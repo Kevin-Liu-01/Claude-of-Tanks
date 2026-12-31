@@ -2918,9 +2918,9 @@ unchanged (13).
 Not taken up by 292: the hull's other timers (consumables, the smoke kit and roof guns) still cool on `timeS` and cross as
 seconds left to the millisecond, so one can end a tick off on a new host.
 
-**What a match leaves behind (293, 2026-12-31).** 20 s in, seed 9, over the next 8 s, four of 48 mode and map pairs still
-parted on Verdant, Orchard and Airfield, for three reasons. Three parts ride the keyframe now, still layout 4 (no release has
-carried it), the wire unchanged:
+**What a match leaves behind (294, 2026-12-31).** 20 s in, seed 9, over the next 8 s, four of 48 mode and map pairs still
+parted on Verdant, Orchard and Airfield, for three reasons. Three parts ride the keyframe now, its layout 5 (292's 4
+shipped with 293), the wire unchanged:
 - The wrecks. A destroyed hull came back from its row (a pose to the millimetre, its springs at rest), and a bot that met it
   took another way: Sword Tanks on Verdant 0.14 m, Infected on Airfield 0.0006 m. The hull rides exact
   (`MigrationEntityExtras.wreck`), packed as a live one is (`packHull`), and so does its thrown turret
@@ -2941,7 +2941,7 @@ the bit for 8 s. The bots fight on flat ground without props there. A wreck adds
 wrecks first, before the rounds in flight: their rows place them to the millimetre. `wreckMigration` holds all three, each
 with a control that leaves the part out and parts.
 
-Not taken up by 293: a hull destroyed inside the window by a hand the play never dealt (a seat's own shot) is its row's, and
+Not taken up by 294: a hull destroyed inside the window by a hand the play never dealt (a seat's own shot) is its row's, and
 its turret's, as before.
 
 ### 13.28 Security audit findings in the match protocol (round 243, 2026-10-23)

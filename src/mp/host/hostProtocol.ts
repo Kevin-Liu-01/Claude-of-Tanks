@@ -98,9 +98,9 @@ export interface MigrationEntityExtras {
    * of metres on the rows' rounding and the gun's limit flag (the CTF probe: 23 m in 10 s; none now).
    */
   hull?: string;
-  /** A destroyed hull exact (293), packed as `hull` is: a bot that meets a wreck rounded to its row takes another way. */
+  /** A destroyed hull exact (294), packed as `hull` is: a bot that meets a wreck rounded to its row takes another way. */
   wreck?: string;
-  /** A wreck's thrown turret exact (293; sim/wreckTurrets.ts capture): its body's slot, pose, velocities, clocks and
+  /** A wreck's thrown turret exact (294; sim/wreckTurrets.ts capture): its body's slot, pose, velocities, clocks and
    *  contacts, in flight or settled. The row carries its pose alone, and a turret in the air fell straight down. */
   turret?: string;
   /** A live bot's way (game/ai.ts BotDrive; gaps 274, G3): its route, cursor, mission and progress watchdog. */
