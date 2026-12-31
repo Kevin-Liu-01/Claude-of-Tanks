@@ -23086,20 +23086,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4519,-0.16,-0.4183],
-        "max": [0.3744,0.295,1.09],
+        "min": [-0.4579,-0.1583,-0.4183],
+        "max": [0.3959,0.295,1.09],
         "parts": [
           {
-            "min": [-0.4519,-0.11,-0.4183],
-            "max": [0.1844,0.205,1.09]
+            "min": [-0.0303,-0.0431,0.2381],
+            "max": [0.0303,0.0303,1.09]
           },
           {
-            "min": [-0.4419,-0.16,-0.265],
-            "max": [0.3744,0.295,0.19]
+            "min": [-0.4579,-0.1093,-0.4183],
+            "max": [0.3959,0.2796,0.4678]
           },
           {
-            "min": [0.2499,0.122,0.1885],
-            "max": [0.3439,0.293,0.2035]
+            "min": [-0.4419,-0.1583,-0.265],
+            "max": [0.3829,0.295,0.238]
+          },
+          {
+            "min": [0.2465,0.1325,0.198],
+            "max": [0.3453,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -23129,8 +23133,8 @@
       }
     ]
   },
-  "geometryHash": "18d10ac8",
-  "metadataHash": "83ad99c4",
+  "geometryHash": "7f116e32",
+  "metadataHash": "b3b094d8",
   "presentationAnchor": {
     "xM": 0.0015,
     "zM": -0.1495
@@ -23154,9 +23158,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 17,
+      "armorPaint": 13,
       "hullRubber": 1,
-      "gunmetal": 7,
+      "gunmetal": 6,
       "canvas": 4,
       "unclassified": 5,
       "gearShadow": 1,
@@ -23188,39 +23192,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33320,
-      "sha256": "8b8c9a2f422a8fb7ce8a218aaf7d08a9fd541fdb09f805e7a358e6e4de0366aa"
+      "bytes": 33312,
+      "sha256": "306fc84720c644293cd9982e256b42994cc9ed9183e0d299555d5f17efac8d6c"
     },
     "modulesSide": {
       "file": "t80u_bars_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25326,
-      "sha256": "9e1500761b77892a637c216b1a6d2139fd4c6027c6c8880bae6e5b3a93497bee"
+      "bytes": 25402,
+      "sha256": "05227b970e912b0262eb4ab4a5f52625f82c88d492c7b29b43a6a28c124ca5f2"
     },
     "crewSide": {
       "file": "t80u_bars_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22080,
-      "sha256": "0d8ec1719bd8dec36d161b084bde2a8389e830000e1ef2b2cdedb5e448b17ae6"
+      "bytes": 22120,
+      "sha256": "c45a841339801da7dca8386a80285eaeb71cd9abcbad35e67549d6b19d5e0415"
     },
     "angle": {
       "file": "t80u_bars_m_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26424,
-      "sha256": "e1b02364803f0b67aa5aa2779db8c313450c3a3ed24c4a39b4127dbcfce5553f",
+      "bytes": 26624,
+      "sha256": "338686734a61295dc45a85baf759b3bf6978ac6ff5aa06003b1fc1dbe75466bd",
       "thumbnail": {
         "file": "thumbs/t80u_bars_m_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10586,
-        "sha256": "a726f05cf1dbcd1068bf45bc4196f79e7fb9f8cad65d248344a14f6d8ff1c6ab"
+        "bytes": 10654,
+        "sha256": "c4d9f09cdb3ba5ba254017a881c2c6c30531c13682d311bf6427443ea265cf5b"
       }
     },
     "top": {
@@ -23228,16 +23232,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13092,
-      "sha256": "f1fbc4c99c11058e1a16633bec98501f8af169852b6087617e58eca8725b2001"
+      "bytes": 13430,
+      "sha256": "1d58c6a8f58ff2903b227cecc8f216be91704a2ab6102b6f34dc178005438cb7"
     },
     "side": {
       "file": "t80u_bars_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10482,
-      "sha256": "ae161018b9595ebd611c86ea47ddc0d5f93c459cc5824023ae82e3a8a6ad5053"
+      "bytes": 10506,
+      "sha256": "ef240ce7f5bfc1725c5d01e3902e157e146e447c6647b70255c502fec6fd457e"
     },
     "topSilhouette": {
       "file": "t80u_bars_m_top_silhouette.png",
@@ -23252,8 +23256,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4372,
-      "sha256": "3380a8add19187f04bbfbe023ad4c2b90788cd34e59ca828a414b03cfe5e9257"
+      "bytes": 4387,
+      "sha256": "d441d5f7a514736f3270191dd2ad33376e2b00d4bd2d18f4e7579e3b98b74806"
     },
     "markings": {
       "file": "t80u_bars_m_markings.png",
@@ -23266,8 +23270,8 @@
     "technicalLabels": {
       "file": "t80u_bars_m_technical.json",
       "mime": "application/json",
-      "bytes": 4766,
-      "sha256": "ef035a52e4037b4f86fd529a62bece77f839d1680f643435ee00d8b4f269d362"
+      "bytes": 4880,
+      "sha256": "5923603b9f544372bb6811b5719a0a8e312bcfd49d8da26e63a508d0f46ed1e2"
     }
   }
 }

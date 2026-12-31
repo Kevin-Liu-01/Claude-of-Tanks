@@ -593,19 +593,19 @@
         "volumeId": "M10",
         "name": "optics",
         "min": [-1.105,0.879,-0.721],
-        "max": [0.74,1.828,0.2125],
+        "max": [0.74,1.83,0.2125],
         "parts": [
           {
             "min": [-1.105,0.879,-0.721],
             "max": [-0.935,0.979,-0.701]
           },
           {
-            "min": [0.666,1.765,-0.546],
-            "max": [0.725,1.828,-0.5375]
+            "min": [0.667,1.769,-0.553],
+            "max": [0.723,1.83,-0.542]
           },
           {
-            "min": [0.534,1.766,-0.5075],
-            "max": [0.566,1.798,-0.5035]
+            "min": [0.53,1.776,-0.516],
+            "max": [0.566,1.812,-0.512]
           },
           {
             "min": [0.5,1.215,-0.4525],
@@ -639,24 +639,24 @@
       {
         "volumeId": "M13",
         "name": "roofGun",
-        "min": [-0.1385,-0.104,-0.15],
-        "max": [0.1385,0.203,1.45],
+        "min": [-0.138,-0.104,-0.165],
+        "max": [0.138,0.203,1.45],
         "parts": [
           {
-            "min": [-0.034,-0.031,0.235],
-            "max": [0.034,0.031,1.45]
+            "min": [-0.031,-0.0305,0.235],
+            "max": [0.031,0.0305,1.45]
           },
           {
-            "min": [-0.1385,-0.104,-0.12],
-            "max": [0.1385,0.202,0.344]
+            "min": [-0.138,-0.104,-0.165],
+            "max": [0.138,0.191,0.344]
           },
           {
-            "min": [-0.138,-0.09,-0.15],
-            "max": [0.138,0.203,0.34]
+            "min": [-0.135,-0.09,-0.156],
+            "max": [0.135,0.203,0.33]
           },
           {
-            "min": [-0.086,0.115,0.094],
-            "max": [0.105,0.178,0.1365]
+            "min": [-0.09,0.119,0.087],
+            "max": [0.103,0.18,0.128]
           }
         ],
         "turretLocal": false
@@ -686,8 +686,8 @@
       }
     ]
   },
-  "geometryHash": "4a4e2513",
-  "metadataHash": "7e753ab8",
+  "geometryHash": "2be566ae",
+  "metadataHash": "5bb1cee7",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1175
@@ -745,15 +745,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26968,
-      "sha256": "53333c253ed361cadd962128227062791308b623116a5ad0af6b3bbe5dac55ad",
+      "bytes": 26954,
+      "sha256": "71749a765f6f83b997f9e44fc59e367e1908fced2d04fafd55156b9d837a2534",
       "thumbnail": {
         "file": "thumbs/mbt70_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10258,
-        "sha256": "4017bf316feafc4c41aa7f4c2f0a3d74c371b0732aa745242368c5f7bf3588f3",
+        "bytes": 10270,
+        "sha256": "7150b2567cfde1b8a0b0306f83a3d0bfea777b3724537a5810f1a338ea52be7d",
         "frame": [23,103,225,249]
       }
     },
@@ -762,16 +762,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16156,
-      "sha256": "c39b14f7d6b5a04498cf9c4f0f667c0d087a026a0af118c6e6bbab5b8122eb4b"
+      "bytes": 16138,
+      "sha256": "34d248b85ca37bb0d6f03b8246f111ae64a0233a28349854fa413cce615a3625"
     },
     "side": {
       "file": "mbt70_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13154,
-      "sha256": "595949b4e8b533e2f6d36ca7f714636428635638dd4076c8a754ad42b8c264ac"
+      "bytes": 13180,
+      "sha256": "5327676a626db800bb599fd8d5c6703ff97eba10ac72c7f494ee5509d8500722"
     },
     "topSilhouette": {
       "file": "mbt70_top_silhouette.png",
@@ -786,32 +786,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4477,
-      "sha256": "9b0dd43f9d7ca62dd9456c6763d9bbf6f77696e4b58d8cdcf36efe33b7fb37f9"
+      "bytes": 4520,
+      "sha256": "d9e8ae766ce23cb94f422c8460fcf6a4d1dc5c94b2804b01d0415df8aa463171"
     },
     "armorSide": {
       "file": "mbt70_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33352,
-      "sha256": "078a4610afa5c9cbe25ce5bf25ddfb2b1a7aba368957231cd9b6fbcc9d6593c8"
+      "bytes": 33542,
+      "sha256": "400eb849266f013ea8646b65a22fa3a86aba47e89ed34d842bb1b8dbb570ef09"
     },
     "modulesSide": {
       "file": "mbt70_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32296,
-      "sha256": "1d88c50ff54e07e051c89171c19253812aed66fea7fe79559d35b3ada59b7cc8"
+      "bytes": 32288,
+      "sha256": "02f41b0146c3a2dec8ee74270b508e1e295c4c3fb143e88fde6cf9fd1777db0d"
     },
     "crewSide": {
       "file": "mbt70_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30374,
-      "sha256": "eb1d3e324a7043056d16835a82b3e067e04a45ec71ba34d5b99ee6244ee7b2f8"
+      "bytes": 30442,
+      "sha256": "ad1a7791ac3417966516fad836427158ab7f867046c56201df0756c9459182f5"
     },
     "markings": {
       "file": "mbt70_markings.png",
@@ -824,8 +824,8 @@
     "technicalLabels": {
       "file": "mbt70_technical.json",
       "mime": "application/json",
-      "bytes": 5162,
-      "sha256": "fb1f8e65d3a74e56f2cfeaa2f66b12bafbbdeb3f94533c38c6d6f002e2fe3e53"
+      "bytes": 5164,
+      "sha256": "43a60703c583fdfba8113c17b88d575673af9800a20aa702bbc790169f052065"
     }
   }
 }

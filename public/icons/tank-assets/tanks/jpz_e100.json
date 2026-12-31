@@ -373,16 +373,16 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.0395,-0.0905,-0.259],
-        "max": [0.0399,0.0815,0.6043],
+        "min": [-0.0578,-0.0914,-0.259],
+        "max": [0.0582,0.0806,0.6043],
         "parts": [
           {
-            "min": [-0.0395,-0.0905,-0.259],
-            "max": [0.0399,0.0815,-0.1294]
+            "min": [-0.0578,-0.0914,-0.259],
+            "max": [0.0582,0.0806,-0.1294]
           },
           {
-            "min": [-0.0327,-0.0318,-0.1549],
-            "max": [0.0327,0.0336,0.6043]
+            "min": [-0.0327,-0.0327,-0.1549],
+            "max": [0.0327,0.0327,0.6043]
           }
         ],
         "turretLocal": false
@@ -419,8 +419,8 @@
       }
     ]
   },
-  "geometryHash": "0a6cf1ba",
-  "metadataHash": "316cc177",
+  "geometryHash": "2e4eb6c0",
+  "metadataHash": "3350a73f",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0371
@@ -475,39 +475,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24234,
-      "sha256": "f480b1296ed98c04d109c63a66cbb35b06a1bac0309524c39fa77c7073807fee"
+      "bytes": 24248,
+      "sha256": "0875883cba44402c026940d798a0681dffa21577469029f3189125913da9777a"
     },
     "modulesSide": {
       "file": "jpz_e100_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26520,
-      "sha256": "8011f01a283bb799537f5e9377e22cc489b0ecd5bff0fceb5757e336da0ac7d7"
+      "bytes": 26566,
+      "sha256": "5085d2ba4f58de9a3f2b7d8fac326e7321519a4b875d1a01677bd265338f76f7"
     },
     "crewSide": {
       "file": "jpz_e100_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23030,
-      "sha256": "961bc9eed9783388927b876268df28b298f66dd92989bd0c4ad91f9046d0d43e"
+      "bytes": 23088,
+      "sha256": "860ef641e2c40d11fa8d620320d2a01546ad888ade56cb7c7422f37643f47ec6"
     },
     "angle": {
       "file": "jpz_e100_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23818,
-      "sha256": "307fa769e2c12cc82f0dd17a1a45f83cc7645ca9d25d652ba36fcd2495645683",
+      "bytes": 23840,
+      "sha256": "9d81eead1d0399c873b4b486d5948f9bf08d941e224bc382b3d9b4af95f4e662",
       "thumbnail": {
         "file": "thumbs/jpz_e100_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9910,
-        "sha256": "586b2ce1fdbe89178c999ff232c8917a265158c3333a781be515cb8fcf4d9047"
+        "bytes": 9904,
+        "sha256": "a9b56920ab8979ca763e6d3eaa7754d020514e88d70d25c8076e22d025642e80"
       }
     },
     "top": {
@@ -515,16 +515,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11774,
-      "sha256": "a5d2bee00fcd3bc4ebb899b2ba6915d69fca966d13a50cd4f269bdabf30f7fac"
+      "bytes": 11780,
+      "sha256": "50fc2ba4239603c4404d6e67bcbf5351eaf9cdbb24f66ab430166fa3c8eac2b0"
     },
     "side": {
       "file": "jpz_e100_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8834,
-      "sha256": "29efb0c5c8652b02e27575fc2245e4e91c91178e0206f0f3af3bf8268935613a"
+      "bytes": 8866,
+      "sha256": "10c128f647ebe640799590c1be7c668ee2c9129909532a1190655b8f64903b31"
     },
     "topSilhouette": {
       "file": "jpz_e100_top_silhouette.png",
@@ -539,8 +539,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3878,
-      "sha256": "18079d6398159178831caa637950fcffbbf9712bd82c8d0ab95741cff58847b4"
+      "bytes": 3911,
+      "sha256": "b352445af7f43bc3b883e23f264ef725e273a91129bba19297353e53eef14232"
     },
     "markings": {
       "file": "jpz_e100_markings.png",

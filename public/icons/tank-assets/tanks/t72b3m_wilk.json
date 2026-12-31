@@ -55302,20 +55302,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4188,-0.14,-0.39],
-        "max": [0.5093,0.295,1.16],
+        "min": [-0.4403,-0.14,-0.4],
+        "max": [0.5013,0.295,1.16],
         "parts": [
           {
-            "min": [-0.2288,-0.1,-0.37],
-            "max": [0.5093,0.225,1.16]
+            "min": [-0.077,-0.069,0.15],
+            "max": [0.077,0.057,1.16]
           },
           {
-            "min": [-0.4188,-0.14,-0.39],
-            "max": [0.4958,0.295,0.53]
+            "min": [-0.4403,-0.1,-0.4],
+            "max": [0.5013,0.2796,0.58]
           },
           {
-            "min": [-0.3883,0.122,0.1885],
-            "max": [-0.2943,0.293,0.2035]
+            "min": [-0.4273,-0.14,-0.39],
+            "max": [0.4913,0.295,0.53]
+          },
+          {
+            "min": [-0.3957,0.1325,0.198],
+            "max": [-0.2969,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -55345,8 +55349,8 @@
       }
     ]
   },
-  "geometryHash": "7e495128",
-  "metadataHash": "c606ca2c",
+  "geometryHash": "74f8d797",
+  "metadataHash": "06934d6a",
   "presentationAnchor": {
     "xM": 0.0015,
     "zM": 0.1178
@@ -55370,10 +55374,10 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 19,
+      "armorPaint": 15,
       "hullRubber": 1,
       "opticGlass": 4,
-      "gunmetal": 13,
+      "gunmetal": 12,
       "canvas": 4,
       "unclassified": 5,
       "gearShadow": 1,
@@ -55405,39 +55409,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36682,
-      "sha256": "d184c0c9be393c338cc0926f6bc2c6c493dfc051f44aee0423d8f567865e53fd"
+      "bytes": 36846,
+      "sha256": "a8ad6a9856970ca45e4e28404b2290651a80c6b4e5bac5b77360fb782fee6cc4"
     },
     "modulesSide": {
       "file": "t72b3m_wilk_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26948,
-      "sha256": "6f22e6771715a51cfae20d98b45b1fabfa9c9cbf2374d357301979b4a36b2f68"
+      "bytes": 27196,
+      "sha256": "3335eb790d4e2cdc2991f9e544e5f1cbaf3a38907ee181c88aac9c8c903c1256"
     },
     "crewSide": {
       "file": "t72b3m_wilk_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24818,
-      "sha256": "cf041e28cd7fbe59e9bf89e4a15fd1db1abf900eff1a586972a514d0bbf6942f"
+      "bytes": 25008,
+      "sha256": "062f6904dbf6c689197f83fa89f6dd29b3921bd9308238d3678bb322085f7d3e"
     },
     "angle": {
       "file": "t72b3m_wilk_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25112,
-      "sha256": "aa46af314b167aa20582d8674e0cb0446feb7a4523841703cb1016aa31980774",
+      "bytes": 25178,
+      "sha256": "36ed6d3cb0f541fce481f4ff8fd2e6b9f0620667deb66498738c2ff41cd7320e",
       "thumbnail": {
         "file": "thumbs/t72b3m_wilk_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9998,
-        "sha256": "de8c4f98bc587355ce0d76f871d0b55fe6ffdeffb9e28810cfc9924626de7444",
+        "bytes": 9996,
+        "sha256": "0f516f80c1cadf6d410569ccb3d188c38dce289e62b5a5bb29a3c4c20ed93325",
         "frame": [26,120,230,249]
       }
     },
@@ -55446,16 +55450,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16584,
-      "sha256": "d17a80582860f9a4058c443a3488d936c7871fcc6524e5307fdf3df9c3a9111a"
+      "bytes": 16616,
+      "sha256": "620c54944cca454e59521dd8097146da89e3668041e183168a0b3adf225e5727"
     },
     "side": {
       "file": "t72b3m_wilk_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9478,
-      "sha256": "640c308560fc9b3eb2f22e317e12dc764e6302162b1ba02e15596322bc432f06"
+      "bytes": 9592,
+      "sha256": "7b317edff8eddc203f22d730d7f1bfcce14bd13467181f5750baf3e5f6b6eda7"
     },
     "topSilhouette": {
       "file": "t72b3m_wilk_top_silhouette.png",
@@ -55470,8 +55474,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4346,
-      "sha256": "f53a9270c524eb1dbfb442e0cbddc9683e2ca6594f47a310892eb98900ee240e"
+      "bytes": 4424,
+      "sha256": "b4e229b0c69eaaacfef453cbbfa55998b352c4cb2e757f40f7263fa8d5f5bc71"
     },
     "markings": {
       "file": "t72b3m_wilk_markings.png",
@@ -55484,8 +55488,8 @@
     "technicalLabels": {
       "file": "t72b3m_wilk_technical.json",
       "mime": "application/json",
-      "bytes": 5330,
-      "sha256": "e1ba1defc725ae99bd2a5a6e6ed6010a9d7e1de010b472036dbba95628026c73"
+      "bytes": 5441,
+      "sha256": "3d2458803edaa9383bf8b90ed82f3265602e9a0f46bc7ccb43b17f41d849e704"
     }
   }
 }

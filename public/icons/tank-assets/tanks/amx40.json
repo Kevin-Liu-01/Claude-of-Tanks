@@ -742,16 +742,16 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.1668,-0.19,-0.2527],
-        "max": [0.22,0.17,0.5897],
+        "min": [-0.1668,-0.118,-0.2527],
+        "max": [0.22,0.1688,0.5897],
         "parts": [
           {
-            "min": [-0.16,-0.129,-0.2527],
-            "max": [0.0874,0.0729,0.5897]
+            "min": [-0.16,-0.118,-0.2527],
+            "max": [0.2,0.15,0.5897]
           },
           {
-            "min": [-0.1668,-0.19,-0.209],
-            "max": [0.22,0.17,0.4135]
+            "min": [-0.1668,-0.0998,-0.027],
+            "max": [0.22,0.1688,0.4135]
           }
         ],
         "turretLocal": false
@@ -788,8 +788,8 @@
       }
     ]
   },
-  "geometryHash": "f5e18070",
-  "metadataHash": "1213c2db",
+  "geometryHash": "b89a39de",
+  "metadataHash": "b6903d8c",
   "presentationAnchor": {
     "xM": 0.0015,
     "zM": -0.0029
@@ -846,39 +846,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23096,
-      "sha256": "9e17ed7c7adde21327367cca227635c4755082ad7c12b444c2cd4993878d7336"
+      "bytes": 23100,
+      "sha256": "d4b6f6d2a28540c331f2ef4958efee5c0c5479b67c53e2ff2893177856be5f30"
     },
     "modulesSide": {
       "file": "amx40_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22548,
-      "sha256": "dd977fc324875fa72c6d429e7159151bfb9f25ad12d24a24d978ca3cbe01aa18"
+      "bytes": 22546,
+      "sha256": "5fbafb827bc02b937e3f7bc9a59ad84e6e06ef0d3e1aafa6cc3a77f69b7a769e"
     },
     "crewSide": {
       "file": "amx40_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20106,
-      "sha256": "bf04bb603062514ff9b8d6ed8dee677677933c9a74dd30e212335fa767a393fc"
+      "bytes": 20088,
+      "sha256": "d585f3eaf2ed55631eee355155a504923e1b92f1c808584ef31b743fddb8711f"
     },
     "angle": {
       "file": "amx40_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24412,
-      "sha256": "8210de0046128e727692d585f3586e1e21018d0484609eaabe5567e077cbd73e",
+      "bytes": 24390,
+      "sha256": "6c61f2a9218a319bfc16222dad20945c09d2c20ea60b203ac2cc6fdd26fb979e",
       "thumbnail": {
         "file": "thumbs/amx40_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10248,
-        "sha256": "a53e0c163a9bfd74c6ef76792a0309efed9b3473665c0cd84ebb1451bea9e16a",
+        "bytes": 10302,
+        "sha256": "e16cacfe1d9c5f60214a865e5ee80b02afcd0ec5940fc4737e13210254cda8e7",
         "frame": [14,100,224,250]
       }
     },
@@ -887,16 +887,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 7602,
-      "sha256": "d07e162ec164afc0b7721941569632ec7e14eac0f34825b8a248413c1232738b"
+      "bytes": 7590,
+      "sha256": "8fef9b56348aacdcb5ef854353dd4312cfad9185159d205a3d60e6c59de624d0"
     },
     "side": {
       "file": "amx40_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 7934,
-      "sha256": "a85b37bfcdf6f22b3f143cbeb877e8d8a30cda53935a922237ad742342036cce"
+      "bytes": 7922,
+      "sha256": "6984d94392079ec6f1f6665d285d80e6e19482f2f8c60dad3bf70768d3850ab4"
     },
     "topSilhouette": {
       "file": "amx40_top_silhouette.png",
@@ -911,8 +911,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4032,
-      "sha256": "0c91edd4d15e408ce69c9f195f136b6a22c9ebafa3df727816194c9f7662579d"
+      "bytes": 4024,
+      "sha256": "aeb3c9eb84079bdcab0a9ee3e1ba5ed4adc05b60ea7117b97460874d37ca5dbb"
     },
     "markings": {
       "file": "amx40_markings.png",
@@ -926,7 +926,7 @@
       "file": "amx40_technical.json",
       "mime": "application/json",
       "bytes": 6270,
-      "sha256": "88a209ee552833548867a25e0d753151ac767d4d430365bd3afd2f8fbbfe45b6"
+      "sha256": "68a31f06cb2dfc06e3de512b8125f6f87feb356dd4e6f493bdd324bc27529c3f"
     }
   }
 }

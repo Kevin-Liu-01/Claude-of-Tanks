@@ -13914,16 +13914,12 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.289,-0.1625,-0.4535],
-        "max": [0.3252,0.2507,1.0582],
+        "min": [-0.1686,-0.0824,-0.3789],
+        "max": [0.168,0.1043,1.0582],
         "parts": [
           {
-            "min": [-0.289,-0.068,-0.3114],
-            "max": [0.0536,0.1305,1.0582]
-          },
-          {
-            "min": [-0.0855,-0.1625,-0.4535],
-            "max": [0.3252,0.2507,0.154]
+            "min": [-0.1686,-0.0824,-0.3789],
+            "max": [0.168,0.1043,1.0582]
           }
         ],
         "turretLocal": false
@@ -13953,17 +13949,17 @@
       }
     ]
   },
-  "geometryHash": "df0935fd",
-  "metadataHash": "1b1c8f8d",
+  "geometryHash": "93479d0f",
+  "metadataHash": "78b03218",
   "presentationAnchor": {
-    "xM": 0.0083,
-    "zM": -0.1335
+    "xM": 0.0094,
+    "zM": -0.133
   },
-  "presentationHash": "b2edede7",
+  "presentationHash": "9fd1b4d4",
   "presentationProjection": {
     "centerYM": 2.7285,
-    "topHalfM": 6.3475,
-    "sideHalfM": 3.1738
+    "topHalfM": 6.347,
+    "sideHalfM": 3.1735
   },
   "appearance": {
     "version": 1,
@@ -14011,39 +14007,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24170,
-      "sha256": "6d402542f9cbcb3390c6ff08ab65845c1d06dd9aa8704d05921693ba46325d12"
+      "bytes": 24084,
+      "sha256": "02cc2e2f0ecadfc33c6e939a9fe472c30c30b63ef7e460a6c8d1bae957c79054"
     },
     "modulesSide": {
       "file": "t64bv_donbas_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26570,
-      "sha256": "a29289d68e3c191e9c5998612fe36e748c4e3a86cac20799dd7896bf1c0bf86b"
+      "bytes": 26464,
+      "sha256": "b5991f79c7b06921bc93f99cafd74348a3456976095167e766624da959448a08"
     },
     "armorSide": {
       "file": "t64bv_donbas_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29610,
-      "sha256": "9d70fd73791fbcb3f50760a024bb4c84b66a4a6592b268365a572dfa964e45fd"
+      "bytes": 29654,
+      "sha256": "9ac0b7e4e7c602b0f3238ffa15511e5695393b1ea9183e1d5cb885e916669b4b"
     },
     "angle": {
       "file": "t64bv_donbas_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27404,
-      "sha256": "84725c833b9d13f1ed501e45c4a8e2667a7c31fe77c659342eb7ca33046f7962",
+      "bytes": 27170,
+      "sha256": "b46d040be06e2e72e0ab11758f1f44890a07d3a44fe90aa9eb1599979c129e63",
       "thumbnail": {
         "file": "thumbs/t64bv_donbas_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10960,
-        "sha256": "6f01a38dd2e7e822b3e5b5cbb57a78af6dd74ae20c5de031e343f85b450b45b1",
+        "bytes": 10914,
+        "sha256": "85748490f520441d33476984b28f78350b2282e3357925d593cbc10c4cda8864",
         "frame": [24,103,225,249]
       }
     },
@@ -14052,24 +14048,24 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12340,
-      "sha256": "cc5d217b1b2b4f6e437282b777f076ff14544370a5d2f8e356bc2f26235aa71f"
+      "bytes": 12600,
+      "sha256": "93aec9dd6e6fc4874bc8f6766542f68ff63f151c4c4742d0ff9b983c0398d6c1"
     },
     "sideSilhouette": {
       "file": "t64bv_donbas_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4653,
-      "sha256": "039c01547cecedd173cd2e2d6e3ffd35a49f0fc7a31f5957ed0ca990d5a58668"
+      "bytes": 4769,
+      "sha256": "583474071b5ce5c7890e63bc65c906eadd600daebd288b319616d15478dfba74"
     },
     "topSilhouette": {
       "file": "t64bv_donbas_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1486,
-      "sha256": "e39c95c64cd8e0f13f3cacf56446a05e10b474fb3a360755743786c6822daf90"
+      "bytes": 1484,
+      "sha256": "1736ffe2a6dcfbc61410216ffb5b8f47940d5efc7704b9e3f33dbae1e797f919"
     },
     "markings": {
       "file": "t64bv_donbas_markings.png",
@@ -14084,14 +14080,14 @@
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11872,
-      "sha256": "6dfe070762988da0ebe9072b73219bc4db6c8a5166fa24bc0a80225fb3f7daf5"
+      "bytes": 11486,
+      "sha256": "84a6cabcd29ef5bc4fd0bedce4ebc5b402b5c1db5ba3aa4748ad94b92ad5cf7d"
     },
     "technicalLabels": {
       "file": "t64bv_donbas_technical.json",
       "mime": "application/json",
-      "bytes": 4839,
-      "sha256": "4b28fc536ed167eadf1d2eabde15f4c026d8d463b4408477c306e61282f6fcb9"
+      "bytes": 4719,
+      "sha256": "751af896e30f5668fb89b4aa272dd0116997220db689f8916a98ce2f042b97d2"
     }
   }
 }

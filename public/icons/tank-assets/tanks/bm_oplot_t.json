@@ -8614,16 +8614,16 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.358,-0.075,-0.67],
-        "max": [0.134,0.148,1.12],
+        "min": [-0.358,-0.077,-0.67],
+        "max": [0.134,0.1469,1.12],
         "parts": [
           {
-            "min": [-0.358,-0.068,-0.67],
-            "max": [0.134,0.148,1.12]
+            "min": [-0.358,-0.077,-0.67],
+            "max": [0.134,0.1469,1.12]
           },
           {
-            "min": [-0.175,-0.075,-0.015],
-            "max": [0.095,0.075,0.115]
+            "min": [-0.165,-0.073,-0.015],
+            "max": [0.095,0.073,0.115]
           },
           {
             "min": [-0.338,-0.048,0.16],
@@ -8657,8 +8657,8 @@
       }
     ]
   },
-  "geometryHash": "61b84552",
-  "metadataHash": "ccbaefa8",
+  "geometryHash": "65d3ee7d",
+  "metadataHash": "15fcb049",
   "presentationAnchor": {
     "xM": 0.0095,
     "zM": -0.0057
@@ -8682,8 +8682,8 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 22,
-      "gunmetal": 15,
+      "armorPaint": 17,
+      "gunmetal": 13,
       "opticGlass": 5,
       "wood": 1,
       "unclassified": 18,
@@ -8716,15 +8716,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29856,
-      "sha256": "5983bb318b5311f89f6861d125bd48b066a4dc57e6a4055cb68fb2b50afd1ea3",
+      "bytes": 30058,
+      "sha256": "3384f57da75ddad330492e9c81efe0792f126590c2a91b014cb04757bcef632c",
       "thumbnail": {
         "file": "thumbs/bm_oplot_t_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11792,
-        "sha256": "4f0e18cd1b237cceca649bc8f74553cb81cc923fd6ccafce00c5026ffdd90a43",
+        "bytes": 11946,
+        "sha256": "d7a5237f290c16d638b5fd6d4cdd98984c6accc5078a8daf6c1b0155cafdeb18",
         "frame": [21,112,226,248]
       }
     },
@@ -8733,16 +8733,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15230,
-      "sha256": "827cf03b0d3feef36681cc3db48bc343535f138ef58da8ca5d235ea3dbd8e9f9"
+      "bytes": 15270,
+      "sha256": "07d84d0d4b5aa249bb12106eb16e3fa757eb80be20b996fa88ddfdbeddad9a5c"
     },
     "side": {
       "file": "bm_oplot_t_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10362,
-      "sha256": "b1f8574acec0fa1f92f92212896277410e7115cbe5b126b5dc384488fb5fecd5"
+      "bytes": 10440,
+      "sha256": "7e495c4dc3af5dc9ceb4d2872190745cdeb0d89611dea7e0052466d6518e5e01"
     },
     "topSilhouette": {
       "file": "bm_oplot_t_top_silhouette.png",
@@ -8757,32 +8757,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4054,
-      "sha256": "2486f928bb9385357980d375112b1b8c0ab2e4a8123cde2edeae41fd5f163728"
+      "bytes": 4100,
+      "sha256": "954c3d8d331e4d6a4cbcb2517e2e3e14615cf642e18523b5d4eb082fc10f2829"
     },
     "armorSide": {
       "file": "bm_oplot_t_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27334,
-      "sha256": "ba89ccf2bf953b6a2217b5ad336a057647f0d51650a16a3956680c63ed2a0eb9"
+      "bytes": 27500,
+      "sha256": "fa43a4859167164e47f7350cacb679883bb905dca2f68428807eca774d28343f"
     },
     "modulesSide": {
       "file": "bm_oplot_t_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24244,
-      "sha256": "3e4d4374cfd65c73a181ccd5e3e03f1cff21a4ab6042b176ca13510fc89f077c"
+      "bytes": 24410,
+      "sha256": "60733961f51404b911d47635d8b34b05b5f17c99389c89faca796fcfbbc705f9"
     },
     "crewSide": {
       "file": "bm_oplot_t_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22032,
-      "sha256": "0269b8c3942f9ddfa9dcfeaad12c6c76dd967fd611af6a71b70d78a48bf0f100"
+      "bytes": 22118,
+      "sha256": "3ef89497c7691cec1605946a6670df8e350dbb75901ed066e7a648ec4ebf48ae"
     },
     "markings": {
       "file": "bm_oplot_t_markings.png",
@@ -8796,7 +8796,7 @@
       "file": "bm_oplot_t_technical.json",
       "mime": "application/json",
       "bytes": 5456,
-      "sha256": "4073e276d2600881302f5f07c2a65a01ac4298e3291bc27e930114529ec7e7f7"
+      "sha256": "a654ff8ee60defad44deb944e0cdbd9a9a1dede9d231999bef82e6dda0dc7874"
     }
   }
 }

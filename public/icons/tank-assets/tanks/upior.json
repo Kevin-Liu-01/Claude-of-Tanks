@@ -4089,19 +4089,23 @@
         "volumeId": "M13",
         "name": "roofGun",
         "min": [-0.4999,-0.1,-0.4181],
-        "max": [0.3969,0.29,1.1],
+        "max": [0.4159,0.29,1.1],
         "parts": [
           {
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.1]
+          },
+          {
             "min": [-0.4999,-0.0906,-0.4181],
-            "max": [0.1844,0.229,1.1]
+            "max": [0.4159,0.2755,0.3163]
           },
           {
             "min": [-0.4789,-0.1,-0.3],
-            "max": [0.3969,0.29,0.29]
+            "max": [0.4029,0.29,0.29]
           },
           {
-            "min": [0.2144,0.142,0.2],
-            "max": [0.3769,0.27,0.212]
+            "min": [0.2398,0.1364,0.208],
+            "max": [0.3524,0.2675,0.214]
           },
           {
             "min": [-0.4589,0.147,-0.027],
@@ -4135,8 +4139,8 @@
       }
     ]
   },
-  "geometryHash": "54ee77f8",
-  "metadataHash": "7676fcb6",
+  "geometryHash": "84e9298a",
+  "metadataHash": "8f265e2d",
   "presentationAnchor": {
     "xM": -0.0005,
     "zM": -0.1433
@@ -4163,7 +4167,7 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 15,
+      "armorPaint": 11,
       "opticGlass": 4,
       "hullRubber": 1,
       "unclassified": 18,
@@ -4195,15 +4199,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29230,
-      "sha256": "fdfbc778cb6c2fcdc2246bb8b008256ac63b4949c589da39a64b0c764d48a213",
+      "bytes": 29398,
+      "sha256": "c1e29638fd33a4502f5600301ec6cadc8fc23acec6a52a8b530b8b6fec0353d8",
       "thumbnail": {
         "file": "thumbs/upior_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11410,
-        "sha256": "aa7ac74df4fe17b27f9fdcc5f1c13fe07b6bb3a84ecbd30d1031ded2ae91864f",
+        "bytes": 11454,
+        "sha256": "2b88d1a8266ff3305cdf85f94f37ab1f656c1aebcbf8a93bb5620bb3965d744e",
         "frame": [25,97,227,249]
       }
     },
@@ -4212,16 +4216,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20522,
-      "sha256": "73b6ccd32477ee936dde68c60b68b64c78aa151d35748e4a5051f872db966947"
+      "bytes": 20554,
+      "sha256": "b4f2df9d427d3756af442fb79cc76e2d9b55fd8804967b09e916b852744ee870"
     },
     "side": {
       "file": "upior_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 18548,
-      "sha256": "3ad5d6f0fdc67965a79fc51e660610a091158ae97f9accbd625bb0bb935d0991"
+      "bytes": 18538,
+      "sha256": "005778eb62153f5a05af94b54b4de0eca1feab9a403cfcbb142968d461318907"
     },
     "topSilhouette": {
       "file": "upior_top_silhouette.png",
@@ -4236,32 +4240,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 6171,
-      "sha256": "bcf3c5ea52b293aa6e190477cb74d3ff703cc4cd22e37cb40e6fd90511d2cca0"
+      "bytes": 6213,
+      "sha256": "649b245dc352234534483a381da1cee5ccb248bb2a351528936cddfe531a8508"
     },
     "armorSide": {
       "file": "upior_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 56842,
-      "sha256": "f5f10796436efe9feabc51c227b4a551d1b537b42fd9d1fac58de21f3d0f2938"
+      "bytes": 56904,
+      "sha256": "cafcbbc0f3ddca2bd766f92b77c6d56fe14be193c9a2b78d7804c572816515d0"
     },
     "modulesSide": {
       "file": "upior_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 45574,
-      "sha256": "b151f13b361ca41cfc4a281e69751c75ba0da3c86551223fd4cb7ee71609f74a"
+      "bytes": 45482,
+      "sha256": "23d0343dd0bde12ea25d8c7139c0b9d80e27d8a26ac13fde26b6cfab95161015"
     },
     "crewSide": {
       "file": "upior_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 41970,
-      "sha256": "2c51cb14af871350d77b41f4673f507e20fe0e8ef67716269e563367f1710c25"
+      "bytes": 42050,
+      "sha256": "b6bf07e1e1754367246e3f40828646f1774ca90855191a90556ca2fa399c596c"
     },
     "markings": {
       "file": "upior_markings.png",
@@ -4275,7 +4279,7 @@
       "file": "upior_technical.json",
       "mime": "application/json",
       "bytes": 5093,
-      "sha256": "06164b05fffb1bc1ddc85d69bd2da9356604c90488743cba23a865faee92516c"
+      "sha256": "935153c56ed520f2f620be0903a96d481d14f2e17c25fc788db0a5808032fb61"
     }
   }
 }

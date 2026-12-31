@@ -13914,16 +13914,12 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.289,-0.1625,-0.4535],
-        "max": [0.3252,0.2507,1.0582],
+        "min": [-0.1686,-0.0824,-0.3789],
+        "max": [0.168,0.1043,1.0582],
         "parts": [
           {
-            "min": [-0.289,-0.068,-0.3114],
-            "max": [0.0536,0.1305,1.0582]
-          },
-          {
-            "min": [-0.0855,-0.1625,-0.4535],
-            "max": [0.3252,0.2507,0.154]
+            "min": [-0.1686,-0.0824,-0.3789],
+            "max": [0.168,0.1043,1.0582]
           }
         ],
         "turretLocal": false
@@ -13953,8 +13949,8 @@
       }
     ]
   },
-  "geometryHash": "6448a3dc",
-  "metadataHash": "d2e882f5",
+  "geometryHash": "271090ba",
+  "metadataHash": "8c34dc50",
   "presentationAnchor": {
     "xM": 0.0096,
     "zM": -0.1254
@@ -14011,15 +14007,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25848,
-      "sha256": "1fe6e9e6903793832eea23b4677d09109e50eda482b35ab68d17ddeb0b36be05",
+      "bytes": 25724,
+      "sha256": "8abb5365ea4a848f01890a60788ab75f01fde59375bd0729fe651aac7ec307e1",
       "thumbnail": {
         "file": "thumbs/t64bv1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10496,
-        "sha256": "68275a84629861a902a41eb25d3b0a2f9e8b9e69ed567057bd1e66cad096bc97",
+        "bytes": 10460,
+        "sha256": "85b3b02a430b503e8cd29f34e3180621192133b7e85fcd57c3427900f9aef40c",
         "frame": [24,102,225,249]
       }
     },
@@ -14028,16 +14024,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10812,
-      "sha256": "95363873cdaccf3db6572b6dc3e20bc52795e9b1b0ba35c7f08599de0c47a911"
+      "bytes": 10780,
+      "sha256": "01a9ca67e53972f24c9df7af1f6ddb595c1901e6cfc7bfd7e7f8c39e6293bf9a"
     },
     "side": {
       "file": "t64bv1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10338,
-      "sha256": "2bae297f4c2be9f006b1ca1bf8bb88a5b43b3927fe950fa33b577caaf9d6993d"
+      "bytes": 9992,
+      "sha256": "a4715f04ae4bcfaa4b8660f2d8e74cca4bf37645e68ed454e635659acbe379bd"
     },
     "topSilhouette": {
       "file": "t64bv1_top_silhouette.png",
@@ -14052,32 +14048,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4829,
-      "sha256": "fc71bbe5733f05325a04d1f45b094c0526f073a5ad250726fac98edc98931a5b"
+      "bytes": 4838,
+      "sha256": "f066a046b2dd56741946d96484e6106352f8b36307108fa8c6acb482f3711418"
     },
     "armorSide": {
       "file": "t64bv1_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26060,
-      "sha256": "2140b653bd5bd684cf2a4ee481cc31cd2f7f04aa8633838a59376414d4ac5731"
+      "bytes": 26134,
+      "sha256": "62d13fd2aa180dae4d75b1e43d6cde97d3d80436c237bae06792d880a7fb9d9a"
     },
     "modulesSide": {
       "file": "t64bv1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23828,
-      "sha256": "1984a72d66a60cf297c555a0fe688c760673fdf7c1f0af0c14232845d2350ebe"
+      "bytes": 23746,
+      "sha256": "3e716b82148c1e0419c79f0e58e91fed6d2883f25d5202aca68dca53076a49c6"
     },
     "crewSide": {
       "file": "t64bv1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20812,
-      "sha256": "9a07f811c5668fe79eeb2c64b4d62548fa508d50d3f6228c94383ab828c7ceeb"
+      "bytes": 20826,
+      "sha256": "56260bce23991716f106e99fc00d7efc44e3e708c8eb138b26240d0b320491e7"
     },
     "markings": {
       "file": "t64bv1_markings.png",
@@ -14090,8 +14086,8 @@
     "technicalLabels": {
       "file": "t64bv1_technical.json",
       "mime": "application/json",
-      "bytes": 4826,
-      "sha256": "ed352edccf5178840f501512581a80eef8d5bfdd8dbe624c44a85c15ea060d1a"
+      "bytes": 4711,
+      "sha256": "6f2599f490673de4a3459945c6ffc26745891afb930e10d14ea7b0563b91d29c"
     }
   }
 }

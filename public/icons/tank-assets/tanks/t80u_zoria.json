@@ -22580,20 +22580,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.33,-0.1006,-0.4181],
-        "max": [0.4205,0.295,1.04],
+        "min": [-0.3515,-0.073,-0.4181],
+        "max": [0.4125,0.295,1.04],
         "parts": [
           {
-            "min": [-0.14,-0.067,-0.4181],
-            "max": [0.4205,0.225,1.04]
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.04]
           },
           {
-            "min": [-0.33,-0.1006,-0.3495],
-            "max": [0.407,0.295,0.3066]
+            "min": [-0.3515,-0.073,-0.4181],
+            "max": [0.4125,0.2796,0.3103]
           },
           {
-            "min": [-0.2995,0.122,0.1885],
-            "max": [-0.2055,0.293,0.2035]
+            "min": [-0.3385,-0.061,-0.338],
+            "max": [0.4025,0.295,0.3092]
+          },
+          {
+            "min": [-0.3069,0.1325,0.198],
+            "max": [-0.2081,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -22623,8 +22627,8 @@
       }
     ]
   },
-  "geometryHash": "c569a790",
-  "metadataHash": "07fde059",
+  "geometryHash": "77d43271",
+  "metadataHash": "cc6f77af",
   "presentationAnchor": {
     "xM": 0.001,
     "zM": -0.0592
@@ -22648,9 +22652,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 19,
+      "armorPaint": 15,
       "hullRubber": 1,
-      "gunmetal": 7,
+      "gunmetal": 6,
       "unclassified": 5,
       "gearShadow": 1,
       "opticGlass": 2,
@@ -22682,39 +22686,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31230,
-      "sha256": "52e4c7c72da74c50b7c03dd8098ace643d53cc8d92d91f0c90249344396d476e"
+      "bytes": 31300,
+      "sha256": "8a9d1a7e92f2426bf16a9bccaaf2e930970a1bb85c2e70e553f76443867ca71f"
     },
     "modulesSide": {
       "file": "t80u_zoria_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24546,
-      "sha256": "c57e9a83bb5a461f2a4d05184225bf670788ca89b3434527810faa052ec1af25"
+      "bytes": 24670,
+      "sha256": "a4e3b5b4d4bfb4afbc5a7251c00fbe91b17e531640c772f864533d20392fa54b"
     },
     "crewSide": {
       "file": "t80u_zoria_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21336,
-      "sha256": "4e7a3a3680b14feae9f2b048e73b4535d11ce3f0c59872a92e553738f52c7e98"
+      "bytes": 21416,
+      "sha256": "6ee5fb41c0cd2dc3f6121f911199efabe8f33241ea328e51d761068a5de25748"
     },
     "angle": {
       "file": "t80u_zoria_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29124,
-      "sha256": "250dc3a81197d320c4fe3674c9d79859572c50beb6ae15f365dd8011e4a46d7c",
+      "bytes": 29040,
+      "sha256": "452337f7d92b66238a89f97e229e4d8cb23deb7400e7b9539f1f13f296439929",
       "thumbnail": {
         "file": "thumbs/t80u_zoria_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11504,
-        "sha256": "3cf1b5b53ce7c85bcbf9066fa1353a279ce6df2b7a8f783a4e083df3e9ce8f21"
+        "bytes": 11450,
+        "sha256": "8e45f09b3137479c206934a4c45ce220bde49f9371c0012e333fccbc1e3fff9e"
       }
     },
     "top": {
@@ -22722,16 +22726,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10996,
-      "sha256": "6c6c0b8e616f0bb3174a1806cace4a39a0d6c47a4b9cdb2c85363aeb208dceec"
+      "bytes": 11006,
+      "sha256": "231f3c2a6f7a00c51ff507e7573d909b531975550b9a223c05e8ef27976fa09b"
     },
     "side": {
       "file": "t80u_zoria_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9264,
-      "sha256": "5938e08280e5eca334ea154f19c713496283a5df041ea51c9e2eb148b7674bb2"
+      "bytes": 9316,
+      "sha256": "8ee72ccc01d80678e97c9ac7601fe38f06370fa5b94f72720c503cada0bc9aa9"
     },
     "topSilhouette": {
       "file": "t80u_zoria_top_silhouette.png",
@@ -22746,8 +22750,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4373,
-      "sha256": "bc5034be08e083b9d71b6b23d11d13a260c27fa64dbe0f50b2aa5fe0649868b7"
+      "bytes": 4395,
+      "sha256": "3b5139e090e0e4e95f10f1fe27ab417643bb5f35dde9939f59cc3ea9f8be5c19"
     },
     "markings": {
       "file": "t80u_zoria_markings.png",
@@ -22760,8 +22764,8 @@
     "technicalLabels": {
       "file": "t80u_zoria_technical.json",
       "mime": "application/json",
-      "bytes": 4868,
-      "sha256": "f991e72990eaa1f220f4d89a5f4c41af728f36eedbd5c0fffcf0f082436b9bcb"
+      "bytes": 4980,
+      "sha256": "af73e4dd90a7cf36b4073aaf2367e80c79abafdc7f62f4f9d6b9276c66dcc7be"
     }
   }
 }

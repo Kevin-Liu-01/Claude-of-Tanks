@@ -407,12 +407,12 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.0445,-0.0287,-0.2527],
-        "max": [0.0874,0.0729,0.5897],
+        "min": [-0.1751,-0.072,-0.2527],
+        "max": [0.106,0.0916,0.5897],
         "parts": [
           {
-            "min": [-0.0445,-0.0287,-0.2527],
-            "max": [0.0874,0.0729,0.5897]
+            "min": [-0.1751,-0.072,-0.2527],
+            "max": [0.106,0.0916,0.5897]
           }
         ],
         "turretLocal": false
@@ -449,8 +449,8 @@
       }
     ]
   },
-  "geometryHash": "486539ce",
-  "metadataHash": "db6b7ca8",
+  "geometryHash": "26b14c95",
+  "metadataHash": "c76e65a6",
   "presentationAnchor": {
     "xM": 0.007,
     "zM": 0.1509
@@ -474,7 +474,7 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 9,
+      "armorPaint": 10,
       "gunmetal": 8,
       "opticGlass": 2,
       "unclassified": 19,
@@ -506,39 +506,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26792,
-      "sha256": "8b566f10eec4f800916587d7413a003755b197a84f2d00376a5edb918d05143e"
+      "bytes": 26836,
+      "sha256": "6f34eeda878bcc1cebd14bc66588fa52175ee50258bee96cd154a6624306df9f"
     },
     "modulesSide": {
       "file": "chieftain_mk10_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20342,
-      "sha256": "552c12dd5fd059d2352a9842ab26d134e8365d687deb2d417c03155b85d1b65f"
+      "bytes": 20392,
+      "sha256": "95e5284753f1c7b27b606c72dd7f2afeabbf6920958ed4e87e252dbc6c88cd98"
     },
     "crewSide": {
       "file": "chieftain_mk10_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18398,
-      "sha256": "ba5b7917fd419dad90bc7dfb1fd3b91dfa50993547006892a7d10b86ef2a01bb"
+      "bytes": 18360,
+      "sha256": "af781fc7369b1d50c0daa79f8dbe1bb903bb291a8fa7bfd05026cf680adb0fe9"
     },
     "angle": {
       "file": "chieftain_mk10_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22560,
-      "sha256": "f218cf0c83a14fe4305df042b905a355fdac5cadf55237a8f2dc24a31992a502",
+      "bytes": 22574,
+      "sha256": "eae5f068723f3022d13a04c62610db07666d8544e773e7bce1efc0257068e57c",
       "thumbnail": {
         "file": "thumbs/chieftain_mk10_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9478,
-        "sha256": "4696edf5f19c2e5bfb2cae3e7d93c1caf5efb5cfb72225322eff290a8d74efb6",
+        "bytes": 9472,
+        "sha256": "e375f5688ac307638572fd4dea21fa93cef2d6243a2833d4f83baf9f8a5284d1",
         "frame": [16,104,225,250]
       }
     },
@@ -547,16 +547,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9002,
-      "sha256": "31f21b2098796683957f03eac00a00a78daf1373e30da3d5e19ae708dc852dca"
+      "bytes": 8996,
+      "sha256": "cbc15918e4dcfe2d55a701646b47ab09ed6fc92d44da0032e69ee848b3b7a33b"
     },
     "side": {
       "file": "chieftain_mk10_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 7698,
-      "sha256": "026ed87b19b5cce09b25084306411f3e4264b871484224a51194e905e2d0cc24"
+      "bytes": 7700,
+      "sha256": "4f0da85b7f1bafeeece3013091f94940d4f1ab4a01882904901abadce7cee3a8"
     },
     "topSilhouette": {
       "file": "chieftain_mk10_top_silhouette.png",
@@ -571,8 +571,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4220,
-      "sha256": "0fdbe816f990384b522802c4d1e4d752db3a5927c1379444ef12ed854e7abd28"
+      "bytes": 4227,
+      "sha256": "62c4f4819ff0daffa23b69ab9b8bc2a6d5a664f8c14b4c19bf7d45f9fe08da5c"
     },
     "markings": {
       "file": "chieftain_mk10_markings.png",
@@ -586,7 +586,7 @@
       "file": "chieftain_mk10_technical.json",
       "mime": "application/json",
       "bytes": 4213,
-      "sha256": "dc66e54b53392bc00e22782356c4246832859239bcb809e211621e657f7db8d4"
+      "sha256": "9bfb5aa10a386bba22e711f50db31f86e891e0e11af59540e6266e31d78d9c9c"
     }
   }
 }

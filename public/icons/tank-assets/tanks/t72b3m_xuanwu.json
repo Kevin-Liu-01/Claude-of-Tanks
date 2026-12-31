@@ -10258,7 +10258,7 @@
       }
     ]
   },
-  "geometryHash": "98ce521a",
+  "geometryHash": "297038a3",
   "metadataHash": "a0361277",
   "presentationAnchor": {
     "xM": 0.0001,
@@ -10290,7 +10290,7 @@
       "wood": 2,
       "unclassified": 18,
       "gearShadow": 2,
-      "canvas": 2,
+      "canvas": 1,
       "machineGun": 4
     }
   },
@@ -10318,15 +10318,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24932,
-      "sha256": "1d159458941765b3708fbbb123071ae44b0ce1f192f5854e34c48194af99eed3",
+      "bytes": 24924,
+      "sha256": "65335fa8eacd31d4d6692f9c27a5983c61cb43ac38a0c738cc77e02ed19b407a",
       "thumbnail": {
         "file": "thumbs/t72b3m_xuanwu_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10340,
-        "sha256": "55e050cc16a27395e2802cdbbaa1d14e5efa430f78c62f9e8ba131c7934a61df",
+        "bytes": 10332,
+        "sha256": "a5b3bb4e1f12828321fd2d8da35a72ab30c6f0d41e7badcaee6c1fd96e03f86f",
         "frame": [19,119,228,250]
       }
     },
@@ -10335,16 +10335,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11624,
-      "sha256": "87f4451791a6082f8017f372058a34862247ba2d1b220625d12a9eae9b6b55dc"
+      "bytes": 11618,
+      "sha256": "b099b92dbb255fe9bb00ea4f18c8262962710f356d4a442053422c7f69fa9ce7"
     },
     "side": {
       "file": "t72b3m_xuanwu_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8244,
-      "sha256": "bfdbad536a27225afeb0cd0422c6a8434ccbe058a0b60eabd381189d42031137"
+      "bytes": 8290,
+      "sha256": "cf04b093fa0d4ebdadc017b976a13156dc59292837f2a624a263cceaffef4304"
     },
     "topSilhouette": {
       "file": "t72b3m_xuanwu_top_silhouette.png",
@@ -10359,32 +10359,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4341,
-      "sha256": "38cc935676a3ad772e3932483bdcdeb5b7e5cfe0d8e96ebdb2c271fce4c23c62"
+      "bytes": 4357,
+      "sha256": "b5487143b6e0b6592fbb58386afe616466e56fbc95f7d62b7c13eaf3641539e5"
     },
     "armorSide": {
       "file": "t72b3m_xuanwu_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23308,
-      "sha256": "4e416646d97be215e8e7259fa3e2428cc0e868a642631011ccc91386791c6732"
+      "bytes": 23484,
+      "sha256": "6bada997cc9e33a373b6683b6377f6fbe5a3842dd8ea336a965c19bb52ce1791"
     },
     "modulesSide": {
       "file": "t72b3m_xuanwu_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20662,
-      "sha256": "fd3ac95cc21ea1eaee05be2274dfb4a71738f7e56c624725b1de421706060c9a"
+      "bytes": 20812,
+      "sha256": "c50fe60ff731b4e77718421b1e897124f5ea06eeca01af5784394a6014dac5ed"
     },
     "crewSide": {
       "file": "t72b3m_xuanwu_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17698,
-      "sha256": "68a4ad4476b231a89f35ef8ec6cffdb662bd94fc39917273f08037a79ff0932a"
+      "bytes": 17820,
+      "sha256": "6d1942f920dca2f0fc57f0228e0c937563d1ded7251286154c495822a33ddb9d"
     },
     "markings": {
       "file": "t72b3m_xuanwu_markings.png",

@@ -2589,7 +2589,7 @@
         "volumeId": "M08",
         "name": "optics",
         "min": [-1.7926,0.2145,-2.3089],
-        "max": [1.7926,1.276,1.7754],
+        "max": [1.7926,1.3304,1.7754],
         "parts": [
           {
             "min": [0.8085,1.023,-2.3089],
@@ -2632,8 +2632,16 @@
             "max": [1.7926,0.715,-0.1564]
           },
           {
-            "min": [0.3465,1.144,-0.132],
-            "max": [0.5005,1.232,-0.11]
+            "min": [0.3344,1.1534,-0.1331],
+            "max": [0.4939,1.248,-0.121]
+          },
+          {
+            "min": [1.1077,1.2425,-0.0418],
+            "max": [1.2353,1.3304,-0.033]
+          },
+          {
+            "min": [1.1198,1.1654,-0.0363],
+            "max": [1.2188,1.2095,-0.0297]
           },
           {
             "min": [0.3795,0.2962,0.8875],
@@ -2667,8 +2675,8 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.2013,-0.18,-0.35],
-        "max": [0.1825,0.1172,0.931],
+        "min": [-0.2013,-0.189,-0.35],
+        "max": [0.18,0.1172,0.931],
         "parts": [
           {
             "min": [-0.0715,-0.0905,-0.1],
@@ -2683,12 +2691,8 @@
             "max": [-0.0354,0.1135,0.2]
           },
           {
-            "min": [-0.1325,-0.124,0.1502],
-            "max": [0.1825,-0.079,0.619]
-          },
-          {
-            "min": [-0.115,-0.18,0.0652],
-            "max": [0.165,-0.124,0.2819]
+            "min": [-0.13,-0.189,0.0652],
+            "max": [0.18,0.0532,0.6129]
           }
         ],
         "turretLocal": false
@@ -2705,28 +2709,28 @@
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.8993,-0.3019,-0.3489],
-        "max": [-0.4708,0.3374,0.3768],
+        "min": [-0.8993,-0.3066,-0.2989],
+        "max": [-0.4708,0.4327,0.4268],
         "turretLocal": true
       },
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.4684,-0.334,-0.9315],
-        "max": [-0.1542,0.8689,-0.2181],
+        "min": [-0.5981,0.1128,-1.0296],
+        "max": [-0.1387,0.8628,-0.2181],
         "turretLocal": true
       },
       {
         "volumeId": "C04",
         "name": "loader",
         "min": [0.4041,0.1119,-0.7113],
-        "max": [0.8327,0.8719,-0.018],
+        "max": [0.8327,0.8619,-0.008],
         "turretLocal": true
       }
     ]
   },
-  "geometryHash": "d9f53d92",
-  "metadataHash": "2f945635",
+  "geometryHash": "6b8f5820",
+  "metadataHash": "659efc3b",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0172
@@ -2752,9 +2756,9 @@
       "trackPadSimplified": 1,
       "fittingPaint": 7,
       "opticGlass": 5,
-      "gunmetal": 15,
+      "gunmetal": 14,
       "gearShadow": 10,
-      "armorPaint": 15,
+      "armorPaint": 14,
       "hullRubber": 1,
       "unclassified": 20,
       "machineGun": 3,
@@ -2785,15 +2789,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28460,
-      "sha256": "737c4a30d97d93c0aaf7cf45413adbf8d97451bec3ad63e6370d02375a16bc22",
+      "bytes": 28474,
+      "sha256": "49f69ee2b1fb60e166dbe36f78119718d9f923bc46e23351fc25b75f1efc037b",
       "thumbnail": {
         "file": "thumbs/challenger3_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11302,
-        "sha256": "28b3a5a407915de7587c7fc0c5f2f615bb77b37bb4be948cf4ce3d2bd957be69",
+        "bytes": 11280,
+        "sha256": "9fb9c6e86fd07041342252c838b804d93129c823905b36084a12daec9ae82cc8",
         "frame": [15,94,229,249]
       }
     },
@@ -2802,16 +2806,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11372,
-      "sha256": "59954d015156fda44f74db29a792c7b2b49ccdbc7d9a45af9d131ea497445ef0"
+      "bytes": 11392,
+      "sha256": "25f4d8b37b0efc64e996634a2ef563b56dd3714ff439d89c7b64d954ddd77b74"
     },
     "side": {
       "file": "challenger3_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8386,
-      "sha256": "4c40d0e430a67457d4e6a9336cd1bce46745675f2b419f4d5c2d77681ec7ac35"
+      "bytes": 8434,
+      "sha256": "0aad1e71a29c4d087629ced440d7691f8eefe9ffde51f37a7e45a0b41e501839"
     },
     "topSilhouette": {
       "file": "challenger3_top_silhouette.png",
@@ -2826,32 +2830,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4004,
-      "sha256": "a30bd9ed343d071c306367c058e1f4eefcbc1acaa83a52c9c1a562fd423b2e6d"
+      "bytes": 4019,
+      "sha256": "1f8d2d3faca5b94107cd08fc09a688a85ea636eb1db1e40a138e9cb27f8effcb"
     },
     "armorSide": {
       "file": "challenger3_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23078,
-      "sha256": "e5f25b26b21466707dd3c003f0f845e99b6210a418635591d823cd415641f274"
+      "bytes": 23220,
+      "sha256": "28914d4a270a3e6e7c1b2f0f4325849a44b26b5e0b6555e2276ca57d37f4192a"
     },
     "modulesSide": {
       "file": "challenger3_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21796,
-      "sha256": "27ec20c4d2b27986d06a3679b876db9447fb5c21abbef72f626282f069a46dd4"
+      "bytes": 21806,
+      "sha256": "c9297ecbf94b7dfa7a8aac25a8d8473936d7a423a6676467906ddb27a270620b"
     },
     "crewSide": {
       "file": "challenger3_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18430,
-      "sha256": "2d5d1a7627cd8240a25ef55f2dce24059ceb9bcb63dd23395350422233a73dda"
+      "bytes": 18548,
+      "sha256": "0dfc898fed2434f4390aa9b86f5d6316c73acec7c616e110739b804fa0364b70"
     },
     "markings": {
       "file": "challenger3_markings.png",
@@ -2864,8 +2868,8 @@
     "technicalLabels": {
       "file": "challenger3_technical.json",
       "mime": "application/json",
-      "bytes": 5480,
-      "sha256": "95091f7a35ae99d9477f5a1a0bffa8e713192d36453c7d263441532b7b4a2bbd"
+      "bytes": 5474,
+      "sha256": "e0372e6e4dcdcd9b2db97df35258f508a7cc5acacaae9c405d9c0302f88c00d3"
     }
   }
 }

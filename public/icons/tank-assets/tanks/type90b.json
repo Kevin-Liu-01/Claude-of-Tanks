@@ -847,15 +847,15 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.2481,-0.1685,-0.455],
+        "min": [-0.265,-0.1765,-0.4663],
         "max": [0.134,0.233,1.12],
         "parts": [
           {
-            "min": [-0.247,-0.018,-0.455],
-            "max": [0.11,0.117,0.11]
+            "min": [-0.265,-0.1705,-0.4663],
+            "max": [0.11,0.1185,0.1424]
           },
           {
-            "min": [-0.2481,-0.1685,-0.43],
+            "min": [-0.255,-0.1765,-0.43],
             "max": [0.134,0.233,1.12]
           }
         ],
@@ -886,8 +886,8 @@
       }
     ]
   },
-  "geometryHash": "1b140c88",
-  "metadataHash": "24245a7c",
+  "geometryHash": "4206db29",
+  "metadataHash": "2e3f23ea",
   "presentationAnchor": {
     "xM": 0.0018,
     "zM": -0.0236
@@ -913,10 +913,10 @@
       "armorPaint": 12,
       "hullRubber": 1,
       "opticGlass": 2,
-      "gunmetal": 8,
+      "gunmetal": 9,
       "unclassified": 19,
       "gearShadow": 1,
-      "fittingPaint": 6,
+      "fittingPaint": 3,
       "canvas": 1,
       "trackSteel": 1
     }
@@ -945,15 +945,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23174,
-      "sha256": "be6193fc2113871d104ab7d8fac343ce8148e1afd19e0629fd2dd41dff4f1d7c",
+      "bytes": 23192,
+      "sha256": "47daff07fd07b1d609f51ebfcd3c5970251f04820cdc0deac64f1b038e64ea80",
       "thumbnail": {
         "file": "thumbs/type90b_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9700,
-        "sha256": "d6c65d0e49c1644c3f41a0ffedb664c63e8368cba9a4a876234733ec3264341c",
+        "bytes": 9708,
+        "sha256": "0d0dca3dd736f6e9ddd2084e82c0e6f1110a0d72381a328ffa253e7640cb3ac7",
         "frame": [23,91,225,249]
       }
     },
@@ -962,16 +962,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9712,
-      "sha256": "9044d5a18339f0827d2fa5b6812357e874f658eb53d729da1e1347e1c8542831"
+      "bytes": 9718,
+      "sha256": "27caf234bb0a4aeba9e4c5fdb1906562b6537a970bf333bf6a87560773cb1bcc"
     },
     "side": {
       "file": "type90b_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12230,
-      "sha256": "6e70ef4bd0a262fb0c94db3800cde45a2248eb38f8ebb6d92999898c31e3875e"
+      "bytes": 12208,
+      "sha256": "8c3506e79ef51ba95d47305803cffa14097d8a6a2139042623e70058294702f7"
     },
     "topSilhouette": {
       "file": "type90b_top_silhouette.png",
@@ -986,32 +986,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5573,
-      "sha256": "965d5d8c548901a85a3389d7b6a03b59008f8a2656585aee76662d4f53130a10"
+      "bytes": 5579,
+      "sha256": "4a898edde9bab946ee2284a1e9a20ea66da2fb15360aa33bc3419a32dfaf7d6d"
     },
     "armorSide": {
       "file": "type90b_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28430,
-      "sha256": "4809d6964f46c706fd1e65e981a465c037922e55395337db55123401c20f4b16"
+      "bytes": 28538,
+      "sha256": "8409e1cbd4d17a013341d0ccf94fb5925cd943d56952a25d770b75a498a8e141"
     },
     "modulesSide": {
       "file": "type90b_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28388,
-      "sha256": "f3a87074094dc206892ce8ba44aeab5679006ac94692fc6208380be3e9fe8d9c"
+      "bytes": 28408,
+      "sha256": "86e6cd188a6f26ab2d5ff84f238bdb2adc4767aef5fee1399115562ec5faa8aa"
     },
     "crewSide": {
       "file": "type90b_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24146,
-      "sha256": "0d620fad428833c44e66f82b7dabbb0d1424cf4253cb034e1a26cd35849b527e"
+      "bytes": 24192,
+      "sha256": "f48e72cba86f459e43836a5f73cdb50961433bfdc35f955221aebb11f4a92b55"
     },
     "markings": {
       "file": "type90b_markings.png",
@@ -1024,8 +1024,8 @@
     "technicalLabels": {
       "file": "type90b_technical.json",
       "mime": "application/json",
-      "bytes": 5353,
-      "sha256": "fe67822e0fcc5fdbc94d2c5c79dcfbf788d887b1df4b780475dad49250d97096"
+      "bytes": 5352,
+      "sha256": "2d725ce4e07bc21213fcf97004fe7fc983d3b81c475deed41bf59846485191a7"
     }
   }
 }

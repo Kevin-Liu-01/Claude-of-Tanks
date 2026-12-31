@@ -824,15 +824,15 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.2481,-0.1685,-0.455],
+        "min": [-0.265,-0.1765,-0.4663],
         "max": [0.134,0.233,1.12],
         "parts": [
           {
-            "min": [-0.247,-0.018,-0.455],
-            "max": [0.11,0.117,0.11]
+            "min": [-0.265,-0.1705,-0.4663],
+            "max": [0.11,0.1185,0.1424]
           },
           {
-            "min": [-0.2481,-0.1685,-0.43],
+            "min": [-0.255,-0.1765,-0.43],
             "max": [0.134,0.233,1.12]
           }
         ],
@@ -863,8 +863,8 @@
       }
     ]
   },
-  "geometryHash": "f1b95caa",
-  "metadataHash": "5a3c580b",
+  "geometryHash": "8ac7728a",
+  "metadataHash": "02b36335",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0398
@@ -891,9 +891,9 @@
       "hullRubber": 1,
       "opticGlass": 2,
       "unclassified": 19,
-      "gunmetal": 6,
+      "gunmetal": 7,
       "gearShadow": 1,
-      "fittingPaint": 6
+      "fittingPaint": 3
     }
   },
   "muzzleBore": {
@@ -920,39 +920,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26664,
-      "sha256": "328977ca0d08a48d8e226364fe2853b1e4b84f4b49ed0ebbbaf6511bdf4f7621"
+      "bytes": 26712,
+      "sha256": "0366b8f9a0ccbb3b95b828180e9be784b589403338a13e9a8cfd75b5b3b3d4bd"
     },
     "modulesSide": {
       "file": "type90_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27622,
-      "sha256": "8dfbf1ab2b3e4f59d951470da2fb602327e778f530fc5526da3fa624b443ea5c"
+      "bytes": 27676,
+      "sha256": "f091a5ce9fd96c189cdcf89f13b7b76252c1797e52f356659ac6df029e5db529"
     },
     "crewSide": {
       "file": "type90_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22958,
-      "sha256": "fba27ced6a125f31ffb9660165099177f7e0f16fdb26b0ffd5b3fcedc165f38b"
+      "bytes": 23058,
+      "sha256": "2f6494e298442492780ea5d4c64af53c83bfcd340f48c7ceefce7f16abdf869b"
     },
     "angle": {
       "file": "type90_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22312,
-      "sha256": "bb8018e4739cadb20ad2af79ce06d293a0568e9b452a2ef837234bab77fa9dd5",
+      "bytes": 22332,
+      "sha256": "ce166c369360f4c9439831a92b34453b94f9cf85edf5ece7a7a3caa83cc15090",
       "thumbnail": {
         "file": "thumbs/type90_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9454,
-        "sha256": "f42e64fbf768c631cc39ed9e86b34dd42a194850372ecdaa128ff16e3fd65475",
+        "bytes": 9452,
+        "sha256": "c12ad78ce7e484e07382314dc6d75ffb233ca2d03c92e827e9d9b6927f2bbfe6",
         "frame": [24,103,225,248]
       }
     },
@@ -961,16 +961,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9576,
-      "sha256": "64d94809806e394ca375bd7a82663e0bbd2ceb4383647c5fdd271f9274955526"
+      "bytes": 9810,
+      "sha256": "d66035507182fccc5c2a21e869005da26ed85542950e06b4ea17f2d9285f0ad0"
     },
     "side": {
       "file": "type90_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10604,
-      "sha256": "d0bad033757cceebc120a3849e4973bc2b035b69c1ab06627ddf44752614d0ba"
+      "bytes": 10646,
+      "sha256": "1c607b7d5b02af23845b87dfca7057883b8978a03d80c60e463ba8f65853eb89"
     },
     "topSilhouette": {
       "file": "type90_top_silhouette.png",
@@ -985,8 +985,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5539,
-      "sha256": "92a0dcc16b35f2a1f804a7cefea48465bcc0670c2886167d52fd7ffcc8b4cdbb"
+      "bytes": 5559,
+      "sha256": "12e06adae48c595c3391880dbfdb8e120d1708c004ce0926df638388c9ec0dec"
     },
     "markings": {
       "file": "type90_markings.png",
@@ -999,8 +999,8 @@
     "technicalLabels": {
       "file": "type90_technical.json",
       "mime": "application/json",
-      "bytes": 5326,
-      "sha256": "3b3dfb909544f9dde6b2bc63d2395652da20f872883d0a8c6cd3a6c8e75659d9"
+      "bytes": 5323,
+      "sha256": "eb851ec1d74301f5dff4802b5cb564a7fff6edbb1a87a8dbed2ac197fa775ae5"
     }
   }
 }

@@ -25699,20 +25699,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.275,-0.14,-0.43],
-        "max": [0.285,0.14,1.47],
+        "min": [-0.352,-0.138,-0.43],
+        "max": [0.3665,0.1667,1.47],
         "parts": [
           {
-            "min": [-0.14,-0.0515,-0.43],
-            "max": [0.285,0.14,1.47]
+            "min": [-0.352,-0.132,-0.43],
+            "max": [0.3665,0.1667,1.47]
           },
           {
-            "min": [-0.275,-0.14,-0.35],
-            "max": [0.275,0.12,0.39]
+            "min": [-0.342,-0.138,-0.32],
+            "max": [0.3535,0.139,0.338]
           },
           {
-            "min": [0.1375,-0.01,0.169],
-            "max": [0.25,0.0925,0.181]
+            "min": [0.2195,-0.0315,0.303],
+            "max": [0.3182,0.1148,0.309]
           }
         ],
         "turretLocal": false
@@ -25742,17 +25742,17 @@
       }
     ]
   },
-  "geometryHash": "464173ac",
-  "metadataHash": "6211ed74",
+  "geometryHash": "0c6f4679",
+  "metadataHash": "e4bf80e6",
   "presentationAnchor": {
-    "xM": 0.0017,
-    "zM": 0.2549
+    "xM": -0.0052,
+    "zM": 0.2834
   },
-  "presentationHash": "75648169",
+  "presentationHash": "c482949a",
   "presentationProjection": {
     "centerYM": 2.0395,
-    "topHalfM": 5.75,
-    "sideHalfM": 2.875
+    "topHalfM": 5.7196,
+    "sideHalfM": 2.8598
   },
   "appearance": {
     "version": 1,
@@ -25769,9 +25769,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 27,
+      "armorPaint": 20,
       "hullRubber": 1,
-      "gunmetal": 16,
+      "gunmetal": 13,
       "opticGlass": 5,
       "fittingPaint": 5,
       "unclassified": 19,
@@ -25803,16 +25803,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25714,
-      "sha256": "98093d135ea9e65e99a40832862e9d33ef2af5a7010439baeb21d53775e72601",
+      "bytes": 25920,
+      "sha256": "a21809ddbdd46d2e6cdb92a7b9a10fa499e2aa72624baf737ed83546c2834245",
       "thumbnail": {
         "file": "thumbs/type10_dozer_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
         "bytes": 10192,
-        "sha256": "c3f9648ad03a77ed7e8cbbc6b6f1a4c0bb1eaab5e6b2a6ae8ad3700123f7831d",
-        "frame": [23,106,227,249]
+        "sha256": "2311bd8d136a8b2357fb617ed3691c540e5ae85af18355db25f22a304b31c5b5",
+        "frame": [22,106,227,249]
       }
     },
     "top": {
@@ -25820,56 +25820,56 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13458,
-      "sha256": "8eabaa40859ebea3b8f0a62a4fe371a9ca96bd931ad6c4ad23d5efbeeb475bad"
+      "bytes": 13260,
+      "sha256": "217134f045afa65c1ee6d3dabf2909092467bdde2517e25abae8684ea379bd1d"
     },
     "side": {
       "file": "type10_dozer_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13030,
-      "sha256": "a714a19d09deccd71f51e59e303c5944db83c48244c13fee69d7e7bf93fa1e79"
+      "bytes": 11964,
+      "sha256": "6089ecd465a1c995245a0aba6c09b5c3ea943a4756a43341b1a315616126751d"
     },
     "topSilhouette": {
       "file": "type10_dozer_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1723,
-      "sha256": "251b347faafe110edb7eaf6a48a29317bff542627723b5d484842366adde6947"
+      "bytes": 1624,
+      "sha256": "a60141b10d18662e368fde0de8778716c02953bf9c170b1710c08a234e90f839"
     },
     "sideSilhouette": {
       "file": "type10_dozer_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 6267,
-      "sha256": "cca5a68563902cec0bc2f23b267763d57d2a442b1d28efd7732d147b0dd89d48"
+      "bytes": 6343,
+      "sha256": "f6ed45798ccf35a29239f9234fbc01e80784f2c992edbd170a31b473b3703728"
     },
     "armorSide": {
       "file": "type10_dozer_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39748,
-      "sha256": "92ed10dca57233c4e8ef9d9b0b54477dfa7a6dd22b3a715d8fc36ce9c1963d42"
+      "bytes": 40058,
+      "sha256": "363bd880a7c90257d5750b384a1bda5ff938b1fba18164e1e8f4afecdc82bb75"
     },
     "modulesSide": {
       "file": "type10_dozer_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30222,
-      "sha256": "7deb22990efa87c34d592567d56ad2e9c20e577cdc4eba666ef29f56b4dd6180"
+      "bytes": 30482,
+      "sha256": "7ac1cfffe7378f0b4d23834f98a5a94169c42de2aae039cbfd3feebf8d1521fd"
     },
     "crewSide": {
       "file": "type10_dozer_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26486,
-      "sha256": "eedaa8550e5cc08c1b4fad38ce5ca8046e05157dab6a3c40d94ccfe97443b13e"
+      "bytes": 26686,
+      "sha256": "d7777174f8ab8230e8d724a83ab6f86e4263b3f30650dd033d047082d6ce9b32"
     },
     "markings": {
       "file": "type10_dozer_markings.png",
@@ -25882,8 +25882,8 @@
     "technicalLabels": {
       "file": "type10_dozer_technical.json",
       "mime": "application/json",
-      "bytes": 5849,
-      "sha256": "7de373af0a511ed5458f746a512f92f3c8d4be8e8d90d9d9ce7a9d4e7c63654b"
+      "bytes": 5864,
+      "sha256": "18aebb1c6b645d21c57a837ede5b236685ad9df3c247fab5d59ea9ea18567fa4"
     }
   }
 }

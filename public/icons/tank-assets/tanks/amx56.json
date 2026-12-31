@@ -2308,16 +2308,12 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.0445,-0.0835,-0.2527],
-        "max": [0.0874,0.0729,0.5897],
+        "min": [-0.1861,-0.072,-0.2527],
+        "max": [0.106,0.0918,0.5897],
         "parts": [
           {
-            "min": [-0.0445,-0.0287,-0.2527],
-            "max": [0.0874,0.0729,0.5897]
-          },
-          {
-            "min": [-0.044,-0.0835,-0.174],
-            "max": [0.044,-0.0285,-0.059]
+            "min": [-0.1861,-0.072,-0.2527],
+            "max": [0.106,0.0918,0.5897]
           }
         ],
         "turretLocal": false
@@ -2347,8 +2343,8 @@
       }
     ]
   },
-  "geometryHash": "02ee4028",
-  "metadataHash": "61709698",
+  "geometryHash": "29ae94d2",
+  "metadataHash": "ed36ca53",
   "presentationAnchor": {
     "xM": 0.0014,
     "zM": 0.0747
@@ -2406,39 +2402,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27186,
-      "sha256": "fcf681eef327b05af4ee2095ad34e86fba6eb99b11ada210b7d8ce1f9de6321a"
+      "bytes": 27254,
+      "sha256": "da2e4eb92d6d456a34f71b39b4999a4ccce48b07ce0e5347d9004f367243825f"
     },
     "modulesSide": {
       "file": "amx56_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24450,
-      "sha256": "da740f977eb1aee7c21e1959bef04e487f668d228e61ddb3d66761c9b74e0563"
+      "bytes": 23446,
+      "sha256": "4613d1690f0624d1c239332a63e4886e29c810cfa64642bcc4fed5fc9c51f6cd"
     },
     "crewSide": {
       "file": "amx56_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20374,
-      "sha256": "14755c27e76486e1d6c6bdbf6244de5e303192a3346de16d4f0653f1ca9d85fb"
+      "bytes": 20460,
+      "sha256": "4ab51c60eec8b24a79a9a46e1fd44bc0a2aa5da248154aff8b5574b7d2064c3b"
     },
     "angle": {
       "file": "amx56_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24724,
-      "sha256": "5bccd2bb55cb85f723a18f76e3e02bf1cfacfaa933f79e49a2576152e99691e6",
+      "bytes": 24856,
+      "sha256": "c0fdf64d4b75f929709115bdcda714062a2aa6f0350df2415a4b3d4ecc596ac9",
       "thumbnail": {
         "file": "thumbs/amx56_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9820,
-        "sha256": "80d85dedeac8bce2dce482a3df0de4c50255ab40aa403cccbd61dc9a16a736a0",
+        "bytes": 9830,
+        "sha256": "9abcda74aed06f089003e49d1d4ea1869590255cb92b3ea4978fff99343870e0",
         "frame": [22,109,227,249]
       }
     },
@@ -2447,16 +2443,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9608,
-      "sha256": "6d43bd166b14ee879f22f844fc66d414a8c963f9ffc16975b9dadcdfc77cdb41"
+      "bytes": 9610,
+      "sha256": "0bdb40deef191d58f7f8e7919e390ba8c18664be73bb97cb66244dc933bc07a3"
     },
     "side": {
       "file": "amx56_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8996,
-      "sha256": "5c33da8abb4dc5b5af2fff3154d5559503e9cd637bfe73827e512426c5269547"
+      "bytes": 9130,
+      "sha256": "196a54172413c00851d455dd23ab4f44160df8c0376dbafe36ac16c480f40194"
     },
     "topSilhouette": {
       "file": "amx56_top_silhouette.png",
@@ -2471,8 +2467,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3991,
-      "sha256": "38acf5e206702c81203f517ecbb2898770056f19f2539eaf34f28c03c9a3af21"
+      "bytes": 4022,
+      "sha256": "5213df7919c49047e7f4d3da61e05d0911f757f73756b8fc0a9f46c09ceacd34"
     },
     "markings": {
       "file": "amx56_markings.png",
@@ -2485,8 +2481,8 @@
     "technicalLabels": {
       "file": "amx56_technical.json",
       "mime": "application/json",
-      "bytes": 4645,
-      "sha256": "f9ac27a80745e9d0105cf6c0d2132a2f0abdfbd61a36f421fbabb92a10b1bf0c"
+      "bytes": 4535,
+      "sha256": "0a711880797e2d4513444837aaec373eb80d0a1feed5e44721dd711b72da3dad"
     }
   }
 }

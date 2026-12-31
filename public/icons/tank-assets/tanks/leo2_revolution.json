@@ -638,12 +638,12 @@
       {
         "volumeId": "M08",
         "name": "optics",
-        "min": [-0.376,0.25,-1.9064],
-        "max": [0.885,1.1705,0.7266],
+        "min": [-0.376,0.25,-1.9034],
+        "max": [0.885,1.183,0.7266],
         "parts": [
           {
-            "min": [0.5,1.0555,-1.9064],
-            "max": [0.62,1.1705,-1.8944]
+            "min": [0.526,1.087,-1.9034],
+            "max": [0.646,1.183,-1.8954]
           },
           {
             "min": [-0.376,0.8985,-1.1314],
@@ -673,20 +673,20 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.7975,-0.12,-0.33],
-        "max": [0.36,0.265,1.1],
+        "min": [-0.805,-0.13,-0.33],
+        "max": [0.389,0.324,1.1],
         "parts": [
           {
-            "min": [-0.5495,-0.08,-0.31],
-            "max": [0.1,0.135,1.1]
+            "min": [-0.805,-0.106,-0.33],
+            "max": [0.389,0.3066,1.1]
           },
           {
-            "min": [-0.7975,-0.12,-0.33],
-            "max": [0.36,0.265,0.3]
+            "min": [-0.795,-0.13,-0.325],
+            "max": [0.376,0.324,0.322]
           },
           {
-            "min": [0.238,0.067,0.1495],
-            "max": [0.332,0.249,0.1625]
+            "min": [0.2268,0.095,0.198],
+            "max": [0.3424,0.2854,0.204]
           }
         ],
         "turretLocal": false
@@ -723,8 +723,8 @@
       }
     ]
   },
-  "geometryHash": "3c928b1c",
-  "metadataHash": "ae29b36c",
+  "geometryHash": "5c5702bb",
+  "metadataHash": "dda843ff",
   "presentationAnchor": {
     "xM": -0.0016,
     "zM": 0.0687
@@ -749,10 +749,10 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 15,
-      "gunmetal": 11,
+      "armorPaint": 13,
+      "gunmetal": 10,
       "hullRubber": 1,
-      "opticGlass": 3,
+      "opticGlass": 4,
       "canvas": 4,
       "unclassified": 5,
       "gearShadow": 1,
@@ -784,16 +784,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29094,
-      "sha256": "0837b5bbb25be216937c6d9329db9fa76aeb5e134ffc76622e1419a0136131d6",
+      "bytes": 29300,
+      "sha256": "a4ea8e5e2e6f823e6e1928bf2be03c8f21f9d46671f57fac1e1bd1cf36114c7a",
       "thumbnail": {
         "file": "thumbs/leo2_revolution_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10810,
-        "sha256": "68774fbf82c4acdf78b0333f8cc40afb7f4d76ea5917e083ce0c62f5281dfdb8",
-        "frame": [25,116,233,249]
+        "bytes": 10856,
+        "sha256": "b1b917d2a0d8b4caa4db030cb1ddf05e03a1e2f0fd88af5e3c94c9103eef37fd",
+        "frame": [25,115,233,249]
       }
     },
     "top": {
@@ -801,16 +801,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17566,
-      "sha256": "966d2f53661e7fafd26c069938dcecea101eaf442c10008fe7fe3e570aa35b76"
+      "bytes": 17656,
+      "sha256": "0969193ca9656e1a290788a524ef0b7b1de19436d74f15e11135d3aef11dcc7b"
     },
     "side": {
       "file": "leo2_revolution_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11634,
-      "sha256": "bbd580600a7660be0fc4e343310e4c20d9971a60307381f43adb484f7cdc77a8"
+      "bytes": 12146,
+      "sha256": "d0fd04d7ee6c8c31084f701594a83d9c8921781256de5b05df1da169227259e4"
     },
     "topSilhouette": {
       "file": "leo2_revolution_top_silhouette.png",
@@ -825,32 +825,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4367,
-      "sha256": "22001033967f8b933eb47bc7020c79bfd86e9849d7e0cd741f374cdd022f4aa6"
+      "bytes": 4437,
+      "sha256": "7477731bab8cc0ed946d694bc26c36a78b8d3e0e829e8e4e4d3fef5ed6263d63"
     },
     "armorSide": {
       "file": "leo2_revolution_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28836,
-      "sha256": "b438463f49ce2a62935ed776e9171e97bc219e08c0d19596d46b33950df68bac"
+      "bytes": 29024,
+      "sha256": "88077b347053903ef3ffc9349b36b91e754bf966c1490dcdd418f6cf33ee37ee"
     },
     "modulesSide": {
       "file": "leo2_revolution_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28836,
-      "sha256": "89779baae3453517e3c26255162a1202594d639da4a63ee890a1b427e4888829"
+      "bytes": 28924,
+      "sha256": "ec713ab09e12df04993e93d7793b39364d1b470357ac2f023173a789e347bed6"
     },
     "crewSide": {
       "file": "leo2_revolution_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27510,
-      "sha256": "3dd7c389396392d71d9eca9f7148dfad3af2a968685d6dadc63b1e10f53313e1"
+      "bytes": 27630,
+      "sha256": "b78822b99ac15b6eb778a99c5aa2dfcc8ce6d209730d5aa45ea2425056f0ba60"
     },
     "markings": {
       "file": "leo2_revolution_markings.png",
@@ -864,7 +864,7 @@
       "file": "leo2_revolution_technical.json",
       "mime": "application/json",
       "bytes": 4819,
-      "sha256": "e2ac3f3203b2575fb6f76397079b6e790091ddb9dc14a981976c50028e210189"
+      "sha256": "f2ae9926967ede28c401d4cb97936f94442eae83c3e6514a435e75e2ae306b4d"
     }
   }
 }

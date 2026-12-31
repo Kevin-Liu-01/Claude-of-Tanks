@@ -1906,20 +1906,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.3744,-0.16,-0.4183],
-        "max": [0.4519,0.295,1.02],
+        "min": [-0.3959,-0.1583,-0.4183],
+        "max": [0.4579,0.295,1.02],
         "parts": [
           {
-            "min": [-0.1844,-0.11,-0.4183],
-            "max": [0.4519,0.205,1.02]
+            "min": [-0.0303,-0.0431,0.2381],
+            "max": [0.0303,0.0303,1.02]
           },
           {
-            "min": [-0.3744,-0.16,-0.265],
-            "max": [0.4419,0.295,0.19]
+            "min": [-0.3959,-0.1093,-0.4183],
+            "max": [0.4579,0.2796,0.4469]
           },
           {
-            "min": [-0.3439,0.122,0.1885],
-            "max": [-0.2499,0.293,0.2035]
+            "min": [-0.3829,-0.1583,-0.265],
+            "max": [0.4419,0.295,0.238]
+          },
+          {
+            "min": [-0.3513,0.1325,0.198],
+            "max": [-0.2525,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -1949,8 +1953,8 @@
       }
     ]
   },
-  "geometryHash": "1ed7d16f",
-  "metadataHash": "89500778",
+  "geometryHash": "31bfb476",
+  "metadataHash": "a50ba100",
   "presentationAnchor": {
     "xM": 0.0116,
     "zM": -0.1304
@@ -1974,9 +1978,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 17,
+      "armorPaint": 13,
       "hullRubber": 1,
-      "gunmetal": 8,
+      "gunmetal": 7,
       "unclassified": 5,
       "gearShadow": 1,
       "opticGlass": 1,
@@ -2008,39 +2012,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27198,
-      "sha256": "c0a1f74bf222a0e7866b3c266357548398536f0910e3f20c57d2fb337000102c"
+      "bytes": 27350,
+      "sha256": "9c6ccf61c43c8a5e0100a81883650efe1b7019767950559cb46177bf9788c286"
     },
     "modulesSide": {
       "file": "t72b3_bastion_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24412,
-      "sha256": "9e29c26cb68177ec146a9beb895d18335ab633cf6458a028f523b7abf8a27788"
+      "bytes": 24618,
+      "sha256": "ec13aa5196dfd82f78677ffcc09012b4f2e7647efea4cf400920c2fe529d3f40"
     },
     "crewSide": {
       "file": "t72b3_bastion_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22028,
-      "sha256": "4b31887762b59e5fe80285b4e445fd944cb3cd3bad27fb48e674ad43e8a0969d"
+      "bytes": 21970,
+      "sha256": "53618c72c72c120a78ab41348654a2d6b0533ce24a9bacd93c1166b90bd853a0"
     },
     "angle": {
       "file": "t72b3_bastion_m_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26820,
-      "sha256": "696be572ce2db4d0955b2a184a44b83d79863c95cec052eba0929f6f89177700",
+      "bytes": 26970,
+      "sha256": "b4d83f7d2985b9af42f617b227c15ec61859cca4340e4857655b9bfa41a3804e",
       "thumbnail": {
         "file": "thumbs/t72b3_bastion_m_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10890,
-        "sha256": "f82aebf89fae3abf90a0e76801e3af01c064570280c099bd496eaa579d5c0713"
+        "bytes": 10928,
+        "sha256": "f01c7158091b929b51dc785e5ee1f1ba2c89535135a8f810a04abd9f92bae40f"
       }
     },
     "top": {
@@ -2048,16 +2052,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10856,
-      "sha256": "37ba4175d06fbc9b8f40bcd01749183b1b8baec0d33092da9c5ac8e1a468a920"
+      "bytes": 10852,
+      "sha256": "7e6148a1e55ec1256dcee97afc9642a7260d1ec29adc304641ddcbe25754e7d4"
     },
     "side": {
       "file": "t72b3_bastion_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10548,
-      "sha256": "e91f53d0e43580e0c407f038060c4495f209865118c18850becfaabda34a3c8d"
+      "bytes": 10630,
+      "sha256": "8f2c4d0228060228d42c2ddb5f8667cb6d22cf17d93685306ddbccf49aa8c19e"
     },
     "topSilhouette": {
       "file": "t72b3_bastion_m_top_silhouette.png",
@@ -2072,8 +2076,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4349,
-      "sha256": "cd85723f752ea855653f08957da1ccacf512c5a648223a6f1f0e44273a94ec02"
+      "bytes": 4367,
+      "sha256": "60c3d1e7d11ce27150219259d5aaca9b8a14f14ac951f7a67b132ca5bbad9b0f"
     },
     "markings": {
       "file": "t72b3_bastion_m_markings.png",
@@ -2086,8 +2090,8 @@
     "technicalLabels": {
       "file": "t72b3_bastion_m_technical.json",
       "mime": "application/json",
-      "bytes": 4772,
-      "sha256": "a7e892fa73e60129ac300a942abd4333c1fc7059969b5941c6f1cd1604599dba"
+      "bytes": 4885,
+      "sha256": "82bda4ee6b979b32a5953ab90870df23c884f7aff915ea5a6983d83e430f19ad"
     }
   }
 }

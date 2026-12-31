@@ -4224,16 +4224,16 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.246,-0.504,-0.2195],
-        "max": [0.194,0.15,0.872],
+        "min": [-0.1207,-0.207,-0.1955],
+        "max": [0.1786,0.15,0.872],
         "parts": [
           {
             "min": [-0.1207,-0.104,-0.1955],
             "max": [0.1786,0.15,0.872]
           },
           {
-            "min": [-0.246,-0.504,-0.2195],
-            "max": [0.194,0.0861,0.4195]
+            "min": [0.0496,-0.207,0.197],
+            "max": [0.1747,0.0861,0.4195]
           }
         ],
         "turretLocal": false
@@ -4263,8 +4263,8 @@
       }
     ]
   },
-  "geometryHash": "289735f8",
-  "metadataHash": "40c8e249",
+  "geometryHash": "291fda40",
+  "metadataHash": "3194c202",
   "presentationAnchor": {
     "xM": 0.0007,
     "zM": -0.3345
@@ -4322,15 +4322,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29058,
-      "sha256": "acffe6d807ee082d0a575ca976f4fae80bb7a68966ff2a0db2c2ca34da7dc39b",
+      "bytes": 29074,
+      "sha256": "bee305a51cf402bccaf60af833fe7aa470cd1e606bd469971575bfd77677486f",
       "thumbnail": {
         "file": "thumbs/t90am_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11036,
-        "sha256": "9ad21df2afb42ce3d142438d89fe491ffbca01011f89eb01d2dd160f01847850"
+        "bytes": 11050,
+        "sha256": "c24ded851246c6bb0f52f65bf96ea97fd9d010a79985e4ca16d1ebd8a4e09678"
       }
     },
     "top": {
@@ -4338,16 +4338,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13936,
-      "sha256": "bc2bbf67d1410d6638f2407067b53e4feaf0953f87ae10bdd011681a811fd371"
+      "bytes": 13960,
+      "sha256": "641392677e418e7309e3befa9afacaa0f63e82a3f3b4f53298035f8915d974f4"
     },
     "side": {
       "file": "t90am_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10644,
-      "sha256": "2bda8a078f00f814acf3631e09489946b81b932965f898fa702f9479063eb53c"
+      "bytes": 10650,
+      "sha256": "e5186eaad1138af50da18ec07bdbaf6367fff2c4b88b17186355e57f34d640a9"
     },
     "topSilhouette": {
       "file": "t90am_top_silhouette.png",
@@ -4362,32 +4362,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4680,
-      "sha256": "bf0c65c4304248074ffae92435cf5782e396eaf4524584ed169f84bf9644df85"
+      "bytes": 4667,
+      "sha256": "b383001442c6e75d62959490a369ad38320244a430e7cceedb62d7e764bdb68d"
     },
     "armorSide": {
       "file": "t90am_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27968,
-      "sha256": "28508b848008d74e7a30e5703f8d2821abd1155dd8e26b840c856968bc71a794"
+      "bytes": 27952,
+      "sha256": "77209edd70f07d3cc3455173b899e0169ab4655e903862cb4a42dfad7fa92f04"
     },
     "modulesSide": {
       "file": "t90am_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24130,
-      "sha256": "b8440aab98856422edf7b2345ca4707ef7b10f687ce299dc5daa0906c4802fcf"
+      "bytes": 24182,
+      "sha256": "889a159c90ceef687f790fcd23353bfaf12f63c77a1e39e974efcabab07afe78"
     },
     "crewSide": {
       "file": "t90am_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23300,
-      "sha256": "bcaefa5dad260d88b329c046e234418f1d7e400902c767760a34ea6dcadb1121"
+      "bytes": 23148,
+      "sha256": "f629c8187c03b153c31401eeb1d5ae2b57d901b3c3d131ca79f48c60ee5a3149"
     },
     "markings": {
       "file": "t90am_markings.png",
@@ -4401,7 +4401,7 @@
       "file": "t90am_technical.json",
       "mime": "application/json",
       "bytes": 4777,
-      "sha256": "25073d130c7b4fd3ac46a0b2e9424bb05acbd2792a2edd7343d7447f0c4cab79"
+      "sha256": "ae20f3dfca7aa3123b43ec9272c2b697d6c0b16016c3840fbc9731e83c3f4a7b"
     }
   }
 }

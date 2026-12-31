@@ -965,24 +965,20 @@
       {
         "volumeId": "M13",
         "name": "roofGun",
-        "min": [-0.1127,-0.1804,-0.128],
-        "max": [0.4296,0.1071,1.1655],
+        "min": [-0.1127,-0.1805,-0.1314],
+        "max": [0.4328,0.1071,1.1655],
         "parts": [
           {
             "min": [-0.1109,-0.0724,-0.0585],
             "max": [0.1109,0.036,0.3285]
           },
           {
-            "min": [-0.1127,-0.1647,-0.128],
-            "max": [0.4296,0.1071,1.1655]
+            "min": [-0.1127,-0.044,-0.128],
+            "max": [0.3702,0.1071,1.1655]
           },
           {
-            "min": [0.1898,-0.1804,-0.126],
-            "max": [0.4103,0.0697,0.153]
-          },
-          {
-            "min": [0.0547,0.0053,0.0286],
-            "max": [0.2779,0.0869,0.1739]
+            "min": [0.0732,-0.1805,-0.1314],
+            "max": [0.4328,0.0864,0.1919]
           }
         ],
         "turretLocal": false
@@ -1012,8 +1008,8 @@
       }
     ]
   },
-  "geometryHash": "8650dad0",
-  "metadataHash": "016eeda3",
+  "geometryHash": "31d1e469",
+  "metadataHash": "457a736a",
   "presentationAnchor": {
     "xM": -0.0028,
     "zM": -0.0664
@@ -1043,7 +1039,7 @@
       "gunmetal": 13,
       "unclassified": 19,
       "gearShadow": 2,
-      "machineGun": 5
+      "machineGun": 4
     }
   },
   "muzzleBore": {
@@ -1070,39 +1066,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39176,
-      "sha256": "0a7f8107bb3f7b03f298aa9304707fff5528dec8792930b0f20b1d037ca07f1f"
+      "bytes": 39126,
+      "sha256": "7003bf2815b4cdb2f3f8730292bd5342b7c227bdefb51d33acb039367c4644cc"
     },
     "modulesSide": {
       "file": "cv90_mk4_concept_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 38716,
-      "sha256": "49f166d8df80c09360299b8d5f23945ca932ea31536c8b08852fd412f04080bc"
+      "bytes": 38616,
+      "sha256": "efc39e83a5aebaddacad2306962b07487d6f28ab799797b2d356e0296109c7b9"
     },
     "crewSide": {
       "file": "cv90_mk4_concept_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 33600,
-      "sha256": "2f52e3a2d1d3986ce6944b65cc850d05358bf1393a125c3a20ca7f036fe858ed"
+      "bytes": 33676,
+      "sha256": "1fd8a8d7ec3a42abda39171bcb5c20a26fcf42113e37d08b90ff898f895d298b"
     },
     "angle": {
       "file": "cv90_mk4_concept_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27310,
-      "sha256": "35d9d382ad61164a2cbf2a3dfee1680de559144c5ddf25e0675e7134f2441376",
+      "bytes": 27316,
+      "sha256": "55304403031e1bcc7b975a410515da20b46214727b000438b9d10c17bc12dddc",
       "thumbnail": {
         "file": "thumbs/cv90_mk4_concept_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11106,
-        "sha256": "666e0e29641a4a9768b2bd04d9ebd8cecc9c1099e838fd9dbe64ed91f4a5bada",
+        "bytes": 11096,
+        "sha256": "ee36665ad0310877631f37a2e017c2e99dae705d2a28cdd99612293a10315b16",
         "frame": [28,105,228,249]
       }
     },
@@ -1111,16 +1107,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16872,
-      "sha256": "02522dbd0f6336c61bf676b881b2ccfc6cffaa388b890a89adda428c0148b971"
+      "bytes": 16930,
+      "sha256": "922e088171c896b383cf83126917c9ee7e776341f90d90c93f39206234c8fa91"
     },
     "side": {
       "file": "cv90_mk4_concept_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 15606,
-      "sha256": "d9c527c7b92a7c193568eee80cd4a4a2cae13671950a96a11b913090f27f2d21"
+      "bytes": 15408,
+      "sha256": "19adbed37d28986957a90a7ec75cc606720f460091045be1f4362f9a508415d9"
     },
     "topSilhouette": {
       "file": "cv90_mk4_concept_top_silhouette.png",
@@ -1135,8 +1131,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5227,
-      "sha256": "395951b875be13613ea5a04e4d96087e37646552e48decce749551e410c29245"
+      "bytes": 5237,
+      "sha256": "4e09b852d3986ae9aa3038e3f20e1a69bd3c143436545e09ac7f6ca3a8c6f7fa"
     },
     "markings": {
       "file": "cv90_mk4_concept_markings.png",
@@ -1150,7 +1146,7 @@
       "file": "cv90_mk4_concept_technical.json",
       "mime": "application/json",
       "bytes": 5220,
-      "sha256": "682f022a2de3b7c391a9222b98f17761e87c606bcabe871c40f96766dd131a97"
+      "sha256": "24d527f69c33932e1170ccdce8eff319428df6a2fbd5623feaaafc14b6c4f59b"
     }
   }
 }

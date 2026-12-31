@@ -630,20 +630,20 @@
       {
         "volumeId": "M09",
         "name": "optics",
-        "min": [-0.7,0.8542,0.016],
-        "max": [0.035,1.265,0.646],
+        "min": [-0.7,0.8542,-0.006],
+        "max": [0.036,1.2675,0.646],
         "parts": [
           {
-            "min": [-0.18,1.16,0.016],
-            "max": [-0.08,1.26,0.02]
+            "min": [-0.181,1.1618,-0.006],
+            "max": [-0.079,1.2622,0]
           },
           {
-            "min": [-0.035,1.195,0.016],
-            "max": [0.035,1.265,0.02]
+            "min": [-0.036,1.1965,-0.006],
+            "max": [0.036,1.2675,0]
           },
           {
-            "min": [-0.02,1.12,0.016],
-            "max": [0.02,1.16,0.02]
+            "min": [-0.021,1.121,-0.006],
+            "max": [0.021,1.163,0]
           },
           {
             "min": [-0.7,0.8642,0.642],
@@ -673,12 +673,16 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.121,-0.054,-0.4],
-        "max": [0.145,0.109,1.16],
+        "min": [-0.121,-0.088,-0.4],
+        "max": [0.161,0.134,1.16],
         "parts": [
           {
-            "min": [-0.121,-0.054,-0.4],
-            "max": [0.145,0.109,1.16]
+            "min": [-0.121,-0.07,-0.4],
+            "max": [0.1403,0.134,1.16]
+          },
+          {
+            "min": [-0.098,-0.088,-0.27],
+            "max": [0.161,0.08,0.21]
           }
         ],
         "turretLocal": false
@@ -708,15 +712,15 @@
       }
     ]
   },
-  "geometryHash": "106fcb77",
-  "metadataHash": "9a58de3f",
+  "geometryHash": "21210f71",
+  "metadataHash": "ce01f581",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1927
   },
   "presentationHash": "a784fc1d",
   "presentationProjection": {
-    "centerYM": 1.4844,
+    "centerYM": 1.4969,
     "topHalfM": 5.7434,
     "sideHalfM": 2.8717
   },
@@ -763,39 +767,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29174,
-      "sha256": "657126b1d1654358cf9f09e18904a4056f37be20700705aff20ae063a4ead057"
+      "bytes": 30030,
+      "sha256": "95ecd3f12b1669176cfa26a06a40f85c1d23013cd84e985a4ae98d8d008897f0"
     },
     "modulesSide": {
       "file": "ztz100_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27612,
-      "sha256": "562fd8116e74d8863040b9f6928a7c850c1399c7cf0df575accdd286b85fc42b"
+      "bytes": 27750,
+      "sha256": "3c4c183f61607008a873c2166c7846e89b64c0b3055662895b3d28bb173de0e6"
     },
     "crewSide": {
       "file": "ztz100_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25338,
-      "sha256": "818aa43305fe2887db6158aff3d176e42264f97178e285c656bb5bef7e6f1f0a"
+      "bytes": 25898,
+      "sha256": "15f50d6750b1288a59b0cd2fd18311e62d037379ee76d6c1945441cce17a36e9"
     },
     "angle": {
       "file": "ztz100_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25184,
-      "sha256": "e18aa169e21fe419e1fc4ce92bfdf5b49db86fc4b3f48de46a81ca4786d92d0b",
+      "bytes": 25270,
+      "sha256": "206a0a7106e13bda70ee79e9ada27bc7b9acf0026b079d50f54b246def8f3395",
       "thumbnail": {
         "file": "thumbs/ztz100_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10134,
-        "sha256": "db1369a831e7e760f7aaafbce718c423293c8c07cb46df794ee93c1e766e23cc"
+        "bytes": 10148,
+        "sha256": "db95d72828867e36db56ed66251fa2cba19d5fcf01b077462243dd730f7482a1"
       }
     },
     "top": {
@@ -803,16 +807,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13016,
-      "sha256": "29ec3772d9355a498c6603a765562afc9f7cc5dcded86c6847f6c918e6ff0ffa"
+      "bytes": 13082,
+      "sha256": "8f2ca75aea869bbe9b29b47254fa23a288d36e3859165013ecd90282c5c45fc0"
     },
     "side": {
       "file": "ztz100_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 12250,
-      "sha256": "fd71f14df70f7b18ae7a0135ff2f094c94810fe29c8ac345c9ff073f6bd54c28"
+      "bytes": 12040,
+      "sha256": "b89c10bb1d1b527798a85e16a74d5f53317cabfe84cc718ca73cc6aeb7194571"
     },
     "topSilhouette": {
       "file": "ztz100_top_silhouette.png",
@@ -827,8 +831,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4622,
-      "sha256": "afe3860638fb6f96980c6eadf743492835f6abca74896efe26fb0a999796bd7c"
+      "bytes": 4749,
+      "sha256": "d8e8acd467d6c0e2e9f4ebe0db3c856f7be0ecd9b11c39ef2c45e67f97a9f4db"
     },
     "markings": {
       "file": "ztz100_markings.png",
@@ -841,8 +845,8 @@
     "technicalLabels": {
       "file": "ztz100_technical.json",
       "mime": "application/json",
-      "bytes": 4556,
-      "sha256": "f6e91d3d5aa3c7b72f88517bf257771af66374f8f7c6360ca03c090dbba852fb"
+      "bytes": 4569,
+      "sha256": "f1b26bac461127d33eaf4a732a5320dab1a17c2cdf8e1120c40e9d2fd0261d4f"
     }
   }
 }
