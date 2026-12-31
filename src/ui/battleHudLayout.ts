@@ -1295,8 +1295,9 @@ export function installBattleHudLayout(root: HTMLElement): void {
     // (a landscape phone under 300 px tall seats a riding bar on the floor, over the hull panel: watchHud.ts)
     const watchLow = watchView === 'ride' && touch && width > height && height < 300 ? watchBar : null;
     // (a landscape phone's large map: the bar stands beside it, not under it on the sight, cornerMapPlan.ts)
-    // (and beside the objective's label where that is the wider: driving, the map yields to the left kit and its label does not)
-    const besideOf = map && side && side.right > map.right ? new DOMRect(map.left, map.top, side.right - map.left, side.bottom - map.top) : map;
+    // (and beside the objective's label where that is the wider and in the bar's row: driving, the map yields to the left kit
+    // and its label does not; at 568x256 the label ends over the bar, which moved for it onto the tray's tile)
+    const besideOf = map && side && watchBar && side.right > map.right && side.bottom > headTop + 8 && side.top < headTop + 8 + watchBar.height ? new DOMRect(map.left, map.top, side.right - map.left, side.bottom - map.top) : map;
     const beside = watchBar && !watchLow && touch && width > height ? rideBarSeat(besideOf, watchBar.width, width, Math.max(12, safeInsets().right)) : null;
     setLayoutVar('--hud-watch-x', beside ? `${Math.round(beside.x)}px` : '');
     setLayoutVar('--hud-watch-max', beside ? `${Math.floor(beside.max)}px` : '');
