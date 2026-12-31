@@ -24,7 +24,8 @@ export const TTD_HULL = Object.freeze({
   /** The nose plate between the corner boxes stands this far behind the boxes' faces. */
   noseRecessM: 0.04,
   tubHalfWidthM: 1.02,
-  sponsonFloorY: 1.12,
+  /** (292: 0.15 m higher, over the raised track) */
+  sponsonFloorY: 1.27,
   /** The upper side leans in from the fender ledge to the deck's edge. */
   sponsonLedgeX: 1.70, sponsonDeckX: 1.60,
   /** The armoured corner boxes over the front fenders: inner edge, their tops' rise over the glacis, their rear edge. */
@@ -34,13 +35,14 @@ export const TTD_HULL = Object.freeze({
   /** The skirts' panel joints (four panels a side) and the front panel's hem rising to the nose. */
   skirtJointZs: Object.freeze([1.70, -0.15, -2.00] as const), skirtHemRiseZ: 3.25,
   /** Seven dual road wheels at 0.83 m pitch, the raised front idler, the raised rear sprocket (Kevin 2026-12-14: raise
-   * both; their tops held under the sponson floor, the return rollers lifted with them), four return rollers. */
+   * both; 292, Kevin 2026-12-30, "in all ttd variants move up the driver and idler": the idler 0.12 m and the sprocket
+   * 0.15 m further up, the return rollers and the sponson floor with them), four return rollers. */
   wheelZs: Object.freeze([2.58, 1.75, 0.92, 0.09, -0.74, -1.57, -2.40] as const),
   wheelR: 0.35, wheelY: 0.425, wheelW: 0.40,
   trackXc: 1.36, trackW: 0.635,
-  idler: Object.freeze({ z: 3.42, y: 0.85, r: 0.21 }),
-  sprocket: Object.freeze({ z: -3.28, y: 0.80, r: 0.26 }),
-  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 0.96, rollerR: 0.10,
+  idler: Object.freeze({ z: 3.42, y: 0.97, r: 0.21 }),
+  sprocket: Object.freeze({ z: -3.28, y: 0.95, r: 0.26 }),
+  rollers: Object.freeze([2.16, 0.50, -1.16, -2.82] as const), rollerY: 1.10, rollerR: 0.10,
   /** The turret ring's centre on the deck. */
   ring: Object.freeze([0, 1.78, 0.45] as const),
 });
@@ -209,8 +211,8 @@ export function ttdArmor(A: TtdProtection, mark: TtdMark = '105'): ArmorEnvelope
       // a second ammoRack here made 13 volumes of 12 names; the layout's turret autoloader is then this box, not one
       // the finalizer shrinks out of it; abramsConceptSpecs.ts draws its turret autoloader the same way)
       ...(autoloader ? [mbox('autoloader',[-1.00, T.bustleFloorY + 0.03, T.rearFootZ + 0.10], [1.00, 0.68, -2.45], true)] : []),
-      mbox('trackL', [-(H.trackXc + H.trackW / 2), 0, -3.50], [-(H.trackXc - H.trackW / 2), 1.10, 3.60]),
-      mbox('trackR', [H.trackXc - H.trackW / 2, 0, -3.50], [H.trackXc + H.trackW / 2, 1.10, 3.60]),
+      mbox('trackL', [-(H.trackXc + H.trackW / 2), 0, -3.50], [-(H.trackXc - H.trackW / 2), 1.25, 3.60]),
+      mbox('trackR', [H.trackXc - H.trackW / 2, 0, -3.50], [H.trackXc + H.trackW / 2, 1.25, 3.60]),
     ],
     crew: [
       // the driver right of the gun under his hatch ahead of the turret (DSCF3794), the commander and gunner right, the

@@ -7,6 +7,8 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createTank } from '../tankFactory.ts';
 import { getSpec } from '../specs.ts';
+import { TYPE10B_WEDGE as WEDGE, type10bRidgeZ } from '../type10MarkArmor.ts';
+import { tankPoseFromState, traceTank } from '../../sim/armor.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
 // the build's smoke sockets (vehicleAuxiliaryGeometry.ts: one per marked discharger aperture, on the merged meshes)
@@ -30,6 +32,25 @@ for (const [list, seed, perSide] of [['hullPlates', 'skirt', 8], ['turretPlates'
   }
 }
 
+// 292 (Kevin 12-30: "do the orzel chevron fix on the type 10 b as well"): the wedge's ridge runs level across each cheek, and a
+// level shot meets the wedge's plate where the wedge is drawn, above and below the ridge
+const rest = tankPoseFromState({ pos: new THREE.Vector3(), yaw: 0, visualPitch: 0, visualRoll: 0, turretYaw: 0, gunPitch: 0 });
+function checkWedge(tank, label) {
+  const drawn = [], ray = new THREE.Raycaster();
+  tank.root.traverse((o) => { if (o.isMesh && o.name === 'turretDetail') drawn.push(o); });
+  for (const side of [-1, 1]) for (const x of [0.65, 0.95, 1.30]) for (const dy of [-0.15, -0.06, 0.03, 0.06]) {
+    const from = new THREE.Vector3(side * x, WEDGE.ridgeY + dy, 5), at = `${label}: the wedge at (${side * x}, ${dy})`;
+    const z = type10bRidgeZ(x) - Math.abs(dy) / (dy > 0 ? WEDGE.rise : WEDGE.fall);
+    ray.set(from, new THREE.Vector3(0, 0, -1));
+    const seen = ray.intersectObjects(drawn, false)[0];
+    assert.ok(seen && Math.abs(seen.point.z - z) < 0.003, `${at} is drawn at ${seen?.point.z.toFixed(3)}, expected ${z.toFixed(3)}`);
+    const hit = traceTank(from, new THREE.Vector3(side * x, from.y, -5), rest, tank.spec?.armor ?? getSpec('type10b').armor)
+      .find((h) => h.kind === 'plate' && h.plate.name.startsWith('type10b_wedge_'));
+    assert.ok(hit && Math.abs(hit.point.z - z) < 0.003, `${at} is hit at ${hit?.point.z.toFixed(3)}, expected ${z.toFixed(3)}`);
+    assert.deepEqual([hit.plate.kind, hit.plate.physicalMm, hit.plate.keMm, hit.plate.ceMm], ['spaced', 90, 279, 953], `${at}: its values`);
+  }
+}
+
 for (const quality of ['high', 'low']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
   const build = (id) => createTank(id, null, { quality, proceduralOnly: true, geometryReceipt: true, camoSeed: 4242 });
@@ -45,6 +66,7 @@ for (const quality of ['high', 'low']) {
     // the roof weapons: the base's manual M2 on the TK-X and the Type 10, the 10B's remote station in its place
     assert.ok(named(tanks.type10.root, 'type10RemoteM2') && named(tanks.type10_tk_x.root, 'type10RemoteM2'), `${quality}: the Type 10 and the TK-X keep the ring M2`);
     assert.ok(!named(tanks.type10b.root, 'type10RemoteM2') && named(tanks.type10b.root, 'type10bRemoteM2'), `${quality}: the 10B carries its remote station instead`);
+    checkWedge(tanks.type10b, `${quality}: the 10B`);
     const rws = named(tanks.type10b.root, 'type10bRemoteM2');
     assert.ok(rws.getObjectByName('auxiliaryWeaponPitch'), `${quality}: the 10B's station pitches its gun`);
     // the TK-X's prototype forms and the production parts it lacks: the base's TK-X draws fewer meshes on its sides, no

@@ -9,9 +9,8 @@ import { buildType90 } from './misc.ts';
 import { addType10DozerKit } from './type10Dozer.ts';
 import { addType10DozerFieldKit } from './type10DozerFieldKit.ts';
 import { buildType10X, TYPE10_X_DATUMS, TYPE10_X_SIDE_WALL } from './type10X.ts';
-import { sectionSolid } from './sectionSolid.ts';
 import { sweptTube } from '../accessoryPrimitives.ts';
-import { TKX_MODULE_FOOT, TKX_TRIAL_MODULE, TKX_GLACIS_PLATE, tkxGlacisY, TYPE10B_WEDGE_FOOT, TYPE10B_WEDGE_ROWS } from '../type10MarkArmor.ts';
+import { MARK_ADDON_FOOT, TKX_TRIAL_MODULE, TKX_GLACIS_PLATE, tkxGlacisY, TYPE10B_WEDGE, type10bRidgeStrip, type10bRidgeZ, type10bWedgeParts, type SolidFace } from '../type10MarkArmor.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun, libraryStationGunBounds } from './libraryRoofMg.ts';
 import { buildType90B } from './type90B.ts';
@@ -353,7 +352,7 @@ function addTkxTrialArmour(P: JapaneseBuilderPort & TankBuilderPort): void {
       P.add('turretDetail', eye, ...tl(xc, y1 + 0.035, z));
     }
   }
-  const F = TKX_MODULE_FOOT;                                                   // the left module's foot under the nose
+  const F = MARK_ADDON_FOOT;                                                   // the left module's foot under the nose
   P.add('turretDetail', box(F.xo - F.xinL, F.y1 - F.y0, F.z1 - F.z0), ...tl(-(F.xinL + F.xo) / 2, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2));
   // the glacis trial plate (the glacis falls 1.370 -> 1.3065 from z 2.50 to 3.31), its bolt rows along both long edges
   const G = TKX_GLACIS_PLATE, rake = Math.atan2(1.370 - 1.3065, 3.3137 - 2.50), zc = (G.z0 + G.z1) / 2;
@@ -522,22 +521,37 @@ function addType10BReactiveArmor(P: JapaneseBuilderPort): void {
   }
 }
 
-/** The upgrade's add-on armour (owner 2026-11-01: "different ... armor"): a wedge module over each cheek, pointed forward
- *  from the cheek's full face to a narrow nose, its top falling to the nose, with bolt rows along its top. */
+/** A convex solid from its faces (type10MarkArmor.ts), mirrored onto the -X side for side -1. */
+function facesSolid(faces: readonly SolidFace[], side: number): THREE.BufferGeometry {
+  const position: number[] = [], normal: number[] = [];
+  for (const { points, normal: n } of faces) {
+    const ring = side < 0 ? [...points].reverse() : points;
+    for (let i = 1; i < ring.length - 1; i++) for (const p of [ring[0], ring[i], ring[i + 1]]) {
+      position.push(side * p[0], p[1], p[2]);
+      normal.push(side * n[0], n[1], n[2]);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(position.length / 3 * 2), 2));
+  return g;
+}
+
+/** The upgrade's add-on armour (owner 2026-11-01: "different ... armor"): a wedge over each cheek with a level ridge, its
+ *  faces laid on the turret's own planes (292; type10MarkArmor.ts TYPE10B_WEDGE, which its plates share), a dark strip
+ *  along the ridge and bolt rows on its upper face. */
 function addType10BWedges(P: JapaneseBuilderPort): void {
-  const { box, cylY } = KIT, F = TYPE10B_WEDGE_FOOT;
+  const { box, cylY } = KIT, F = MARK_ADDON_FOOT, W = TYPE10B_WEDGE;
+  P.add('turretDetail', box(F.xo - F.xinL, F.y1 - F.y0, F.z1 - F.z0),            // the foot under the nose, beside the mantlet
+    ...tl(-(F.xinL + F.xo) / 2, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2));
   for (const side of [-1, 1]) {
-    const xin = side > 0 ? F.xinR : F.xinL;                                     // the foot under the nose, beside the mantlet
-    P.add('turretDetail', box(F.xo - xin, F.y1 - F.y0, F.z1 - F.z0), ...tl(side * (xin + F.xo) / 2, (F.y0 + F.y1) / 2, (F.z0 + F.z1) / 2));
-    const g = sectionSolid(TYPE10B_WEDGE_ROWS.map(([z, xi, xo, lo, hi]) => {                 // its plates: type10MarkArmor.ts
-      const ring: [number, number][] = [[xi, lo], [xo, lo], [xo, hi], [xi, hi]];
-      return { z, ring: side < 0 ? ring.map(([x, y]) => [-x, y] as [number, number]).reverse() : ring };
-    }));
-    P.add('turretDetail', g, ...tl(0, 0, 0));
-    for (let i = 0; i < 3; i++) for (const f of [0.25, 0.75]) {
-      const z = 1.75 + i * 0.30, t = (z - 1.62) / (2.86 - 1.62);
-      const xi = 0.49 + (0.84 - 0.49) * t, xo = 1.42 + (0.94 - 1.42) * t, top = 2.15 + (1.98 - 2.15) * t;
-      P.add('turretDark', cylY(0.016, 0.016, 0.012, 8), ...tl(side * (xi + (xo - xi) * f), top + 0.004, z));
+    for (const part of type10bWedgeParts()) P.add('turretDetail', facesSolid(part, side), ...tl(0, 0, 0));
+    P.add('turretDark', facesSolid(type10bRidgeStrip(), side), ...tl(0, 0, 0));
+    for (const [back, xs] of [[0.10, [0.68, 0.88, 1.08, 1.28]], [0.42, [0.64, 0.80, 0.96]]] as const) for (const x of xs) { // bolts on the upper face, square to it
+      const bolt = cylY(0.016, 0.016, 0.012, 8);
+      bolt.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(side * W.rise * W.sweep, 1, W.rise).normalize()));
+      P.add('turretDark', bolt, ...tl(side * x, W.ridgeY + back * W.rise + 0.004, type10bRidgeZ(x) - back));
     }
   }
 }

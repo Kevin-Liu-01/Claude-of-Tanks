@@ -81,3 +81,22 @@ is therefore procedural-only frames + the shared-base gate row (type10
   clean-room. Guards type90 **518e88f0** / type90a **71208238**
   byte-held under this lane's files (clean-room A/B at 7b85fe43).
 - npm test EXIT 0 + production build EXIT 0. Delivered UNCOMMITTED.
+
+## Cheek wedges turned level and run into the turret (292)
+
+Kevin, verbatim (2026-12-30): "do the orzel chevron fix on the type 10 b as well", then, of the first level wedge: "its
+chevrons should meet and meld with turret much better". The add-on wedge over each cheek (267) stood as an upright edge at
+|x| 0.84-0.94. Its ridge now runs level across the cheek at 1.81 m, from |x| 0.62 at 2.94 m forward, swept back at the
+turret's own cheek angle (0.80 m a metre). The turret's raised roof and lower shelf run on forward until the wedge's upper face
+meets them, so the nose's own facets no longer show between; the roof's step is closed with a bevel. The lower face runs back
+to the foot of the cheek's front wall, rising inboard as the nose's floor does, and the outer end leaves the side wall flush. A
+dark strip marks the ridge. `type10MarkArmor.ts` `TYPE10B_WEDGE` holds the solid's faces; the drawing and the plates are both
+cut from it, and the plates' values are unchanged (90 mm spaced, KE 279, CE 953). The foot under the turret's nose stays on the
+left only, as the TK-X's does: on the right the wedge's inner face meets the coaxial recess's wall. The TK-X, the Type 10 and
+the Kaitaku are unchanged.
+
+The drone dock moved with the wedges (292). It stood on the nose's right slope beside the old wedge, where the new one now lies;
+it stands on the turret roof's left edge instead (turret frame x 1.15, z -0.20, the airframe 0.24 m outboard), clear of the
+roof gun and the main gun. The seat was seeded once into both seat tables (`src/sim/missionAttachmentSeats.generated.ts`,
+`src/sim/missionDockSeats.generated.ts`), because the suit's net opens only round the committed seat: a merge that takes the
+old row back leaves the generator without a seat.

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createTank } from '../tankFactory.ts';
 import { ensureInteriorFills } from '../interiorFills.ts';
+import { getSpec } from '../specs.ts';
 import { LONGWEI_FAMILY } from '../longweiFamilyConfig.ts';
 import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
@@ -28,7 +29,49 @@ const reference = longwei.root.getObjectByName('rig_turret').userData.longweiTur
 assert.equal(reference.architecture, 'longwei-arrowhead-r262', 'the Longwei keeps its own kit');
 assert.deepEqual(reference.kit, { faceEra: 'pair', sideEra: false, roofGun: 'pintle', protection: 'gl5', bustle: 'bins', bustleCage: false,
   floodlight: false, blockCamo: false });
+assert.equal(reference.gunShield, 'cast', 'the Longwei keeps its cast mantlet');
 longwei.dispose();
+
+const DEG = Math.PI / 180;
+/** 292 (Kevin 12-29: "a gun assembly that matches the slope and angles of the turret cheeks and plates"): with the gun level
+ * a ray down onto the shield beside the housing meets the plane the cheek's top carries across the throat, and the shield
+ * keeps clear of the throat's walls and under the roof line at both ends of travel. */
+function checkShield(tank, m, label) {
+  const gun = tank.root.getObjectByName('rig_gun'), turret = tank.root.getObjectByName('rig_turret'), spec = getSpec(m.id);
+  const mount = [];
+  gun.traverse((o) => { if (o.isMesh && o.name === 'gunMount') mount.push(o); });
+  assert.ok(mount.length, `${label}: the gun mount`);
+  const local = new THREE.Vector3(), into = new THREE.Matrix4();
+  const points = (visit) => {
+    tank.root.updateMatrixWorld(true);
+    for (const mesh of mount) {
+      into.copy(turret.matrixWorld).invert().multiply(mesh.matrixWorld);
+      const position = mesh.geometry.attributes.position;
+      for (let i = 0; i < position.count; i++) visit(local.fromBufferAttribute(position, i).applyMatrix4(into));
+    }
+  };
+  const rest = gun.rotation.x;
+  for (const pitch of [-spec.gunDepressionDeg, 0, spec.gunElevationDeg]) {
+    gun.rotation.x = -pitch * DEG;
+    let wide = 0, high = -Infinity;
+    points((p) => { if (p.z < 1.5 && p.y < 0.79) wide = Math.max(wide, Math.abs(p.x)); if (p.z < 0.75) high = Math.max(high, p.y); });
+    assert.ok(wide < 0.30 - 0.02, `${label} at ${pitch}: the shield is ${wide.toFixed(3)} m wide a side in a 0.30 m throat`);
+    if (!m.kit.floodlight) assert.ok(high < 0.78, `${label} at ${pitch}: the crown stands at ${high.toFixed(3)} under the 0.78 m roof`);
+  }
+  gun.rotation.x = 0;
+  tank.root.updateMatrixWorld(true);
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0).transformDirection(turret.matrixWorld);
+  for (const x of [-0.268, 0.268]) for (const z of [1.10, 1.30, 1.45]) {
+    ray.set(turret.localToWorld(new THREE.Vector3(x, 3, z)), down);
+    const hit = ray.intersectObjects(mount, false)[0];
+    // the cheek's top plane (longwei.ts): the front line 1.55 - 0.741 (|x| - 0.30), its top edge 0.28 at the throat, 1.4 run per rise
+    const tipZ = 1.55 - (Math.abs(x) - 0.30) * (0.83 / 1.12), tipY = 0.28 + (Math.abs(x) - 0.30) * (0.34 / 1.27);
+    assert.ok(hit, `${label}: the shield under (${x}, ${z})`);
+    near(turret.worldToLocal(hit.point.clone()).y, tipY + (tipZ - z) / 1.4, `${label}: the cheek's top plane across the shield at (${x}, ${z})`, 0.003);
+  }
+  gun.rotation.x = rest;
+  tank.root.updateMatrixWorld(true);
+}
 
 for (const m of LONGWEI_FAMILY) {
   let envelope = null;
@@ -50,6 +93,8 @@ for (const m of LONGWEI_FAMILY) {
         protection: m.kit.protection, bustle: m.kit.bustle, bustleCage: m.kit.bustleCage, floodlight: m.kit.floodlight,
         blockCamo: m.kit.blockCamo },
         `${m.id}: its own kit`);
+      assert.equal(receipt.gunShield, 'cheek-matched', `${m.id}: its gun shield`);
+      checkShield(tank, m, `${m.id} ${quality}`);
       // the floodlight on the gun mount when the kit carries one
       assert.equal(Boolean(tank.root.getObjectByName('rig_gun')?.userData.gunFloodlight), m.kit.floodlight, `${m.id}: floodlight`);
       turretRig.position.toArray().forEach((v, i) => near(v, m.kit.pivot[i], `${m.id} ${quality} ring[${i}]`, 1e-6));

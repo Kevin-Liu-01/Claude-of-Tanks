@@ -14,6 +14,7 @@ import './classicFleetSpecs.ts';
 import { ALL_TANK_IDS, MODEL_SOURCE, TANK_SPECS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
 import { moduleBox } from './specHelpers.ts';
+import { seatOlifantTurret } from './olifantTurretSeat.ts';
 
 const registries = bindFleetRegistries(TANK_SPECS, MODEL_SOURCE, ALL_TANK_IDS);
 
@@ -88,5 +89,7 @@ gt9.visual = {
   scheme: 'woodland', base: '#b4a585', weather: '#bfb194', patches: ['#58603f', '#6e5a40'],
   marking: 'number', number: '29', camoScale: 0.78,
 };
+
+seatOlifantTurret(gt9);
 
 registerFleetSpecs(registries, ['olifant_mk2_gt9'], { olifant_mk2_gt9: gt9 });

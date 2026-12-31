@@ -32,9 +32,10 @@ rounds (the fleet's K2 rows, modern3Specs.ts).
 - Its own silhouette (the 262 visual bar's blind critics, rounds 1-4: its framed skirt and turret wrap were the Żbik's,
   its side view the Oplot-M's): the PT-17's long welded ammunition bustle, the turret's full width back to 2.64 m behind
   the ring, its magazine roof stepped up 0.19 m behind the two stations (round 6) with three blow-off panels on it; and a
-  full-height spaced-armour arrowhead on each cheek, its edge 0.82 m ahead of the cheek (round 8), its top raked from
-  0.60 at the edge back down to the cheek stacks (round 10: a flat top stood over them, a wall from the rear quarters),
-  its twin work lamps on that top. The UKM-2000 turns -93..161 degrees, its
+  spaced-armour arrowhead on each cheek with a level ridge (292, Kevin 2026-12-29: "flip its triangles so the chevron is -
+  instead of |"): an upper and a lower face meet at 0.34, 0.58 m ahead of their breaks, a "<" from the side as on the
+  Leopard 2A5, from |x| 0.46 to 1.66 and swept back 24 degrees; the top runs level off the cheek stacks and carries the twin
+  work lamps, the floor stays at 0.16. (Rounds 8-10 of the 262 visual bar had an upright edge at |x| 1.00.) The UKM-2000 turns -93..161 degrees, its
   depression held up over the raised roof from 146.
 - Tellur 81 mm smoke: the PT-91's two by twelve, a six by two bank low on each smoke housing, its number above it.
 - PCO's round panoramic commander's head on a mast in place of the PNK-6 tower.

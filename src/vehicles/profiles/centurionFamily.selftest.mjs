@@ -56,6 +56,9 @@ const report = {};
 // stowage excluded, for the whole family.
 const LENGTH = { centurion5_avre: 8.00, olifant_mk2: 7.79, centurion5_1_aus: 8.02 };
 const WIDTH = { olifant_mk2: [3.40, 3.45] };
+// olifant_mk2 sits 0.10 m lower than the family (292; Kevin, 2026-12-30: "lower the other two olifants to match"): the
+// ring at 1.60 m, its roof with it
+const SEAT_Y = { olifant_mk2: 1.60 };
 const SLEEVED = new Set(['centurion5_2', 'centurion13', 'strv105']);
 for (const id of ['centurion3', 'centurion5_2', 'strv81', 'shot_kal', 'centurion13', 'strv105', 'olifant_mk2', 'centurion5_avre', 'centurion5_1_aus']) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
@@ -65,10 +68,11 @@ for (const id of ['centurion3', 'centurion5_2', 'strv81', 'shot_kal', 'centurion
     root.updateMatrixWorld(true);
     const hull = box(root, (o) => !under(turret, o) && !/antenna|whip/i.test(o.name ?? ''));
     const length = hull.max.z - hull.min.z, width = hull.max.x - hull.min.x;
+    const seatY = SEAT_Y[id] ?? 1.70, roofLo = seatY + 0.92, roofHi = seatY + 1.02;
     const L = LENGTH[id] ?? 7.557, [w0, w1] = WIDTH[id] ?? [3.28, 3.39];
     assert.ok(Math.abs(length - L) / L < 0.01, `${id}: hull ${length.toFixed(3)} m long (${L})`);
     assert.ok(width >= w0 && width <= w1, `${id}: ${width.toFixed(3)} m over the side plates (${w0}-${w1})`);
-    assert.ok(Math.abs(turret.position.z - 0.47) < 1e-6 && Math.abs(turret.position.y - 1.70) < 1e-6, `${id}: the ring seat`);
+    assert.ok(Math.abs(turret.position.z - 0.47) < 1e-6 && Math.abs(turret.position.y - seatY) < 1e-6, `${id}: the ring seat`);
     assert.deepEqual(turret.scale.toArray(), [1, 1, 1], `${id}: the turret is not squashed`);
     assert.equal(turret.userData.turretSectionScale, undefined, `${id}: no squash baked onto the turret's parts`);
     const casting = turret.children.filter((o) => o.isMesh && /^turret$/.test(o.name));
@@ -76,7 +80,7 @@ for (const id of ['centurion3', 'centurion5_2', 'strv81', 'shot_kal', 'centurion
     // the roof over the ring centre (clear of the cupola, the loader's hatch and the sight head)
     const ray = new THREE.Raycaster(turret.localToWorld(new THREE.Vector3(0, 3, 0)), new THREE.Vector3(0, -1, 0));
     const roof = ray.intersectObjects(casting, false)[0]?.point.y ?? NaN;
-    assert.ok(roof >= 2.62 && roof <= 2.72, `${id}: the casting's roof at ${roof.toFixed(3)} m (2.62-2.72)`);
+    assert.ok(roof >= roofLo && roof <= roofHi, `${id}: the casting's roof at ${roof.toFixed(3)} m (${roofLo.toFixed(2)}-${roofHi.toFixed(2)})`);
     // the casting's width 0.30 m behind its front face (world frame at rest: turret unrotated)
     const front = shell.max.z;
     const slice = box(turret, (o) => casting.includes(o) || o.name === 'turret');

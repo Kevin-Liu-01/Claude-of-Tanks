@@ -8,6 +8,7 @@
 // lineage never stepping down to the Mk 2.
 import './classicFleetSpecs.ts';
 import './olifantMk2Specs.ts';
+import { seatOlifantTurret } from './olifantTurretSeat.ts';
 import './additionalFleetSpecs.ts';
 import { ALL_TANK_IDS, MODEL_SOURCE, TANK_SPECS } from './specs.ts';
 import { bindFleetRegistries, cloneFleetVariant, registerFleetSpecs, stripSilhouetteDimensions } from './fleetSpecRegistry.ts';
@@ -349,23 +350,30 @@ olifant_mk1a.gunPitchByYawDeg = [[0, -10], [134, -10], [136, -8.7], [137, -8.3],
 // (release 285) the round cast builds keep the curves measured on them
 skokiaan.gunPitchByYawDeg = SEMEL_MK1_GUN_PITCH;
 olifant_mk1a_cast.gunPitchByYawDeg = OLIFANT_MK1A_CAST_GUN_PITCH;
-olifant_mk1b.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [38, -9.9], [39, -10],
-  [135, -10], [137, -9.5], [140, -9.1], [141, -8.3], [149, -8.1], [156, -6], [179, -6], [180, -6.1]];
+// (292) measured again on the lower seat, the mantlet's underside raised: 6.5 over the front corners, 4.3 astern
+olifant_mk1b.gunPitchByYawDeg = [[0, -10], [9, -10], [10, -9.7], [14, -9.6], [20, -9.6], [23, -8.9], [24, -8.2], [25, -7.7], [29, -6.6],
+  [32, -6.5], [38, -7.5], [39, -7.5], [45, -8.5], [46, -8.4], [50, -8.4], [60, -10], [120, -10], [130, -8.4],
+  [136, -8], [138, -7.5], [145, -7.2], [156, -4.6], [179, -4.3], [180, -4.5]];
 // (release 285) measured on the Optimum's own build (tools/gun-depression-sweep.mjs): the Mk 1B's hull under the longer
-// bustle, its own floor over the rear plate's kit at 180 deg
-olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [24, -10], [28, -8.7], [30, -8.4], [32, -8.4], [40, -10], [139, -10],
-  [148, -8.4], [154, -6.5], [156, -6], [180, -6]];
+// bustle, its own floor over the rear plate's kit at 180 deg; measured again on the lower seat (292)
+olifant_mk1b_optimum.gunPitchByYawDeg = [[0, -10], [3, -10], [6, -9.8], [13, -9.5], [20, -9.5], [23, -8.6], [24, -8], [25, -7.5], [28, -6.6],
+  [29, -6.4], [32, -6.3], [37, -6.9], [44, -8], [48, -8], [60, -9.7], [64, -9.7], [66, -10], [114, -10],
+  [116, -9.7], [124, -9.3], [132, -8], [148, -6.3], [156, -4.4], [179, -4.1], [180, -4.3]];
 // the Optimum 2 on its own build (tools/gun-depression-sweep.mjs, 284): the 120 mm's longer tube over the side cages'
-// caps and the engine deck; the full -10 degrees ahead and over the quarters, 5.7 astern
-olifant_optimum_2.gunPitchByYawDeg = [[0, -10], [19, -10], [25, -9.3], [28, -8.4], [29, -8.2], [37, -8.2], [42, -8.6],
-  [45, -8.6], [51, -9.2], [114, -9.6], [115, -10], [126, -10], [128, -9.6], [130, -9.5], [134, -9.5], [135, -8.7],
-  [142, -8.3], [148, -6.7], [152, -5.9], [162, -5.7], [179, -5.7], [180, -5.8]];
+// caps and the engine deck; measured again on the lower seat (292): the full -10 degrees ahead and abeam, 5.7 over the
+// front corners, 3.8 astern
+olifant_optimum_2.gunPitchByYawDeg = [[0, -10], [3, -10], [6, -9.8], [18, -9.1], [21, -8.7], [23, -8.5], [24, -7.8], [25, -7.2], [27, -6.5],
+  [29, -6.1], [37, -5.7], [39, -5.8], [44, -6.1], [55, -7.3], [56, -7.3], [80, -10], [98, -10], [128, -7.2],
+  [129, -7], [143, -6], [147, -5.1], [153, -4.3], [166, -3.9], [179, -3.8], [180, -4]];
 // the TTD on its own hull (tools/gun-depression-sweep.mjs, ttd-275): the full -10 degrees over the front arc, a degree
 // less over the corner boxes and the side louvres, held near level over the raised engine deck astern
 ttd.gunPitchByYawDeg = [[0, -10], [27, -10], [30, -9.2], [32, -9.1], [33, -9.1], [34, -9.4], [35, -10], [48, -10],
   [49, -9.4], [63, -9.4], [65, -10], [99, -10], [108, -9.7], [109, -9.7], [110, -8.6], [120, -8.5], [124, -8.5],
   [125, -9.3], [141, -8.8], [142, -8.1], [143, -6], [144, -4.5], [145, -3.8], [148, -3.3], [152, -3.3], [153, -2],
   [154, -1.7], [158, -1.2], [159, -0.8], [165, -0.8], [169, -1.5], [180, -1.5]];
+
+// (the Mk 2 is seated here, after every spec above has been cloned from it)
+for (const spec of [olifant_mk1b, olifant_mk1b_optimum, olifant_optimum_2, registries.tankSpecs.olifant_mk2]) seatOlifantTurret(spec);
 
 registerFleetSpecs(registries, ['semel', 'olifant_mk1', 'olifant_mk1a', 'olifant_mk1b', 'olifant_mk1b_optimum', 'ttd', 'skokiaan', 'olifant_mk1a_cast', 'olifant_optimum_2'],
   { semel, olifant_mk1, olifant_mk1a, olifant_mk1b, olifant_mk1b_optimum, ttd, skokiaan, olifant_mk1a_cast, olifant_optimum_2 });

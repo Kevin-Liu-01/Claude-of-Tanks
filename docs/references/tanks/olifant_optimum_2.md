@@ -47,3 +47,15 @@ mantlet 480/700, glacis 480/760. The add-on armour is its own spaced layer, laid
 (`src/vehicles/profiles/olifantOptimum2Armor.ts`), over walls that keep the Optimum's: turret sides 200/320 and
 300/560 through a module, hull sides 90/160 and 110/420 through a skirt module, the glacis 520/880 through a tile. The
 slat cages are equipment and stop nothing (the fleet's open-lattice convention).
+
+## Turret ring half as tall (292)
+
+Kevin, verbatim (2026-12-30): "make south african optimum 2, gt-9 optimum, olifant mk 1b need turret rings half as tall".
+The collar under the turret stood 0.20 m over the hull's roof and now stands 0.10 m. The whole turret comes down with it: the
+drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`. The rear
+deck's louvres sit lower so the turret still clears them all round, and the gun's stops by turret angle were measured again
+on the lower seat. Protection values, the gun and mobility are unchanged.
+
+The lower mantlet first met the hull's roof 5.5 degrees down, so on this seat its underside rises toward the front and the
+driver's hatch sits 3 cm deeper. The gun's bellows are 18 mm slimmer and the driver's camera sits 45 mm lower. Depression, in degrees: ahead 10 falling to 9.1 at 18 degrees off the bow; over the front corners
+5.7 (it was 8.2); astern 3.8 (it was 5.7). What is lost there is the barrel itself, lower over the hull.

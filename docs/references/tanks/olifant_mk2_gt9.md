@@ -55,3 +55,15 @@ The tree (`src/techTree/nations/south_africa.ts`) puts it at IV on the Olifant l
 285 integration merges `south-africa-modern-285`, the TTD 120's parent moves from the Mk 2 to the GT-9, so the run is
 Mk 2 → GT-9 → TTD 120 → TTD 140, the 120 mm lineage. Its tier is set by its same-tier duels, recorded in the tree's
 comment and in `balanceScenarios.ts`.
+
+## Turret ring half as tall (292)
+
+Kevin, verbatim (2026-12-30): "make south african optimum 2, gt-9 optimum, olifant mk 1b need turret rings half as tall".
+The collar under the turret stood 0.20 m over the hull's roof and now stands 0.10 m. The whole turret comes down with it: the
+drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`. The rear
+deck's louvres sit lower so the turret still clears them all round, and the gun's stops by turret angle were measured again
+on the lower seat. Protection values, the gun and mobility are unchanged.
+
+The lower mantlet first met the hull's roof 5.5 degrees down, so on this seat its underside rises toward the front and the
+driver's hatch sits 3 cm deeper. Depression, in degrees: ahead 10; over the front corners
+6.0 (it was 8.1); astern 4.7 (it was 6.5). What is lost there is the barrel itself, lower over the hull.

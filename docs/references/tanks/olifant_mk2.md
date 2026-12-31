@@ -59,3 +59,17 @@ at III beside the Centurions it came from (its same-tier duels: 0.60 at III, 0.0
 | Glacis | add-on composite armour, armoured headlight boxes at the corners (photos) | a 10 cm bolted pack between the Mk 5's headlight boxes |
 | Exhausts | the diesel exhausts through the rear (photo laying smoke) | the Meteor's guard silencers omitted |
 | Coat | SANDF sand, green and brown (photos) | `paint_olifant_mk2` "SANDF Woodland Desert" |
+
+## Turret ring half as tall (292)
+
+Kevin, verbatim (2026-12-30), after the Mk 1B, the Optimum 2 and the GT-9: "lower the other two olifants to match". The
+collar under the turret stood 0.20 m over the hull's roof and now stands 0.10 m. The whole turret comes down with it: the
+drawing, the plates, the modules, the crew and the gun all read the drop from `src/vehicles/olifantTurretSeat.ts`, so the
+turret roof stands at 2.53 m, 0.10 m under the Mk 2's published 2.63 m. The rear deck's louvres sit lower so the turret still clears them all round, and
+the gun's stops by turret angle were measured again on the lower seat. Protection values, the gun and mobility are
+unchanged.
+
+The mantlet's underside rises toward its face and the driver's hatch sits 3 cm deeper, so the gun still dips over the
+hull's roof.
+Depression, in degrees: 10 ahead and to 20 degrees off the bow; 7.0 over the front corners (it was 9.1); 4.7 astern (it
+was 6.5). What is lost there is the barrel itself, lower over the hull.

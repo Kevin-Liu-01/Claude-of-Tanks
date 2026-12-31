@@ -564,31 +564,32 @@ function buildTurretShell(P: TankBuilderPort, variant: OplotBMVariant): void {
   for (const z of [-2.00, -1.62, -1.24]) P.add('turretDark', box(0.016, 0.06, 0.05), -1.44, 0.58, z);
 }
 
-/** The Orzeł's add-on arrowhead on one cheek: a welded spaced-armour wedge standing on the cheek's front from beside the
- * gun throat (|x| 0.46, clear of the 0.42 throat and the 0.30 shield) to the flank, its edge 0.82 m ahead of the cheek
- * at |x| 1.00, from 0.16 (over the deck's periscopes at every bearing) to 0.60 at the edge, its top raked back down to the
- * cheek stacks' top along the cheek (under the gunner's sight line; round 10: a flat 0.60 top stood 8 cm over the stacks
- * behind it, a wall above the roofline from the rear quarters), two convex solids meeting at the edge in the turret's
- * paint, a dark strip down the edge (round 8: the smaller wedge left the turret's outline the Oplot-M's). External
- * armour: the hit model reads it. */
+/** The Orzeł's add-on arrowhead on one cheek (292, Kevin 2026-12-29: "flip its triangles so the chevron is - instead of
+ * |"): a welded spaced-armour wedge whose ridge runs level across the cheek, an upper and a lower face meeting at it, a
+ * "<" from the side as on the Leopard 2A5. It runs from beside the gun throat (|x| 0.46, clear of the 0.42 throat and the
+ * 0.30 shield) to the flank, and ridge, breaks and back share one sweep in plan, so each face is one flat plate. The top
+ * runs level off the cheek stacks (6 mm under their tops) to its break, then falls to the ridge; the lower face mirrors
+ * it from 0.16 (over the deck's periscopes at every bearing). A dark strip marks the ridge. The upright edge it replaces
+ * stood at |x| 1.00 from 0.16 to 0.60. External armour with no plate of its own: the hit shells are the cheek's behind it. */
 function cheekWedge(P: TankBuilderPort, s: number): void {
-  const back = (x: number): number => eraFront(x) - 0.02;
-  const a: [number, number] = [0.46, back(0.46)], b: [number, number] = [1.00, CHEEK_WEDGE_EDGE_Z], c: [number, number] = [1.66, back(1.66)];
-  const d: [number, number] = [1.00, back(1.00)];
-  const [y0, y1] = CHEEK_WEDGE_Y;
-  const at = (p: readonly [number, number], y: number): number[] => [side(s, p[0]), y, p[1]];
-  for (const [p, q] of [[a, d], [d, c]] as const) {
-    P.addExternalArmor('turret', convexSlab(at(p, y0), at(q, y0), at(b, y0), at(b, y0), at(p, ERA_Y1), at(q, ERA_Y1), at(b, y1), at(b, y1)));
-  }
-  P.add('turretDark', box(0.03, y1 - y0, 0.03), side(s, b[0]), (y0 + y1) / 2, b[1] - 0.005);
+  const W = CHEEK_WEDGE;
+  const at = (x: number, y: number, ahead: number): number[] => [side(s, x), y, cheekWedgeZ(x) + ahead];
+  // one half of the chevron: the ridge plane's back and front lines, then the outer face's front break and back
+  const half = (y: number): THREE.BufferGeometry => convexSlab(
+    at(W.x0, W.ridgeY, W.back), at(W.x1, W.ridgeY, W.back), at(W.x1, W.ridgeY, W.reach), at(W.x0, W.ridgeY, W.reach),
+    at(W.x0, y, W.back), at(W.x1, y, W.back), at(W.x1, y, 0), at(W.x0, y, 0));
+  P.addExternalArmor('turret', half(W.topY));
+  P.addExternalArmor('turret', half(W.floorY));
+  const strip = (y: number, ahead: number): [number[], number[]] => [at(W.x0, y, ahead), at(W.x1, y, ahead)];
+  const [a0, a1] = strip(W.ridgeY - 0.014, W.reach - 0.035), [b0, b1] = strip(W.ridgeY - 0.014, W.reach + 0.008);
+  const [c0, c1] = strip(W.ridgeY + 0.014, W.reach - 0.035), [d0, d1] = strip(W.ridgeY + 0.014, W.reach + 0.008);
+  P.add('turretDark', convexSlab(a0, a1, b1, b0, c0, c1, d1, d0));
 }
-/** The arrowheads' floor and edge top (turret frame), and the edge's z. */
-const CHEEK_WEDGE_Y = [0.16, 0.60] as const, CHEEK_WEDGE_EDGE_Z = 2.62;
-/** The inboard arrowhead's raked top over the cheek front (its back edge, level inboard of |x| 1.00, on the stacks). */
-const cheekWedgeTop = (z: number): number => {
-  const backZ = eraFront(1.00) - 0.02;
-  return ERA_Y1 + (z - backZ) * ((CHEEK_WEDGE_Y[1] - ERA_Y1) / (CHEEK_WEDGE_EDGE_Z - backZ));
-};
+/** The arrowheads' section (turret frame): between |x| x0 and x1, the floor, ridge and top heights, and how far the ridge
+ * and the back stand ahead of the breaks' line (cheekWedgeZ). */
+const CHEEK_WEDGE = Object.freeze({ x0: 0.46, x1: 1.66, floorY: 0.16, ridgeY: 0.34, topY: ERA_Y1 - 0.006, reach: 0.58, back: -0.28 });
+/** The breaks' line in plan: through the cheek stacks' front corner (|x| 1.00, z 1.80), swept back 24 degrees. */
+const cheekWedgeZ = (x: number): number => 1.80 - (x - 1.00) * 0.45;
 
 /** The stacks' undersides rise toward the nose (the print: 0.09 at z 0.95, 0.24 at the front). */
 const eraUnder = (z: number): number => ERA_Y0 + Math.max(0, z - 0.95) * 0.17;
@@ -1326,9 +1327,9 @@ function buildOrzelKit(P: TankBuilderPort): void {
     [[-4.2935, 0.136], [-4.1539, 0.143], [-4.0666, 0.17], [-0.0873, 0.17]]);
   stationLimits(zsmuStation(P, PL_STATIONS.ukm), [-1.6232, 2.81],
     [[-1.6232, 0.17], [2.5482, 0.17], [2.6354, 0.096], [2.7227, 0.026], [2.81, 0.02]]);
-  // twin guarded work lamps a side, on the arrowhead's raked top (it stands over the cheek box where they were)
+  // twin guarded work lamps a side, on the arrowhead's level top behind its break
   for (const s of [-1, 1]) for (const x of [0.66, 0.88]) {
-    workLamp(P, side(s, x), cheekWedgeTop(1.95), 1.95);
+    workLamp(P, side(s, x), CHEEK_WEDGE.topY, 1.80);
   }
   sternDrums(P, DRUM_ISSUE_PAINTS[0], 26252);
 }

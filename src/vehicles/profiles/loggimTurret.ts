@@ -212,8 +212,16 @@ export function buildLoggimTurretFittings(P: TankBuilderPort, T: LoggimTurretDat
   }
 }
 
-/** The tall mantlet in the slot and the 105 mm GT3 on the trunnion; returns the muzzle's distance ahead of it. */
-export function buildLoggimMantletAndGun(P: TankBuilderPort, T: LoggimTurretDatums, fit: LoggimGunFit): number {
+/** The mantlet's block for a turret seated low over its hull: its underside rises from the slot's back (lo, at back) to
+ * its foot at the face (chinY). Gun frame. */
+export function loggimChinMantlet(halfW: number, back: number, lo: number, face: number, chinY: number, hi: number): ReturnType<typeof sectionSolid> {
+  const side = (z: number, y: number): SolidSection => ({ z, ring: [[-halfW, y], [halfW, y], [halfW, hi], [-halfW, hi]] });
+  return sectionSolid([side(back, lo), side(face, chinY)]);
+}
+
+/** The tall mantlet in the slot and the 105 mm GT3 on the trunnion; returns the muzzle's distance ahead of it. `chinY`: the
+ * mantlet's foot at its face on a turret seated low over its hull (loggimChinMantlet). */
+export function buildLoggimMantletAndGun(P: TankBuilderPort, T: LoggimTurretDatums, fit: LoggimGunFit, chinY?: number): number {
   const { box, cylZ } = KIT;
   const seg = P.q ? 24 : 14, fz = T.faceZ, slotHw = T.slotHalfWidthM;
   const [, gy, gz] = T.trunnion;
@@ -221,7 +229,8 @@ export function buildLoggimMantletAndGun(P: TankBuilderPort, T: LoggimTurretDatu
   // the tall mantlet in the slot, its face 7 cm behind the cheeks', its top in the chamfer band; the gun low in it in its
   // collar; the coaxial Browning's port beside the gun, the seam across its upper part (the head-on photographs)
   const mFace = fz - 0.07 - gz, mBack = T.slotBackZ - gz - 0.05, mLo = -0.33, mHi = 0.29;
-  P.addGunExtra(box(2 * slotHw - 0.03, mHi - mLo, mFace - mBack), 0, (mHi + mLo) / 2, (mFace + mBack) / 2);
+  if (chinY === undefined) P.addGunExtra(box(2 * slotHw - 0.03, mHi - mLo, mFace - mBack), 0, (mHi + mLo) / 2, (mFace + mBack) / 2);
+  else P.addGunExtra(loggimChinMantlet(slotHw - 0.015, mBack, mLo, mFace, chinY, mHi), 0, 0, 0);
   P.addGunExtraDark(box(2 * slotHw - 0.02, 0.012, 0.012), 0, 0.14, mFace + 0.003);
   P.addGunExtraDark(cylZ(0.022, 0.03, 8), 0.115, 0.18, mFace + 0.008);
   P.addGunExtra(cylZ(0.165, 0.20, seg, 0.17), 0, 0, mFace + 0.08);

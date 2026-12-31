@@ -6,7 +6,8 @@ shape of".
 
 Four original PLA game concepts, named for the Four Symbols. Each is a fleet hull, kept exactly, under the ZTZ-99
 Longwei's release-262 arrowhead turret: its welded core, the two wedges swept 37 degrees off square to the side modules,
-the slim cast mantlet, the bustle and the 6.454 m 125 mm gun, unchanged in shape. Each carries a modernized kit of its
+the bustle and the 6.454 m 125 mm gun, unchanged in shape, with a gun shield on the wedges' own planes in place of the
+Longwei's slim cast mantlet (292, below). Each carries a modernized kit of its
 own. None is a historical vehicle; the hosts and the Longwei carry the historical grounding
 (`docs/references/tanks/ztz99_longwei.md` §262, the ZTZ-99A2 and VT-4A1 packets, and the national modernization record
 for the Qilin and Kunlun).
@@ -49,6 +50,24 @@ The Baihu's floodlight (`addLongweiFloodlight` on `gunFloodlight.ts`, the fleet'
 drum, 0.28 m deep (half again the Luna's), right of the gun over the cheek's top on the bracket out of the mantlet, in a
 yoke (a saddle under the drum, a cheek either side with trunnion bosses) and behind a guard grille, pitching with the gun.
 Every part of it clears the wedge's top by 2.5 cm or more at full depression.
+
+### The gun shield (292)
+
+Kevin, verbatim (2026-12-29): "adding a gun assembly that matches the slope and angles of the turret cheeks and plates
+like we do for the ztz 99a2 and its turret for the zhuque, xuanwu, qinglong, baihu, upior". The four take the kit's
+`gunShield: 'cheek-matched'` (`addCheekMatchedShield`, `cheekMatchedShield.ts`); the Longwei keeps `'cast'`.
+
+- One solid across the 0.60 m throat, 2.3 cm clear of each wall, carrying on the wedges' top plane (1.4 m run per metre of
+  rise) and their 37-degree front line to the gun, where the point is cut square at |x| 0.13.
+- Its crown is an arc about the trunnion (radius 0.45 m), so the throat stays closed under the roof from -7 to +14
+  degrees; the fixed brow over the Longwei's mantlet is left off. Its nearest part to the turret is 16 mm away.
+- A squared housing round the tube with a dark collar; the coaxial port in the right front face.
+- Bolted plates on the slope in the kit's own cheek pattern: the Zhuque one a side, the Qinglong three rows, the Baihu one
+  ridged down the middle, the Xuanwu two columns of four. They are passive plates, not reactive cassettes.
+- Armour: the plates stay the Longwei's and so do the measured hit shells, which already carried the cheeks' top plane
+  across the throat, where the shield now is. Do not lay the `mantlet` plate on the slope: past the cheek tips' 1.55 it
+  stretches the plate frame `combatAnatomy.ts` fits to the turret (every other plate moved back by up to 0.11 m), and up to
+  1.55 its thickness window takes in the throat's front face, which then reads the mantlet where it read the cheek.
 
 ### Seating on the ZTZ-99A2 hull
 
