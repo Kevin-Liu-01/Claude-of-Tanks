@@ -21,6 +21,8 @@ import { holdCommand } from './with-capture-lock.mjs';
 import { NESTED_CHILD_LIMIT_S, runInCaptureHold } from './chain-lifecycle.mjs';
 import { waitFor } from './receipt-wait.mjs';
 
+// the lock reads these by name; a release round's COT_CAPTURE_PRIORITY would make the head a release ticket, which is never passed
+for (const name of ['COT_SHOTS_HELD', 'COT_LANE_HOLD', 'COT_SHOTS_LOCK_CLASS', 'COT_SHOTS_LOCK_TIMEOUT_MS', 'COT_CAPTURE_PRIORITY']) delete process.env[name];
 const MIN = 60_000, GRACE = BACKFILL_END_GRACE_MS, SLOTS = 2;
 
 // ---- 1. the decision ----------------------------------------------------------------------------------------------------
