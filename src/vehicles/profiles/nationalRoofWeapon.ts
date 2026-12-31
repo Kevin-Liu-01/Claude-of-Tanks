@@ -40,6 +40,8 @@ export function nationalRoofWeapon(P:TankBuilderPort,rws:Point,cupola:Point|null
  else slewBearing(S.add,q,0,0,S.seat,bearingTop(S.seat),.258);
  // (a low seat, the Upior's, brings the beam down onto the bearing itself)
  if(-.3805-(S.seat+.10)>.04)armouredPedestal(S.add,q,0,0,S.seat+.10,-.3805,[.150,.140],[.120,.062]);
+ // (the Zubr's stands between the two: a packing plate closes the 15 mm no pedestal fits)
+ else if(-.3805>bearingTop(S.seat))S.add('paint',bevelled(.300,-.3785-bearingTop(S.seat)+.004,.200,.004,.004),0,(-.3785+bearingTop(S.seat)-.004)/2,0);
  boredYoke(S,half,l.feedSide>0?-1:1);
  gun.stage('pitch');
  gun.add('turretDark',cylX(TRUNNION.pin,half*2+.095,20),x,y,z);

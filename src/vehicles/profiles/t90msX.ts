@@ -351,6 +351,8 @@ function remoteWeapon(P:TankBuilderPort):void{
   serviceHatch(add,q,1,.2115,2.720,-1.430,.170,.110);
   // the column off the drum's race, the cross-beam under the gun and its two gussets
   armouredCase(add,'paint',{x:-.0392,y:2.44879,z:-1.43366,w:.2251,h:.1328,d:.1015},['z-'],.010);
+  // (its foot runs forward over the race into the drum: the column stood 4 cm behind the drum on nothing)
+  add('paint',bevelled(.170,.116,.100,.006,.005),-.012,2.3640,-1.3650);
   add('paint',sectionSolid([{z:0,ring:[[-.086,-.054],[.074,-.054],[.074,.054],[-.086,.054]]},{z:.196,ring:[[-.066,-.046],[.054,-.046],[.054,.046],[-.066,.046]]}]).rotateX(-Math.PI/2),0,2.5201,-1.42976);
   add('paint',bevelled(.372,.052,.078,.010,.006),0,2.600,-1.4300);
   for(const s of [-1,1])add('paint',KIT.xform(cutPlate([[0,0],[.090,.0],[.0,.090]],.012),0,0,0,0,s*Math.PI/2),s*.060,2.624,-1.430);

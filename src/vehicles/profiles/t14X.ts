@@ -576,7 +576,7 @@ function addRwsCradle(P: TankBuilderPort): void {
     section(x, x + .058, 2.785, 2.87, -1.832, -1.439, -1.844, -1.463);
     section(x, x + .058, 2.87, 2.96, -1.844, -1.463, -1.844, -1.507);
     section(x, x + .058, 2.96, 3.150, -1.844, -1.507, -1.766, -1.633);
-    P.addEquipment('turretDark', cylZ(.025, .016, 12), x + .029, localY(3.055), localZ(-1.842));
+    P.addEquipment('turretDark', cylZ(.025, .016, 12), x + .029, localY(3.055), localZ(-1.810)); // (on the raked back: it stood 3 cm behind it)
   }
   // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured fork is dressed as armour: a bolted foot flange, bearing
   // caps on the gun's own trunnion line, a hinged hatch and bolted plates on its walls, lifting eyes, the sight's framed

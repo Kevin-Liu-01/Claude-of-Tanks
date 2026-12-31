@@ -10,12 +10,14 @@ const stationName = 'fitting_browningDerived_m2';
 // Release 230 (the station's stock clears the gun's sweep, challenger.ts): no crossmember spans the gun's path (the
 // left fork cheek stands outboard of the can), the inner sensor stands 45 mm outboard, the junction tier's lid and the
 // cradle the gun rides in (spine, rails, tie) come down under the gun.
+// roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the fork is two cut trunnion arms on the gun's own axis (their front
+// foot corners here) and the housing a faceted body (its rear roof edge); every other corner stands where it was.
 const corners = [
-  ['fork', 'yaw', [.9775, 1.18, -.17]],
-  ['left fork', 'yaw', [.4325, 1.18, -.17]],
+  ['right trunnion arm', 'yaw', [.933, .9095, -.107]],
+  ['left trunnion arm', 'yaw', [.471, .9095, -.107]],
   ['inner sensor', 'yaw', [.455, 1.12, -.10]],
   ['outer sensor bracket', 'yaw', [1.01, 1.02, -.11]],
-  ['rear housing lid', 'yaw', [.89, .9205, -.305]],
+  ['rear housing roof', 'yaw', [.91, .9145, -.517]],
   ['receiver spine', 'pitch', [.885, 1.0775, .43]],
   ['right recoil rail', 'pitch', [.9025, 1.1225, .94]],
   ['forward rail tie', 'pitch', [.90, 1.1225, .9525]],

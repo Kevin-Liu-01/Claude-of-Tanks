@@ -3734,6 +3734,8 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
       trunnionArms(rwsAdd, q3, { arm: s < 0 ? 0.236 : 0.200, t: 0.026, sides: [s], foot: -0.288, low: [-0.100, 0.058], boss: 0.046,
         cradle: s < 0 ? 0.212 : 0.146, drive: s > 0 ? 1 : 0 });
     }
+    // the left arm stands outboard of the body's roof: its foot runs in onto it
+    rwsAdd('paint', bevelled(0.074, 0.030, 0.166, 0.004, 0.004), -0.216, -0.294, -0.021);
     // set back so its handle lies behind the receiver's rear at full elevation
     roofHatch(rwsAdd, q3, 0, -0.288, -0.450, 0.200, 0.130);
     // the inner sight head on its shelf outboard of the can, and the outer one beside the other arm
@@ -3752,6 +3754,7 @@ function* buildChallenger3Steps(P: ChallengerBuilderPort): TankProfileBuild {
     // Forward open cradle: its spine under the receiver, the two rails out along the barrel and the guide at their end
     const finishRwsRails = rwsStock('pitch');
     rwsAdd('paint', bevelled(0.280, 0.056, 0.336, 0.006, 0.006), 0.025, -0.152, 0.269);
+    rwsAdd('paint', bevelled(0.092, 0.0448, 0.200, 0.004, 0.004), 0, -0.1026, 0.235);   // the saddle under the receiver, a slide fit
     for (const z of [0.160, 0.270, 0.380]) rwsAdd('paint', bevelled(0.240, 0.012, 0.030, 0.003, 0.003), 0.025, -0.183, z);
     for (const x of [-0.110, 0.160]) {
       rwsAdd('paint', cutPlate([[0.233, -0.126], [0.947, -0.116], [0.947, -0.086], [0.900, -0.080], [0.480, -0.070], [0.233, -0.070]], 0.024, 0.004), x, 0, 0);

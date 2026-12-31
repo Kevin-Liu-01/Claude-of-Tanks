@@ -34,6 +34,8 @@ export function addStrv122XSuppliedRoofWeapon(P:TankBuilderPort):void {
     for(const s of [-1,1])add('paint',cutPlate(rail,.010,.002),u+s*.052,0,0);
     add('paint',bevelled(.108,.012,.420,.003,.003),u,-.010,-.005);
     for(const z of [-.150,-.020,.110])add('paint',KIT.box(.090,.012,.018),u,-.019,z);
+    // the receiver's two saddles: it lies on them, 47 mm over the tray (it hung on the front clamp alone)
+    for(const z of [-.160,-.050])add('paint',bevelled(.056,.054,.044,.004,.004),u,.021,z);
     // the barrel's front clamp on the tray's nose
     add('steel',turned([[.017,-.012],[.030,-.012],[.030,.012],[.017,.012],[.017,-.012]],q?14:9),u,.0655,.196);
     add('steel',bevelled(.018,.044,.020,.003,.003),u,.020,.196);

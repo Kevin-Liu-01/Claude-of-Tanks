@@ -245,7 +245,11 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
     trunnionArms(add, q, { arm: Math.abs(armX(side)), t: armT, sides: [side], foot, low: full ? [trunnion.z - 0.085, trunnion.z + 0.062] : [-0.046, 0.062],
       boss: full ? 0.040 : 0.030, cradle: Math.min(reach.atTrunnion(side, 0.055) + 0.0025, Math.abs(armX(side)) - armT / 2 - 0.006) + 0.006, drive: full ? (side > 0 ? 1 : 0) : 0, y: pinY, z: trunnion.z });
   }
-  bolts(add, 'steel', ringPoints(q ? 10 : 6, 0.196 * s, 0.31).map(([a, b]): XYZ => [a, Y + 0.054, b]), 'y+', 0.007, 0.006);
+  // (none where the slew ring is slotted for the gun's sweep: one stood on air there)
+  const ringSlot = reach.slot(Y + 0.054 - gunY + clear, -0.21 * s - clear, 0.21 * s + clear, -0.21 * s - clear, 0.21 * s + clear), edge = clear + 0.007;
+  bolts(add, 'steel', ringPoints(q ? 10 : 6, 0.196 * s, 0.31)
+    .filter(([a, b]) => !ringSlot || a < ringSlot.x0 - edge || a > ringSlot.x1 + edge || b < ringSlot.z0 - edge || b > ringSlot.z1 + edge)
+    .map(([a, b]): XYZ => [a, Y + 0.054, b]), 'y+', 0.007, 0.006);
   let podX = 0, podZ = 0.42 * s, podY = F.podRise === null ? pedTop - 0.045 * s : Y + F.podRise;
   if (full) {
     const plate = (side: number): number => armX(side) + side * (armT / 2 + 0.034);

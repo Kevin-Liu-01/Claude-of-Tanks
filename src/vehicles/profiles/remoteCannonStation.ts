@@ -130,12 +130,12 @@ export interface BarrelShape {
 /** The 30 mm barrel: a stepped tube, its bare recoil spring, and a slotted brake (discs held by a web above and below, so
  *  its two sides stand open) round a blind bore. */
 export function chainGunBarrel(add: StationSink, q: boolean, { root, tip, r, bore, spring = true }: BarrelShape): void {
-  const n = q ? 15 : 10, brake = .185, neck = tip - brake, coil: RZ[] = [];
+  const n = q ? 16 : 10, brake = .185, neck = tip - brake, coil: RZ[] = [];
   const s0 = root + .012, turns = q ? 4 : 3, pitch = .168 / turns;
   if (spring) for (let i = 0; i < turns; i++) coil.push([r + .008, s0 + pitch * i], [r + .017, s0 + pitch * (i + .5)]);
   const after = spring ? s0 + .168 : root + .06;
   add('steel', turned([[0, root - .02], [r + .008, root - .02], ...coil, [r + .008, after], [r + .019, after], [r + .019, after + .032],
-    [r + .009, after + .036], [r + .009, after + .075], [r, after + .150], [r, neck], [r + .008, neck], [r + .008, neck + .024], [r - .006, neck + .026], [r - .006, tip - .012], [0, tip - .012]], n));
+    [r + .009, after + .036], [r + .009, after + .075], [r, after + .150], [r, neck], [r + .008, neck], [r + .008, neck + .024], [r - .006, neck + .026], [r - .006, tip - .012], [bore, tip - .012]], n)); // open round the bore: a closed end plugged it
   // the brake's discs and webs; the front disc carries the bore
   const R = r + .021;
   for (let i = 0; i < 3; i++) {

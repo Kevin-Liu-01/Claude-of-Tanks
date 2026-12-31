@@ -68,10 +68,13 @@ const COOL_LENSES = {t72b3m_hetman_ii: 6, t72b3_zubr: 0, t72b3_zubr_ii: 9};
  * than the brief's, and never asserted LOW <= 75 % of HIGH): drawn triangles HIGH/LOW (Hetman II its gatefix2 baseline
  * 146,517 / 110,157; the Zubr 138,100 and the Zubr II 150,200 HIGH, their LOW at 75 % of that) and the gatefix2 draws
  * HIGH/LOW (integ/226 c3cc76fa8) plus at most one; and on every build LOW at most 75 % of its own HIGH. */
+// 2026-12-30 (roof-guns-292, Kevin: "make these older auto cannon/ auto turret / machine guns a lot more realistic"): the
+// rebuilt roof stations are the growth: Hetman II's 30 mm wedge station (150.4k / 111.0k measured, 1.5k over it) and the
+// Zubr II's casemate (151.6k HIGH; its ceiling is nationalPolandProtection's). The draws fell, so theirs stay.
 const BASELINE = {
-  t72b3m_hetman_ii: {tris: [146517, 110157], draws: [59, 55], extraDraws: 1},
+  t72b3m_hetman_ii: {tris: [151900, 112500], draws: [59, 55], extraDraws: 1},
   t72b3_zubr: {tris: [138100, 103575], draws: [60, 56], extraDraws: 0},
-  t72b3_zubr_ii: {tris: [150200, 112650], draws: [59, 55], extraDraws: 1},
+  t72b3_zubr_ii: {tris: [153100, 112650], draws: [59, 55], extraDraws: 1},
 };
 const LOW_SHARE = .75;
 const LIGHTS = {t72b3m_hetman_ii: {headlights: 8, markers: 2}, t72b3_zubr: {headlights: 4}, t72b3_zubr_ii: {headlights: 11, markers: 4}};

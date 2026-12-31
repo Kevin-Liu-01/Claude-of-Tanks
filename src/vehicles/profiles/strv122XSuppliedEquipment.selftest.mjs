@@ -26,12 +26,15 @@ function containsClosedStock(mesh,p){
   }finally{material.dispose();}
 }
 
+// roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the study's paired tubes are two of the fleet's 7.62 mm guns on the
+// supplied file's bores and tips, so the weapon's own surfaces here are the rebuilt station's: the left gun's feed cover,
+// the two ammunition cases, the link between the guns and the aiming head's lid. The roof and optics rays are unchanged.
 function roofSurfaces(all){
   for(const[x,z,y,e]of [[-.069,.279,2.509255,.001],[-.12,.33,2.675111,.002],
     [-.94,.84,2.527063,.002],[-.777,.927,2.545117,.002],
-    [-.613,-1.3,2.825383,.003],[-.76,-.219,3.024400,.002],
-    [-.276,-.349,2.958688,.001],[-.909,-.357,2.948268,.003],
-    [-.64,-.48,2.906200,.001],[-.55,-.48,2.722023,.001]])
+    [-.613,-1.3,2.825383,.003],[-.76,-.219,2.879041,.002],
+    [-.276,-.349,2.964000,.001],[-.909,-.357,2.940000,.001],
+    [-.64,-.48,2.814000,.001],[-.55,-.48,2.814000,.001],[-.6165,-.312,3.005000,.001]])
     near(hit(all,[x,4,z],[0,-1,0])?.point.y,y,e,'actual source roof/weapon crown');
   near(hit(all,[-.12,2.6,.6],[0,0,-1])?.point.z,.339369,.002,
     'source narrow post forward surface');
@@ -146,24 +149,24 @@ function weaponAndContact(t,all){
     'complete measured weapon remains recognized and yaw-owned');
   assert.equal(station.userData.sourceMeasuredMachineGun,true);
   assert.equal(station.userData.fittingExact,true);
-  near(hit(all,[-.7385,2.866,.7],[0,0,-1])?.point.z,.533,.001,
-    'source left narrow foretip reaches its actual terminal plane');
-  assert.equal(Boolean(hit(all,[-.760,2.866,.527],[0,0,-1],.14)),false,
-    'left mouth is real air before its concealed native blind stock');
-  near(hit(all,[-.760,4,.40],[0,-1,0])?.point.y,2.896681,.002,
-    'source wide sleeve station is retained before the narrow tip');
-  near(hit(all,[-.760,4,.50],[0,-1,0])?.point.y,2.888391,.002,
-    'source44mm narrow tip station, not an extended full collar');
+  // both guns: the muzzle device's face on the file's own tip, the bore open behind it, and only the slim barrel, no
+  // collar, ahead of the cradle
+  for(const[x,tip]of [[-.760,.533],[-.473,.587366]]){
+    near(hit(all,[x+.010,2.8655,.7],[0,0,-1])?.point.z,tip,.001,'the gun reaches its supplied terminal plane');
+    assert.equal(Boolean(hit(all,[x,2.8655,.7],[0,0,-1],.7-tip+.040)),false,'the mouth is real air ahead of its blind bore');
+    for(const z of [.30,.40])near(hit(all,[x,4,z],[0,-1,0])?.point.y,2.877,.002,'the barrel is a slim tube on the bore');
+  }
   assert.equal(Boolean(hit(all,[-.624,2.785,-.324],[0,1,0],.018)),false,
     'center link stays separate above source cradle air');
-  // Lower cradle overlaps its platform, and the upper bridge overlaps the
-  // retained left receiver. These are actual wired surfaces, not helper-only.
-  near(hit(all,[-.62,2.73,0],[0,0,-1])?.point.z,-.287206,.002,
-    'source lower cradle front/contact frame');
+  near(hit(all,[-.62,2.634,0],[0,0,-1])?.point.z,-.0985,.002,
+    'the station base reaches its front edge under the guns');
+  // The guns lie in the cradle: its cross tube runs through the rails, and each receiver is sunk into its saddles.
+  // These are actual wired surfaces, not helper-only.
   const detail=t.root.getObjectByName('sourceMachineGun_turretDetail');
-  assert.ok(containsClosedStock(mg,[-.698,2.86,-.48])
-    &&containsClosedStock(detail,[-.698,2.86,-.48]),
-  'actual receiver and upper link share positive closed stock, not a floating near-contact');
+  for(const p of [[-.525,2.803,-.372],[-.708,2.803,-.372],[-.760,2.8465,-.42],[-.760,2.8465,-.53],
+    [-.473,2.8465,-.42],[-.473,2.8465,-.53]])
+    assert.ok(containsClosedStock(mg,p)&&containsClosedStock(detail,p),
+      `guns and cradle share positive closed stock, not a floating near-contact: ${p}`);
   assert.ok(all.some(m=>/turretDetail/.test(m.name)&&containsClosedStock(m,[.91,1.922,-2.64]))
     &&all.some(m=>/turretOpenLattice/.test(m.name)&&containsClosedStock(m,[.91,1.922,-2.64])),
   'actual basket floor and permanent support share positive closed stock');

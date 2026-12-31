@@ -940,6 +940,9 @@ function classicRoof(P: TankBuilderPort,d: Datum,mirror: number): void {
     classicMasts(P,d,mirror);
     return;
   }
+  // roof-guns-292: the remote gun's seat ring on the roof (its base hung 8 cm over the plate)
+  onTurret(P,d,'turretDetail',cylY(.175,.112,P.q?28:16),-.6353,2.206,.2909);
+  onTurret(P,d,'turretDetail',cylY(.160,.028,P.q?28:16),-.6353,2.2663,.2909);
   classicVCradle(P);
   classicMasts(P,d,mirror);
 }
@@ -964,7 +967,10 @@ function classicVCradle(P: TankBuilderPort): void {
   add('steel',cylX(.026,.176,q?14:9),0,py,0);
   for(const s of [-1,1]as const)add('paint',bevelled(.012,.070,.090,.003,.004),s*.076,-.080,0);
   weapon.stage('yaw');
-  // the drive base: two bolted side plates, their cross plate and deck, the traverse motor's case behind
+  // the drive base: its floor on the turning race, two bolted side plates, their cross plate and deck, the traverse motor's
+  // case behind
+  add('paint',bevelled(.320,.022,.320,.006,.005),-.0173,-.4070,-.0610);
+  add('steel',cylY(.150,.028,q?24:14),-.0173,-.4300,-.0031);
   for(const x of [-.1755,.1408])boltedPlate(add,[[x+Math.sign(x)*.024,-.418,-.222],[x+Math.sign(x)*.024,-.418,.106],[x+Math.sign(x)*.024,-.240,.106],[x+Math.sign(x)*.024,-.214,.060],[x+Math.sign(x)*.024,-.214,-.222]],.046,.006,[0,-.3,0],.026,.008,.14);
   add('paint',bevelled(.300,.170,.034,.004,.004),-.017,-.307,-.215);
   add('paint',bevelled(.300,.030,.250,.006,.005),-.017,-.222,-.040);

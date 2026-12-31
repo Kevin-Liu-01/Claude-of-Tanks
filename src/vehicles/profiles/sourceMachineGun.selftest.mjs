@@ -53,7 +53,8 @@ for (const quality of ['high', 'low']) for (const [id, stationName, x, y, muzzle
       node.geometry.addEventListener('dispose', () => counter.calls++);
       disposals.push(counter);
     });
-    assert.ok(weaponMeshes >= 1 && weaponMeshes <= 2, `${id}: merged receiver, tube and real support parts; no marker-only census (${weaponMeshes})`);
+    // roof-guns-292: a station may draw its barrel run as a mesh of its own (StationLook.barrelFrom), so its box is the barrel's
+    assert.ok(weaponMeshes >= 1 && weaponMeshes <= 3, `${id}: merged receiver, tube and real support parts; no marker-only census (${weaponMeshes})`);
     assert.ok(triangles > 100);
     const cast = (dy) => new THREE.Raycaster(new THREE.Vector3(x, y + dy, 2.2), new THREE.Vector3(0, 0, -1))
       .intersectObject(fitting, true)[0];

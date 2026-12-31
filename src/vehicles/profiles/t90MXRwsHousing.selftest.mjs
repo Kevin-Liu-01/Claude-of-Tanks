@@ -25,16 +25,17 @@ for(const quality of ['high','low']) {
     // runtime bounds or borrowed from the author's primitive coordinates.
     for(const [x,z,y]of [[-.42,-.797,2.319792807],[-.35,-.782,2.319792807],
       [-.631,-1.046,2.319792807],[-.705,-1.066,2.678602099],
-      [-.489,-1.252,2.493278146],[-.42,-.978,2.700091481]]) {
+      [-.489,-1.252,2.493278146],[-.33,-.978,2.700091481]]) { // (roof-guns-292: beside the roof hatch, which stands on the old point)
       near(first(tank.root,[x,4,z],[0,-1,0]),'y',y,.004,
         `${quality}: stepped RWS housing ${x}/${z}`);
     }
-    for(const [x,y,z]of [[-.45,2.46,-.875182256],[-.4,2.59,-.887912340],
+    // roof-guns-292: the sight's framed window stands on the middle of the inclined face; it is read either side of it
+    for(const [x,y,z]of [[-.55,2.46,-.875182256],[-.295,2.59,-.887912340],
       [-.5,2.69,-.878556147],[-.4,2.695,-.810419038]]) {
       near(first(tank.root,[x,y,0],[0,0,-1]),'z',z,.004,
         `${quality}: recessed front and two shallow overhangs ${x}/${y}`);
     }
-    const face=first(tank.root,[-.45,2.46,0],[0,0,-1]);
+    const face=first(tank.root,[-.55,2.46,0],[0,0,-1]);
     const normal=face.face.normal.clone().transformDirection(face.object.matrixWorld);
     assert.ok(normal.dot(new THREE.Vector3(0,.106970176,.994262230))>.999,
       `${quality}: actual inclined source support face, not a vertical proxy`);

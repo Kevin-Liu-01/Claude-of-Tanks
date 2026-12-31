@@ -189,7 +189,10 @@ assert(supportShoes>=120,'all four layouts on both geometry tiers exercised thei
 // 73.4, 72.8 and 74.8 % (with netting-proper's turned fallbacks, a76057e82: 140.2k, 136.7k, 148.7k; 73.3, 72.7, 74.7 %).
 // Frozen here with 1.5k over the first census: each stays under its ceiling at HIGH, LOW under 75 % of HIGH, and the
 // LOW garnish under a quarter of the HIGH's.
-const CEILINGS={t80u_husarz:141600,t72b3_zubr:138100,t72b3_zubr_ii:150200};
+// 2026-12-30 (roof-guns-292, Kevin: "make these older auto cannon/ auto turret / machine guns a lot more realistic"): the
+// rebuilt roof stations are the growth, nothing else on the hulls moved: 145.0k (Husarz) and 151.6k (Zubr II) at HIGH, LOW
+// 73.1 and 71.0 %. Re-frozen with the same 1.5k over the census; the Zubr's 133.8k stays under its old ceiling.
+const CEILINGS={t80u_husarz:146600,t72b3_zubr:138100,t72b3_zubr_ii:153100};
 for(const [id,ceiling] of Object.entries(CEILINGS)){
  const {high,low}=costs[id];
  console.log(`${id}: HIGH ${high.triangles} (suit ${high.suit}, garnish ${high.garnish}) LOW ${low.triangles} (suit ${low.suit}, garnish ${low.garnish}) = ${(100*low.triangles/high.triangles).toFixed(1)} %`);

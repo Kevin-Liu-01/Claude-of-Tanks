@@ -24,10 +24,12 @@ import { betweenBuilds } from '../../../tools/build-loop-yield.mjs';
 
 // ------------------------------------------------------------------------------------------------ independence
 const source = readFileSync(new URL('./ztz20Family.ts', import.meta.url), 'utf8');
+// (roof-guns-292: the roof station's shared parts, remoteGunStation.ts and its hardware, joined the vocabulary)
 assert.deepEqual([...source.matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]).sort(), [
-  '../factoryGeometry.ts', '../nationWheelConstructions.ts', '../tankFactoryCore.ts', '../vehicleAuxiliaryGeometry.ts',
+  '../accessoryPrimitives.ts', '../nationWheelConstructions.ts', '../tankFactoryCore.ts', '../vehicleAuxiliaryGeometry.ts',
   '../vehicleNightLighting.ts', './abramsSourceXTrackShoe.ts', './auxiliaryStation.ts', './kit.ts', './lathedWheelStock.ts',
-  './libraryRoofMg.ts', './sectionSolid.ts', 'three', 'three/addons/geometries/ConvexGeometry.js',
+  './libraryRoofMg.ts', './remoteCannonStation.ts', './remoteGunStation.ts', './sectionSolid.ts', './stationHardware.ts',
+  './stationSlots.ts', 'three', 'three/addons/geometries/ConvexGeometry.js',
 ], 'the family imports the shared kit vocabulary only');
 const code = source.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*\*[\s\S]*?\*\//g, '');
 assert.doesNotMatch(code, /qilin|kunlun|yun|longwei|type99|type96|ztz100X|buildZTZ99|chineseFrontline/i, 'no donor tank participates');
