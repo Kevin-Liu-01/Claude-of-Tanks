@@ -1,5 +1,5 @@
 import type { CouchBattle } from './couchSeats.ts';
-import { chaseStartPitch } from '../engine/chaseStart.ts';
+import { chaseStartPitch, type GunPitchLimitSpec } from '../engine/chaseStart.ts';
 import type { RuntimeValue } from '../runtimeTypes.ts';
 import type { DamagePanelController } from '../ui/damagePanel.ts';
 import { assertAppPhaseTransition, transitionAppPhase, type AppPhase } from './appLifecycle.ts';
@@ -269,7 +269,7 @@ export function createSoloBattleStartRuntime({
       ui.emitConsumableReset();
       ui.rig.release();
       ui.rig.snapArcade(2, player.state.yaw, chaseStartPitch((player.state as { _spring?: { pitch?: number } })._spring?.pitch,
-        (player.spec as { gunDepressionDeg?: number } | undefined)?.gunDepressionDeg));
+        player.spec as GunPitchLimitSpec | undefined));
       ui.stopShowroom();
       mark('uiAndCamera');
       trace.totalMs = Math.round(now() - startedAt);

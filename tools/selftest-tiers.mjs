@@ -886,7 +886,10 @@ export const MANUAL_SUITES = Object.freeze({
     'tools/mp-rooms-entry.browser.selftest.mjs',
     'tools/overhead-plates.browser.selftest.mjs',
     'tools/studio-snow-contact.selftest.mjs',
-  ]),
+  ], { commands: Object.freeze([
+    // (waste-292) the split screen's panes at 2, 4 and 8: every pane's core fits, its panels stand in their recorded places
+    Object.freeze(['node', 'tools/couch-panes.browser.mjs', '--layouts=2,4,8']),
+  ]) }),
   browser: suite('strenuous real-battle browser receipts (a GPU and the capture lock each)', [
     'tools/battle-geometry-sharing.browser.selftest.mjs',
     'tools/black-world.browser.selftest.mjs',
@@ -942,6 +945,19 @@ export const STALE_GUARDS = Object.freeze({
   'src/vehicles/fleetPassDefault.selftest.mjs': Object.freeze({ keeps: 'combat anatomy, marking seats, tank assets, the watertight gate, the turret deck', tanks: true }),
   'tools/gen-combat-anatomy.mjs': Object.freeze({ keeps: 'combat anatomy', tanks: true }),
   'tools/gen-crew-seats.mjs': Object.freeze({ keeps: 'crew and module seats', tanks: true }),
+});
+
+/**
+ * The suite commands that judge a page in a browser, and the page sources each one answers for: a tool that opens the
+ * game's page names none of its modules, so no closure shows the read. test:recommend counts a change to `files`, or to
+ * anything `closures` import, as read by the command, and names that command alone. (waste-292: the battle layout's
+ * variables went to the page's document from every split-screen pane; couch-panes fails on it, and nothing named it.)
+ */
+export const PAGE_READS = Object.freeze({
+  'tools/couch-panes.browser.mjs': Object.freeze({
+    closures: Object.freeze(['src/ui/battleHudLayout.ts', 'src/game/couchPanes.ts']),
+    files: Object.freeze(['src/ui/battleHudLayout.css', 'src/ui/hud.ts', 'src/app/couchPaneViews.ts']),
+  }),
 });
 
 /** Receipts folded into another receipt by the 266 audit: { file: { into, reason } }. */

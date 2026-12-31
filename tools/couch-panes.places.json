@@ -1,0 +1,250 @@
+{
+ "map": "verdant",
+ "sides": "teams",
+ "layouts": {
+  "2": [
+   {
+    "seat": 1,
+    "tank": "m1a3",
+    "dropped": [],
+    "boxes": {
+     "feedLeft": [0, 250, 380, 334],
+     "feedRight": [580, 250, 959, 334],
+     "rosterLeft": [0, 52, 194, 242],
+     "rosterRight": [765, 52, 959, 242],
+     "minimap": [693, 666, 943, 940],
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 1000, 737, 1064],
+     "hull": [16, 861, 176, 1064],
+     "systems": [304, 948, 737, 992],
+     "objective": [0, 0, 260, 44]
+    }
+   },
+   {
+    "seat": 2,
+    "tank": "ztz100_prototype",
+    "dropped": [],
+    "boxes": {
+     "feedLeft": [0, 250, 380, 334],
+     "feedRight": [580, 250, 959, 334],
+     "rosterLeft": [0, 52, 194, 242],
+     "rosterRight": [765, 52, 959, 242],
+     "minimap": [693, 666, 943, 940],
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 1000, 737, 1064],
+     "hull": [16, 861, 176, 1064],
+     "systems": [304, 948, 737, 992],
+     "objective": [0, 0, 260, 44]
+    }
+   }
+  ],
+  "4": [
+   {
+    "seat": 1,
+    "tank": "m1a3",
+    "dropped": [],
+    "boxes": {
+     "feedLeft": [0, 115, 380, 199],
+     "feedRight": null,
+     "rosterLeft": [0, 52, 194, 107],
+     "rosterRight": [765, 52, 959, 107],
+     "minimap": [693, 125, 943, 399],
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 459, 737, 523],
+     "hull": [16, 320, 176, 523],
+     "systems": [304, 407, 737, 451],
+     "objective": [0, 0, 260, 44]
+    }
+   },
+   {
+    "seat": 2,
+    "tank": "ztz100_prototype",
+    "dropped": [],
+    "boxes": {
+     "feedLeft": [0, 115, 380, 199],
+     "feedRight": null,
+     "rosterLeft": [0, 52, 194, 107],
+     "rosterRight": [765, 52, 959, 107],
+     "minimap": [693, 125, 943, 399],
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 459, 737, 523],
+     "hull": [16, 320, 176, 523],
+     "systems": [304, 407, 737, 451],
+     "objective": [0, 0, 260, 44]
+    }
+   },
+   {
+    "seat": 3,
+    "tank": "griffin50mm",
+    "dropped": ["minimap"],
+    "boxes": {
+     "feedLeft": [0, 194, 380, 249],
+     "feedRight": [580, 194, 959, 278],
+     "rosterLeft": [0, 52, 194, 186],
+     "rosterRight": [765, 52, 959, 186],
+     "minimap": null,
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 459, 667, 523],
+     "hull": [16, 320, 176, 523],
+     "systems": [304, 407, 667, 451],
+     "objective": [0, 0, 260, 44]
+    }
+   },
+   {
+    "seat": 4,
+    "tank": "type100",
+    "dropped": [],
+    "boxes": {
+     "feedLeft": [0, 115, 380, 199],
+     "feedRight": null,
+     "rosterLeft": [0, 52, 194, 107],
+     "rosterRight": [765, 52, 959, 107],
+     "minimap": [693, 125, 943, 399],
+     "score": [342, 0, 617, 44],
+     "ammunition": [304, 459, 737, 523],
+     "hull": [16, 320, 176, 523],
+     "systems": [304, 407, 737, 451],
+     "objective": [0, 0, 260, 44]
+    }
+   }
+  ],
+  "8": [
+   {
+    "seat": 1,
+    "tank": "m1a3",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 2,
+    "tank": "ztz100_prototype",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 3,
+    "tank": "griffin50mm",
+    "dropped": ["consumables", "furniture", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 458, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": null,
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 4,
+    "tank": "type100",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 5,
+    "tank": "ztz20",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 6,
+    "tank": "abramsx",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 7,
+    "tank": "t14_armata",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   },
+   {
+    "seat": 8,
+    "tank": "m1a2_abrams_sepv3",
+    "dropped": ["consumables", "minimap", "rosters"],
+    "boxes": {
+     "feedLeft": null,
+     "feedRight": null,
+     "rosterLeft": null,
+     "rosterRight": null,
+     "minimap": null,
+     "score": [182, 0, 456, 44],
+     "ammunition": [305, 278, 528, 342],
+     "hull": [16, 139, 176, 342],
+     "systems": [305, 226, 528, 270],
+     "objective": [206, 44, 432, 74]
+    }
+   }
+  ]
+ }
+}

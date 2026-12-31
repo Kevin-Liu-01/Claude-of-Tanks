@@ -310,6 +310,40 @@ console.log = log0;
   assert.ok(Array.isArray(first) && Array.isArray(second) && second.length === 0, 'a later round on it takes nothing and lays nothing');
 }
 
+// (waste-292) a wall drawn as a few triangles as large as itself is cut over the updates, by the cuts it takes: its
+// triangles counted alike, 160 of them crossing every cell of a face were cut in one update (up to 50 ms on Steinburg)
+{
+  const panelSeam = seamOf('hessian', 'cottage', [8, 10, 6.5], 10);
+  const f = panelSeam.anatomy.storeys[0].faces.find((g) => g.name === 'front');
+  const at = (u, v, depth) => [f.origin[0] + f.u[0] * u + f.out[0] * depth, f.origin[1] + v, f.origin[2] + f.u[2] * u + f.out[2] * depth];
+  const h = f.width / 2, pos = [], nrm = [];
+  for (let k = 0; k < 40; k++) {
+    const d = -0.002 * k, [a, b, cc, e] = [at(-h, 0, d), at(h, 0, d), at(h, f.height, d), at(-h, f.height, d)];
+    pos.push(...a, ...b, ...cc, ...a, ...cc, ...e);
+    for (let i = 0; i < 6; i++) nrm.push(f.out[0], 0, f.out[2]);
+  }
+  const panel = new THREE.BufferGeometry();
+  panel.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  panel.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+  panel.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(pos.length).fill(0.7), 3));
+  const attr = panel.attributes.position, wall = area(panel).sum;
+  panelSeam.spans = [{ mesh: new THREE.Mesh(panel, material), position: attr, bucket: 'stone', first: 0, count: attr.count, partClass: 'wall', instanceId: null }];
+  const pr = rig(panelSeam, { workUnits: 400 });
+  // a cut makes a vertex on each edge it crosses, its normal's length taken: one Math.hypot a vertex
+  const hypot = Math.hypot;
+  let cuts = 0, most = 0, total = 0, updates = 0;
+  const hit = at(0.3, 1.2, 0.05), drawnFaces = () => pr.group.children.filter((m) => m.isMesh && /fx-fracture-face/.test(m.name));
+  assert.ok(pr.fracture.strike(panelSeam, ...hit, -f.out[0], -f.out[2], 'he', 1.2, 125)?.length, 'the round breaks the panel wall');
+  Math.hypot = (...a) => { cuts++; return hypot(...a); };
+  try { while (!drawnFaces().length && updates < 600) { cuts = 0; pr.step(1 / 60); updates++; most = Math.max(most, cuts); total += cuts; } } finally { Math.hypot = hypot; }
+  assert.ok(total > 4000, `the wall takes many cuts (${total})`);
+  assert.ok(most < total / 4, `no update takes most of them (${most} of ${total}, ${updates} updates)`);
+  pr.fracture.flush();
+  const again = drawnFaces().reduce((sum, m) => sum + area(m.geometry).sum, 0);
+  assert.ok(again > wall * 0.5 && attr.array.every(Number.isFinite), `the wall stands again from its cells (${again.toFixed(0)} of ${wall.toFixed(0)} m2)`);
+  console.log(`structureFracture.selftest: a wall of 80 large triangles cut in ${updates} updates, ${most} of its ${total} cuts in the largest`);
+}
+
 assert.deepEqual(outside, [], 'every body draws inside its parts');
 console.log(`structureFracture.selftest: a round on a cottage's front face took it out of the bucket (${after.flat - whole.flat} triangles), `
   + `drew it again with its hole (${drawn.toFixed(1)} m2), threw ${s0.bodies} bodies that came to rest (${s1.baked} baked, ${r.landings.length} landings), `

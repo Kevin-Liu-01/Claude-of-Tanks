@@ -47,6 +47,7 @@ import { createCanvasText, textWidth, type CanvasText, type CanvasTextStyle } fr
 import { formatNumber, getLocale, t } from './i18n.ts';
 import { droneControl } from './droneControlState.ts';
 import { battleSightShift } from './battleSight.ts';
+import { layoutVarStyle } from './layoutVars.ts';
 import type { EventBus } from '../game/stateCore.ts';
 import type { TankState } from '../sim/movement.ts';
 import { canTankBoost, tankAirborne, tankBoostsLeft } from '../sim/hullFlight.ts';
@@ -2495,7 +2496,8 @@ function setObjectiveValue(target: HTMLElement, copy: string, marks: readonly (D
     seg.append(part.replace(/ \/ /g, ' / '));
     target.append(seg);
   });
-  const width = parseFloat(target.ownerDocument?.body?.style?.getPropertyValue?.('--hud-objective-width') || '') || OBJECTIVE_DEFAULT_W;
+  const doc = target.ownerDocument;
+  const width = parseFloat((doc?.body ? layoutVarStyle('--hud-objective-width', doc).getPropertyValue?.('--hud-objective-width') : '') || '') || OBJECTIVE_DEFAULT_W;
   // (a class, which the planner observes, so its re-seat follows the taller tab; toggle with its force writes nothing when
   // unchanged)
   const over = objectiveCopyOver(target, copy, width);

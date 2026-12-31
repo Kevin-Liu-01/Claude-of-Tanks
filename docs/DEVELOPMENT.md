@@ -616,7 +616,9 @@ every receipt (decision, reason, where its coverage lives) is `docs/TEST-AUDIT.m
   registries). The code that reads those fields counts too: a changed file in the static import closure of the
   authority's hit resolution (`HIT_RESOLUTION_ENTRIES` in `tools/test-diff.mjs`: ballistics, armour, damage, walked as
   det-math-lint walks the authority), less the per-id tables and group files the fleet partition names by id, is a
-  fleet-wide balance move that warrants every `hits` suite (balance, pacing, bots, sims) whole. 267's bevel head moved
+  fleet-wide balance move that warrants every `hits` suite (balance, pacing, bots, sims) whole. A suite command that
+  judges the page in a browser shows no closure read, so `PAGE_READS` names the page sources it answers for: a change to
+  the battle HUD's layout, or to what it imports, names `tools/couch-panes.browser.mjs` (292). 267's bevel head moved
   `sim/armor.ts` and added `sim/armorPlanes.ts` while its balance line said no tank's armour changed. Two kinds of read
   decide no result and are dropped. A path a reader reaches only through a module that declares it `scheduleOnly`
   (`DECLARED_DYNAMIC`, as changed-only drops it from its keys) is one: the cap table placed only browsers yet named the

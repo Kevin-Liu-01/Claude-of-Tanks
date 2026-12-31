@@ -58,7 +58,7 @@ if (out) mkdirSync(out, { recursive: true });
 function readFrame() {
   const D = window.__DEBUG;
   const bands = D?.battleBands ?? null;
-  const shift = Number(getComputedStyle(document.body).getPropertyValue('--hud-sight-shift').replace('px', '')) || 0;
+  const shift = Number(getComputedStyle(document.querySelector('.cot-prebattle-rules') ?? document.body).getPropertyValue('--hud-sight-shift').replace('px', '')) || 0;
   const framing = D?.rig?.framing ?? null;
   let hull = null;
   const visual = D?.game?.player?.visual?.root ?? null, camera = D?.camera ?? null;

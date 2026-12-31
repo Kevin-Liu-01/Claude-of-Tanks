@@ -215,6 +215,10 @@ ring follows every pane. Battle Again keeps the screen the battle had.
   pane's. `initHud` and `installBattleHudLayout` bind `document` and `window` to the root's own document; the page's HUD
   is the view with no `HudView`. The pane's document carries the page's style sheets (copied, and kept in step as the
   page adds more) and the page's own responsive bands, never a narrow window's (the solo HUD's sizes, below).
+  A helper the HUD calls takes that document as an argument and never defaults to the page's (292: one that did wrote every
+  pane's places into the page). `tools/couch-panes.browser.mjs` holds each pane's panels to the places recorded in
+  `tools/couch-panes.places.json`, at 2, 4 and 8 panes; record them again with `--write-places` after a HUD change that
+  moves them on purpose.
 - **The per-view context.** Each pane's HUD frame (`game/battleHudFrameRuntime.ts`) and aim controller
   (`game/aimController.ts`) read a view of the battle whose player is the seat's tank (`Object.create(game)` with its
   own `player`), the pane's camera and the pane's rig, so the HUD's player, camera, reticle, shells, damage panel and
@@ -247,10 +251,11 @@ ring follows every pane. Battle Again keeps the screen the battle had.
   under the horizon, and no deeper than the gun can follow (`engine/chaseStart.ts`, for the solo start, its reveal and
   every pane): 10 degrees, or shallower where that look's ground point (from the chase camera about 6 m up and 20 m
   back) needs more than the gun's depression less 2 degrees from its 2.5 m muzzle, and never deeper under the hull than
-  that depression less 2 degrees (a hull nose-up on a mound over level ground). The old 10 degrees under the horizon
-  opened GUN TRAVEL LIMIT on slopes and on shallow guns (a 5 degree gun cannot reach the ground 20 m ahead). And a pane's aim ray skips its own
-  seat's hull, not the page player's (`aimController.ts`): a seat's camera ray met its own turret and laid the gun 83
-  degrees up.
+  that depression less 2 degrees (a hull nose-up on a mound over level ground). The depression is the gun's stop straight
+  ahead as the simulation holds it (`sim/gunPitchLimits.ts`), which the hull can set higher than the listed figure. The
+  old 10 degrees under the horizon opened GUN TRAVEL LIMIT on slopes and on shallow guns (a 5 degree gun cannot reach
+  the ground 20 m ahead). And a pane's aim ray skips its own seat's hull, not the page player's (`aimController.ts`): a
+  seat's camera ray met its own turret and laid the gun 83 degrees up.
 - **Cameras.** Each pane has the solo camera rig (`engine/cameraRig.ts`) following its seat, driven by its phone as the
   mouse and wheel drive the solo camera: the aim pad turns it, Scope toggles the gunner's sight, the zoom taps step the
   orbit and the scope, Free look holds the gun. The rig's sight lays the seat's gun (`CouchSeatControls.layAim`), as

@@ -575,7 +575,7 @@ export function createCouchPaneViews(ports: CouchPaneViewPorts): CouchPaneViews 
     // (the hull's attitude: sim/movement.ts _spring, positive nose up)
     const pose = entity.state as { yaw?: number; turretYaw?: number; _spring?: { pitch?: number } } | null;
     rig.snapArcade(2, (pose?.yaw ?? 0) + (pose?.turretYaw ?? 0),
-      chaseStartPitch(pose?._spring?.pitch, (entity.spec as { gunDepressionDeg?: number }).gunDepressionDeg));
+      chaseStartPitch(pose?._spring?.pitch, entity.spec));
     return view;
   };
 

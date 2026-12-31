@@ -14,7 +14,8 @@
 /* (gauntlet g7 at 1024x600: centred on the window, the row stood off the keys and the tray below it; it stands on the
    ammo rack's centre line (battleHudLayout.ts --hud-tray-x), no further left than the band, 37 px over the keys at every
    size) */
-body{--strike-rack-w:344px;--strike-rack-x:max(calc(var(--hud-tray-x,50%) - var(--strike-rack-w) / 2),calc(var(--hud-hints-x,50%) - var(--hud-hints-width,0px) / 2));--strike-rack-top:calc(var(--hud-systems-top,calc(100% - 214px)) - 101px)}
+body{--strike-rack-w:344px}
+.cot-strike-rack,.cot-binoculars{--strike-rack-x:max(calc(var(--hud-tray-x,50%) - var(--strike-rack-w) / 2),calc(var(--hud-hints-x,50%) - var(--hud-hints-width,0px) / 2));--strike-rack-top:calc(var(--hud-systems-top,calc(100% - 214px)) - 101px)}
 .cot-strike-rack{position:absolute;left:var(--strike-rack-x);width:max-content;top:var(--strike-rack-top);display:flex;gap:6px;pointer-events:auto;color:var(--ink-1);z-index:var(--z-hud-controls)}
 .strike-slot{position:relative;box-sizing:border-box;width:64px;height:64px;padding:0;background:var(--hud-plate);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:var(--r1);box-shadow:var(--hud-plate-ring);color:var(--ink-1)}
 /* the tray's other sizes (battleHudLayout.css: the stacked tray, a phone- or compact-width window) */
