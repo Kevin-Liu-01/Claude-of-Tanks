@@ -19,15 +19,22 @@ import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
 const BORED = { t80u_yun: 'wedge', t72b3m_hetman_ii: 'wedge', t72b3m_wilk: 'wedge', t72b3_zubr: 'cradle', t72b3_zubr_ii: 'casemate',
   t80u_zoria: 'fork', t72b3_sich: 'fork', t72b3m_hetman: 'shield', t80u_husarz: 'shield', t72b3m_bulat_m: 'shield',
   t80u_bars_m: 'drum', t72b3_bastion_m: 'drum', t80u_irbis: 'drum', t72b3m_szabla: 'shield', t72b3_baszta: 'drum' };
+// 293: the same yoke outside the national loadouts (the Upior's low station, the Qinglong's): 78 crossings each at the pin
+// until its saddle was cut in two, and no receipt saw them
+const SHARED = { upior: 12.7, ztz99a2_qinglong: 12.7 };
 const STROKE = .0015;
-for (const [id, mount] of Object.entries(BORED)) {
+for (const [id, mount] of [...Object.entries(BORED), ...Object.keys(SHARED).map((shared) => [shared, null])]) {
   await betweenBuilds(); // the last build is free to go (tools/build-loop-yield.mjs)
-  const l = NATIONAL_ROOF_LOADOUTS[id];
-  assert.equal(l.mount, mount, `${id}: the ${mount} station`);
+  const national = mount ? NATIONAL_ROOF_LOADOUTS[id] : null;
+  if (mount) assert.equal(national.mount, mount, `${id}: the ${mount} station`);
   const tank = createTank(id, null, { proceduralOnly: true, geometryReceipt: true });
   try {
     tank.root.updateMatrixWorld(true);
-    const station = tank.root.getObjectByName('rig_turret').getObjectByName(l.name), pitch = station?.getObjectByName('auxiliaryWeaponPitch');
+    const turret = tank.root.getObjectByName('rig_turret'), shared = [];
+    if (!mount) turret.traverse((node) => { if (node.userData.nationalRoofLoadout && node.getObjectByName('auxiliaryWeaponPitch')) shared.push(node); });
+    if (!mount) assert.equal(shared.length, 1, `${id}: one station on the shared yoke`);
+    const l = national ?? { name: shared[0].name, caliber: SHARED[id] };
+    const station = turret.getObjectByName(l.name), pitch = station?.getObjectByName('auxiliaryWeaponPitch');
     assert.ok(station && pitch, `${id}: yaw and pitch owners`);
     assert.equal(pitch.getObjectByName('auxiliaryWeaponRecoil') === undefined, true, `${id}: the whole pitch group recoils (no recoil group)`);
     assert.equal(station.userData.auxiliaryRecoilM, STROKE, `${id}: the published recoil stroke stays inside the bearing's air`);
