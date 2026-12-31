@@ -117,8 +117,16 @@ window after it, so what a run measured hung on its order, and the release's ord
 - Watch's bar, DRIVE with it, was seated below the window at 1280x720 and 1366x768: it hung under any map that starts over
   the middle, a large one in the lower corner too.
 - On a landscape phone Watch's bar hung under the large map, on the sight, and at 740x360 on the systems row (2026-12-30). It
-  stands beside the map where 460 px or more are left there, its name plate giving up width first (`rideBarSeat`). A window
-  up to 600 px wide wraps the bar in two rows, and at 568x320 it still covers the sight at both sizes.
+  stands beside the map where 460 px or more are left there, its name plate giving up width first (`rideBarSeat`).
+- At 568x320 the portrait phone's two-row bar covered the sight, the round, the systems and the drone's rail at both sizes
+  (2026-12-31). A landscape phone up to 600 px wide has the one row too, the seat by its glyph, beside the map from 380 px.
+  Riding, the round and the systems over it drop where they would meet the bar.
+- The check now drives from Watch too (`watch-drive`). The bar ran under the objective's label at 568x320 and over the left
+  thumb's kit at 740x360 and 812x375. The kit keeps off the bar's whole row, never its box: the bar follows the map and the
+  map yields to the kit, so a kit that read the box went round with them. Where the row leaves a control no seat (568x256) the
+  kit stands as in any battle, its tray 12 px under the bar.
+- Under a map that yields to the kit the objective's label takes its one-line width at once. Wrapped to the yielded map it
+  stood taller, and the map and label flickered between two sizes in any battle at 592x333 and 600x340.
 
 The arithmetic is `src/ui/cornerMapPlan.ts`. The overlap check weighs thumb controls drawn as circles as circles.
 

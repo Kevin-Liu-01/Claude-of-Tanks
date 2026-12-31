@@ -23133,7 +23133,7 @@
       }
     ]
   },
-  "geometryHash": "7f116e32",
+  "geometryHash": "81cfbf80",
   "metadataHash": "b3b094d8",
   "presentationAnchor": {
     "xM": 0.0015,
@@ -23216,8 +23216,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26624,
-      "sha256": "338686734a61295dc45a85baf759b3bf6978ac6ff5aa06003b1fc1dbe75466bd",
+      "bytes": 26630,
+      "sha256": "d1d7ea13df6430f5b2e010094908a5319d3ca7a52250513294fe6cb518fe16af",
       "thumbnail": {
         "file": "thumbs/t80u_bars_m_angle.webp",
         "width": 256,

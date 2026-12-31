@@ -128,13 +128,14 @@ export function boredBearing(add: StationSink, s: Side, bore: number, outer: num
 
 // ---- the cradle -----------------------------------------------------------------------------------------------------
 
-/** An open cradle's two cut side rails over a ribbed tray: half width `half` (outer faces), from `back` to `front`. */
-export function railCradle(add: StationSink, half: number, floor: number, top: number, back: number, front: number, slot: StationSlot = 'paint'): void {
+/** An open cradle's two cut side rails over a ribbed tray: half width `half` (outer faces), from `back` to `front`; `head`
+ *  is how far the rails' bolt heads stand proud. */
+export function railCradle(add: StationSink, half: number, floor: number, top: number, back: number, front: number, slot: StationSlot = 'paint', head = .005): void {
   const d = front - back, mid = (front + back) / 2, rail: XY[] = [[back, floor], [front - .03, floor], [front, floor + .022], [front, top - .024],
     [front - .034, top], [mid + .055, top], [mid + .020, top - .034], [back + .070, top - .034], [back + .045, top - .006], [back, top - .006]];
   for (const s of [-1, 1] as const) {
     add(slot, cutPlate(rail, .012, .003), s * (half - .006), 0, 0);
-    bolts(add, 'steel', [back + .030, mid - .04, front - .040].map((z): XYZ => [s * half, floor + .018, z]), s > 0 ? 'x+' : 'x-', .006, .005);
+    bolts(add, 'steel', [back + .030, mid - .04, front - .040].map((z): XYZ => [s * half, floor + .018, z]), s > 0 ? 'x+' : 'x-', .006, head);
   }
   add(slot, bevelled(half * 2 - .006, .012, d - .016, .003, .003), 0, floor + .006, mid);
   for (const u of [.2, .5, .8]) add(slot, box(half * 2 - .030, .008, .018), 0, floor - .002, back + d * u);

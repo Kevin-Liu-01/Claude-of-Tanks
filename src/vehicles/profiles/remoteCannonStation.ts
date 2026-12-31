@@ -149,14 +149,14 @@ export function chainGunBarrel(add: StationSink, q: boolean, { root, tip, r, bor
 
 /** The chain gun's receiver: a bevelled body with its top cover, the feeder on the ammunition side, the drive motor, the
  *  buffer and the two recoil slides that carry it. */
-export function chainGunReceiver(add: StationSink, q: boolean, feed: 1 | -1, back: number, front: number): void {
+export function chainGunReceiver(add: StationSink, q: boolean, feed: 1 | -1, back: number, front: number, feeder = .127): void {
   const length = front - back, mid = (front + back) / 2;
   add('steel', bevelled(.138, .126, length, .014, .010), 0, -.004, mid);
   add('steel', bevelled(.112, .034, length * .46, .010, .008), 0, .070, back + length * .40);      // the top cover
   add('steel', box(.128, .012, .020), 0, .083, back + length * .64);                                // its hinge
-  add('steel', bevelled(.066, .104, .150, .014, .012), feed * .094, .026, -.10);                     // the feeder
+  add('steel', bevelled(.066, .104, .150, .014, .012), feed * (feeder - .033), .026, -.10);          // the feeder, its outer face at `feeder`
   bolts(add, 'steel', ([[-.05, .05], [.05, .05], [-.05, -.028], [.05, -.028]] as const)
-    .map(([z, y]): XYZ => [feed * .127, .020 + y, -.10 + z]), feed > 0 ? 'x+' : 'x-', .006, .005);
+    .map(([z, y]): XYZ => [feed * feeder, .020 + y, -.10 + z]), feed > 0 ? 'x+' : 'x-', .006, .005);
   add('steel', turned([[0, back - .060], [.034, back - .060], [.040, back - .052], [.040, back - .020], [.050, back - .014], [.050, back + .02]], q ? 12 : 8));
   const m = q ? 10 : 8;
   add('steel', turned([[0, -.088], [.030, -.088], [.030, .060], [.021, .070], [.021, .088], [0, .088]], m), -feed * .092, -.020, back + .15);

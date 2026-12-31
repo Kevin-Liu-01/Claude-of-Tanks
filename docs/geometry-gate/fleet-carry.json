@@ -191,12 +191,6 @@
     "note": "1 overlapping cap groups; unsupported meshes 0",
     "size": 1
    },
-   "circularCapOverlap type10_dozer": {
-    "birth": "22dfcd083f",
-    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0",
-    "size": 1
-   },
    "circularCapOverlap ua_t80bv": {
     "birth": "a99378053b",
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
@@ -300,12 +294,6 @@
     "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
     "note": "9 overlapping cap groups; unsupported meshes 0",
     "size": 9
-   },
-   "circularCapOverlap type10_dozer": {
-    "birth": "22dfcd083f",
-    "class": "duplicated coplanar circular caps drawn over each other (z-fighting discs)",
-    "note": "1 overlapping cap groups; unsupported meshes 0",
-    "size": 1
    },
    "circularCapOverlap ua_t80bv": {
     "birth": "a99378053b",

@@ -141,6 +141,9 @@ function nationalMgClass(P:TankBuilderPort):MgClassKey {
  return pkg?MG_CLASS_BY_PACKAGE[pkg]:'nsvt';
 }
 
+/** The cradle rails' bolt heads: on a yoke as wide as the receiver they pitch past the arms' inner faces, 6 mm off the
+ * rails, and keep 2 mm from them. */
+const RAIL_BOLT=.004;
 /** The fleet heavy machine gun in an open cradle: receiver centred where the old receiver block stood (z - 0.08),
  * bore on the trunnion axis, muzzle at the loadout's muzzle. */
 function nationalMachineGun(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:number,w:number,cls:MgClassKey,cradle:Built|null):void {
@@ -168,16 +171,17 @@ function nationalMachineGun(g:Gun,l:NationalRoofLoadout,x:number,y:number,z:numb
  if(!cradle)return;
  // the open cradle: a ribbed tray under the receiver and two cut side rails the trunnion, the sight foot and the feed bear on
  const floor=dy+layout.bodyBottom-.014-y;
- railCradle(cradle.add,w/2,floor,.060,-.31,.15,'steel');
+ railCradle(cradle.add,w/2,floor,.060,-.31,.15,'steel',RAIL_BOLT);
 }
 
 /** The 30 mm gun (roof-guns-292): the fleet's chain gun, its receiver on its slides in an open cradle, two recoil cylinders
  * under the barrel and the slotted brake round a blind bore, its muzzle at the loadout's muzzle. */
 function nationalCannon({add,q}:Built,l:NationalRoofLoadout,w:number):void {
- chainGunReceiver(add,q,l.feedSide,-.34,.17);
+ // (its feeder 1 mm further in than the other stations': it pitches past the narrow yoke's arm and keeps 2.5 mm from it)
+ chainGunReceiver(add,q,l.feedSide,-.34,.17,.126);
  chainGunBarrel(add,q,{root:.18,tip:l.muzzleZ,r:.036,bore:l.caliber/2000});
  recoilCylinders(add,q,.17,.56,.036);
- railCradle(add,w/2,-.094,.070,-.35,.20,'steel');
+ railCradle(add,w/2,-.094,.070,-.35,.20,'steel',RAIL_BOLT);
 }
 
 /** A light tube frame over the open gun: two rails from the cradle's rear corners up over the trunnions and down to its
@@ -501,8 +505,9 @@ function boredYoke({add,q}:Built,half:number,drive:1|-1):void {
  // the bored housing (16 sides) capped at its outer end, 13 mm into the cheek's top
  for(const side of [-1,1]as const){
   boredBearing(add,side,bore,T.outer,half+.045-T.length/2,half+.045+T.length/2,n);
-  // the bearing cap's saddle down onto the arm
-  add('paint',box(.040,.030,.104),side*(half+.028),T.cheekTop-.010,0);
+  // the bearing cap's saddle down onto the arm, in two shoulders: their inner faces end inside the housing's wall, so the
+  // pin's air stays open under it (293: one solid block reached the pin's underside and it rubbed there when it recoiled)
+  for(const z of [-1,1])add('paint',box(.040,.030,.016),side*(half+.028),T.cheekTop-.010,z*.044);
  }
 }
 

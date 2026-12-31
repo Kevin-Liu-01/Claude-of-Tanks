@@ -137,12 +137,18 @@ html[data-watch=ride] body[data-cot-battle-layout]:not(.cot-touch-layout) .cot-h
  .cot-watch .who{width:240px;grid-template-columns:auto 40px minmax(0,1fr)}.cot-watch .who .cot-c-sil{width:40px;height:16px}
  .cot-watch .who b{font-size:var(--fs-14)}.cot-watch .wb.seat{min-width:96px}
 }
+/* (a landscape phone up to 600 px wide: one row of its own width beside the map, as the wider phones have, the seat by its
+   glyph: the portrait phone's two rows ran over the sight, the systems, the round and the drone's rail at 568x320) */
+@media(max-width:600px) and (max-height:500px) and (orientation:landscape){
+ .cot-watch{left:var(--hud-watch-x,50%);right:auto;width:max-content;transform:translateX(-50%);flex-wrap:nowrap}
+ .cot-watch .who{flex:0 1 auto;width:240px;grid-template-columns:auto 40px minmax(0,1fr)}.cot-watch .who .cot-c-sil{width:40px}
+ .cot-watch .wb{flex:none}.cot-watch .wb.seat{min-width:44px}
+}
 /* (the shortest landscape phones, under 300 px tall: one row of its own width, the plate the flag or glyph and the name,
    so it clears the map and the climb rail; riding, it takes the floor over the hull panel, in the place of the ridden
    tank's controls row and dial (battleHudLayout.ts keeps the head band and the lanes off it): at 568x256 the full-width
    bar wrapped onto the sight, the slots, the dial and the drone's rail, gauntlet r8) */
 @media(max-height:299px) and (orientation:landscape){
- .cot-watch{left:50%;right:auto;width:max-content;transform:translateX(-50%);flex-wrap:nowrap}
  /* (the plate its name's width, to 210 px: at 160 px "VIII · Leopard 2A4 V" lost its suffix, gauntlet r15) */
  .cot-watch .who{flex:none;width:max-content;min-width:160px;max-width:210px;height:34px;grid-template-columns:auto auto minmax(0,1fr)}
  .cot-watch .who .cot-c-sil{display:none}
