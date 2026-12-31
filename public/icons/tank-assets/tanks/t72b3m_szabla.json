@@ -11133,7 +11133,7 @@
       }
     ]
   },
-  "geometryHash": "0b4541c3",
+  "geometryHash": "6b0cc149",
   "metadataHash": "62b22509",
   "presentationAnchor": {
     "xM": 0.0001,
@@ -11210,8 +11210,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13784,
-      "sha256": "6645e0a7477361a2fe0f35f5daa93933c8a8989d4cd30cb29dd749eb9e8249cc"
+      "bytes": 13782,
+      "sha256": "399c6b0114f6e13e36494cc4b400363d806fcb4a6ee879a9d4bf8e1b6e7f78ae"
     },
     "side": {
       "file": "t72b3m_szabla_side.webp",

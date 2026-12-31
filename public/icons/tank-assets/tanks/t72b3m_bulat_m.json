@@ -14729,7 +14729,7 @@
       }
     ]
   },
-  "geometryHash": "e4338d0d",
+  "geometryHash": "5d5a6c72",
   "metadataHash": "219a55d3",
   "presentationAnchor": {
     "xM": -0.0025,
@@ -14828,8 +14828,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12366,
-      "sha256": "a498d29cb75b08ffe0ece580063395dc89ea22914233ad9fdf60261a984d4419"
+      "bytes": 12376,
+      "sha256": "43bde4522ed04af26f80d852958cff092f2f1a512eba2a4ded8eb1aa87f9c13e"
     },
     "side": {
       "file": "t72b3m_bulat_m_side.webp",

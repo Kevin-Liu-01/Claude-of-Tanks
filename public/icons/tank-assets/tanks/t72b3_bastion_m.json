@@ -1953,7 +1953,7 @@
       }
     ]
   },
-  "geometryHash": "31bfb476",
+  "geometryHash": "81cd44af",
   "metadataHash": "a50ba100",
   "presentationAnchor": {
     "xM": 0.0116,
@@ -2052,8 +2052,8 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10852,
-      "sha256": "7e6148a1e55ec1256dcee97afc9642a7260d1ec29adc304641ddcbe25754e7d4"
+      "bytes": 10842,
+      "sha256": "e4fdf34ddf54dc59ed96eec8e5446c87e1e78cec25e0d46a4f535351d32a3325"
     },
     "side": {
       "file": "t72b3_bastion_m_side.webp",

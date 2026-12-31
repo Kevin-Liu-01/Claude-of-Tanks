@@ -9700,7 +9700,7 @@
       }
     ]
   },
-  "geometryHash": "b28ae10b",
+  "geometryHash": "430ac3c2",
   "metadataHash": "e81ec3b0",
   "presentationAnchor": {
     "xM": 0.0002,
@@ -9808,8 +9808,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28320,
-      "sha256": "10188148e0f7a640c6413aa1c669f6551599c94286b280d64e8b6f6c94075619"
+      "bytes": 28340,
+      "sha256": "9264638163f44eeea22c762fdca49dcbbafecfbfee3375e708dfc5112c36a906"
     },
     "modulesSide": {
       "file": "t72b3_baszta_modules_side.webp",
@@ -9824,8 +9824,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20162,
-      "sha256": "a4ee53e8e2ef2fe09209f191c443ea2e4eafd85f164fc2806f6936efc1b87d8c"
+      "bytes": 20130,
+      "sha256": "734b983f33d24bf750188b384ce8132752bc67abefbeea2995ea39156e651895"
     },
     "markings": {
       "file": "t72b3_baszta_markings.png",
