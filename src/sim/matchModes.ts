@@ -578,6 +578,9 @@ interface WaveCheckpoint {
     zones: { id: string; control: number; owner: ObjectiveTeam | null; contested: boolean }[];
     /** The attack's plan per bot (round 8 Y2 fix-up r3: a migrated host staged every attacker afresh); absent if none. */
     attack?: [string, AttackStage][];
+    /** When that plan was last made (293; planAttack, once a second): a new host planned at once, on a beat of its own, and
+     *  its attackers pushed at other moments than the old host's. Absent before the first plan. */
+    attackAtS?: number;
     /** The line the old host advanced to after this checkpoint's capture, as the elected seat's newest frame shows it, the
      *  mode time of the advance and the defenders told risen at it (gaps 274 fix-up r1; migrationState.ts
      *  checkpointAtNewestFrame); never in a captured checkpoint. The restore takes the advance up as begun (advanceLine),
@@ -1880,7 +1883,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
    * The attack's plan per bot (assaultBots, gameplay-modes-228), rebuilt once a second in id order: flank lanes for
    * `flankShare` of the attackers (odd ranks) until `flankConvergeM` from the zone; at the zone's edge a push waits for
    * `pushMinGroup` attackers within `pushGroupM` (the anti-suicide rule) or `pushAfterS` there, then drives in. The mode
-   * checkpoint carries it (waves.line.attack), so a migrated host's attackers wait or push as the old host's did. A
+   * checkpoint carries it and when it was made (waves.line.attack, attackAtS): a migrated host's wait or push alike. A
    * fallen attacker's plan goes at its death (setLife's down edge; gaps 274, G5: it came back from the allied revive
    * still pushing and drove into the live sector alone, skipping the group wait), and the revived attacker is planned
    * afresh at its first ask (`asker` with no plan: not up to a second later, driving at the zone meanwhile), so it waits
@@ -3295,6 +3298,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
       }
       takeZones(saved.line.zones);
       // the attack's plan as the old host had it (round 8 Y2 fix-up r3): who stands at the stage since when, who pushes
+      attackPlanAt = finite(saved.line.attackAtS) ? saved.line.attackAtS : -Infinity;
       attackPlan.clear();
       for (const [key, plan] of saved.line.attack ?? []) {
         if (!finite(plan?.x) || !finite(plan?.z)) continue;
@@ -3562,6 +3566,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
           zones: zones.map((zone) => ({ id: zone.id, control: zone.control, owner: zone.owner, contested: zone.contested })),
           ...(attackPlan.size ? { attack: [...attackPlan].map(([key, plan]): [string, AttackStage] => [key,
             { x: plan.x, z: plan.z, stagedAtS: Number.isFinite(plan.stagedAtS) ? plan.stagedAtS : null, pushing: plan.pushing }]) } : {}),
+          ...(Number.isFinite(attackPlanAt) ? { attackAtS: attackPlanAt } : {}),
           ...(holdRanks.size || Number.isFinite(holdRanksAt) ? { hold: { atS: Number.isFinite(holdRanksAt) ? holdRanksAt : null,
             ranks: [...holdRanks].map(([key, slot]): [string, number, number] => [key, slot.rank, slot.of]) } } : {}),
           ...(lineArrivalDue.size ? { due: [...lineArrivalDue].map(([key, [slot, count, drawn]]): [string, number, number, [number, number] | null] =>

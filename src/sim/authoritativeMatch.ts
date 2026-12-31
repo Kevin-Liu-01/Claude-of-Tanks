@@ -84,7 +84,7 @@ import type {
 import { captureWorldSnapshot } from './worldSnapshot.ts';
 import { createRotaryShotThinning } from './fireCycleFloor.ts';
 import { captureShells, restoreShells, type ShellCheckpoint } from './shellCheckpoint.ts';
-import { createWreckEnvironment, createWreckTurrets, wreckGroundSampler } from './wreckTurrets.ts';
+import { createWreckEnvironment, createWreckTurrets, wreckGroundSampler, type WreckTurretBodyState } from './wreckTurrets.ts';
 import { appendNavigationWrecks } from './airframeVolumes.ts';
 import { sweepLightCover, type LightCoverQuery } from './shellLightCover.ts';
 import { capturePredictionAuthorityState } from './predictionAuthorityState.ts';
@@ -142,7 +142,7 @@ import {
   type AirSpinRules,
   type TurboRules,
 } from './matchRuleset.ts';
-import { createMatchPlacement, matchPlacementAnchors, placementTankRadius, type MatchPlacement } from './matchPlacement.ts';
+import { createMatchPlacement, matchPlacementAnchors, placementTankRadius, type MatchPlacement, type PlacedRespawn } from './matchPlacement.ts';
 import type {
   GameModeId,
   MatchModeController,
@@ -417,6 +417,9 @@ export interface NewModeCheckpoint {
     shells?: ShellCheckpoint[];
     /** (292) The next round's id: a new host numbers on, so no round of its own takes the id of one in flight. */
     nextShellId?: number;
+    /** (293) The ground each hull risen since the start holds (matchPlacement.ts captureRespawns): the next respawn is
+     *  searched clear of the same ground on the new host. Absent: none has risen, or an older keyframe. */
+    respawns?: PlacedRespawn[];
   };
 }
 
@@ -540,7 +543,9 @@ export interface AuthoritativeMatch {
    * A resumed match (physics lane): a wreck's turret body where the previous authority's newest row had it — asleep
    * where it lay, or awake to fall on from there. False for an unknown hull or a vehicle without a turret.
    */
-  restoreWreckTurret(id: string, pose: { x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number; asleep: boolean }): boolean;
+  restoreWreckTurret(id: string, pose: WreckTurretBodyState): boolean;
+  /** A wreck's turret body exact, for restoreWreckTurret's `exact` (null: the hull has none). */
+  captureWreckTurret(id: string): number[] | null;
   /**
    * A resumed match (round 2 U2): the smoke screens still standing, from the compact form a snapshot meta carries
    * (smokeReceipt.ts packSmokeScreen), rebuilt on this map's wind and moved onto this authority's clock by `clockShiftS`
@@ -3146,6 +3151,8 @@ export function createAuthoritativeMatch({
       const inFlight = captureShells(shells, (id) => entityById.get(id), flown);
       if (inFlight.length) host.shells = inFlight;
       host.nextShellId = nextShellId;
+      const placed = placement.captureRespawns();
+      if (placed.length) host.respawns = placed;
       return { mode: modeController.captureCheckpoint(battleS), flights: flightStates, ...(pillboxes.length ? { fortified: pillboxes } : {}), host };
     },
     restoreModeCheckpoint(checkpoint) {
@@ -3164,6 +3171,7 @@ export function createAuthoritativeMatch({
         }
         if (Number.isInteger(host.wreckTicks) && host.wreckTicks >= 0) navigationWreckTicks = host.wreckTicks;
         if (host.spotting) spotting.restore(host.spotting, 0);
+        placement.restoreRespawns(host.respawns ?? []); // before the mode's restore, whose replays place hulls
         fireCredit.restore(host.fireStarters ?? []);
         recentDamage.restore(host.recentDamage ?? []);
         crushPress.restore(host.crushPresses ?? [], (index) => staticObstacles[index] ?? null);
@@ -3198,8 +3206,8 @@ export function createAuthoritativeMatch({
       const ok = wreckTurrets.restore(entity, pose);
       if (ok) {
         const out = entity._wreckTurret ??= new Float64Array(8);
-        out[0] = pose.x; out[1] = pose.y; out[2] = pose.z; out[3] = pose.qx; out[4] = pose.qy; out[5] = pose.qz; out[6] = pose.qw;
-        out[7] = pose.asleep ? 1 : 0;
+        wreckTurrets.framePose(id, out);
+        out[7] = wreckTurrets.settled(id) ? 1 : 0;
       }
       return ok;
     },
@@ -3216,6 +3224,7 @@ export function createAuthoritativeMatch({
       while (auxiliarySmokeScreens.length > 84) auxiliarySmokeScreens.shift();
       return { restored };
     },
+    captureWreckTurret: (id) => wreckTurrets.capture(id),
     wreckTurretDigest: () => wreckTurrets.digest(),
   };
   updateVisibility();

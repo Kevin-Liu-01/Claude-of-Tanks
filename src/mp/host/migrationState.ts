@@ -18,7 +18,7 @@ import { eraPlateIndices } from '../wire/era.ts';
 import { ENTITY_FLAGS, INPUT_MARGIN_UNKNOWN, MAX_EVENT_JSON_BYTES, NO_TICK, PHASE, TICK_MS, VERDICT } from '../wire/constants.ts';
 import { applySnapshotPacket, buildSnapshotPacket, decodeMessage, encodeMessage } from '../wire/codec.ts';
 import type { EntityRow, SnapshotFrame, WireEvent } from '../wire/messages.ts';
-import { clampU8, dequantizePosition, dequantizeReloadS, dequantizeUnitComponent, quantizeAngle, quantizePosition, quantizeReloadS, quantizeVelocity } from '../wire/quantize.ts';
+import { clampU8, dequantizePosition, dequantizeReloadS, dequantizeUnitComponent, quantizeAngle, quantizePosition, quantizeReloadS, quantizeUnitComponent, quantizeVelocity } from '../wire/quantize.ts';
 import { HULL_BODY_ROW_FLAGS, hullBodyRowFlags } from '../match/hullBodyRow.ts';
 import { base64UrlToBytes, bytesToBase64Url } from '../match/base64url.ts';
 import { applyAuthorityRow } from '../match/authorityRow.ts';
@@ -124,7 +124,9 @@ export interface MigrationKeyframe {
 // 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
 // 4 (migration-map-drift, 292): the rounds in flight and the next one's id (NewModeCheckpoint.host.shells, nextShellId), and
 // the Infected ring's sector due next (ModeCheckpoint.ringSector); Turbo's and the boost gap's deadlines on the battle clock,
-// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond).
+// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond). Unreleased still when the wrecks joined it:
+// a destroyed hull and its thrown turret exact (MigrationEntityExtras.wreck, turret), the ground each respawn took
+// (NewModeCheckpoint.host.respawns), and when Frontline's attack was last planned (waves.line.attackAtS; 293).
 export const MIGRATION_KEYFRAME_LAYOUT = 4;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
@@ -148,9 +150,10 @@ function withoutShells(checkpoint: NewModeCheckpoint): NewModeCheckpoint {
 /**
  * The keyframe's bytes within what MIGRATION_MAX_CHUNKS chunks carry once sealed (275). A blob over it is no keyframe at all
  * (chunkMigrationBlob throws, and the seats keep an older one), and a full field's (42 hulls, CTF, a minute in) came near
- * it with the brains. Past it the keyframe sheds the rounds in flight (292: a battle that sealed its brains before still
- * does), then the 275 and 276 parts, the brains first, then the hulls (276: each live hull exact), then the spotting, each a
- * part a new host does without as gaps 274's did; `shed` names what went.
+ * it with the brains. Past it the keyframe sheds the wrecks (293: their rows carry them to the millimetre) and the rounds
+ * in flight (292), so a battle that sealed its brains before still does, then the 275 and 276 parts, the brains first, then
+ * the hulls (276: each live hull exact), then the spotting, each a part a new host does without as gaps 274's did; `shed`
+ * names what went.
  */
 export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { bytes: Uint8Array; shed: string[] } {
   const limit = MIGRATION_CHUNK_BYTES * MAX_CHUNKS - IV_BYTES - SEAL_TAG_BYTES;
@@ -158,6 +161,7 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   let current = keyframe;
   let bytes = encodeMigrationKeyframe(current);
   const cuts: [string, (k: MigrationKeyframe) => MigrationKeyframe][] = [
+    ['wrecks', (k) => (k.entities.some((e) => e.wreck || e.turret) ? { ...k, entities: k.entities.map(({ wreck: _wreck, turret: _turret, ...rest }) => rest) } : k)],
     ['shells', (k) => (k.modeCheckpoint?.host?.shells ? { ...k, modeCheckpoint: withoutShells(k.modeCheckpoint) } : k)],
     ['brains', (k) => ({ ...k, entities: k.entities.map(({ brain: _brain, ...rest }) => rest) })],
     ['hulls', (k) => ({ ...k, entities: k.entities.map(({ hull: _hull, ...rest }) => rest) })],
@@ -167,7 +171,7 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   for (const [what, cut] of cuts) {
     if (bytes.byteLength <= limit) break;
     const next = cut(current);
-    if (next === current) continue; // (no round in flight to shed)
+    if (next === current) continue; // (no wreck or round in flight to shed)
     current = next;
     shed.push(what);
     bytes = encodeMigrationKeyframe(current);
@@ -1038,11 +1042,10 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // physics lane (wire 5): a wreck's turret body where the newest row had it (asleep where it lay, or falling on)
     const body = row.wreckBody;
     if (body && combat.destroyed) {
-      actor.authority.restoreWreckTurret(entity.id, {
-        x: dequantizePosition(body.x), y: dequantizePosition(body.y), z: dequantizePosition(body.z),
-        qx: dequantizeUnitComponent(body.qx), qy: dequantizeUnitComponent(body.qy), qz: dequantizeUnitComponent(body.qz),
-        qw: dequantizeUnitComponent(body.qw), asleep: body.asleep,
-      });
+      // the keyframe's own body exact, mid-flight or settled (293), where the row still shows it there; else the row's
+      const exact = unpackTurret(extrasById.get(row.entityId)?.turret);
+      if (exact) actor.authority.restoreWreckTurret(entity.id, { ...turretOfRow(body), exact });
+      if (!exact || !rowReadsTurret(body, entity._wreckTurret)) actor.authority.restoreWreckTurret(entity.id, turretOfRow(body));
     }
     // the migration seed (P3b): the actor remembers what each entity was restored from, so its own seat's hint can be bounded
     actor.noteRestoredRow(row.entityId, row.tick, tank.pos.x, tank.pos.z);
@@ -1107,6 +1110,9 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
       // bloom, the spool), the boosted flight with its burn aged by the gap, and held input
       const hull = lifeGoesOn && extras.hull ? unpackHull(extras.hull) : null;
       if (hull) restoreHull(entity as unknown as HullHolder, row, hull, gapS);
+      // a wreck exact where its row still shows it lying there (293); one shoved since, or a later life's, is the row's
+      const wreck = combat.destroyed && !revived.has(entity.id) && extras.wreck ? unpackHull(extras.wreck) : null;
+      if (wreck && rowReadsHull(row, wreck)) restoreHull(entity as unknown as HullHolder, row, wreck, gapS);
       // a hull the old host stood up after the keyframe and drives (its newer row moving): its engine spooled up from the
       // revive it was told, as a fresh life's does under an open throttle (275; a spool at rest pulled away 0.3 s behind)
       const roseAt = toldRevives.get(entity.id);
@@ -1371,6 +1377,11 @@ const readsReload = (reload: ReloadLike | undefined, units: number, totalUnits: 
 /** The entity a replay plays (the authority's), as rowOverReplay reads and writes it. */
 type ReplayEntity = ReturnType<MatchActor['entityForWireId']> & object;
 
+/** A row's turret body as the authority restores it. */
+const turretOfRow = (body: NonNullable<EntityRow['wreckBody']>): Parameters<MatchActor['authority']['restoreWreckTurret']>[1] => ({
+  x: dequantizePosition(body.x), y: dequantizePosition(body.y), z: dequantizePosition(body.z), qx: dequantizeUnitComponent(body.qx),
+  qy: dequantizeUnitComponent(body.qy), qz: dequantizeUnitComponent(body.qz), qw: dequantizeUnitComponent(body.qw), asleep: body.asleep });
+
 /**
  * A row the seat holds, over the replay's hull at the row's step (276): where the play reads as the row does (its pose
  * rounded as captureEntityRow rounds it, its body bits, life, hp, ammunition, shell, both reload channels, the magazine
@@ -1431,8 +1442,7 @@ function rowOverReplay(actor: MatchActor, entity: ReplayEntity, row: EntityRow, 
   }
   if (!kit && fromRow) writeAuxiliary(combat.auxiliary!, fromRow, timeS, 0);
   if (body) {
-    actor.authority.restoreWreckTurret(entity.id, { x: dequantizePosition(body.x), y: dequantizePosition(body.y), z: dequantizePosition(body.z),
-      qx: dequantizeUnitComponent(body.qx), qy: dequantizeUnitComponent(body.qy), qz: dequantizeUnitComponent(body.qz), qw: dequantizeUnitComponent(body.qw), asleep: body.asleep });
+    actor.authority.restoreWreckTurret(entity.id, turretOfRow(body));
   }
   return true;
 }
@@ -1495,6 +1505,20 @@ function doublesOf(bytes: Uint8Array, from: number): number[] | null {
   if ((bytes.length - from) % 8 || from > bytes.length) return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return Array.from({ length: (bytes.length - from) / 8 }, (_, i) => view.getFloat64(from + i * 8, true));
+}
+/** Numbers most of which are zero, exact: the head, a mask of the non-zero ones, then those (Float64). */
+function packSparse(values: readonly number[], head: readonly number[]): string {
+  const mask = new Array<number>(Math.ceil(values.length / 8)).fill(0);
+  values.forEach((value, index) => { if (!Object.is(value, 0)) mask[index >> 3]! |= 1 << (index & 7); });
+  return packDoubles(values.filter((value) => !Object.is(value, 0)), [...head, ...mask]);
+}
+/** `count` numbers packed by packSparse after `from` head bytes; null for a body too short or too long for its mask. */
+function sparseOf(bytes: Uint8Array, from: number, count: number): number[] | null {
+  const at = from + Math.ceil(count / 8), present = bytes.length >= at ? doublesOf(bytes, at) : null;
+  if (!present) return null;
+  let next = 0;
+  const all = Array.from({ length: count }, (_, index) => (bytes[from + (index >> 3)]! & (1 << (index & 7)) ? present[next++] : 0));
+  return next === present.length ? all as number[] : null;
 }
 /** A BotBrain number as the record holds it: a non-finite one by its name (game/ai.ts decodeNumber reads either). */
 const brainNumber = (value: number): number | string => (Number.isFinite(value) ? value : String(value));
@@ -1610,15 +1634,10 @@ function packHull(entity: HullHolder): string | null {
   if (typeof input.fireIntentSeq !== 'number') flags |= HULL_NO_FIRE_INTENT;
   if (typeof input.auxiliaryBits !== 'number') flags |= HULL_NO_AUXILIARY;
   if (state.slopeBlocked) flags |= HULL_SLOPE_BLOCKED;
-  const head = new Array<number>(HULL_HEAD_BYTES + Math.ceil(numbers.length / 8)).fill(0);
   let debuff = 0;
   HULL_DEBUFF_BITS.forEach((key, bit) => { if (state._debuff[key]) debuff |= 1 << bit; });
   if (raw) debuff |= HULL_DEBUFF_RAW;
-  head[0] = HULL_LAYOUT; head[1] = checkpoint.version; head[2] = checkpoint.flags & 0xff; head[3] = checkpoint.flags >> 8; head[4] = flags; head[5] = debuff;
-  head[6] = stations.length;
-  const present: number[] = [];
-  numbers.forEach((value, index) => { if (!Object.is(value, 0)) { head[HULL_HEAD_BYTES + (index >> 3)]! |= 1 << (index & 7); present.push(value); } });
-  return packDoubles(present, head);
+  return packSparse(numbers, [HULL_LAYOUT, checkpoint.version, checkpoint.flags & 0xff, checkpoint.flags >> 8, flags, debuff, stations.length]);
 }
 interface HullReading {
   numbers: number[];
@@ -1632,22 +1651,24 @@ interface HullReading {
 function unpackHull(text: unknown): HullReading | null {
   const bytes = unpackBytes(text);
   if (!bytes || bytes.length < HULL_HEAD_BYTES || bytes[0] !== HULL_LAYOUT) return null;
-  const count = HULL_FIXED_VALUES + 2 * bytes[6]!, maskBytes = Math.ceil(count / 8);
-  const present = bytes.length >= HULL_HEAD_BYTES + maskBytes ? doublesOf(bytes, HULL_HEAD_BYTES + maskBytes) : null;
-  if (!present) return null;
-  const all: number[] = [];
-  let next = 0;
-  for (let index = 0; index < count; index++) {
-    if (!(bytes[HULL_HEAD_BYTES + (index >> 3)]! & (1 << (index & 7)))) { all.push(0); continue; }
-    if (next >= present.length) return null;
-    all.push(present[next++]!);
-  }
-  if (next !== present.length) return null;
+  const all = sparseOf(bytes, HULL_HEAD_BYTES, HULL_FIXED_VALUES + 2 * bytes[6]!);
+  if (!all) return null;
   const stations = Array.from({ length: bytes[6]! }, (_, i): [number, number] => [all[HULL_FIXED_VALUES + 2 * i]!, all[HULL_FIXED_VALUES + 2 * i + 1]!]);
   return { numbers: all.slice(0, HULL_NUMBERS.length), flags: bytes[4]!, debuff: bytes[5]!, stations,
     checkpoint: { version: bytes[1]!, flags: bytes[2]! | (bytes[3]! << 8), values: all.slice(HULL_NUMBERS.length, HULL_FIXED_VALUES) } };
 }
 const hullNumber = (reading: HullReading, key: HullNumber): number => reading.numbers[HULL_NUMBERS.indexOf(key)]!;
+/** A wreck's thrown turret exact (MigrationEntityExtras.turret; WreckTurrets.capture's numbers): their count, then packSparse. */
+const packTurret = (body: readonly number[]): string => packSparse(body, [body.length & 0xff, body.length >> 8]);
+function unpackTurret(text: unknown): number[] | null {
+  const bytes = unpackBytes(text);
+  return bytes && bytes.length >= 2 ? sparseOf(bytes, 2, bytes[0]! | (bytes[1]! << 8)) : null;
+}
+/** Whether a row's turret body is `body` (AuthoritativeEntity._wreckTurret) rounded, as captureEntityRow rounds it. */
+const rowReadsTurret = (row: NonNullable<EntityRow['wreckBody']>, body: ArrayLike<number> | null | undefined): boolean => !!body
+  && row.x === quantizePosition(body[0]!) && row.y === quantizePosition(body[1]!) && row.z === quantizePosition(body[2]!)
+  && row.qx === quantizeUnitComponent(body[3]!) && row.qy === quantizeUnitComponent(body[4]!) && row.qz === quantizeUnitComponent(body[5]!)
+  && row.qw === quantizeUnitComponent(body[6]!) && row.asleep === (body[7] === 1);
 /** Whether a row is the hull's own reading rounded (every pose field the row carries, as captureEntityRow rounds it). */
 function rowReadsHull(row: EntityRow, reading: HullReading): boolean {
   const n = (key: HullNumber): number => hullNumber(reading, key);
@@ -1782,6 +1803,10 @@ export function captureEntityExtras(actor: MatchActor): MigrationEntityExtras[] 
       const way = entity.aiCtl?.captureDrive?.();
       if (way) extras.way = way;
     } else {
+      // the wreck exact, as a live hull (293), and its thrown turret: a bot drives round it and its allies shoot past it
+      const wreck = packHull(entity as unknown as HullHolder), turret = actor.authority.captureWreckTurret(entity.id);
+      if (wreck) extras.wreck = wreck;
+      if (turret) extras.turret = packTurret(turret);
       const streams = entity.aiCtl?.captureStreams?.();
       if (streams && (streams[0] !== null || streams[1] !== null)) extras.streams = streams;
     }

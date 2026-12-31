@@ -2918,11 +2918,31 @@ unchanged (13).
 Not taken up by 292: the hull's other timers (consumables, the smoke kit and roof guns) still cool on `timeS` and cross as
 seconds left to the millisecond, so one can end a tick off on a new host.
 
-Nor a wreck, which rides rounded. A live hull's pose and integrator ride exact, a destroyed one comes back from its
-row (a pose to the millimetre, its springs at rest), and a bot that meets it can part. Every mode, 20 s in, seed 9, 8 s on,
-on Verdant, Orchard and Airfield: all to the bit but Frontline on Verdant (78 m), Infected on Orchard (20 m; Airfield
-0.0006 m) and Sword Tanks on Verdant (0.14 m), and in each a destroyed hull's pose is the first field apart. Frontline's and
-Sword Tanks' read the same without this change.
+**What a match leaves behind (293, 2026-12-31).** 20 s in, seed 9, over the next 8 s, four of 48 mode and map pairs still
+parted on Verdant, Orchard and Airfield, for three reasons. Three parts ride the keyframe now, still layout 4 (no release has
+carried it), the wire unchanged:
+- The wrecks. A destroyed hull came back from its row (a pose to the millimetre, its springs at rest), and a bot that met it
+  took another way: Sword Tanks on Verdant 0.14 m, Infected on Airfield 0.0006 m. The hull rides exact
+  (`MigrationEntityExtras.wreck`), packed as a live one is (`packHull`), and so does its thrown turret
+  (`MigrationEntityExtras.turret`; `sim/wreckTurrets.ts` `capture`, `sim/rigidBody.ts` `captureBody`): the body's slot (the
+  solver's order), pose, velocities, sleep clocks and last contacts. The row has its pose alone, so a turret in the air lost
+  its velocity on the new host and fell straight down. Each goes back where the row still shows it lying there; a wreck
+  shoved since the keyframe is its row's.
+- The ground each respawn took (`NewModeCheckpoint.host.respawns`; `sim/matchPlacement.ts` `captureRespawns`). A respawn is
+  searched clear of the ground the others hold, and a new host knew the slots the match began on alone: on Orchard an
+  Infected tank rose 8 m from where the old host stood it up, and the hulls parted by up to 20 m.
+- When Frontline's attack was last planned (`waves.line.attackAtS`; `sim/matchModes.ts` `planAttack`). The plan crossed, its
+  once-a-second clock did not: a new host planned at once and then on that beat, an attacker on Verdant was told to push at
+  another moment, and the hulls parted by up to 78 m.
+
+Every mode on the three maps, seeds 9 and 4, from the keyframe alone and through a replayed window (192 runs): every hull to
+the bit for 8 s. The bots fight on flat ground without props there. A wreck adds 230 to 520 bytes and a turret 580 to 1160: a
+21v21 Frontline keyframe with 17 tanks down is 97 KB against 88 KB, of the 153 KB cap. A keyframe past the cap sheds the
+wrecks first, before the rounds in flight: their rows place them to the millimetre. `wreckMigration` holds all three, each
+with a control that leaves the part out and parts.
+
+Not taken up by 293: a hull destroyed inside the window by a hand the play never dealt (a seat's own shot) is its row's, and
+its turret's, as before.
 
 ### 13.28 Security audit findings in the match protocol (round 243, 2026-10-23)
 

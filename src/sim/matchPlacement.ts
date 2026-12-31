@@ -30,6 +30,8 @@ export interface PlacementAnchors {
   deployments?: { alpha: readonly PlacementPoint[]; bravo: readonly PlacementPoint[] };
 }
 interface Reservation extends PlacementPoint { radius: number; key: string }
+/** A hull's reservation moved by a respawn (MatchPlacement.captureRespawns). */
+export type PlacedRespawn = [key: string, x: number, z: number];
 /**
  * A hull the search keeps clear of: its disc plus a metre, or `clearM` from its centre when set (a live enemy a respawn
  * keeps its safe radius from: the ruleset's respawnSafeM, sim/matchModes.ts reviveAtSpawn).
@@ -444,6 +446,13 @@ export interface MatchPlacement {
    */
   respawnNear(point: PlacementSpawn, key: string, occupied: readonly OccupiedPlacement[], maxShiftM: number): PlacementSpawn | null;
   pickup(point: PlacementPoint, occupied?: readonly OccupiedPlacement[]): PlacementPoint | null;
+  /**
+   * The ground each hull holds since a respawn (293): its reservation moves to where it rose, and every later search (a
+   * respawn, a pickup) keeps clear of it wherever the hull has driven since. A migrated host's were the construction's
+   * slots, so it stood a tank up 8 m from where the old host did.
+   */
+  captureRespawns(): PlacedRespawn[];
+  restoreRespawns(entries: readonly PlacedRespawn[]): void;
 }
 
 /** Fail closed if the bounded search has no safe solution; never silently
@@ -451,7 +460,7 @@ export interface MatchPlacement {
 export function createMatchPlacement(options: PlacementOptions): MatchPlacement {
   const { anchors, mode } = options;
   const reservations: Reservation[] = [], scratch: CollisionRecord[] = [];
-  const explicitKeys = new Set<string>();
+  const explicitKeys = new Set<string>(), respawned = new Set<string>();
   const axisX = anchors.bravo.x - anchors.alpha.x, axisZ = anchors.bravo.z - anchors.alpha.z;
   const axisLength = detMath.hypot(axisX, axisZ) || 1;
   const ux = axisX / axisLength, uz = axisZ / axisLength;
@@ -689,6 +698,12 @@ export function createMatchPlacement(options: PlacementOptions): MatchPlacement 
     return { x: found.x, z: found.z, yaw: found.yaw ?? point.yaw };
   }
 
+  const respawn = (point: PlacementSpawn, key: string, occupied: readonly OccupiedPlacement[], maxShiftM?: number): PlacementSpawn | null => {
+    const found = resolveSpawn(point, key, undefined, false, occupied, maxShiftM);
+    if (found) respawned.add(key);
+    return found;
+  };
+
   return {
     navigation: access?.navigation ?? null,
     anchors, centers, middle, zones, objectives,
@@ -706,8 +721,16 @@ export function createMatchPlacement(options: PlacementOptions): MatchPlacement 
       if (!found) throw new Error(`No safe spawn placement for ${key}`);
       return found;
     },
-    respawn: (point, key, occupied) => resolveSpawn(point, key, undefined, false, occupied),
-    respawnNear: (point, key, occupied, maxShiftM) => resolveSpawn(point, key, undefined, false, occupied, Math.max(0, maxShiftM)),
+    respawn: (point, key, occupied) => respawn(point, key, occupied),
+    respawnNear: (point, key, occupied, maxShiftM) => respawn(point, key, occupied, Math.max(0, maxShiftM)),
+    captureRespawns: () => reservations.filter((entry) => respawned.has(entry.key)).map((entry): PlacedRespawn => [entry.key, entry.x, entry.z]),
+    restoreRespawns(entries) {
+      for (const entry of Array.isArray(entries) ? entries : []) {
+        const held = Array.isArray(entry) ? reservations.find((other) => other.key === entry[0]) : undefined;
+        if (!held || !Number.isFinite(entry[1]) || !Number.isFinite(entry[2])) continue;
+        held.x = entry[1]; held.z = entry[2]; respawned.add(held.key);
+      }
+    },
     pickup(point, occupied = []) {
       return find(point, { radius: 7, relief: 2, normalY: SPAWN_NORMAL_Y, solidOnly: true }, 'pickup', 0, occupied);
     },

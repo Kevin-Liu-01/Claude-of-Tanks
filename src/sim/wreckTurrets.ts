@@ -499,6 +499,8 @@ export interface WreckTurretBodyState {
   /** The turret frame's world pose (origin on the ring) and whether it lies settled. */
   x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number;
   asleep: boolean;
+  /** The body exact (WreckTurrets.capture): its slot, then the body whole; the pose above where it is refused. */
+  exact?: readonly number[] | null;
 }
 
 export interface WreckTurrets {
@@ -527,6 +529,8 @@ export interface WreckTurrets {
   settled(id: string): boolean;
   /** Put a body back as a log or a migration knew it (settled, or awake to fall from there). */
   restore(tank: WreckTurretTank, pose: WreckTurretBodyState): boolean;
+  /** The hull's turret body exact, for `restore` (null: none): a migration's keyframe carries it. */
+  capture(id: string): number[] | null;
   release(id: string): void;
   /** A fresh world: every body gone, every hull forgotten. */
   reset(): void;
@@ -697,10 +701,16 @@ export function createWreckTurrets(options: WreckTurretOptions = {}): WreckTurre
       const profile = wreckTurretProfile(tank.spec, tank.state.modeScale ?? 1);
       if (!profile.shape) return false;
       turrets.release(tank.id);
-      return spawnBody(tank.id, profile.shape, {
+      const spawned = spawnBody(tank.id, profile.shape, {
         x: state.x, y: state.y, z: state.z, qx: state.qx, qy: state.qy, qz: state.qz, qw: state.qw,
-        owner: ownerOf(tank.id), asleep: state.asleep,
+        owner: ownerOf(tank.id), asleep: state.asleep, slot: state.exact?.[0],
       }, profile.scale);
+      if (spawned && state.exact) world.restoreBody(slots.get(tank.id)!, state.exact.slice(1));
+      return spawned;
+    },
+    capture(id) {
+      const slot = slots.get(id);
+      return slot === undefined ? null : [slot, ...world.captureBody(slot)];
     },
     release(id) {
       const slot = slots.get(id);

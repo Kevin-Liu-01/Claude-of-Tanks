@@ -106,5 +106,10 @@ assert.ok(fitted.shed.join() === 'brains' && fitted.bytes.byteLength <= capS && 
 const both = { ...plain, entities: captured.map((entry) => ({ ...entry, brain: { v: 1, n: pad }, hull: pad })) };
 const fittedBoth = encodeMigrationKeyframeWithin(both);
 assert.ok(fittedBoth.shed.join() === 'brains,hulls' && fittedBoth.bytes.byteLength <= capS, `then its hulls (${fittedBoth.shed.join(', ')})`);
+// (293) the wrecks go before anything else: a keyframe that kept its rounds, brains and live hulls before keeps them still
+const strewn = { ...plain, entities: captured.map((entry) => ({ ...entry, brain: { v: 1, n: 'AA' }, wreck: pad, turret: 'AA' })) };
+const cleared = encodeMigrationKeyframeWithin(strewn);
+assert.ok(cleared.shed.join() === 'wrecks' && cleared.bytes.byteLength <= capS && decodeMigrationKeyframe(cleared.bytes).entities.every((e) => !e.wreck && !e.turret && e.brain && e.hull),
+  `a keyframe its wrecks swell past the cap sheds them alone (${cleared.shed.join(', ')}; ${cleared.bytes.byteLength} bytes of ${capS})`);
 old.stop(); fresh.stop();
-console.log(`migrationExtrasSize: an entity at rest carries ${Math.round(bytes / atRest.length)} bytes of extras (its tallies, modules, crew, fire flag and charges, and its hull exact), the restore of a keyframe with entities at rest and in a fight is unchanged, and a keyframe past the chunk cap sheds the brains, then the hulls, and fits`);
+console.log(`migrationExtrasSize: an entity at rest carries ${Math.round(bytes / atRest.length)} bytes of extras (its tallies, modules, crew, fire flag and charges, and its hull exact), the restore of a keyframe with entities at rest and in a fight is unchanged, and a keyframe past the chunk cap sheds its wrecks, then the brains, then the hulls, and fits`);

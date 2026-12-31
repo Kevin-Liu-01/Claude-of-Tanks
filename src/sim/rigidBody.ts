@@ -211,6 +211,8 @@ export interface RigidSpawn {
   ignoreOwnerSteps?: number;
   /** Spawn asleep at its pose (a settled body restored from a log, a migration). */
   asleep?: boolean;
+  /** The slot to take while it is free (a migration: the solver's order and a contact's partner go by slot); else the first free. */
+  slot?: number;
 }
 
 export interface RigidWorld {
@@ -243,6 +245,10 @@ export interface RigidWorld {
   bindEnvironment(env: RigidEnvironment | null): void;
   spawn(shape: RigidShape, spawn: RigidSpawn): number;
   remove(slot: number): void;
+  /** A body whole, to the bit: what the next step reads of it (a migration's keyframe). */
+  captureBody(slot: number): number[];
+  /** A captured body back onto a slot holding one of its shape; false, and nothing written, for values that are not one. */
+  restoreBody(slot: number, values: readonly number[]): boolean;
   clear(): void;
   /** Kinematic boxes for the coming steps: set `kinematicCount` boxes, then step. */
   setKinematicCount(count: number): void;
@@ -1839,8 +1845,8 @@ export function createRigidWorld(options: RigidWorldOptions = {}): RigidWorld {
   }
 
   function spawn(shape: RigidShape, s: RigidSpawn): number {
-    let slot = -1;
-    for (let i = 0; i < capacity; i++) if (!active[i]) { slot = i; break; }
+    let slot = s.slot !== undefined && active[s.slot] === 0 ? s.slot : -1;
+    for (let i = 0; i < capacity && slot < 0; i++) if (!active[i]) slot = i;
     if (slot < 0) return -1;
     if (sphereTop + shape.sphereCount > spherePool) compactSpheres();
     if (sphereTop + shape.sphereCount > spherePool) return -1;
@@ -1888,6 +1894,41 @@ export function createRigidWorld(options: RigidWorldOptions = {}): RigidWorld {
     sphereCount[slot] = 0;
   }
 
+  /** What a step reads of a body and leaves for the next, by array (the pseudo velocities, `touching`, the rotation and
+   *  the bounds are written within the step). */
+  const BODY_STATE = [px, py, pz, qx, qy, qz, qw, vx, vy, vz, wx, wy, wz, restV2, restW2, age, restSteps, supportClock,
+    impactCooldown, ignoreOwnerSteps, asleep, featureCount];
+  /** Each warm sphere: its index in the shape, its partner, its three impulses. */
+  const WARM_VALUES = 5;
+
+  function captureBody(slot: number): number[] {
+    const out = BODY_STATE.map((array) => array[slot]);
+    const cache = slot * FEATURE_CACHE * 9;
+    for (let k = 0; k < featureCount[slot] * 9; k++) out.push(featureCache[cache + k]);
+    for (let k = 0, base = sphereBase[slot]; k < sphereCount[slot]; k++) {
+      if (warmPartner[base + k] !== PARTNER_NONE) out.push(k, warmPartner[base + k], warmN[base + k], warmT1[base + k], warmT2[base + k]);
+    }
+    return out;
+  }
+
+  function restoreBody(slot: number, values: readonly number[]): boolean {
+    const features = values[BODY_STATE.length - 1], warmAt = BODY_STATE.length + features * 9;
+    if (!active[slot] || !Number.isInteger(features) || features < 0 || features > FEATURE_CACHE || warmAt > values.length
+      || (values.length - warmAt) % WARM_VALUES || !values.every(Number.isFinite)) return false;
+    for (let at = warmAt; at < values.length; at += WARM_VALUES) if (!(Number.isInteger(values[at]) && values[at] >= 0 && values[at] < sphereCount[slot])) return false;
+    BODY_STATE.forEach((array, k) => { array[slot] = values[k]; });
+    ppx[slot] = px[slot]; ppy[slot] = py[slot]; ppz[slot] = pz[slot];
+    pqx[slot] = qx[slot]; pqy[slot] = qy[slot]; pqz[slot] = qz[slot]; pqw[slot] = qw[slot];
+    for (let k = 0; k < features * 9; k++) featureCache[slot * FEATURE_CACHE * 9 + k] = values[BODY_STATE.length + k];
+    for (let at = warmAt; at < values.length; at += WARM_VALUES) {
+      const s = sphereBase[slot] + values[at];
+      warmPartner[s] = values[at + 1]; warmN[s] = values[at + 2]; warmT1[s] = values[at + 3]; warmT2[s] = values[at + 4];
+    }
+    updateRotation(slot);
+    updateSpheres(slot);
+    return true;
+  }
+
   function framePoseFrom(slot: number, x: number, y: number, z: number, a: number, b: number, c: number, d: number,
     out: Float64Array | number[]): void {
     const shape = shapes[slot];
@@ -1922,6 +1963,8 @@ export function createRigidWorld(options: RigidWorldOptions = {}): RigidWorld {
     bindEnvironment(env) { environment = env; },
     spawn,
     remove,
+    captureBody,
+    restoreBody,
     clear() {
       for (let i = 0; i < capacity; i++) { active[i] = 0; asleep[i] = 0; shapes[i] = null; sphereCount[i] = 0; }
       sphereTop = 0; kinematicCount = 0; contactCount = 0; impactCount = 0; lastAwake = 0;
