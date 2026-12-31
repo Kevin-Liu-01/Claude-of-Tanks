@@ -35,8 +35,7 @@ const PINNED = {
   // 253 (diagrams-camo, 95990ebcdf / de807087da): the KF51 EVO's camo split now runs after the merges in every build
   // path and re-projects the seated turret's moved corners, so the hull's and the turret's one contiguous same-material
   // fold each are split runs now (intended): only the loader M240's 86 remain (main-reds-259, measured)
-  // roof-guns-292: the commander's rebuilt M2 stands on a carriage clamped to the skate race, one more fold on the turret
-  ua_m1a2_abrams: { saved: 87, owners: { abramsSourceX_LoaderM240: 86, '': 1 } },
+  ua_m1a2_abrams: { saved: 86, owners: { abramsSourceX_LoaderM240: 86 } },
   // VH.14 (2026-10-15): the roof MG is a working station, so its can-and-rounds fold rode the gun's own pitch rig.
   // 230's station rebuilds (the remote stations' cradles, 9d00a70dc2 / 07ba388a24) gave each station gun a recoil rig
   // (auxiliaryWeaponRecoil: the body and its can) under the pitch rig, and the pitch rig's own parts each wear another

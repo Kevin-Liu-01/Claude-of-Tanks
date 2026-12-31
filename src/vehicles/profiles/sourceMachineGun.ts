@@ -16,7 +16,8 @@ interface StationLook { readonly drabShade?: number;
   readonly merged?: boolean;
   /** Authored z past which a pitching steel part is the gun's barrel run, drawn as a mesh of its own. The roof-gun
    *  inventory boxes each mesh, so a barrel merged with a wide sight or feed swept a box as long as the one and as wide
-   *  as the other, and took the drone dock's clear roof (roof-guns-292). */
+   *  as the other, and took the drone dock's clear roof (roof-guns-292). Receipt builds only, which the inventory and the
+   *  dock seats are measured on: a drawn tank keeps its gun's steel in one draw. */
   readonly barrelFrom?: number }
 
 /** Takes the parts that end short of `from` out of a gun's steel and returns them; the barrel run stays in the list. */
@@ -105,7 +106,7 @@ export function sourceMachineGun(P: TankBuilderPort, yaw: Point, datum?: Station
         if (yawParts[slot].length) support(slot, join(slot, yawParts[slot]));
       }
       const group = new THREE.Group();
-      const fittings = look.barrelFrom === undefined ? [] : splitBarrel(parts.turretDark, look.barrelFrom - yaw[2]);
+      const fittings = rendered || look.barrelFrom === undefined ? [] : splitBarrel(parts.turretDark, look.barrelFrom - yaw[2]);
       for (const [slot, list, name] of [['turretDark', parts.turretDark, 'turretDark'], ['turretDark', fittings, 'fittings'],
         ['turretDetail', parts.turretDetail, 'turretDetail'], ['turretGlass', parts.turretGlass, 'turretGlass'],
         ['turretAmmo', parts.turretAmmo, 'turretAmmo']] as const) {
