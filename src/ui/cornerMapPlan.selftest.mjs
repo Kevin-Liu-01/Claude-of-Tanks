@@ -61,8 +61,15 @@ for (const [w, bar] of [[740, 508], [667, 508], [640, 508]]) {
 }
 assert.equal(rideBarSeat(upper, 508, 844, 12), null, '844: the centred bar clears the map');
 assert.equal(rideBarSeat(box(12, 8, 104, 100), 508, 740, 12), null, '740 with the map at rest: centred');
-assert.equal(rideBarSeat(upper, 508, 600, 12), null, '600: too little room beside it, under the map');
+assert.equal(rideBarSeat(upper, 508, 610, 12), null, '610: too little room beside it, under the map');
 assert.equal(rideBarSeat(null, 508, 740, 12), null);
+{
+  // (up to 600 px wide the seat drops its word, and the bar reads at 380 px: at 568x320 it wrapped to two rows over the sight)
+  const small = box(12, 8, 119, 115), seat = rideBarSeat(small, 456, 568, 12);
+  assert.deepEqual(seat, { max: 429, x: 341.5 }, '568: beside the map, to the right margin');
+  assert.deepEqual(rideBarSeat(small, 429, 568, 12), seat, '568: settles');
+  assert.equal(rideBarSeat(box(12, 8, 180, 176), 456, 568, 12), null, '568: under the least, under the map');
+}
 
 // ---- the layout uses them, and both width classes that size the bar by hand keep the cap
 const layout = readFileSync('src/ui/battleHudLayout.ts', 'utf8'), surfaces = readFileSync('src/ui/responsiveSurfaces.css', 'utf8');

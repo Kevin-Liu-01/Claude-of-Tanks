@@ -203,16 +203,20 @@ interface RightSeat { readonly key: RightKey; readonly seat: ZoneShape }
 const SEAT_TRIES = ['arc', 'round', 'packed', 'compact'] as const;
 type SeatTry = typeof SEAT_TRIES[number];
 
+/** Whether every control shown has a seat at all, wherever it is. */
+export function allSeated(input: ThumbZoneInput, z: ThumbZones): boolean {
+  const shown = input.moves + [input.keepHeavySeat, input.ammo, input.autoAim, input.scope].filter(Boolean).length;
+  return z.moves.length + [z.heavySeat, z.ammo, z.autoAim, z.scope].filter(Boolean).length === shown
+    && (!input.freeLook || !!z.freeLook) && z.survival.length + z.trayOpen.length === input.survival;
+}
 /** Whether every control shown has its seat: the right thumb's in its reach, free look, every survival tile on the arc or
  *  in a tray that opens, and the systems a row clear of the seats. */
 function wholeKit(input: ThumbZoneInput, z: ThumbZones): boolean {
   const fire = roundShape(input.fire);
   const right = [...z.moves, ...[z.heavySeat, z.ammo, z.autoAim, z.scope].filter((c): c is ZonePoint => !!c)];
-  const shown = input.moves + [input.keepHeavySeat, input.ammo, input.autoAim, input.scope].filter(Boolean).length;
   const row = z.systemsBeside ? input.systemsRoom?.row : null;
   const inBand = !!input.notices && z.boxes.some((r) => shapesMeet(rectShape(r), rectShape(input.notices!), 0));
-  return !inBand && right.length === shown && right.every((c) => Math.hypot(c.x - fire.x, c.y - fire.y) <= RIGHT_REACH)
-    && (!input.freeLook || !!z.freeLook) && z.survival.length + z.trayOpen.length === input.survival
+  return !inBand && allSeated(input, z) && right.every((c) => Math.hypot(c.x - fire.x, c.y - fire.y) <= RIGHT_REACH)
     && (!z.systemsBeside || (!!row && !z.boxes.some((r) => shapesMeet(rectShape(r), rectShape(row), 0))));
 }
 

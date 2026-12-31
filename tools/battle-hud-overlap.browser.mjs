@@ -53,7 +53,7 @@ export const CASES = [['2560x1440', 2560, 1440, false], ['1920x1080', 1920, 1080
   ['1280x720', 1280, 720, false], ['1024x600', 1024, 600, false], ['900x700', 900, 700, false],
   ['390x844', 390, 844, true], ['844x390', 844, 390, true]];
 export const STATES = ['idle', 'countdown', 'hints', 'notifications', 'notices', 'reports', 'combined', 'feed-burst', 'large-map', 'special',
-  'sniper', 'ammo-reload-sniper', 'ammo-reload-sniper-report', 'spectator', 'watch-ride', 'watch-drone', 'gunship', 'drone',
+  'sniper', 'ammo-reload-sniper', 'ammo-reload-sniper-report', 'spectator', 'watch-ride', 'watch-drive', 'watch-drone', 'gunship', 'drone',
   'mode-zone_control', 'mode-capture_the_flag', 'mode-endless_horde', 'mp-host', 'mp-client', 'markers', 'binoculars',
   // (combined-arms-276) Combined Arms: the drone docked beside the Support slot, the drone flying, the binoculars up
   'mode-combined_arms', 'combined-drone', 'combined-binoculars'];
