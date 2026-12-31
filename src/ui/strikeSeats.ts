@@ -32,6 +32,46 @@ interface StrikeSeatInput {
   obstacles: readonly SeatBox[];
 }
 
+/** A mouse layout's call-ins (airSupportHud.css): a slot's width and gap from 1024 px wide and under it, the least a slot
+ *  reads at, its height, how far over the systems row the row's top stands, and the hint's reach over it. */
+const RACK_WIDE = { slot: 64, gap: 6 }, RACK_TIGHT = { slot: 54, gap: 4 }, RACK_LEAST = { slot: 44, gap: 3 };
+const RACK_H = 64, RACK_OVER_ROW = 101, RACK_HINT = 40;
+
+/**
+ * A mouse layout's call-ins over the systems row, on the tray's centre (`centre`), between what stands beside them
+ * (`beside`: the hull panel, the dial, the map): the row moves off them, then its slots narrow, then it stands over them
+ * while it keeps under the sight's ring (`ringBottom`). Held to a fixed offset from the tray, and sized for five slots of
+ * six, it ran off the window at 700x900 and under the map at 768x1024 and 800x600. `hintTop`: the key hint's top over it.
+ */
+export function mouseRackSeat(slots: number, width: number, centre: number, systemsTop: number, ringBottom: number,
+  beside: readonly SeatBox[]): { x: number; top: number; w: number; slot: number; gap: number; hintTop: number } {
+  const kit = width >= 1024 ? RACK_WIDE : RACK_TIGHT;
+  const wide = (slot: number, gap: number) => slots * slot + (slots - 1) * gap;
+  const seatAt = (top: number) => {
+    let left = SEAT_EDGE, right = width - SEAT_EDGE;
+    for (const box of beside) {
+      if (box.y >= top + RACK_H + SEAT_GAP || box.y + box.h <= top - SEAT_GAP) continue;
+      if (box.x + box.w / 2 < width / 2) left = Math.max(left, box.x + box.w + SEAT_GAP);
+      else right = Math.min(right, box.x - SEAT_GAP);
+    }
+    const room = right - left;
+    const least = Math.floor((room - (slots - 1) * RACK_LEAST.gap) / slots);
+    const { slot, gap } = room >= wide(kit.slot, kit.gap) ? kit : { slot: Math.min(kit.slot, least), gap: RACK_LEAST.gap };
+    const w = wide(slot, gap);
+    return { x: Math.round(Math.max(left, Math.min(right - w, Math.max(centre - w / 2, left + SEAT_GAP)))), top, w, slot, gap, hintTop: top - RACK_HINT };
+  };
+  const first = seatAt(systemsTop - RACK_OVER_ROW);
+  if (first.slot >= RACK_LEAST.slot) return first;
+  for (const box of [...beside].sort((a, b) => b.y - a.y)) {
+    const top = Math.min(first.top, box.y - SEAT_GAP - RACK_H);
+    if (top - RACK_HINT < ringBottom) break;
+    const over = seatAt(top);
+    if (over.slot >= RACK_LEAST.slot) return over;
+  }
+  const w = wide(RACK_LEAST.slot, RACK_LEAST.gap);
+  return { ...first, x: Math.max(0, Math.min(width - SEAT_EDGE - w, first.x)), w, ...RACK_LEAST };
+}
+
 export interface StrikeSeats { rack: SeatBox; readout: SeatBox | null; call: SeatBox | null }
 
 /** The gap between two parts, and the screen's edge a seat keeps. */

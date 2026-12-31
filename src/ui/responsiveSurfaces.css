@@ -69,10 +69,11 @@ body[data-cot-width='compact']:not(.cot-touch-layout) .cot-minimap{
 }
 body[data-cot-width='phone']:not(.cot-touch-layout) .cot-dp{transform:scale(.7);transform-origin:left bottom}
 /* (the centre line: on a laptop the spectator bar narrows by the minimap's corner, 252 px, on both sides and stays centred;
-   a tablet's leaves it too little room there, so it stands left of the minimap) */
-body[data-cot-width='laptop'] .cot-spec{width:min(620px,calc(100vw - 504px))}
+   a tablet's leaves it too little room there, so it stands left of the minimap; both end short of the map's larger step,
+   battleHudLayout.ts --hud-spec-max) */
+body[data-cot-width='laptop'] .cot-spec{width:min(620px,calc(100vw - 504px),var(--hud-spec-max,100vw))}
 body[data-cot-width='tablet'] .cot-spec{
-  left:16px;right:auto;width:min(620px,calc(100vw - 268px));transform:translateY(12px);
+  left:16px;right:auto;width:min(620px,calc(100vw - 268px),var(--hud-spec-max,100vw));transform:translateY(12px);
 }
 body[data-cot-width='tablet'] .cot-spec.in{transform:translateY(0)}
 body[data-cot-width='compact'] .cot-spec,

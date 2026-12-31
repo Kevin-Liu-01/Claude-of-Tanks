@@ -26,6 +26,19 @@ export const INNER_SEAT = 56;
 const LEFT_RING_STEP = 4;
 export const OUTER_SEAT = 52;
 
+/** The seats' size where nothing larger holds the kit (320x568 in a jump mode): a short landscape's tile, Apple's 44 pt. */
+export const COMPACT_SEAT = 44;
+/** How far the compact kit's midline stands left of the screen's, px. */
+const COMPACT_SHIFT = 16;
+/** The ammunition's drawn side, kept in the compact kit (a six-letter code needs its width). */
+const AMMO_TILE = 52;
+/** The open ammunition's step, and how many shells it opens past the loaded one (hud.ts --touch-ammo-x). */
+const RACK_STEP = 56, RACK_SHELLS = 2;
+/** How far past the midline the packed kit's open ammunition may reach, px (the left thumb's kit goes round its row). */
+const RACK_PAST = 30;
+/** The right thumb's reach from FIRE's centre (docs/MOBILE-CONTROLS.md). */
+const RIGHT_REACH = 170;
+
 export interface ArcRequest {
   /** The control the arc goes round (FIRE, the stick): a round shape. */
   readonly anchor: ZoneShape;
@@ -61,15 +74,19 @@ export function arcSeats(req: ArcRequest): ZoneShape[] {
   // a tile's corner reaches its half diagonal: a ring of tiles stands that far out, so no corner meets the anchor
   const reach = req.round ? req.seat / 2 : (req.seat / 2) * Math.SQRT2;
   const first = req.anchor.hw + ARC_GAP + reach;
+  // (only what a seat inside the bounds could come near)
+  const half = req.seat / 2, b = req.bounds, taken: ZoneShape[] = [req.anchor, ...(req.avoid ?? [])].filter((o) => o.x + o.hw + ARC_GAP > b.left && o.x - o.hw - ARC_GAP < b.right
+    && o.y + o.hh + ARC_GAP > b.top && o.y - o.hh - ARC_GAP < b.bottom);
   const step = req.ringStep ?? req.seat + ARC_GAP, last = first + 5 * (req.seat + ARC_GAP);
   for (let radius = first; radius <= last + 1e-9 && out.length < req.count; radius += step) {
     for (let deg = req.fromDeg; out.length < req.count && (deg - req.toDeg) * dir <= 1e-9; deg += dir) {
       const rad = (deg * Math.PI) / 180;
-      const seat: ZoneShape = { x: req.anchor.x + radius * Math.cos(rad), y: req.anchor.y - radius * Math.sin(rad),
-        hw: req.seat / 2, hh: req.seat / 2, round: req.round };
-      if (!within(shapeBox(seat), req.bounds)) continue;
-      if ([req.anchor, ...(req.avoid ?? []), ...out].some((o) => shapesMeet(seat, o, ARC_GAP))) continue;
+      const x = req.anchor.x + radius * Math.cos(rad), y = req.anchor.y - radius * Math.sin(rad);
+      if (x - half < b.left || x + half > b.right || y - half < b.top || y + half > b.bottom) continue;
+      const seat: ZoneShape = { x, y, hw: half, hh: half, round: req.round };
+      if (taken.some((o) => shapesMeet(seat, o, ARC_GAP))) continue;
       out.push(seat);
+      taken.push(seat);
     }
   }
   return out;
@@ -110,6 +127,12 @@ export interface ThumbZoneInput {
   /** The map at its own size (before it yields), and the mode's label where it hangs under the map: the map yields to the
    *  left kit after the speedometer, only as far as the kit needs (`ThumbZones.mapSide`), and the label rises with it. */
   readonly map?: { readonly box: TouchRect; readonly label?: TouchRect | null } | null;
+  /** The systems' two places: over the right cluster from `ceiling` down (its first row `tile` tall), or, where the
+   *  cluster leaves them no row there, in `row`, the band beside the toolbar's menu button. Omitted with no system shown. */
+  /** A short landscape's band between the sight's ring and the hull plate, where the alert has its one seat
+   *  (guidancePlan.ts eventSeat): no thumb seat stands in it where the kit fits round it. */
+  readonly notices?: TouchRect | null;
+  readonly systemsRoom?: { readonly ceiling: number; readonly tile: number; readonly row: TouchRect | null } | null;
 }
 
 export interface ThumbZones {
@@ -132,6 +155,10 @@ export interface ThumbZones {
   readonly trayOpen: readonly ZonePoint[];
   /** The right cluster's top edge: the systems section stands on it. */
   readonly systemsFloor: number;
+  /** The cluster leaves the systems no row under the toolbar: they stand beside its menu button (`systemsRoom.row`). */
+  readonly systemsBeside: boolean;
+  /** The round buttons', the moves' and the survival tiles' size where the kit takes its compact seats, else null. */
+  readonly compact: number | null;
   /** Every seat's box, for the receipts. */
   readonly boxes: readonly TouchRect[];
 }
@@ -168,18 +195,116 @@ export function seatSight(last: SeatSight | null, key: string, sightY: number): 
   return sightY > last.y ? { ...last, y: sightY, low: last.low || last.rose } : last;
 }
 
-/** Where the phone's thumb controls stand. */
+type RightKey = 'move' | 'heavy' | 'ammo' | 'autoAim' | 'scope';
+interface RightSeat { readonly key: RightKey; readonly seat: ZoneShape }
+
+/** The plan's tries, each only where the one before leaves a control out or a seat in the alert's band (`wholeKit`):
+ *  the arcs, the arcs round the band, the right thumb's kit packed, the compact kit. */
+const SEAT_TRIES = ['arc', 'round', 'packed', 'compact'] as const;
+type SeatTry = typeof SEAT_TRIES[number];
+
+/** Whether every control shown has its seat: the right thumb's in its reach, free look, every survival tile on the arc or
+ *  in a tray that opens, and the systems a row clear of the seats. */
+function wholeKit(input: ThumbZoneInput, z: ThumbZones): boolean {
+  const fire = roundShape(input.fire);
+  const right = [...z.moves, ...[z.heavySeat, z.ammo, z.autoAim, z.scope].filter((c): c is ZonePoint => !!c)];
+  const shown = input.moves + [input.keepHeavySeat, input.ammo, input.autoAim, input.scope].filter(Boolean).length;
+  const row = z.systemsBeside ? input.systemsRoom?.row : null;
+  const inBand = !!input.notices && z.boxes.some((r) => shapesMeet(rectShape(r), rectShape(input.notices!), 0));
+  return !inBand && right.length === shown && right.every((c) => Math.hypot(c.x - fire.x, c.y - fire.y) <= RIGHT_REACH)
+    && (!input.freeLook || !!z.freeLook) && z.survival.length + z.trayOpen.length === input.survival
+    && (!z.systemsBeside || (!!row && !z.boxes.some((r) => shapesMeet(rectShape(r), rectShape(row), 0))));
+}
+
+/** Where the phone's thumb controls stand: on their arcs, and where an arc leaves a control out (it then had no place and
+ *  stood in the screen's top-left corner: SCOPE at 320x568, and in a jump mode at 360x640, layout receipt 2026-12-29),
+ *  packed anywhere in the thumb's reach, at last at the compact size. */
 export function planThumbZones(input: ThumbZoneInput): ThumbZones {
+  // (a try whose right kit already falls short is left there: its left kit is the plan's dear half)
+  const tried: (ThumbZones | null)[] = [];
+  for (const how of SEAT_TRIES) {
+    const plan = planSeats(input, how, true);
+    if (plan && wholeKit(input, plan)) return plan;
+    tried.push(plan);
+  }
+  // (nothing holds the whole kit: the try that seats the most, the least changed first)
+  const seated = (z: ThumbZones) => [z.ammo, z.autoAim, z.scope, z.freeLook, z.heavySeat].filter(Boolean).length + z.moves.length
+    + z.survival.length + z.trayOpen.length;
+  return tried.map((z, i) => z ?? planSeats(input, SEAT_TRIES[i])!).reduce((best, z) => (seated(z) > seated(best) ? z : best));
+}
+
+/** The packing's lattice step, px, and the ways it stacks the seats (a direction each). */
+const PACK_STEP = 3;
+const PACK_WAYS = 24;
+
+/** The open ammunition's row: the shells past the loaded one, leftward from its tile. */
+const rackRow = (ammo: ZoneShape): ZoneShape => rectShape({ left: ammo.x - AMMO_TILE / 2 - RACK_SHELLS * RACK_STEP, right: ammo.x + AMMO_TILE / 2,
+  top: ammo.y - AMMO_TILE / 2, bottom: ammo.y + AMMO_TILE / 2 });
+
+/**
+ * Seat the right thumb's kit anywhere in its reach. The seats go down one by one, each at the free place furthest along
+ * one direction, the ammunition first; every direction is tried, and the one that seats the most, the moves nearest FIRE,
+ * wins. The open ammunition walks left along its row (touchControls.ts), so no move stands there: AUTO AIM and SCOPE leave
+ * while it is open, a move does not. Nor does it open over the stick or
+ * an instrument (`rackClear`).
+ */
+function packRight(keys: readonly RightKey[], sizeOf: (key: RightKey) => number, fire: ZoneShape, rackClear: readonly ZoneShape[],
+  avoid: readonly ZoneShape[], bounds: TouchRect): RightSeat[] {
+  const order: RightKey[] = [...keys.filter((k) => k === 'ammo'), ...keys.filter((k) => k !== 'ammo')];
+  const places = new Map<string, ZoneShape[]>();
+  const placesOf = (key: RightKey): ZoneShape[] => {
+    const size = sizeOf(key), round = key !== 'ammo', id = `${size}${round}`;
+    let out = places.get(id);
+    if (out) return out;
+    places.set(id, out = []);
+    for (let y = bounds.top + size / 2; y <= bounds.bottom - size / 2; y += PACK_STEP) {
+      for (let x = bounds.left + size / 2; x <= bounds.right - size / 2; x += PACK_STEP) {
+        if (Math.hypot(x - fire.x, y - fire.y) > RIGHT_REACH) continue;
+        const seat: ZoneShape = { x, y, hw: size / 2, hh: size / 2, round };
+        if (key === 'ammo' && (rackClear.some((o) => shapesMeet(rackRow(seat), o, 0)) || shapeBox(rackRow(seat)).left < bounds.left - RACK_PAST)) continue;
+        if (!shapesMeet(seat, fire, ARC_GAP) && !avoid.some((o) => shapesMeet(seat, o, ARC_GAP))) out.push(seat);
+      }
+    }
+    return out;
+  };
+  let best: RightSeat[] = [], bestReach = Infinity;
+  for (let way = 0; way < PACK_WAYS; way++) {
+    const ux = Math.cos((way * 2 * Math.PI) / PACK_WAYS), uy = Math.sin((way * 2 * Math.PI) / PACK_WAYS);
+    const seats: RightSeat[] = [];
+    let rack: ZoneShape | null = null, reach = 0;
+    for (const key of order) {
+      let pick: ZoneShape | null = null, along = -Infinity;
+      const move = key === 'move' || key === 'heavy';
+      for (const place of placesOf(key)) {
+        const at = place.x * ux + place.y * uy;
+        if (at <= along || seats.some((q) => shapesMeet(place, q.seat, ARC_GAP)) || (move && rack && shapesMeet(place, rack, 0))) continue;
+        pick = place; along = at;
+      }
+      if (!pick) continue;
+      seats.push({ key, seat: pick });
+      if (key === 'ammo') rack = rackRow(pick);
+      reach += Math.hypot(pick.x - fire.x, pick.y - fire.y) * (move ? 2 : 1);
+    }
+    if (seats.length > best.length || (seats.length === best.length && reach < bestReach)) { best = seats; bestReach = reach; }
+  }
+  return best;
+}
+
+/** One try's plan; with `wholeOnly`, null as soon as the right thumb's kit alone fails `wholeKit`. */
+function planSeats(input: ThumbZoneInput, how: SeatTry, wholeOnly = false): ThumbZones | null {
   const margin = 8;
   // (no seat climbs past the sight's strip from its thumb: 375x667's tray tile stood up by the map, 400 px off the stick)
   const bounds: TouchRect = { left: input.safe.left + margin, top: Math.max(input.safe.top + margin, input.sight?.top ?? -Infinity),
     right: input.width - input.safe.right - margin, bottom: input.height - input.safe.bottom - margin };
   // each thumb's half: the right cluster's seats stay right of the midline, the left arc's left of it
-  const mid = input.width / 2;
+  // (the compact kit's line stands COMPACT_SHIFT to the left: at 320x568 the open ammunition's row, AUTO AIM and SCOPE want
+  // 160 px of a half's 147, and the left kit's 44 px tiles leave theirs 30 spare)
+  const mid = input.width / 2 - (how === 'compact' ? COMPACT_SHIFT : 0);
   const rightBounds: TouchRect = { ...bounds, left: Math.max(bounds.left, mid + ARC_GAP / 2) };
   const leftBounds: TouchRect = { ...bounds, right: Math.min(bounds.right, mid - ARC_GAP / 2) };
   const fire = roundShape(input.fire), stick = roundShape(input.stick);
-  const tile = input.tile ?? OUTER_SEAT;
+  const inner = how === 'compact' ? COMPACT_SEAT : INNER_SEAT;
+  const tile = how === 'compact' ? Math.min(COMPACT_SEAT, input.tile ?? OUTER_SEAT) : input.tile ?? OUTER_SEAT;
   // (the map at a side, its label risen with its foot)
   const mapFull = input.map ? input.map.box.bottom - input.map.box.top : 0;
   const mapAt = (side: number): ZoneShape[] => {
@@ -192,22 +317,30 @@ export function planThumbZones(input: ThumbZoneInput): ThumbZones {
   // seat kept 10 px off it moved 844x390's fourth tile, 1.4 px from its edge)
   const strip: ZoneShape[] = input.sight ? [rectShape({ left: input.sight.left + ARC_GAP, top: input.sight.top + ARC_GAP,
     right: input.sight.right - ARC_GAP, bottom: input.sight.bottom - ARC_GAP })] : [];
-  const fixed: ZoneShape[] = [...input.avoid.map(rectShape), ...strip, fire, stick];
+  // (the alert's band drawn in so the seats' gap from it is 6 px, the notices' own)
+  const band = how !== 'arc' && input.notices ? [rectShape({ left: input.notices.left + 4, top: input.notices.top + 4,
+    right: input.notices.right - 4, bottom: input.notices.bottom - 4 })] : [];
+  const fixed: ZoneShape[] = [...input.avoid.map(rectShape), ...strip, ...band, fire, stick];
   const avoid: ZoneShape[] = [...fixed, ...mapAt(mapFull)];
   // the right thumb's seats, one arc round FIRE in the order the thumb wants them nearest: the mode's moves (pressed
   // mid-fight in Turbo Ball and Sword Tanks), the heavy move's kept seat, then the ammunition, AUTO AIM, SCOPE. A part a
   // mode hides keeps no seat and the ones after it close up. Each walk goes on from the seat before it, so the arc sweeps
   // from FIRE's top round leftward, ring after ring; a seat no ring holds that way (a portrait phone's half ends before
   // the sweep can) walks again from the top round and stacks above, as does one the sweep would put a ring further out.
-  type RightKey = 'move' | 'heavy' | 'ammo' | 'autoAim' | 'scope';
   const rightKeys: RightKey[] = [...Array<RightKey>(input.moves).fill('move'), ...(input.keepHeavySeat ? ['heavy' as const] : []),
     ...(['ammo', 'autoAim', 'scope'] as const).filter((k) => input[k])];
-  const right: { key: RightKey; seat: ZoneShape }[] = [];
+  const right: RightSeat[] = [];
   // (a ring starts a little right of FIRE's top, as far as the screen's edge lets it: a portrait phone's half holds a third
   // seat on the second ring that way, in reach)
   const START = 60;
   let from = START;
-  for (const key of rightKeys) {
+  const packs = how === 'packed' || how === 'compact';
+  if (packs) {
+    const row = input.systemsRoom?.row;
+    right.push(...packRight(rightKeys, (key) => (key === 'ammo' ? AMMO_TILE : key === 'move' || key === 'heavy' ? tile : inner), fire,
+      [stick, ...input.avoid.map(rectShape)],
+      row ? [...avoid, rectShape(row)] : avoid, rightBounds));
+  } else for (const key of rightKeys) {
     const size = key === 'move' || key === 'heavy' ? tile : INNER_SEAT;
     const walk = (fromDeg: number) => arcSeats({ anchor: fire, seat: size, round: key !== 'ammo', count: 1, fromDeg,
       toDeg: 200, avoid: [...avoid, ...right.map((q) => q.seat)], bounds: rightBounds })[0];
@@ -220,7 +353,12 @@ export function planThumbZones(input: ThumbZoneInput): ThumbZones {
     from = (Math.atan2(fire.y - got.y, got.x - fire.x) * 180) / Math.PI + 1;
   }
   const rightSeats = right.map((q) => q.seat);
+  if (wholeOnly && (right.length < rightKeys.length || rightSeats.some((q) => Math.hypot(q.x - fire.x, q.y - fire.y) > RIGHT_REACH
+    || (!!input.notices && shapesMeet(rectShape(shapeBox(q)), rectShape(input.notices), 0))))) return null;
   const seatOf = (key: RightKey) => right.find((q) => q.key === key)?.seat ?? null;
+  // (a packed ammunition's open row reaches past the midline on a narrow phone: the left kit goes round it)
+  const ammoSeat = seatOf('ammo');
+  const leftAvoid = packs && ammoSeat ? [...rightSeats, rackRow(ammoSeat)] : rightSeats;
   // the left arc: the stick's top round toward its right, free look first (the left thumb holds it while the right one
   // swipes the sight, as a left hand holds Alt), then survival (tiles) in its order
   // (seated as its whole hit box, a square a pad wider each side, so no other control's hit box meets it: Kevin's ask
@@ -232,7 +370,7 @@ export function planThumbZones(input: ThumbZoneInput): ThumbZones {
       return whole.fits ? whole : ringKit(extra, tiles, mapSide, LEFT_RING_STEP);
     };
     const ringKit = (extra: readonly ZoneShape[], tiles: number, mapSide: number, ringStep?: number) => {
-      const base = [...fixed, ...mapAt(mapSide), ...rightSeats, ...extra];
+      const base = [...fixed, ...mapAt(mapSide), ...leftAvoid, ...extra];
       const lookHit = (fromDeg: number, to: number) => (input.freeLook ? arcSeats({ anchor: stick, seat: look, round: false,
         count: 1, fromDeg, toDeg: to, avoid: base, bounds: leftBounds, ringStep })[0] ?? null : null);
       const tileSeats = (hit: ZoneShape | null) => arcSeats({ anchor: stick, seat: tile, round: false, count: tiles, fromDeg: 100,
@@ -293,31 +431,36 @@ export function planThumbZones(input: ThumbZoneInput): ThumbZones {
   };
   // (568x256: no hit box free look's size holds outside the strip, 3 px short over the stick: its seat does, and the arc
   // runs on under the stick's right, where the one tile the strip leaves stands)
-  const padded = layLeft(INNER_SEAT + 2 * TOUCH_HIT_PAD);
-  const bare = padded.done || !input.freeLook ? null : layLeft(INNER_SEAT, -30);
+  const padded = layLeft(inner + 2 * TOUCH_HIT_PAD);
+  const bare = padded.done || !input.freeLook ? null : layLeft(inner, -30);
   const { kit, speedometer, mapSide, seated, trayShape, trayRight } = bare?.done ? bare : padded;
   const freeLookHit = kit.hit;
   const freeLookSeat: ZoneShape | null = freeLookHit
-    ? { x: freeLookHit.x, y: freeLookHit.y, hw: INNER_SEAT / 2, hh: INNER_SEAT / 2, round: true } : null;
+    ? { x: freeLookHit.x, y: freeLookHit.y, hw: inner / 2, hh: inner / 2, round: true } : null;
   const leftTaken = freeLookSeat ? [freeLookSeat] : [];
   const left = trayShape ? [...seated, trayShape] : seated;
   // (clear of the instruments too where a row holds it, else of the controls alone: at 568x256 every row met the score)
   const controls = [fire, stick, ...rightSeats, ...(freeLookHit ? [freeLookHit] : []), ...left, ...(input.systems ?? []).map(rectShape)];
   const folded = input.survival - seated.length;
   // (and never in the sight's strip: the open row is over the plate and the bars as long as it is open)
-  const trayOpen = !trayShape ? []
-    : [[...strip, ...input.avoid.map(rectShape), ...mapAt(mapSide ?? mapFull), ...controls], [...strip, ...controls]]
-      .map((clear) => traySeats(trayShape, folded, tile, clear, bounds)).find((row) => row.length) ?? [];
+  // (past the arcs' tries it may open over the strip too, as high as the safe area: at 320x568 the strip runs across the
+  // screen, and the tiles folded under it had no row to open in, so the smoke was out of reach)
+  const trayTries: [readonly ZoneShape[], TouchRect][] = [[[...strip, ...input.avoid.map(rectShape), ...mapAt(mapSide ?? mapFull), ...controls], bounds],
+    [[...strip, ...controls], bounds]];
+  if (packs) trayTries.push([[...strip, ...controls], { ...bounds, top: input.safe.top + margin }]);
+  let trayOpen: ZoneShape[] = [];
+  for (const [clear, box] of trayTries) if (trayShape && !trayOpen.length) trayOpen = traySeats(trayShape, folded, tile, clear, box);
   const pt = (s: ZoneShape | null | undefined): ZonePoint | null => (s ? { x: s.x, y: s.y } : null);
   const rightBoxes = [input.fire, ...rightSeats.map(shapeBox), ...(trayRight && trayShape ? [shapeBox(trayShape)] : [])];
   // the systems stand on the right cluster where it meets the right edge's column (its last 120 px)
   const edgeLeft = bounds.right - 120;
   const edgeTops = rightBoxes.filter((r) => r.right > edgeLeft).map((r) => r.top);
+  const systemsFloor = Math.min(...edgeTops) - ARC_GAP, room = input.systemsRoom;
   return {
     ammo: pt(seatOf('ammo')), autoAim: pt(seatOf('autoAim')), scope: pt(seatOf('scope')), freeLook: pt(freeLookSeat),
     moves: right.filter((q) => q.key === 'move').map((q) => pt(q.seat)!), heavySeat: pt(seatOf('heavy')),
     survival: seated.map((s) => pt(s)!), speedometer, mapSide, tray: pt(trayShape), trayOpen: trayOpen.map((s) => pt(s)!),
-    systemsFloor: Math.min(...edgeTops) - ARC_GAP,
+    systemsFloor, systemsBeside: !!room && systemsFloor - room.tile < room.ceiling, compact: how === 'compact' ? COMPACT_SEAT : null,
     boxes: [...rightSeats, ...leftTaken, ...left].map(shapeBox),
   };
 }
@@ -343,9 +486,11 @@ export function traySeats(from: ZoneShape, count: number, tile: number, avoid: r
   for (let y = bounds.top + tile / 2; y <= bounds.bottom - tile / 2; y += TRAY_SCAN) {
     for (let x = bounds.left + tile / 2; x <= bounds.right - tile / 2; x += TRAY_SCAN) {
       for (const [dx, dy] of [[1, 0], [0, 1]] as const) {
+        let near = Infinity;
+        for (let i = 0; i < count; i++) near = Math.min(near, Math.hypot(x + dx * step * i - from.x, y + dy * step * i - from.y));
+        if (near >= reach || x + dx * step * (count - 1) + tile / 2 > bounds.right || y + dy * step * (count - 1) + tile / 2 > bounds.bottom) continue;
         const seats = row(x, y, dx, dy, 0);
-        const near = Math.min(...seats.map((seat) => Math.hypot(seat.x - from.x, seat.y - from.y)));
-        if (near < reach && clear(seats)) { best = seats; reach = near; }
+        if (clear(seats)) { best = seats; reach = near; }
       }
     }
   }

@@ -234,7 +234,7 @@ export function mountSpectateAllies(bar: HTMLElement, onChoose: (id: string) => 
  * eyebrow over a name, owner UI rules), the scope glyph says it.
  */
 export const spectatorSwitcherStyles = `
-.cot-spec{position:absolute;z-index:var(--hud-layer-controls);left:50%;bottom:16px;transform:translate(-50%,12px);
+.cot-spec{position:absolute;z-index:var(--hud-layer-controls);left:var(--hud-spec-x,50%);bottom:16px;transform:translate(-50%,12px);
  display:none;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:var(--s2);
  width:min(640px,calc(100vw - 32px),var(--hud-spec-max,100vw));min-width:0;padding:0;border:0;background:none;box-shadow:none;
  pointer-events:none;opacity:0;color:var(--ink-1);font-family:var(--font-ui);

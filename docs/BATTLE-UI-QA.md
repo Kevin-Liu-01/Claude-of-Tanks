@@ -36,12 +36,14 @@ this deterministic geometry gate; verify the live battle separately as well.
 - Chinese: 1280×720 mouse and 390×844 touch; all other cases use English.
 - States: ordinary HUD, countdown, incoming/outgoing hit reports, combat log,
   simultaneous log/hits, spectator, Settings, sniper, enlarged map,
-  expanded touch ammo, special action, and results.
+  expanded touch ammo (in a jump mode and in Standard, whose seats differ), special action, and results.
 - Allied and enemy kill notifications populate both upper side lanes in every
   battle state. All seven mode objectives are measured against the score,
   minimap, notices and mobile toolbar.
-- The full five-control Gravity/ATGM kit is checked for 44px touch / 32px mouse target heights
-  and one correct action per click, including horizontally scrolled controls.
+- The full Gravity/ATGM kit is checked for 44px touch / 32px mouse target heights and one
+  correct action per click, wherever a layout seats a control: the row, a phone's round move
+  buttons, the left thumb's tray and the toolbar's menu. A control something covers is
+  reported by name.
 - Settings tabs are clicked through; Shift+Tab is checked at the focus boundary.
 - Each case also rotates/resizes with the combat log open and enlarges the map, then
   returns to its original size. Both resized layouts are measured.
@@ -58,6 +60,82 @@ World-space tank names remain attached to their projected vehicles and are
 intentionally excluded from screen-fixed panel collision checks. Full-screen
 modal backdrops intentionally cover the battlefield; their internal regions
 are checked instead. The 3D killcam presentation is not part of this fixture.
+
+### What the layout receipt holds the HUD to (2026-12-29)
+
+On release 291 `tools/battle-hud-layout.browser.mjs` failed 309 of 333 phone checks, so nobody
+saw it report the open ammunition rack under AUTO AIM and SCOPE (fixed in 291.1). Most of its
+rules had fallen behind a decision. Each now follows the one named here:
+
+| Rule | What moved it |
+| --- | --- |
+| The enemy kill row packs to its edge | Not the HUD: Chrome 159 computes `flex-end` as `flow-end`. The receipt compares with the browser's own word for it |
+| Feeds touch the screen's edges; on a short touch landscape they stand 8 px inside that edge's controls | Kevin 2026-11-20, "special sections from left and right" (2576560ffd) |
+| Round controls are weighed as circles, and must be drawn as circles | The thumb arcs, 10 px from circle to circle (mobile-controls-283, 8798cfbb02) |
+| A round control in the window's top-left corner has no seat, and fails | docs/MOBILE-CONTROLS.md, "every control seated, none at the corner" |
+| A phone's jump, Turbo and air spin are pressed as round buttons | phone-jump-274, turbo-spin-275 |
+| The ATGM tile raises `ui:atgmToggle` | The key and the tile ask, the game picks the round (fad5ae0a18) |
+| A small phone's smoke is pressed in the tray | mobile-hpbars-284 |
+| A reload's start, the ATGM's deselection and the suspension's states raise no alert | The notices audit Kevin approved on 2026-11-21 (2a5110ade3) |
+| A damaged module raises no alert | UI-LOCKDOWN B2: the status chip says it |
+| The objective, the score and the detection are found by class | The motion vocabulary added classes to the objective (b5468807bb), so its checks had been skipped |
+| The systems row may stand beside the menu button, and the right lane then keeps inside the menu button and the right thumb's seats at its first row | Kevin 2026-12-29, "Fix the faults": the roof gun lay under the menu button (docs/MOBILE-CONTROLS.md) |
+
+Each touch state is measured once its parts have held still for 200 ms, and a layout still moving after 3 s fails.
+Opening the tray or the toolbar's menu may move nothing under the thumbs, and the open tray is drawn over the hull plate.
+
+The faults that check then showed were fixed the same day:
+
+- A phone's button with no seat stood in the top-left corner (docs/MOBILE-CONTROLS.md, "Every button has a seat").
+- A sideways tablet drew FREE LOOK inside the speedometer. The speedometer now stands over the stick, as on an upright one.
+- The roof gun lay under the menu button at 844x300, 568x320 and 568x256.
+- DETECTED and the alerts covered instruments. The alert keeps its one seat (notices-polish-277, Kevin 2026-11-24, "it
+  should be in one place"). On a phone with no free band under the condition lane, that seat is the band over the lane,
+  else a one-line alert. The seat takes the widest free width from 214 px down to 136 (one line: from 248), and a seat of
+  one line, or of two narrow ones, shows the event without its detail. Where nothing else is clear, DETECTED shares the
+  alert's seat and waits under it while both show.
+- The left kill lane is hidden on a short landscape where it is under 60 px wide (667x375, 740x360): at 18 px it showed no word
+  and took the last gap for a hull bar.
+- The open tray's tiles lay under the hull plate on the small phones, and shrank the map at 320x568.
+- The HUD editor's Alerts preview staged a retired event and stayed blank.
+
+Not cleared: centre notices on the mouse windows laptop-short, small-desktop, short-mouse, tablet-mouse, narrow-mouse,
+phone-mouse and chinese-laptop; the pre-battle countdown over the reticle's ring on short landscapes
+(`tools/hud-touch-notices.browser.mjs`); clipped "你" in the kill feed at chinese-landscape; clipped pseudo-locale text.
+
+### Both sizes of the map (2026-12-29)
+
+`tools/battle-hud-overlap.browser.mjs` runs every state twice: with the map at rest and at its large step (M, kept from
+battle to battle; `<state>@large`, `--map=rest|large` for one). Before, the large-map state's size passed to every state and
+window after it, so what a run measured hung on its order, and the release's order hid these at the large step:
+
+- The scope's vision switch lay under the map from 800x600 to 1366x768. The map now keeps off the switch's seat whether the
+  sight is up or not, so it does not change size with the zoom. At 1280x720 the large step is 294 px wide instead of 360.
+- The spectate bar's way out to the Garage lay under it from 768 to 1366 px wide. The bar ends short of the map, or, where
+  that leaves a centred bar under 480 px, fills the gap left of the map.
+- The binoculars' call-ins lay under it at 900x700. The map steps back while they are up, never under its first step.
+- Watch's bar, DRIVE with it, was seated below the window at 1280x720 and 1366x768: it hung under any map that starts over
+  the middle, a large one in the lower corner too.
+
+The arithmetic is `src/ui/cornerMapPlan.ts`. The overlap check weighs thumb controls drawn as circles as circles.
+
+The rest of what the check showed, with the map at either size, was cleared on 2026-12-30 (Kevin: "continue everything"):
+
+- 1024x600 and 960x540: the kill card lay on the condition notice or on the zone chips with the binoculars up. The zone chips
+  stand beside the objective on short mouse windows, and the card yields to the condition lane's box and to the chips. An alert
+  that has no two-line band over the sight takes one line there before it goes under the sight (`eventSeat`).
+- 700x900, 768x1024 and 800x600: the call-ins ran off the window or under the map. The row is as wide as its six slots, moves
+  off the hull panel, the dial and the map, then narrows its slots to 44 px, then stands over them (`mouseRackSeat`).
+- 700x900: Watch's bar ran off both edges. It is as wide as its content, at most the window less 24 px.
+- 768x1024: the condition notice lay on the rosters. 800x600: DETECTED lay on the systems row (`clearDetection`).
+- 700x900: right of a view's map the fps strip stood in the notices' column and sent both 28 px down in the drone's and the
+  gunship's views. On phone- and compact-width mouse windows it stands in the top-left corner where the score leaves one.
+- 960x540: a flight's three-line objective sent the alert under the sight. Its first two parts share a line on mouse windows
+  up to 600 px tall. The narrow kill card is 8 px shorter up to 560 px tall, off GUN
+  TRAVEL LIMIT.
+- 768x1024, large map: the controls strip lay 12 px on the speedometer and on the map. In a gap under 240 px it stands over
+  the speedometer (`hintsPlace`).
+- 390x844: the gunship's SCOPE lay on INFRARED. 844x390: a ride-along's feeds lay on the items and FREE LOOK.
 
 ## Map and battlefield agreement
 
@@ -453,7 +531,8 @@ the measured free space, and expands again when room becomes available. Open
 chat, damage feedback and the combat readout reserve space before kill feeds
 grow. The browser matrix includes bursts beyond the retained limit. Left feeds touch
 the left edge; enemy kill notices touch the right, with content padding for
-phone display cutouts. Long names truncate before the damage/outcome value.
+phone display cutouts. On a short touch landscape each stands 8 px inside its
+edge's section of controls instead. Long names truncate before the damage/outcome value.
 
 The HUD browser matrix checks silhouette placement, row height, maximum width,
 edge alignment and non-overlap across desktop and phone orientations. Input

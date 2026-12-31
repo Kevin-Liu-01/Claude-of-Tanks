@@ -921,6 +921,19 @@ for(const [x,expected] of [[19,0],[18.9,1]]){
   if(expected)assert.equal(result.failures[0],'a overlaps b');
 }
 assert.equal(measurementFixture({}).measure('idle').failures[0],'no visible UI checked');
+// The thumbs' round controls are weighed as circles (mobile-controls-283 seats them on arcs): boxes that cross at the
+// corners alone pass, circles that meet fail, and a circle meets a panel by its edge, not by its box. One left without a
+// seat, in the window's corner, fails by name.
+{
+  const round=(name,x,y,d)=>({...measurementNode(name,x,y,d,d),classList:{contains:c=>c==='round'}});
+  const touching=(nodes)=>Array.from(measurementFixture(nodes).measure('idle').failures);
+  const rounds='.cot-touch.on .round';
+  assert.deepEqual(touching({[rounds]:[round('a',10,10,20),round('b',26,26,20)]}),[],'boxes crossing at the corners are not an overlap');
+  assert.deepEqual(touching({[rounds]:[round('a',10,10,20),round('b',28,10,20)]}),['a overlaps b'],'circles two pixels into each other are');
+  assert.deepEqual(touching({'.cot-dp':[measurementNode('panel',27,27,20,20)],[rounds]:[round('a',10,10,20)]}),[],'a panel in a round control\'s corner is clear of it');
+  assert.deepEqual(touching({'.cot-dp':[measurementNode('panel',28,10,20,20)],[rounds]:[round('a',10,10,20)]}),['panel overlaps a'],'a panel two pixels into the circle is not');
+  assert.deepEqual(touching({[rounds]:[round('a',0,0,20)]}),['a has no seat: it stands in the top-left corner']);
+}
 // (266's tablet-mouse gate) a pass settles a resize's queued bands before it measures: queued ahead of responsiveLayout's
 // frame, it measured the old bands' CSS and the open log stood 16 px into the map until the next pass
 {

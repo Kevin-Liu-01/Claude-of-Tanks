@@ -54,7 +54,8 @@ export const VAR_READERS: Readonly<Record<string, string>> = {
   'jump-x': ROUND, 'jump-y': ROUND, 'turbo-x': ROUND, 'turbo-y': ROUND, 'spin-x': ROUND, 'spin-y': ROUND,
   'joy-mid': '.flight-climb', 'flight-right-clearance': '.cot-flight-hud', 'status-lift': '.cot-vehicle-status',
   'network-left': `${NETWORK},.cot-net`, 'network-top': NETWORK, 'network-corner-right': NETWORK, 'fps-top': '.cot-net',
-  'spec-max': '.cot-spec', 'vision-shift': VISION, 'vision-rise': VISION, 'watch-top': '.cot-watch',
+  'mouse-rack-x': CALL_INS, 'mouse-rack-w': CALL_INS, 'mouse-rack-top': CALL_INS, 'mouse-rack-slot': RACK, 'mouse-rack-gap': RACK,
+  'event-line-w': ALERT, 'spec-max': '.cot-spec', 'spec-x': '.cot-spec', 'vision-shift': VISION, 'vision-rise': VISION, 'watch-top': '.cot-watch',
 };
 const STYLE_ID = 'cot-hud-layout-vars';
 const SCOPES = [...new Set(Object.values(VAR_READERS))];

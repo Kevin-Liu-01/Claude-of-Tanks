@@ -14,10 +14,11 @@
 /* (gauntlet g7 at 1024x600: centred on the window, the row stood off the keys and the tray below it; it stands on the
    ammo rack's centre line (battleHudLayout.ts --hud-tray-x), no further left than the band, 37 px over the keys at every
    size) */
-body{--strike-rack-w:344px}
-.cot-strike-rack,.cot-binoculars{--strike-rack-x:max(calc(var(--hud-tray-x,50%) - var(--strike-rack-w) / 2),calc(var(--hud-hints-x,50%) - var(--hud-hints-width,0px) / 2));--strike-rack-top:calc(var(--hud-systems-top,calc(100% - 214px)) - 101px)}
-.cot-strike-rack{position:absolute;left:var(--strike-rack-x);width:max-content;top:var(--strike-rack-top);display:flex;gap:6px;pointer-events:auto;color:var(--ink-1);z-index:var(--z-hud-controls)}
-.strike-slot{position:relative;box-sizing:border-box;width:64px;height:64px;padding:0;background:var(--hud-plate);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:var(--r1);box-shadow:var(--hud-plate-ring);color:var(--ink-1)}
+/* (six call-ins, AC-130 the last: the widths are theirs. battleHudLayout.ts seats a mouse layout's row over these, strikeSeats.ts mouseRackSeat) */
+body{--strike-rack-full:414px}
+.cot-strike-rack,.cot-binoculars{--strike-rack-w:var(--hud-mouse-rack-w,var(--strike-rack-full));--strike-rack-x:var(--hud-mouse-rack-x,max(calc(var(--hud-tray-x,50%) - var(--strike-rack-w) / 2),calc(var(--hud-hints-x,50%) - var(--hud-hints-width,0px) / 2)));--strike-rack-top:var(--hud-mouse-rack-top,calc(var(--hud-systems-top,calc(100% - 214px)) - 101px))}
+.cot-strike-rack{--strike-slot-w:var(--hud-mouse-rack-slot);position:absolute;left:var(--strike-rack-x);width:max-content;top:var(--strike-rack-top);display:flex;gap:var(--hud-mouse-rack-gap,6px);pointer-events:auto;color:var(--ink-1);z-index:var(--z-hud-controls)}
+.strike-slot{position:relative;box-sizing:border-box;width:var(--strike-slot-w,64px);height:64px;padding:0;background:var(--hud-plate);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:var(--r1);box-shadow:var(--hud-plate-ring);color:var(--ink-1)}
 /* the tray's other sizes (battleHudLayout.css: the stacked tray, a phone- or compact-width window) */
 /* (gauntlet g4 at 900x700: the cap's four figures ran into the key cap, "X1000"; the slot is a figure wider than the tray's) */
 body[data-cot-battle-layout]:not(.cot-touch-layout)[data-hud-tray='stacked']:not([data-cot-width='phone']):not([data-cot-width='compact']) .cot-shells .strike-support{width:56px;height:52px}
@@ -27,7 +28,11 @@ body[data-cot-battle-layout]:not(.cot-touch-layout):is([data-cot-width='phone'],
 body[data-cot-battle-layout]:not(.cot-touch-layout):is([data-hud-tray='stacked'],[data-cot-width='phone'],[data-cot-width='compact']) .cot-shells .strike-support .glyph{width:20px;height:20px}
 /* (gauntlet g4 at 900x700: the row held to the band's left edge sat 32 px off the keys and the readout above it; under
    1024 px the slots narrow to 54 px, 4 px apart, so the centred row clears the dial) */
-@media(max-width:1023px){body{--strike-rack-w:286px}.cot-strike-rack{gap:4px}.strike-slot{width:54px}}
+@media(max-width:1023px){body{--strike-rack-full:344px}.cot-strike-rack{gap:var(--hud-mouse-rack-gap,4px)}.strike-slot{width:var(--strike-slot-w,54px)}}
+/* (six slots in under 50 px each, the gap between the dial and the map at 800x600: a name does not fit one, and the tip
+   gives it, as on a phone) */
+body[data-strike-tight] .cot-strike-rack .label{display:none}
+body[data-strike-tight] .cot-strike-rack :is(.glyph,.left){top:calc(50% + 4px)}
 /* Support's count: the points, in the corner every count of the tray takes */
 /* (gauntlet g6: set a step under the ammo's counts; a count of three figures or more takes the tray's .wide size) */
 .strike-support .strike-points{position:absolute;top:2px;right:3px;font:700 var(--battle-fs-12)/1 var(--font-mono);letter-spacing:0;line-height:13px;color:var(--ink-1)}
@@ -163,6 +168,7 @@ body[data-cot-battle-layout]:not(.cot-touch-layout)[data-hud-tray='stacked'] .st
  body[data-systems-slot=edge] .cot-strike-dock{left:calc(var(--hud-systems-left,12px) + var(--hud-systems-width,52px) - 44px);
    top:calc(var(--hud-systems-top,50%) - 52px)}
  body[data-systems-slot=edge][data-cot-height=short] .cot-strike-dock{top:calc(var(--hud-systems-top,50%) - 49px)}
+ body[data-systems-slot=edge][data-systems-beside-menu] .cot-strike-dock{left:calc(var(--hud-systems-left,60px) - 49px);top:var(--hud-systems-top,0px)}
  body[data-systems-slot=edge] .cot-strike-rack{left:auto;right:calc(100% - var(--hud-systems-left,0px) + 8px);top:var(--hud-systems-top,50%);flex-direction:row-reverse;
    flex-wrap:wrap;row-gap:3px;max-width:var(--hud-strike-rack-room,none)}
  body[data-systems-slot=edge] .cot-binoculars .binocular-readout{left:auto;right:calc(100% - var(--hud-systems-left,0px) + 8px);

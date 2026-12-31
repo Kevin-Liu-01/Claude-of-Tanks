@@ -294,7 +294,9 @@ function state(name) {
   if(name==='notifications'||name==='notices'||name.startsWith('mode-')) {
     bus.emit('player:spotted',{timeS:frame.timeS-4});
     hud.update(frame);
-    if(name==='notifications'||name==='notices')bus.emit('ui:magazineReloadStarted',{});
+    // (an alert beside the detection: the reload refused, since the notices audit took the reload's start off the event
+    // lane, 2a5110ade3)
+    if(name==='notifications'||name==='notices')bus.emit('ui:magazineReloadDenied',{reason:'MAGAZINE_RELOADING'});
   }
   // the battle's notice region (UI-LOCKDOWN B14) under the detection and the alert: a lost link's banner with its leave,
   // and on a mouse layout the pointer lock's notice waiting behind it (pointerLockFeedbackRuntime.ts raises it with these
@@ -507,7 +509,7 @@ if(params.get('preview')==='1') {
   // Reissue real presentation events so a reviewer can keep a transient notice
   // visible without changing production timers, markup or styles.
   const events = {
-    Reload:['ui:magazineReloadStarted',{}],
+    Reload:['ui:magazineReloadDenied',{reason:'MAGAZINE_RELOADING'}],
     Damaged:['module:state',{id:player.id,module:'engine',state:'red'}],
     Repaired:['module:state',{id:player.id,module:'engine',state:'yellow',repaired:true}],
     Ammo:['ammo:empty',{id:player.id}],

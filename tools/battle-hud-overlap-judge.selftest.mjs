@@ -7,13 +7,15 @@
 //   alert against nothing that was there);
 // - the judge (tools/battle-hud-overlap-judge.mjs) fails a notice on a control, the planted control's case among them
 //   (the probe's --plant negative control, on the boxes the probe recorded at 1920x1080 binoculars+notices), passes the
-//   same notices moved clear, and reads a lane held back by the guidance plan as waiting, not missing.
+//   same notices moved clear, and reads a lane held back by the guidance plan as waiting, not missing;
+// - the thumbs' round controls are judged as the circles they are drawn as: two that touch fail, two whose boxes cross at
+//   the empty corners pass.
 // The live pass is tools/battle-hud-overlap.browser.mjs --notices-only --plant (a dev server; under the capture lock).
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VIEW_CONTROLS, VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from '../src/ui/hudViewControls.ts';
 import { GUIDANCE_CONTROLS, TOUCH_NOTICE_OBSTACLES } from '../src/ui/battleHudLayout.ts';
-import { FEED, INSTRUMENTS, NOTICES, PLANTS, PLANT_SELECTOR, noticeCoverage, overlapProblems } from './battle-hud-overlap-judge.mjs';
+import { FEED, INSTRUMENTS, NOTICES, PLANTS, PLANT_SELECTOR, measureInstruments, noticeCoverage, overlapProblems } from './battle-hud-overlap-judge.mjs';
 
 // ---- one list, every planner
 {
@@ -34,15 +36,15 @@ import { FEED, INSTRUMENTS, NOTICES, PLANTS, PLANT_SELECTOR, noticeCoverage, ove
   // the feed against the same boxes: each kill lane's floor, and the ribbon's top
   assert.match(layout, /controlFloor\(leftAnchor, 0, leftReach\)/, 'the left kill lane ends over a view control');
   assert.match(layout, /controlFloor\(rightAnchor, rightReach, width\)/, 'the right kill lane ends over a view control');
-  assert.match(layout, /const laneControls = touch && scopeVision \? \[\.\.\.viewControls, scopeVision\] : viewControls;/,
+  assert.match(layout, /const laneControls = \[\.\.\.viewControls, \.\.\.\(touch && scopeVision \? \[scopeVision\] : \[\]\), \.\.\.underLane\];/,
     'a touch lane ends over the scope\'s vision plate too');
   // the alert's new height replans (the touch plan seats the condition lane under it at the height it shows)
   assert.match(layout, /if \(target\.classList\?\.contains\('cot-alert'\)\) \{\s*const height = \(target as HTMLElement\)\.offsetHeight \?\? 0;\s*if \(height > 0 && Math\.abs/,
     'a new alert height is a plan input, from a resize or a mutation alike');
   // (notices-polish-277) the alert has the event lane's seat, and the detection plans round it at the height the alert
   // shows (no compact candidate to guess: the plan seats no alert)
-  assert.match(layout, /obstacles\.push\(\{ \.\.\.seat, y1: Math\.max\(seat\.y1, seat\.y0 \+ \(alertBox\?\.height \?\? compactAlertBox\?\.height \?\? TOUCH_ALERT_RESERVE_H\)\) \}\);/,
-    'the detection keeps off the seat as tall as the alert shows');
+  assert.match(layout, /obstacles\.push\(\{ \.\.\.seat, y1: seatRow \? seat\.y1 : Math\.max\(seat\.y1, seat\.y0 \+ \(alertBox\?\.height \?\? compactAlertBox\?\.height \?\? TOUCH_ALERT_RESERVE_H\)\) \}\);/,
+    'the detection keeps off the seat as tall as the alert shows (a one-row seat holds the alert to its own height)');
   assert.match(layout, /alertTop = seat\.y0;[\s\S]*alertTop = seat\.y0;/, 'both layouts seat the alert in the event lane\'s seat');
   assert.match(layout, /for \(const box of \[\.\.\.viewControls\]\.sort[\s\S]{0,240}ribbonTop = box\.top;/, 'the ribbon rests over a view control');
   // (the old escape: the flight console dropped where keeping off it cost the reticle clearance)
@@ -118,6 +120,59 @@ import { FEED, INSTRUMENTS, NOTICES, PLANTS, PLANT_SELECTOR, noticeCoverage, ove
   // off screen, and the deliberate layering
   assert.deepEqual(overlapProblems([box('.cot-dp', 'div.cot-dp', 1900, 1000, 60, 60)], 1920, 1080), ['offscreen: div.cot-dp']);
   assert.deepEqual(overlapProblems([box('.cot-net', 'div.cot-net', 1700, 8, 120, 24), box('.cot-mp-status.battle', 'div.cot-mp-status', 1810, 8, 100, 24)], 1920, 1080), []);
+}
+
+// ---- round controls are judged as circles (mobile-controls-283 seats them on arcs, 10 px from circle to circle), on the
+// boxes the probe recorded on 291.1's phones
+{
+  const box = (selector, name, x, y, w, h) => ({ selector, name, x, y, right: x + w, bottom: y + h });
+  const round = (name, x, y, d) => ({ ...box('.cot-touch.on .round', `button.round.${name}`, x, y, d, d), round: true });
+  const square = ({ round: _, ...rest }) => rest;
+  const moved = (r, dx, dy) => ({ ...r, x: r.x + dx, y: r.y + dy, right: r.right + dx, bottom: r.bottom + dy });
+  const autoaim = round('autoaim', 256, 672, 56), scope = round('scope', 216, 620, 56), fire = round('fire', 288, 724, 82);
+  assert.deepEqual(overlapProblems([autoaim, scope, fire], 390, 844), [], 'the arc\'s seats at 390x844, their boxes crossing at the corners alone');
+  assert.deepEqual(overlapProblems([round('autoaim', 712, 238, 56), round('scope', 688, 301, 56), round('fire', 754, 284, 76)], 844, 390), [], 'and at 844x390');
+  // the same seats drawn square do cross there
+  assert.deepEqual(overlapProblems([autoaim, scope, fire].map(square), 390, 844),
+    ['button.round.autoaim overlaps button.round.scope (16 x 4 px)', 'button.round.autoaim overlaps button.round.fire (24 x 4 px)']);
+
+  // two circles that touch fail: side by side at the rim, then along the arc's own slant, where a hair apart passes
+  assert.deepEqual(overlapProblems([scope, moved(scope, 56, 0)], 390, 844), ['button.round.scope overlaps button.round.scope (0 x 56 px)'], 'rims touching');
+  assert.deepEqual(overlapProblems([scope, moved(scope, 56.5, 0)], 390, 844), [], 'half a pixel apart');
+  const from = [scope.x + 28 - (autoaim.x + 28), scope.y + 28 - (autoaim.y + 28)], apart = Math.hypot(...from);
+  const nearer = (by) => moved(autoaim, from[0] / apart * by, from[1] / apart * by);
+  assert.ok(Math.abs(apart - 56 - 9.6) < 0.1, 'AUTO AIM and SCOPE stand 9.6 px apart, rim to rim');
+  assert.deepEqual(overlapProblems([nearer(apart - 56 - 0.5), scope], 390, 844), [], 'pushed to half a pixel from the rim');
+  assert.equal(overlapProblems([nearer(apart - 56), scope], 390, 844).length, 1, 'pushed onto the rim');
+  assert.equal(overlapProblems([nearer(apart - 56 + 12), scope], 390, 844).length, 1, 'pushed over it');
+  assert.equal(overlapProblems([round('scope', 300, 740, 56), fire], 390, 844).length, 1, 'one circle inside another');
+
+  // a circle on a box fails once the box is past the rim, and passes at the empty corner (SCOPE on the gunship's console, FREE
+  // LOOK and the item buttons under the left kill lane, the event notice on the stick)
+  assert.deepEqual(overlapProblems([round('scope', 16, 662, 56), box('.cot-flight-hud:not([hidden]) .flight-console', 'div.flight-console', 12, 612, 366, 104)], 390, 844),
+    ['button.round.scope overlaps div.flight-console (56 x 54 px)']);
+  assert.deepEqual(overlapProblems([box('.cot-kill-lane.l', 'div.cot-kill-lane.l', 0, 132, 348, 84), box('.cot-con', 'button.cot-con', 93, 208, 44, 44), round('freelook', 18, 171, 56)], 844, 390),
+    ['feed div.cot-kill-lane.l on button.cot-con (44 x 8 px)', 'feed div.cot-kill-lane.l on button.round.freelook (56 x 45 px)']);
+  const stick = { ...box('.cot-touch.on .joy', 'div.joy', 14, 702, 118, 118), round: true };
+  const alert = box('.cot-alert.show', 'div.cot-alert.show', 127, 728, 136, 62.75);
+  assert.deepEqual(overlapProblems([alert, stick], 390, 844), ['notice div.cot-alert.show on div.joy (5 x 63 px)']);
+  assert.deepEqual(overlapProblems([moved(alert, -10, -80), stick], 390, 844), [], 'over the stick\'s empty corner');
+
+  // the page says `round` of a control drawn as a circle alone: a square or a stretched one is still judged by its box
+  const drawn = (width, height, borderRadius, matches = true) => {
+    const el = { tagName: 'BUTTON', classList: ['round'], checkVisibility: () => true, matches: () => matches, contains: () => false,
+      getBoundingClientRect: () => ({ x: 0, y: 0, width, height, right: width, bottom: height }), style: { borderRadius } };
+    const saved = [globalThis.document, globalThis.getComputedStyle];
+    try {
+      globalThis.document = { querySelectorAll: () => [el] };
+      globalThis.getComputedStyle = (node) => node.style;
+      return measureInstruments(['.cot-touch.on .round'])[0].round === true;
+    } finally { [globalThis.document, globalThis.getComputedStyle] = saved; }
+  };
+  assert.equal(drawn(56, 56, '50%'), true, 'a circle');
+  assert.equal(drawn(56, 56, '8px'), false, 'a square');
+  assert.equal(drawn(72, 56, '50%'), false, 'an ellipse');
+  assert.equal(drawn(56, 56, '50%', false), false, 'no round control');
 }
 
 // ---- the lanes (notices-polish-277; Kevin 2026-11-24: "it should be in one place, that bottom spot is saved for kills")

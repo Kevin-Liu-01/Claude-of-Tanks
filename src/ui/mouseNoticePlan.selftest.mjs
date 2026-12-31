@@ -542,8 +542,9 @@ for (const rule of css.split('\n').filter((line) => line.includes('[data-hud-not
 }
 assert.doesNotMatch(css, /:not\(\.cot-touch-layout\):is\(\[data-cot-width='phone'\],\[data-cot-width='compact'\]\) :is\(\.cot-sixth,\.cot-alert\)/,
   'the old side column next to the aim point is gone');
-// the lanes yield only to what is shown, and the held rosters stop short of it
-assert.match(layout, /const alertSlot = countdown \? plan\.countdownAlert : plan\.alert;\s+const shown = \[root\.querySelector\('\.cot-sixth\.on'\) && plan\.detection, root\.querySelector\('\.cot-alert\.show'\) && alertSlot,\s+countdown && \(root\.querySelector\('\.cot-alert\.show'\) \? plan\.countdownUnderAlert : plan\.countdown\),\s+medalReady && plan\.medal\];/);
+// the lanes yield only to what is shown, and the held rosters stop short of it (the detection at its seat off the controls
+// and the alert where the plan's lay on them, 2026-12-30: guidancePlan.ts clearDetection)
+assert.match(layout, /const alertSlot = countdown \? plan\.countdownAlert : plan\.alert;\s+const shown = \[root\.querySelector\('\.cot-sixth\.on'\) && detectionSeat, root\.querySelector\('\.cot-alert\.show'\) && alertSlot,\s+countdown && \(root\.querySelector\('\.cot-alert\.show'\) \? plan\.countdownUnderAlert : plan\.countdown\),\s+medalReady && plan\.medal\];/);
 // every centre notice on the centre line: the layout writes no x of its own, and the sheet centres them all
 assert.doesNotMatch(layout, /--hud-(notice|alert|banner|revive|countdown|touch-notice|touch-alert|touch-banner|touch-countdown)-(x|cx)\b|--hud-alert-shift/, 'no planned x');
 assert.doesNotMatch(css, /--hud-(notice|alert|banner|revive|countdown)-x\b|--hud-touch-[a-z]+-cx|--hud-alert-shift/, 'no planned x in the sheet');

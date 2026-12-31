@@ -81,7 +81,7 @@ async function prepare(): Promise<void> {
   bus.emit('shell:hit',{attackerId:player.id,targetId:tanks[8]!.id,attackerName:'Vanguard',targetName:'T-90M',targetSpecId:'t90am',attackerSpecId:'m1a1_abrams_hc',
     kind:'pen',damage:420,dmgRoll:460,penRoll:560,effectiveArmor:350,baseArmor:220,impactAngleDeg:34,shellType:'APFSDS',zone:'hullFront',flightDistM:240,timeS:135,pos:[0,1,50],localPos:[0,1,2],localDir:[0,0,-1]});
   if(focus==='medals'){installMedalToasts(bus);bus.emit('service:medal',{id:MEDALS[0]!.id});}
-  else if(focus==='alerts')bus.emit('ui:magazineReloadStarted',{});
+  else if(focus==='alerts')bus.emit('ui:magazineReloadDenied',{reason:'MAGAZINE_RELOADING'});
   else bus.emit('player:spotted',{timeS:131});
   if(focus==='damage')bus.emit('shell:hit',{attackerId:tanks[8]!.id,targetId:player.id,attackerName:'SteelFox',targetName:'Vanguard',targetSpecId:'m1a1_abrams_hc',attackerSpecId:'t90am',kind:'pen',damage:320,shellType:'APFSDS',timeS:135});
   if(focus==='killsRight')bus.emit('tank:destroyed',{id:tanks[1]!.id,killerId:tanks[9]!.id,cause:'fire'});

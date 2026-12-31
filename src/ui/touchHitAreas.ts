@@ -37,8 +37,10 @@ export const shapeBox = (s: ZoneShape): TouchRect => ({ left: s.x - s.hw, top: s
 /** Whether two shapes come closer than `gap`. */
 export function shapesMeet(a: ZoneShape, b: ZoneShape, gap: number): boolean {
   const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+  // (apart along one axis, apart: the seat planner asks this some hundred thousand times a plan)
+  if (dx >= a.hw + b.hw + gap || dy >= a.hh + b.hh + gap) return false;
   if (a.round && b.round) return Math.hypot(dx, dy) < a.hw + b.hw + gap;
-  if (!a.round && !b.round) return dx < a.hw + b.hw + gap && dy < a.hh + b.hh + gap;
+  if (!a.round && !b.round) return true;
   const [c, box] = a.round ? [a, b] : [b, a];
   // the circle's centre against the box grown by the gap
   const ex = Math.max(0, Math.abs(c.x - box.x) - box.hw), ey = Math.max(0, Math.abs(c.y - box.y) - box.hh);

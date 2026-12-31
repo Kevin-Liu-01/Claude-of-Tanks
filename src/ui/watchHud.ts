@@ -68,7 +68,9 @@ const KIT = `
 const STYLE = `
 /* its seat is the layout's (battleHudLayout.ts): flying on the floor, lifted over the map where it would meet it; riding
    and driving under the score's band, below the map and the touch toolbar where it would cross them */
+/* (never wider than the window: the plate gives up its spare width first; at 700x900 the bar ran off both edges) */
 .cot-watch{position:absolute;left:50%;bottom:max(var(--inset-bottom),var(--hud-watch-lift,0px));transform:translateX(-50%);z-index:var(--z-hud-controls);
+ width:max-content;max-width:calc(100vw - 24px);
  display:flex;align-items:stretch;gap:var(--s1);pointer-events:none;font-family:var(--font-ui);color:var(--ink-1)}
 .cot-watch[hidden]{display:none}
 html[data-watch=ride] .cot-watch,html[data-watch=drive] .cot-watch,html[data-watch=drone] body[data-watch-top] .cot-watch{bottom:auto;top:var(--hud-watch-top,calc(var(--inset-top) + 76px))}
@@ -109,7 +111,7 @@ html[data-watch=ride] body .cot-touch .joy{display:none}
 html[data-watch=ride] .cot-hud :is(.cot-shells,.cot-special,.cot-cons,.cot-vehicle-controls){pointer-events:none}
 @media(max-width:600px){
  /* (on the map's and the feeds' 12 px line, not the shell's 24 px inset: the bar stood off every phone edge, gauntlet r11) */
- .cot-watch{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));transform:none;justify-content:center;flex-wrap:wrap}
+ .cot-watch{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));width:auto;transform:none;justify-content:center;flex-wrap:wrap}
  .cot-watch .who{width:auto;flex:1 1 100%;grid-template-columns:auto 44px minmax(0,1fr)}
  .cot-watch .who .cot-c-sil{width:44px}
  .cot-watch .wb.seat{min-width:48px}.cot-watch .wb.seat .label{display:none}
@@ -140,7 +142,7 @@ html[data-watch=ride] body[data-cot-battle-layout]:not(.cot-touch-layout) .cot-h
    tank's controls row and dial (battleHudLayout.ts keeps the head band and the lanes off it): at 568x256 the full-width
    bar wrapped onto the sight, the slots, the dial and the drone's rail, gauntlet r8) */
 @media(max-height:299px) and (orientation:landscape){
- .cot-watch{left:50%;right:auto;transform:translateX(-50%);flex-wrap:nowrap}
+ .cot-watch{left:50%;right:auto;width:max-content;transform:translateX(-50%);flex-wrap:nowrap}
  /* (the plate its name's width, to 210 px: at 160 px "VIII · Leopard 2A4 V" lost its suffix, gauntlet r15) */
  .cot-watch .who{flex:none;width:max-content;min-width:160px;max-width:210px;height:34px;grid-template-columns:auto auto minmax(0,1fr)}
  .cot-watch .who .cot-c-sil{display:none}
