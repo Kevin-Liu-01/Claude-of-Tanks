@@ -14,7 +14,7 @@ import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTI
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, EVENT_LINE_H, clearDetection, GUIDANCE_GAP, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
 import { mouseRackSeat, planStrikeSeats, type SeatBox, type StrikeSeats } from './strikeSeats.ts';
-import { INNER_SEAT, planThumbZones, rideRow, seatSight, sightStrip, type SeatSight, type ThumbZones } from './touchThumbZones.ts';
+import { INNER_SEAT, allSeated, planThumbZones, rideRow, seatSight, sightStrip, type SeatSight, type ThumbZones } from './touchThumbZones.ts';
 import { rectShape } from './touchHitAreas.ts';
 import { setStyle } from './domWrite.ts';
 
@@ -573,12 +573,15 @@ export function installBattleHudLayout(root: HTMLElement): void {
   let trayFolded = false;
   /** Where the systems stood when the thumb zones last planned the open tray round them. */
   let thumbSystemsKey = '';
-  // (the last plan, kept while its inputs hold: a small window's plan tries its packings, tens of milliseconds)
-  let zonesKey = '', zonesPlan: ThumbZones | null = null;
+  // (the last plans, kept while their inputs hold: a small window's plan tries its packings, tens of milliseconds; two, as
+  // driving from Watch may ask with the bar's row and without it)
+  let zonesKept: { key: string; plan: ThumbZones }[] = [];
   const plannedZones = (input: Parameters<typeof planThumbZones>[0]): ThumbZones => {
-    const key = JSON.stringify(input);
-    if (!zonesPlan || key !== zonesKey) { zonesKey = key; zonesPlan = planThumbZones(input); }
-    return zonesPlan;
+    const key = JSON.stringify(input), kept = zonesKept.find((entry) => entry.key === key);
+    if (kept) return kept.plan;
+    const plan = planThumbZones(input);
+    zonesKept = [{ key, plan }, ...zonesKept.slice(0, 1)];
+    return plan;
   };
   /** The sight the thumb seats were last planned for (touchThumbZones.ts seatSight). */
   let thumbSight: SeatSight | null = null;
@@ -1662,10 +1665,8 @@ export function installBattleHudLayout(root: HTMLElement): void {
         // yield: it stands under the map as this pass seated it, before the pass wrote the map's cap)
         const sideAt = objectiveSeat === 'side' ? box(read('.cot-mode-status')) : null, drop = mapOwn && map ? mapOwn.bottom - map.bottom : 0;
         const sideObjective = sideAt && { ...sideAt, top: sideAt.top + drop, bottom: sideAt.bottom + drop };
-        // (driving from Watch, its bar's row: the kit's top tile stood under the bar at 740x360 and 812x375. The whole row,
-        // never the bar's box: the bar follows the map and the map yields to the kit, and at 640x360 the three went round)
-        const avoid = [...[read('.cot-dp'), touchChrome, read('.cot-top'), ...(sideObjective ? [] : [read('.cot-mode-status')])].map(box),
-          short && watchView === 'drive' ? watchRow : null].filter((r): r is NonNullable<typeof r> => !!r);
+        const avoid = [read('.cot-dp'), touchChrome, read('.cot-top'), ...(sideObjective ? [] : [read('.cot-mode-status')])]
+          .map(box).filter((r): r is NonNullable<typeof r> => !!r);
         // (mobile-hpbars-284) the speedometer keeps its own place, the arc going round it, while the kit fits; where it
         // does not, the speedometer is the first to yield and leaves (the planner's fit test). Its box is read laid out,
         // hidden or not, so the test never reads its own answer. Lifted over a portrait phone's arc it had stood in the
@@ -1689,10 +1690,10 @@ export function installBattleHudLayout(root: HTMLElement): void {
             { x: width / 2, y: sightNow, hw: ring, hh: ring, round: true }] }) : null;
         // (the alert's band under the ring, eventSeat's below: a short landscape's one place for it)
         const hull = read('.cot-dp'), bandTop = height / 2 + Math.min(width, height) * SIGHT_RING_SHARE + 3 + 8;
-        const planned = plannedZones({
+        const kit = {
           notices: short && hull && hull.top - bandTop >= TOUCH_ONE_ROW.h ? { left: width / 2 - TOUCH_COMPACT_ALERT.w / 2,
             right: width / 2 + TOUCH_COMPACT_ALERT.w / 2, top: bandTop, bottom: hull.top } : null,
-          systemsRoom: shown ? { ceiling: short ? Math.max((touchChrome?.bottom ?? 0) + 8, watchBand - 2) : ceilingFor(tile, gap), tile, row: besideRow && dock ? { ...besideRow, left: besideRow.left - tile - gap } : besideRow } : null,
+          systemsRoom: shown ? { ceiling: short ? (touchChrome?.bottom ?? 0) + 8 : ceilingFor(tile, gap), tile, row: besideRow && dock ? { ...besideRow, left: besideRow.left - tile - gap } : besideRow } : null,
           sight: sightStrip(width, thumbSight.y, Math.min(width, height) * SIGHT_RING_SHARE),
           speedometer: driveBox, map: mapOwn ? { box: mapOwn, label: sideObjective } : null,
           systems: systemsNow,
@@ -1702,7 +1703,13 @@ export function installBattleHudLayout(root: HTMLElement): void {
           freeLook: freeLookShown && !row,
           moves: moveNodes.length, keepHeavySeat: hudQuery<HTMLElement>('.cot-mode-status')?.dataset.mode === 'sword_tanks',
           survival: row ? 0 : survival, avoid,
-        });
+        };
+        // (driving from Watch, off its bar's row: the kit's top tile stood under the bar at 740x360 and 812x375. The whole row,
+        // never the bar's box: the bar follows the map and the map yields to the kit, and at 640x360 the three went round.
+        // A window too short for that seats every control first: at 568x256 SCOPE or free look had no seat)
+        const offBar = short && watchView === 'drive' && watchRow 
+          ? { ...kit, avoid: [...avoid, watchRow], systemsRoom: kit.systemsRoom && { ...kit.systemsRoom, ceiling: Math.max(kit.systemsRoom.ceiling, watchBand - 2) } } : kit;
+        const cleared = plannedZones(offBar), planned = offBar === kit || allSeated(offBar, cleared) ? cleared : plannedZones(kit);
         // (with neither drawn the systems stand 8 px over the ammunition, as they do with no plan: the arc's own gap put them
         // under the Watch bar at 740x360)
         // (and the round drops, FIRE's place free under it, where the systems would meet the Watch bar: 6 px at 568x320)

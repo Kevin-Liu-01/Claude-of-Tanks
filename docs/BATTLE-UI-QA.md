@@ -123,7 +123,8 @@ window after it, so what a run measured hung on its order, and the release's ord
   Riding, the round and the systems over it drop where they would meet the bar.
 - The check now drives from Watch too (`watch-drive`). The bar ran under the objective's label at 568x320 and over the left
   thumb's kit at 740x360 and 812x375. The kit keeps off the bar's whole row, never its box: the bar follows the map and the
-  map yields to the kit, so a kit that read the box went round with them.
+  map yields to the kit, so a kit that read the box went round with them. Where the row leaves a control no seat (568x256) the
+  kit stands as in any battle, its tray 12 px under the bar.
 - Under a map that yields to the kit the objective's label takes its one-line width at once. Wrapped to the yielded map it
   stood taller, and the map and label flickered between two sizes in any battle at 592x333 and 600x340.
 
