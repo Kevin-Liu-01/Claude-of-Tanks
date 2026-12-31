@@ -2896,8 +2896,9 @@ on the old host fells the record on its tick on the new) and the ram pairs still
 live entries ride: a press past `CRUSH_PRESS_GAP_S` starts over and a pair past `RAM_PAIR_COOLDOWN_S` rams, as with no
 entry, and neither ledger is pruned.
 
-**The rounds in flight and the Infected ring's sector (292, 2026-12-29).** `modeWindowMigration` ran on Verdant alone, and
-two losses showed only on other maps' deployments. Both ride the keyframe now, its layout 4; the wire is unchanged (13).
+**The rounds in flight, the Infected ring's sector and Turbo's clock (292, 2026-12-30).** `modeWindowMigration` ran on Verdant
+alone, and three losses showed only on other maps' deployments. All ride the keyframe now, its layout 4; the wire is
+unchanged (13).
 - The rounds in flight (`NewModeCheckpoint.host.shells`, `sim/shellCheckpoint.ts`) and the next one's id
   (`host.nextShellId`). A new host began with none, so a round fired before the keyframe never landed. A miss counted too:
   its burst draws from the combat stream, and every later roll was another one (Turbo Ball on Airfield, seed 9: one round
@@ -2907,9 +2908,17 @@ two losses showed only on other maps' deployments. Both ride the keyframe now, i
 - The Infected ring's sector due next (`ModeCheckpoint.ringSector`; the Horde's rode its own state already). A new host's
   was its opening's, so the next infected rose on another bearing, and the draws and the hunter's lead after it were
   others. Verdant's opening leaves it at 0, where the old host's stood too.
+- Turbo's cooldown and the boost gap (`turboReadyS`, `airSpinReadyS`) are deadlines on the battle clock, carried exact. They
+  cooled on the authority's own clock (`timeS`), which a new host starts at 0, and crossed as seconds left to the
+  millisecond. A sum of steps begun at 0 rounds another way, so a cooldown could end a tick late, one begun after the
+  resume too (Turbo Ball on the 1,536 m Verdant, seed 9: a bot's leap at step 444 a tick late, 2.2 m by 8 s). The bots' air
+  dash read the deadline on the battle clock already, so on a new host it never saw Turbo cool.
 `authorityStateMigration` passed over the authority's lists, `shells` among them; it reads them now.
 
-Not taken up by 292: a wreck rides rounded. A live hull's pose and integrator ride exact, a destroyed one comes back from its
+Not taken up by 292: the hull's other timers (consumables, the smoke kit and roof guns) still cool on `timeS` and cross as
+seconds left to the millisecond, so one can end a tick off on a new host.
+
+Nor a wreck, which rides rounded. A live hull's pose and integrator ride exact, a destroyed one comes back from its
 row (a pose to the millimetre, its springs at rest), and a bot that meets it can part. Every mode, 20 s in, seed 9, 8 s on,
 on Verdant, Orchard and Airfield: all to the bit but Frontline on Verdant (78 m), Infected on Orchard (20 m; Airfield
 0.0006 m) and Sword Tanks on Verdant (0.14 m), and in each a destroyed hull's pose is the first field apart. Frontline's and

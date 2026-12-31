@@ -52,6 +52,8 @@ const spec = 'm1a1_abrams_hc';
 await ensureAuthorityFleet([spec]);
 const seats = [{ seat: 0, playerId: 'h0', name: 'H0', team: 'alpha', specId: spec }];
 const MAPS = ['verdant', 'orchard', 'airfield'];
+/** The maps whose bots had a Turbo cooling in [5]'s window (none on Verdant: its bots do not leap in those 8 s). */
+const turboMaps = [];
 // (the cases stand at the file's margin inside this loop)
 for (const mapId of MAPS) {
 console.log(`==== ${mapId}`);
@@ -352,7 +354,8 @@ for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
     const target = actor.authority.modeController.botTarget(e);
     return `${e.id} ${target?.mission ?? '-'}${!target ? '' : ` ${Math.round(target.x)},${Math.round(target.z)}`}`;
   }).join('; ');
-  let same = 0, apart = null, widest = 0, targets = 0, dealsAlike = 0, dealsApart = null, draws = null;
+  let same = 0, apart = null, widest = 0, targets = 0, dealsAlike = 0, dealsApart = null, draws = null, cooling = 0, coolingApart = null;
+  const readyS = (actor, id) => { const e = actor.authority.entityById.get(id), at = e.turboReadyS ?? -Infinity; return at > actor.authority.battleS ? at : 0; };
   const streamOf = (actor) => actor.authority.captureModeCheckpoint().host.stream;
   for (let k = 1; k <= 60 * 8; k++) {
     step(old); step(fresh);
@@ -366,6 +369,9 @@ for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
       if (!e.bot) continue;
       const t = fresh.authority.entityById.get(e.id);
       widest = Math.max(widest, Math.hypot(e.state.pos.x - t.state.pos.x, e.state.pos.z - t.state.pos.z));
+      const cools = readyS(old, e.id);
+      if (cools > 0) cooling++;
+      if (cools !== readyS(fresh, e.id) && coolingApart === null) coolingApart = `${e.id} at step ${k}: ${readyS(fresh, e.id)} against ${cools}`;
       if (Math.hypot((e._modeTargetX ?? 0) - (t._modeTargetX ?? 0), (e._modeTargetZ ?? 0) - (t._modeTargetZ ?? 0)) > 0.01) targets++;
     }
   }
@@ -375,6 +381,12 @@ for (const mode of ['capture_the_flag', 'turbo_ball', 'zone_control']) {
   // whatever the deal until each hull rode the keyframe exact)
   ok(targets === 0 && widest === 0, `${mode}: and send their bots to the same places: every route push alike (${targets} apart), the hulls `
     + `to the bit (${widest.toFixed(3)} m)`);
+  // (292: Turbo cooled on the authority's own clock, which a new host starts at 0; on the 1,536 m Verdant a cooldown ended a
+  // tick late for it 7.4 s on, and the bot's leap with it: 2.2 m)
+  if (matchRulesetFor(mode).turbo) {
+    if (cooling > 0) turboMaps.push(mapId);
+    ok(coolingApart === null, `${mode}: and cool every Turbo to the same instant (${cooling} readings while one cooled${coolingApart ? `; first apart ${coolingApart}` : ''})`);
+  }
   // (a hull parts long after a roll does: Airfield's round burst at step 57 and the first hull parted at step 359)
   ok(draws === null, `${mode}: and draw every combat roll alike (${draws === null ? 'the stream alike on every step' : `the stream first apart at step ${draws}`})`);
   old.stop(); fresh.stop();
@@ -587,5 +599,6 @@ console.log('[9] the rounds in flight: as the old host had them from the keyfram
 }
 }
 
+ok(turboMaps.length >= 2, `[5] compared a cooling Turbo on two maps or more (${turboMaps.join(', ') || 'none'})`);
 if (failures) { console.error(`modeWindowMigration.selftest: ${failures} failure(s)`); process.exit(1); }
 console.log('modeWindowMigration.selftest: the battle clock (from the keyframe or a newer frame), the lead seed, a window\'s ring arrivals (Infected and a refused Horde arrival), a begun wave\'s refused arrivals, the stranded tracker, the role deals, the hold ranks, a resume hold\'s due arrivals, the authority\'s own state, the hull exact and the rounds in flight carry over as the old host had them, on ' + MAPS.join(', '));

@@ -72,10 +72,10 @@ export interface MigrationEntityExtras {
   consumables?: { readyIn?: number[]; charges: (number | null)[]; activeFor?: Record<string, number> };
   /** Lights, the roof gun's switch and rounds, the smoke kit's charges and cooldown left; absent while the kit is as a fresh host builds it. */
   auxiliary?: { lights: -1 | 0 | 1; gunOn: boolean; smokeCharges: number; smokeReadyIn: number; shots: number; nextShotIn: number; stations?: [shots: number, nextShotIn: number][] };
-  /** Turbo's cooldown left (s; turbo-spin-275); absent when ready or the mode has none. */
-  turboReadyIn?: number;
-  /** The gap left before the next boost press (s; flip-boost-276); absent when ready or the mode has none. */
-  airSpinReadyIn?: number;
+  /** The battle time Turbo is ready at, exact (turbo-spin-275; 292: a deadline on the battle clock, where it was seconds left to the millisecond); absent when ready or the mode has none. */
+  turboReadyS?: number;
+  /** The battle time the next boost press is ready at, exact (flip-boost-276; 292, as Turbo's); absent when ready or the mode has none. */
+  airSpinReadyS?: number;
   /**
    * Sword Tanks' blade (sword-tanks-281; sim/swordBlades.ts BladeState), a live hull's, whole: its hit-stop, last tick's
    * sweep and pose (the next strike is swept from them), the strike and clash cooling deadlines on the battle clock, the

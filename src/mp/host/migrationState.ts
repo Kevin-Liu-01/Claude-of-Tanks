@@ -123,7 +123,8 @@ export interface MigrationKeyframe {
 // 2 (sword-tanks-281): the extras' blade (MigrationEntityExtras.blade), Sword Tanks' blade state.
 // 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
 // 4 (migration-map-drift, 292): the rounds in flight and the next one's id (NewModeCheckpoint.host.shells, nextShellId), and
-// the Infected ring's sector due next (ModeCheckpoint.ringSector).
+// the Infected ring's sector due next (ModeCheckpoint.ringSector); Turbo's and the boost gap's deadlines on the battle clock,
+// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond).
 export const MIGRATION_KEYFRAME_LAYOUT = 4;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
@@ -1090,14 +1091,10 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // its next life from the construction's positions, 55 m off the old host's raider within 25 s)
     if (extras) {
       const lifeGoesOn = !revived.has(entity.id) && !combat.destroyed;
-      // Turbo's cooldown and the boost gap run on through the gap to the resume frame (turbo-spin-275, flip-boost-276):
-      // a new host refuses a press as the old did
-      if (lifeGoesOn && Number.isFinite(extras.turboReadyIn)) {
-        entity.turboReadyS = actor.authority.timeS + Math.max(0, extras.turboReadyIn! - gapS - tailS);
-      }
-      if (lifeGoesOn && Number.isFinite(extras.airSpinReadyIn)) {
-        entity.airSpinReadyS = actor.authority.timeS + Math.max(0, extras.airSpinReadyIn! - gapS - tailS);
-      }
+      // Turbo's cooldown and the boost gap (turbo-spin-275, flip-boost-276): deadlines on the battle clock, which this host
+      // goes on from, so they run on through a gap as they are and a press is refused until the old host's own tick (292)
+      if (lifeGoesOn && Number.isFinite(extras.turboReadyS)) entity.turboReadyS = extras.turboReadyS!;
+      if (lifeGoesOn && Number.isFinite(extras.airSpinReadyS)) entity.airSpinReadyS = extras.airSpinReadyS!;
       // Sword Tanks' blade (sword-tanks-281): whole where the play goes on from the keyframe; across a gap its last sweep
       // was another pose's, so it lays on as it was and sweeps afresh from its next step
       if (lifeGoesOn && extras.blade) {
@@ -1776,10 +1773,8 @@ export function captureEntityExtras(actor: MatchActor): MigrationEntityExtras[] 
     if (!combat.destroyed) {
       // Turbo's cooldown and the boost gap (turbo-spin-275, flip-boost-276): a fresh host has both ready; a boosted
       // flight's burn, the spin and drift it gave and the boosts spent ride the hull exact's checkpoint (276, thrust-boosts-279)
-      const turboReadyIn = leftOf(entity.turboReadyS ?? -Infinity, timeS);
-      if (turboReadyIn > 0) extras.turboReadyIn = turboReadyIn;
-      const airSpinReadyIn = leftOf(entity.airSpinReadyS ?? -Infinity, timeS);
-      if (airSpinReadyIn > 0) extras.airSpinReadyIn = airSpinReadyIn;
+      if ((entity.turboReadyS ?? -Infinity) > actor.authority.battleS) extras.turboReadyS = entity.turboReadyS!;
+      if ((entity.airSpinReadyS ?? -Infinity) > actor.authority.battleS) extras.airSpinReadyS = entity.airSpinReadyS!;
       // Sword Tanks' blade, whole (sword-tanks-281): its deadlines are on the battle clock, which the keyframe carries exact
       if (entity.blade) extras.blade = structuredClone(entity.blade);
       const hull = packHull(entity as unknown as HullHolder);

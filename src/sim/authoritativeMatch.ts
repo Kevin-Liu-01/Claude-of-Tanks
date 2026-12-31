@@ -1795,6 +1795,7 @@ export function createAuthoritativeMatch({
   // (268) one action path for both drivers (sim/hullActions.ts): the authority's side of a hull's presses and consumables
   const actionsHost: HullActionsHost<AuthoritativeEntity> = {
     get timeS() { return timeS; },
+    get battleS() { return battleS; },
     get verdict() { return !!result; },
     get consumables() { return !!ruleset.consumables; },
     rng,
