@@ -2804,10 +2804,10 @@ window (its first steps warm the code), 139-151 ms for 120 steps (a 2 s keyframe
 
 Not taken up by 276 (275's and 274's lists above hold where a resume cannot replay; where it replays, the play makes
 every move they list as the old host made it):
-- A shell in flight: neither the keyframe nor the restore carries one (0 to 3 in flight at a keyframe in the CTF fight;
-  none hit anything over 10 s in 12 sampled keyframes), and a seat's shot fired in the window and still in flight at the
-  frame is lost (the CTF probe, seed 6: the bots 32 m apart in 10 s; with the shot off the window, none). One can part a
-  bot without hitting anything: Turbo Ball's 0.002 m above, the rows setting its pose right, not its brain's reading.
+- A seat's shot fired in the window and still in flight at the frame is lost: the keyframe is older than the shot, and the
+  play never hears a seat's trigger (the CTF probe, seed 6: the bots 32 m apart in 10 s; with the shot off the window,
+  none). A round in flight at the keyframe itself rides it since 292 (13.27's last entry); a resume that cannot replay
+  leaves that one out too, since a newer frame's rows may already show it landed.
 - A seat's moves in the window beyond what its rows show: the play holds each seat's keyframe command, its rows correct
   it at their own ticks; a seat hidden from the elected seat drives its held command to the frame. What no row carries
   of a seat's window stays the keyframe's on the new host, as at 275: a consumable it used (the charge comes back), a
@@ -2895,6 +2895,34 @@ the authority's own clock, and both ride now on the battle clock (`pressAndRamMi
 on the old host fells the record on its tick on the new) and the ram pairs still cooling (`host.ramPairs`). Only the
 live entries ride: a press past `CRUSH_PRESS_GAP_S` starts over and a pair past `RAM_PAIR_COOLDOWN_S` rams, as with no
 entry, and neither ledger is pruned.
+
+**The rounds in flight, the Infected ring's sector and Turbo's clock (292, 2026-12-30).** `modeWindowMigration` ran on Verdant
+alone, and three losses showed only on other maps' deployments. All ride the keyframe now, its layout 4; the wire is
+unchanged (13).
+- The rounds in flight (`NewModeCheckpoint.host.shells`, `sim/shellCheckpoint.ts`) and the next one's id
+  (`host.nextShellId`). A new host began with none, so a round fired before the keyframe never landed. A miss counted too:
+  its burst draws from the combat stream, and every later roll was another one (Turbo Ball on Airfield, seed 9: one round
+  in flight, its burst 57 steps on, the stream apart there, the first hull at step 359, 0.006 m by 8 s; the round given to
+  the new host, 0). They go back only where the play goes on from the keyframe itself, alone or replayed. A keyframe past
+  its size sheds them before the brains.
+- The Infected ring's sector due next (`ModeCheckpoint.ringSector`; the Horde's rode its own state already). A new host's
+  was its opening's, so the next infected rose on another bearing, and the draws and the hunter's lead after it were
+  others. Verdant's opening leaves it at 0, where the old host's stood too.
+- Turbo's cooldown and the boost gap (`turboReadyS`, `airSpinReadyS`) are deadlines on the battle clock, carried exact. They
+  cooled on the authority's own clock (`timeS`), which a new host starts at 0, and crossed as seconds left to the
+  millisecond. A sum of steps begun at 0 rounds another way, so a cooldown could end a tick late, one begun after the
+  resume too (Turbo Ball on the 1,536 m Verdant, seed 9: a bot's leap at step 444 a tick late, 2.2 m by 8 s). The bots' air
+  dash read the deadline on the battle clock already, so on a new host it never saw Turbo cool.
+`authorityStateMigration` passed over the authority's lists, `shells` among them; it reads them now.
+
+Not taken up by 292: the hull's other timers (consumables, the smoke kit and roof guns) still cool on `timeS` and cross as
+seconds left to the millisecond, so one can end a tick off on a new host.
+
+Nor a wreck, which rides rounded. A live hull's pose and integrator ride exact, a destroyed one comes back from its
+row (a pose to the millimetre, its springs at rest), and a bot that meets it can part. Every mode, 20 s in, seed 9, 8 s on,
+on Verdant, Orchard and Airfield: all to the bit but Frontline on Verdant (78 m), Infected on Orchard (20 m; Airfield
+0.0006 m) and Sword Tanks on Verdant (0.14 m), and in each a destroyed hull's pose is the first field apart. Frontline's and
+Sword Tanks' read the same without this change.
 
 ### 13.28 Security audit findings in the match protocol (round 243, 2026-10-23)
 

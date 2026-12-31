@@ -122,7 +122,10 @@ export interface MigrationKeyframe {
  */
 // 2 (sword-tanks-281): the extras' blade (MigrationEntityExtras.blade), Sword Tanks' blade state.
 // 3 (sword-combos-283): the blade's moves, stance and stamina (BladeState.moves) and the moves struck with (struck).
-export const MIGRATION_KEYFRAME_LAYOUT = 3;
+// 4 (migration-map-drift, 292): the rounds in flight and the next one's id (NewModeCheckpoint.host.shells, nextShellId), and
+// the Infected ring's sector due next (ModeCheckpoint.ringSector); Turbo's and the boost gap's deadlines on the battle clock,
+// exact (turboReadyS, airSpinReadyS; they were seconds left, to the millisecond).
+export const MIGRATION_KEYFRAME_LAYOUT = 4;
 
 export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array {
   const packet = encodeMessage(buildSnapshotPacket(keyframe.frame, null));
@@ -135,11 +138,19 @@ export function encodeMigrationKeyframe(keyframe: MigrationKeyframe): Uint8Array
   return out;
 }
 
+/** A checkpoint without the rounds in flight (292). */
+function withoutShells(checkpoint: NewModeCheckpoint): NewModeCheckpoint {
+  if (!checkpoint.host?.shells) return checkpoint;
+  const { shells: _shells, ...host } = checkpoint.host;
+  return { ...checkpoint, host };
+}
+
 /**
  * The keyframe's bytes within what MIGRATION_MAX_CHUNKS chunks carry once sealed (275). A blob over it is no keyframe at all
  * (chunkMigrationBlob throws, and the seats keep an older one), and a full field's (42 hulls, CTF, a minute in) came near
- * it with the brains. Past it the keyframe sheds the 275 and 276 parts, the brains first, then the hulls (276: each live
- * hull exact), then the spotting, each a part a new host does without as gaps 274's did; `shed` names what went.
+ * it with the brains. Past it the keyframe sheds the rounds in flight (292: a battle that sealed its brains before still
+ * does), then the 275 and 276 parts, the brains first, then the hulls (276: each live hull exact), then the spotting, each a
+ * part a new host does without as gaps 274's did; `shed` names what went.
  */
 export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { bytes: Uint8Array; shed: string[] } {
   const limit = MIGRATION_CHUNK_BYTES * MAX_CHUNKS - IV_BYTES - SEAL_TAG_BYTES;
@@ -147,6 +158,7 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   let current = keyframe;
   let bytes = encodeMigrationKeyframe(current);
   const cuts: [string, (k: MigrationKeyframe) => MigrationKeyframe][] = [
+    ['shells', (k) => (k.modeCheckpoint?.host?.shells ? { ...k, modeCheckpoint: withoutShells(k.modeCheckpoint) } : k)],
     ['brains', (k) => ({ ...k, entities: k.entities.map(({ brain: _brain, ...rest }) => rest) })],
     ['hulls', (k) => ({ ...k, entities: k.entities.map(({ hull: _hull, ...rest }) => rest) })],
     ['spotting', (k) => (k.modeCheckpoint?.host ? { ...k, modeCheckpoint: { ...k.modeCheckpoint, host: { ...k.modeCheckpoint.host,
@@ -154,7 +166,9 @@ export function encodeMigrationKeyframeWithin(keyframe: MigrationKeyframe): { by
   ];
   for (const [what, cut] of cuts) {
     if (bytes.byteLength <= limit) break;
-    current = cut(current);
+    const next = cut(current);
+    if (next === current) continue; // (no round in flight to shed)
+    current = next;
     shed.push(what);
     bytes = encodeMigrationKeyframe(current);
   }
@@ -990,7 +1004,9 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // seat was told of the window between them (gaps 274 fix-up r1)
     const known = resumeWindow(state, state.modeCheckpoint, extrasTick, frameGapS);
     const checkpoint = checkpointAfterRevives(state.modeCheckpoint, revived, known);
-    actor.authority.restoreModeCheckpoint(state.frame.tick > extrasTick ? checkpointAtNewestFrame(checkpoint, state.frame.modeStateJson, known) : checkpoint);
+    // (a round in flight at the keyframe has flown on by a newer frame, and may have landed in its rows: put back where it
+    // was it would strike again, so only a play from the keyframe itself takes it; 292)
+    actor.authority.restoreModeCheckpoint(state.frame.tick > extrasTick ? withoutShells(checkpointAtNewestFrame(checkpoint, state.frame.modeStateJson, known)) : checkpoint);
   }
   let restored = 0;
   let skipped = 0;
@@ -1075,14 +1091,10 @@ function restoreFrom(actor: MatchActor, state: HostResumeState): ResumeApplied {
     // its next life from the construction's positions, 55 m off the old host's raider within 25 s)
     if (extras) {
       const lifeGoesOn = !revived.has(entity.id) && !combat.destroyed;
-      // Turbo's cooldown and the boost gap run on through the gap to the resume frame (turbo-spin-275, flip-boost-276):
-      // a new host refuses a press as the old did
-      if (lifeGoesOn && Number.isFinite(extras.turboReadyIn)) {
-        entity.turboReadyS = actor.authority.timeS + Math.max(0, extras.turboReadyIn! - gapS - tailS);
-      }
-      if (lifeGoesOn && Number.isFinite(extras.airSpinReadyIn)) {
-        entity.airSpinReadyS = actor.authority.timeS + Math.max(0, extras.airSpinReadyIn! - gapS - tailS);
-      }
+      // Turbo's cooldown and the boost gap (turbo-spin-275, flip-boost-276): deadlines on the battle clock, which this host
+      // goes on from, so they run on through a gap as they are and a press is refused until the old host's own tick (292)
+      if (lifeGoesOn && Number.isFinite(extras.turboReadyS)) entity.turboReadyS = extras.turboReadyS!;
+      if (lifeGoesOn && Number.isFinite(extras.airSpinReadyS)) entity.airSpinReadyS = extras.airSpinReadyS!;
       // Sword Tanks' blade (sword-tanks-281): whole where the play goes on from the keyframe; across a gap its last sweep
       // was another pose's, so it lays on as it was and sweeps afresh from its next step
       if (lifeGoesOn && extras.blade) {
@@ -1761,10 +1773,8 @@ export function captureEntityExtras(actor: MatchActor): MigrationEntityExtras[] 
     if (!combat.destroyed) {
       // Turbo's cooldown and the boost gap (turbo-spin-275, flip-boost-276): a fresh host has both ready; a boosted
       // flight's burn, the spin and drift it gave and the boosts spent ride the hull exact's checkpoint (276, thrust-boosts-279)
-      const turboReadyIn = leftOf(entity.turboReadyS ?? -Infinity, timeS);
-      if (turboReadyIn > 0) extras.turboReadyIn = turboReadyIn;
-      const airSpinReadyIn = leftOf(entity.airSpinReadyS ?? -Infinity, timeS);
-      if (airSpinReadyIn > 0) extras.airSpinReadyIn = airSpinReadyIn;
+      if ((entity.turboReadyS ?? -Infinity) > actor.authority.battleS) extras.turboReadyS = entity.turboReadyS!;
+      if ((entity.airSpinReadyS ?? -Infinity) > actor.authority.battleS) extras.airSpinReadyS = entity.airSpinReadyS!;
       // Sword Tanks' blade, whole (sword-tanks-281): its deadlines are on the battle clock, which the keyframe carries exact
       if (entity.blade) extras.blade = structuredClone(entity.blade);
       const hull = packHull(entity as unknown as HullHolder);

@@ -46,6 +46,11 @@ type ConsumableUse = ReturnType<typeof useConsumableSlotRule>;
 /** What only a driver does with a hull's actions: the match's clock, gates and streams, and its events. */
 export interface HullActionsHost<Hull extends ActionHull> {
   readonly timeS: number;
+  /**
+   * The battle clock, where a driver runs it apart from `timeS` (the authority: a migrated host's goes on from the old
+   * host's, bit for bit, where `timeS` starts at 0). Turbo and the boost gap cool on it. Absent: `timeS`.
+   */
+  readonly battleS?: number;
   /** A verdict silences the field's requests (supply, smoke, a drone, lights, the roof gun). */
   readonly verdict: boolean;
   /** The mode's consumables gate (MatchRuleset.consumables). */
@@ -86,7 +91,7 @@ export function applyHullActions<Hull extends ActionHull>(entity: Hull, host: Hu
   const bits = entity.input.actionBits | 0;
   entity.input.actionBits = 0;
   if (!bits || entity.combat.destroyed) return;
-  const timeS = host.timeS;
+  const timeS = host.timeS, battleS = host.battleS ?? timeS;
   if (!host.verdict) {
     if (bits & PLAYER_ACTION_BITS.SUPPLY_AMMO) host.supply(entity, 'ammo');
     if (bits & PLAYER_ACTION_BITS.SUPPLY_HEAL) host.supply(entity, 'heal');
@@ -113,13 +118,13 @@ export function applyHullActions<Hull extends ActionHull>(entity: Hull, host: Hu
     host.specialAction?.(entity, action);
   }
   if (bits & PLAYER_ACTION_BITS.SELF_RIGHT) {
-    const did = pressSelfRight(entity, timeS);
+    const did = pressSelfRight(entity, battleS);
     if (did === 'right') host.selfRighted?.(entity);
     else if (did === 'spin') host.airSpun?.(entity);
   }
   // the air spin's own key and tiles: a dodge, never a jump (flip-boost-276: on the ground a hop into the flip or roll)
-  if (bits & PLAYER_ACTION_BITS.AIR_SPIN && requestHullAirSpin(entity, timeS)) host.airSpun?.(entity);
-  if (bits & PLAYER_ACTION_BITS.TURBO && requestHullTurbo(entity, timeS)) host.turboed?.(entity);
+  if (bits & PLAYER_ACTION_BITS.AIR_SPIN && requestHullAirSpin(entity, battleS)) host.airSpun?.(entity);
+  if (bits & PLAYER_ACTION_BITS.TURBO && requestHullTurbo(entity, battleS)) host.turboed?.(entity);
   // Sword Tanks (sword-combos-283): an attack pressed is handed to the blade, whose step plays or refuses it (a heavy
   // press pressed with a light one in a tick wins: the rarer, dearer intent)
   if (entity.modeSword && bits & (PLAYER_ACTION_BITS.SWORD_LIGHT | PLAYER_ACTION_BITS.SWORD_HEAVY)) {

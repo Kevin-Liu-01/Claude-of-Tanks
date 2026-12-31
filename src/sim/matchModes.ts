@@ -479,6 +479,9 @@ export interface ModeCheckpoint {
    * next arrival took the point the old host had given this one.
    */
   ringRisen?: [string, number][];
+  /** (292) The Infected ring's sector due next (arrivalPoint; the Horde's rides its own state): a new host's was its
+   *  opening's, so the next infected rose on another bearing than the old host's. Absent in other modes. */
+  ringSector?: number;
   /** Air Support's ledger, cooldowns and strikes in the air. */
   air?: AirSupportCheckpoint;
   /** The wave modes' own state (round 2, the critic's E12: a migrated host restarted Endless Horde at wave 1 and Frontline
@@ -3568,7 +3571,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
         respawns: [...respawnAt].map(([key, value]) => [key, { ...value }]),
         destroyed: entities.map((entity) => [entity.id, entity.modeLife === 'down' || entity.modeLife === 'benched']),
         lives: entities.map((entity) => [entity.id, entity.modeLife ?? 'alive']), scored: [...scoredDeaths], ...(escort?{escortRescued:escort.capture(),support:{ammoAt,healAt,sequence:pickupSequence,pickups:pickups.map(p=>({...p}))}}:{}),
-        ...(waves ? { waves } : {}),
+        ...(waves ? { waves } : {}), ...(infectionArrival ? { ringSector: spawnSector } : {}),
         ...(flags.length || ball || (zones.length && !ruleset.assault) ? { objectives: {
           flags: flags.map((flag) => ({ team: flag.team, x: flag.x, y: flag.y, z: flag.z, status: flag.status, carrierId: flag.carrierId, returnAtS: flag.returnAtS })),
           zones: ruleset.assault ? [] : zones.map((zone) => ({ id: zone.id, control: zone.control, owner: zone.owner, contested: zone.contested })),
@@ -3624,6 +3627,7 @@ export function createMatchModeController<Entity extends MatchModeEntity>({
         for (const [id, x, z] of checkpoint.strand?.at ?? []) if (finite(x) && finite(z)) hullStrandAt.set(id, [x, z]);
       }
       if (checkpoint.waves) restoreWaves(checkpoint.waves, checkpoint.ringRisen ?? []);
+      if (infectionArrival && Number.isInteger(checkpoint.ringSector)) spawnSector = checkpoint.ringSector!;
       takeInfectedArrivals(checkpoint.ringRisen ?? []);
       if (air && checkpoint.air) air.restore(checkpoint.air);
       if (checkpoint.objectives) {

@@ -83,8 +83,7 @@ export function createBotAbilityPlanner(spec: { id: string }) {
   /** Turbo would be pressed now but for its landing probe (the caller's, into context.safeTurbo). */
   function turboEligible(entity: AbilityEntity, timeS: number, context: BotAbilityContext): boolean {
     if (!entity.modeTurbo || !entity.combat || entity.combat.destroyed || entity.modeActive === false) return false;
-    // Turbo's cooldown runs on the hull's clock, as its smoke's does (275: a migrated authority's restarts at 0)
-    if (timeS < nextThinkS || turboReadyIn(entity, context.hullS ?? timeS) > 0 || entity.state._body?.autoRighting === true) return false;
+    if (timeS < nextThinkS || turboReadyIn(entity, timeS) > 0 || entity.state._body?.autoRighting === true) return false;
     const chaseM = context.chaseM ?? Infinity;
     if (context.retreating || !(chaseM >= BOT_TURBO.groundMinM) || tankAirborne(entity.state)) return false;
     return !entity.state.overturned && chaseM <= BOT_TURBO.groundMaxM && entity.state.speed >= BOT_TURBO.minSpeedMps;

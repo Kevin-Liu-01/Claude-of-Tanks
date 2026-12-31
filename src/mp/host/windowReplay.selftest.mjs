@@ -47,7 +47,8 @@
 //     idle clock (ballActiveAtS) is the old host's too (bot-turbo-anatomy-282, Main's ruling 2026-12-08): the frame's ball
 //     carries none, so the resume dates it from the ball events the seat was told of (a shell's hit, a ram, a reset, a
 //     goal; stage keeps the newest of each, as migrationStore.ts does). Control `nohits` resumes without them and fails
-//     both bitwise parts (a shell met the old host's struck ball a tick before the play's).
+//     both bitwise parts (a shell met the old host's struck ball a tick before the play's). With no hand on it, the ball is
+//     to the bit through the rounds in flight at the keyframe, under the real rows (292).
 // [9] (sword-tanks-281) Sword Tanks' blades: a stalled blade beside the seat across the keyframe, to the bit through the
 //     resume and the strike it makes (no window), and through a replayed window (the hulls the rows rounded given the old
 //     host's state, as [8]'s ball); the control `noblade` (the keyframe without its blades) fails every part.
@@ -234,9 +235,13 @@ console.log('[2b] a seat holding its trigger at the keyframe fires nothing in th
   }, during: (old, k) => { if (k === 1) inputs.set('h0', seatInput({ throttle: 0, steer: 0, brake: true })); } });
   inputs.delete('h0');
   const { fresh } = resumeOf(staged);
-  const ownShells = (actor) => actor.authority.snapshot({ tick: staged.tick, serverTimeMs: 0, viewerId: '', ackInputSeq: null }).shells.filter((shell) => shell.shooterId === 'h0').length;
-  ok(triggerAtKey && ownShells(fresh) === 0, `the trigger held as the keyframe was sealed: no round of the seat's leaves in the play (${ownShells(fresh)} in flight on `
-    + `the new host, ${ownShells(staged.old)} on the old)`);
+  // (292) the round that left before the keyframe flies on in the play, where the old host's does, and no other of the
+  // seat's leaves there (it was lost to the migration until 292, and this case read none in flight)
+  const ownRounds = (actor) => (actor.authority.captureModeCheckpoint().host.shells ?? []).filter((shell) => shell.by === 'h0');
+  const sealedRounds = (staged.keyframe.modeCheckpoint.host.shells ?? []).filter((shell) => shell.by === 'h0');
+  ok(triggerAtKey && sealedRounds.length === 1 && ownRounds(staged.old).length === 1 && JSON.stringify(ownRounds(fresh)) === JSON.stringify(ownRounds(staged.old)),
+    `the trigger held as the keyframe was sealed: no round of the seat's leaves in the play, and the one that left before it flies on as the old host's `
+      + `(${ownRounds(fresh).map((shell) => shell.id).join(', ') || 'none'} in flight on the new host, ${ownRounds(staged.old).map((shell) => shell.id).join(', ') || 'none'} on the old)`);
   staged.old.stop(); fresh.stop();
 }
 
@@ -648,6 +653,8 @@ console.log('[8] the frame\'s view where the play parts from it: a zone meter, a
       else if (v && typeof v === 'object' && !Array.isArray(v) && depth < 4 && dst[key] && typeof dst[key] === 'object') copyLeaves(dst[key], v, depth + 1);
     }
   };
+  /** The rounds in flight and the combat stream's state, as a keyframe sealed now would carry them. */
+  const roundsOf = (actor) => { const { shells = [], stream } = actor.authority.captureModeCheckpoint().host; return `rounds ${shells.map((shell) => shell.id).join(', ') || 'none'}; stream ${stream}`; };
   {
     // (1) every hull whose state or held input the resume left apart from the old host's (those it took from rounded rows,
     // 276: the rows carry a pose to the millimetre, a speed to the centimetre a second; and a held input's leaves the
@@ -668,14 +675,31 @@ console.log('[8] the frame\'s view where the play parts from it: a zone meter, a
     staged.old.stop(); fresh.stop();
   }
   {
-    // (2) the real rows: 1 s on, the ball where the old host's is to the rows' own position quantum on every axis
-    const staged = stage({ mode: 'turbo_ball', during: strike });
+    // (2) the real rows: 1 s on, the ball where the old host's is to the rows' own position quantum on every axis. The
+    // keyframe 21 s in (292; it was 20): the part measures the rows' rounding, so both hosts must resume with the same
+    // rounds in flight and the same combat stream, which its first line now checks. At 20 s they do not: b-0's round, in
+    // flight at the keyframe, meets the ball in the play and misses it on the old host, whose ball the hand had moved (the
+    // play cannot know of the hand). Until 292 that round was lost to the play, and the part passed.
+    const staged = stage({ t0: 21, mode: 'turbo_ball', during: strike });
     const { fresh } = resumeOf(staged);
+    ok(roundsOf(fresh) === roundsOf(staged.old), `turbo_ball: both hosts resume with the same rounds in flight and the same combat stream (${roundsOf(fresh)})`);
     if (CONTROL === 'offset') fresh.authority.modeController.state.ball.x += 2 / POSITION_SCALE;
     for (let k = 0; k < 60; k++) stepBoth(staged.old, fresh);
     const a = ballState(staged.old).ball, b = ballState(fresh).ball;
     const apart = [a.x - b.x, a.y - b.y, a.z - b.z].map(Math.abs);
     ok(apart.every((d) => d <= 1 / POSITION_SCALE), `turbo_ball: under the real rows the ball flies on within the rows' position quantum, ${1 / POSITION_SCALE} m (1 s on: ${apart.map((d) => d.toExponential(2)).join(', ')} m)${CONTROL === 'offset' ? ' [control: 2 quanta planted]' : ''}`);
+    staged.old.stop(); fresh.stop();
+  }
+  // (3) (292) no hand on the ball: the rounds in flight at the keyframe strike it in the play as they did on the old host,
+  // and the ball is the old host's to the bit at the resume and 1 s on, under the real rows. Without those rounds in the
+  // keyframe the ball stood 15.9 m off 1 s on (19 s in), and the combat stream had parted by the resume (20 s in).
+  for (const t0 of [19, 20]) {
+    const staged = stage({ t0, mode: 'turbo_ball' });
+    const { fresh } = resumeOf(staged);
+    const sealed = staged.keyframe.modeCheckpoint.host.shells?.length ?? 0;
+    ok(sealed > 0 && roundsOf(fresh) === roundsOf(staged.old) && ballOf(fresh) === ballOf(staged.old), `turbo_ball: ${sealed} rounds in flight at the keyframe (${t0} s in), played again: the rounds, the combat stream and the ball are the old host's (${roundsOf(fresh)})`);
+    for (let k = 0; k < 60; k++) stepBoth(staged.old, fresh);
+    ok(ballOf(fresh) === ballOf(staged.old), `turbo_ball: and 1 s on the ball is the old host's to the bit (${t0} s in)`);
     staged.old.stop(); fresh.stop();
   }
 }

@@ -13,9 +13,10 @@ import { requestTankSelfRight } from './rollover.ts';
 export interface TurboHull {
   modeTurbo?: TurboRules | null;
   modeAirSpin?: AirSpinRules | null;
-  /** The match time (s) the next turbo is ready at; absent: ready. A migrated host restores it (MigrationEntityExtras). */
+  /** The battle time (s; the authority's battleS, which a migrated host goes on from exact) the next turbo is ready at;
+   *  absent: ready. A migrated host restores it as it was (MigrationEntityExtras). */
   turboReadyS?: number;
-  /** The match time (s) the next boost press is ready at (flip-boost-276; the gap between boosts since thrust-boosts-279);
+  /** The battle time (s) the next boost press is ready at (flip-boost-276; the gap between boosts since thrust-boosts-279);
    *  absent: ready. Migrated as the turbo's is. */
   airSpinReadyS?: number;
 }

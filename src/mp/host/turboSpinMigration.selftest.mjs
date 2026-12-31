@@ -11,7 +11,11 @@
 //   - three of the flight's five boosts spent: two more presses are taken on both hosts, the next refused on both (Main's
 //     receipt: mid-flight with 3 used, after migration 2 remain);
 //   - Turbo's cooldown runs on: a press half a second later is refused on both hosts, one after it ends is taken on both;
-//     the leap's speed and lift ride the row (the dasher's flight matches).
+//     the leap's speed and lift ride the row (the dasher's flight matches);
+//   - Turbo and the boosts are taken on the old host's own ticks (292), a press held down through 7 s from each of 60
+//     keyframes a tick apart: their deadlines ride exact on the battle clock. They were seconds left to the millisecond,
+//     and cooled on the authority's own clock, which a new host starts at 0: its float sum rounds another way, so a
+//     cooldown begun after the resume could end a tick late (a bot's leap did on the 1,536 m Verdant: hulls 2.2 m apart).
 // Negative controls, each sealed from the old hull with one part cleared for the capture alone (the rows are sealed first,
 // the old host steps on untouched), so it holds whichever field carries the part: a keyframe without the boost leaves the
 // new host's hull without its burn (apart in its path); without the boost's motion its roll and drift part; without the
@@ -79,7 +83,7 @@ function handoff({ dropBoost = false, dropMotion = false, dropUsed = false } = {
     'setup: the keyframe is mid-way through the third burn, three boosts spent');
   assert.ok(Math.abs(flipper.state._spring.rollV) > 0.5 && Math.abs(flipper.state._spring.recoilVX) + Math.abs(flipper.state._spring.recoilVZ) > 1,
     'setup: the hull rolls and drifts');
-  const readyIn = dasher.turboReadyS - sim.timeS;
+  const readyIn = dasher.turboReadyS - sim.battleS;
   assert.ok(readyIn > 2.5, 'setup: the cooldown runs at the keyframe');
 
   const tick = Math.round(sim.timeS * 60), battleTimeMs = Math.round(sim.timeS * 1000), era = createEraIndexer();
@@ -100,12 +104,12 @@ function handoff({ dropBoost = false, dropMotion = false, dropUsed = false } = {
   const flipperExtras = extras.find((entry) => entry.entityId === old.wireIdOf('flipper'));
   const dasherExtras = extras.find((entry) => entry.entityId === old.wireIdOf('dasher'));
   assert.ok(typeof flipperExtras.hull === 'string', 'the hull exact carries the boosted flight, its spin and drift and the boosts spent (276)');
-  const own = Object.keys(flipperExtras).filter((key) => /boost|spin|flip/i.test(key) && key !== 'airSpinReadyIn');
+  const own = Object.keys(flipperExtras).filter((key) => /boost|spin|flip/i.test(key) && key !== 'airSpinReadyS');
   assert.deepEqual(own, [], 'no extras field of the flight\'s own beside the boost gap: the hull exact is the one carrier');
-  assert.ok(Math.abs(dasherExtras.turboReadyIn - readyIn) < 0.01, 'the extras carry Turbo\'s cooldown left');
-  const sealed = decodeMigrationKeyframe(encodeMigrationKeyframe({ tick, battleTimeMs, timeS: sim.timeS, phase: 'playing',
+  assert.equal(dasherExtras.turboReadyS, dasher.turboReadyS, 'the extras carry Turbo\'s deadline, exact');
+  const sealed = decodeMigrationKeyframe(encodeMigrationKeyframe({ tick, battleTimeMs, timeS: sim.timeS, battleS: sim.battleS, phase: 'playing',
     modeCheckpoint: sim.captureModeCheckpoint(), entities: extras, frame }));
-  const fresh = make({ tick, battleTimeMs });
+  const fresh = make({ tick, battleTimeMs, battleS: sealed.battleS });
   applyResumeState(fresh, sealed);
   fresh.authority.onMatchReady();
   const next = fresh.authority;
@@ -147,9 +151,10 @@ assert.equal(newFlip._boostNozzle, oldFlip._boostNozzle, 'the new host burns the
 assert.ok(Math.abs(newFlip._boostBurnS - oldFlip._boostBurnS) < 1e-6, 'with the burn it has left');
 assert.equal(newFlip._boostsUsed, 3, 'and three boosts spent');
 const oldDash = sim.entityById.get('dasher'), newDash = next.entityById.get('dasher');
-assert.ok(Math.abs((newDash.turboReadyS - next.timeS) - (oldDash.turboReadyS - sim.timeS)) < 0.02, 'Turbo\'s cooldown runs on');
+assert.equal(next.battleS, sim.battleS, 'the battle clock goes on, bit for bit');
+assert.equal(newDash.turboReadyS, oldDash.turboReadyS, 'Turbo\'s cooldown runs on to the same deadline');
 const oldFlipper = sim.entityById.get('flipper'), newFlipper = next.entityById.get('flipper');
-assert.ok(Math.abs((newFlipper.airSpinReadyS - next.timeS) - (oldFlipper.airSpinReadyS - sim.timeS)) < 0.02, 'the gap between boosts runs on');
+assert.equal(newFlipper.airSpinReadyS, oldFlipper.airSpinReadyS, 'and the gap between boosts');
 const path = follow(whole, 30);
 assert.ok(path.roll < 0.05 && path.pos < 0.05, `the new host's boosted flight follows the old host's (roll within ${path.roll.toFixed(4)} rad, path within ${path.pos.toFixed(4)} m)`);
 // half a second on: the cooldown refuses Turbo on both hosts
@@ -165,14 +170,64 @@ let worstY = 0;
 for (let n = 0; n < 120; n++) { step(sim, inputs); step(next, freshInputs); worstY = Math.max(worstY, Math.abs(newDash.state.pos.y - oldDash.state.pos.y)); }
 assert.ok(worstY < 0.05, `the dasher flies on alike (worst height apart ${worstY.toFixed(4)} m)`);
 // the cooldown over (3 s from the press): Turbo is taken on both hosts
-for (let n = 0; n < 60 && !(oldDash.turboReadyS <= sim.timeS && newDash.turboReadyS <= next.timeS); n++) { step(sim, inputs); step(next, freshInputs); }
-assert.ok(oldDash.turboReadyS <= sim.timeS && newDash.turboReadyS <= next.timeS, 'the cooldown has run out on both hosts');
+for (let n = 0; n < 60 && !(oldDash.turboReadyS <= sim.battleS && newDash.turboReadyS <= next.battleS); n++) { step(sim, inputs); step(next, freshInputs); }
+assert.ok(oldDash.turboReadyS <= sim.battleS && newDash.turboReadyS <= next.battleS, 'the cooldown has run out on both hosts');
 for (let n = 0; n < 240 && !(oldDash.state.grounded && newDash.state.grounded); n++) { step(sim, inputs); step(next, freshInputs); }
 step(sim, inputs, 30); step(next, freshInputs, 30);
 const speeds = [oldDash.state.speed, newDash.state.speed];
 inputs.get('dasher').actionBits = PLAYER_ACTION_BITS.TURBO; freshInputs.get('dasher').actionBits = PLAYER_ACTION_BITS.TURBO;
 step(sim, inputs); step(next, freshInputs);
 assert.ok(oldDash.state.speed > speeds[0] + 5 && newDash.state.speed > speeds[1] + 5, 'Turbo is taken again on both hosts');
+
+// ---- every press on the old host's tick (292)
+{
+  /** The ticks a host takes a held Turbo (the dasher) and a held F (the flipper) on, over `ticks`. */
+  const old = make(null), host = old.authority, KEYFRAMES = 60, RUN = 7 * 60;
+  // (a flight's five boosts throw the flipper too high to land in the run: held from here, they fall before and after every keyframe)
+  const BOOST_FROM = 24;
+  const held = () => new Map([['flipper', control()], ['dasher', control()]]);
+  const press = (sim, inputs, taken, k) => {
+    const hulls = ['dasher', 'flipper'].map((id) => sim.entityById.get(id)), before = [hulls[0].turboReadyS, hulls[1].airSpinReadyS];
+    inputs.get('dasher').actionBits = PLAYER_ACTION_BITS.TURBO;
+    if (k >= BOOST_FROM) inputs.get('flipper').actionBits = PLAYER_ACTION_BITS.SELF_RIGHT;
+    step(sim, inputs);
+    if (hulls[0].turboReadyS !== before[0]) taken.turbo.push(k);
+    if (hulls[1].airSpinReadyS !== before[1]) taken.boost.push(k);
+  };
+  host.onMatchReady();
+  const oldInputs = held(), era = createEraIndexer(), oldTaken = { turbo: [], boost: [] }, runs = [];
+  step(host, oldInputs, 60);
+  let k = 0;
+  for (; k < 30; k++) press(host, oldInputs, oldTaken, k);
+  for (let n = 0; n < KEYFRAMES + RUN; n++, k++) {
+    if (n < KEYFRAMES) {
+      const tick = 60 + k, battleTimeMs = Math.round(host.battleS * 1000), snap = host.snapshot({ tick, serverTimeMs: battleTimeMs, viewerId: 'migration', ackInputSeq: null });
+      const frame = { tick, serverTimeMs: battleTimeMs, ackedInputTick: 0xffffffff, ackedFireSeq: 0, ackedActionSeq: 0, inputMarginTicks: 127,
+        meta: captureMeta({ ...snap.meta, battleTimeMs }, false), destroyed: [], entities: host.entities.map((entity) => captureEntityRow(entity, old.wireIdOf(entity.id), era, tick)),
+        shells: [], viewer: null, modeStateJson: null };
+      const sealed = decodeMigrationKeyframe(encodeMigrationKeyframe({ tick, battleTimeMs, timeS: host.timeS, battleS: host.battleS, phase: 'playing',
+        modeCheckpoint: host.captureModeCheckpoint(), entities: captureEntityExtras(old), frame }));
+      const fresh = make({ tick, battleTimeMs, battleS: sealed.battleS });
+      applyResumeState(fresh, sealed);
+      fresh.authority.onMatchReady();
+      const inputs = held(), taken = { turbo: [], boost: [] };
+      for (let j = k; j < k + RUN; j++) press(fresh.authority, inputs, taken, j);
+      runs.push({ from: k, taken });
+      fresh.stop();
+    }
+    press(host, oldInputs, oldTaken, k);
+  }
+  // (past the last keyframe each move is taken twice: the second press waits on a cooldown that began on the new host)
+  const last = runs.at(-1).from, past = (list) => list.filter((at) => at > last).length;
+  assert.ok(oldTaken.turbo[0] < runs[0].from && oldTaken.boost[0] < runs[0].from && past(oldTaken.turbo) >= 2 && past(oldTaken.boost) >= 2,
+    `setup: both moves are taken before the first keyframe, and both moves are taken twice past the last, ${last} (Turbo ${oldTaken.turbo.join(', ')}; boosts ${oldTaken.boost.join(', ')})`);
+  const apart = runs.filter(({ from, taken }) => ['turbo', 'boost'].some((move) =>
+    JSON.stringify(taken[move]) !== JSON.stringify(oldTaken[move].filter((at) => at >= from && at < from + RUN))));
+  const show = ({ from, taken }) => `keyframe ${from}: Turbo ${taken.turbo.join(', ')}`;
+  assert.equal(apart.length, 0, `from every keyframe a held Turbo and a held F are taken on the old host's ticks (${apart.length} of ${runs.length} apart; ${apart[0] ? show(apart[0]) : ''} against ${oldTaken.turbo.join(', ')})`);
+  console.log(`turboSpinMigration: a held Turbo and a held F taken on the old host's ticks from each of ${runs.length} keyframes (Turbo on ${oldTaken.turbo.join(', ')}; boosts on ${oldTaken.boost.join(', ')})`);
+  old.stop();
+}
 
 // ---- negative controls
 const noBoost = follow(handoff({ dropBoost: true }), 30);
