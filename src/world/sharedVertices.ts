@@ -102,7 +102,10 @@ export function* sharePropsVertices(group: THREE.Object3D, batches: boolean): Ge
   for (const child of group.children) {
     const mesh = child as THREE.Mesh;
     if (mesh.isMesh && (batches || !(mesh as THREE.BatchedMesh).isBatchedMesh) && SHARED.some((prefix) => mesh.name.startsWith(prefix))) {
-      yield* shareVertices(mesh.geometry);
+      const shared = yield* shareVertices(mesh.geometry);
+      // (2026-12-30: a phone's batched timber vanished until a cell showed or hid) a batch keeps its draw list while
+      // nothing in it changes, and its starts are bytes of the index: the list made without one is made again
+      if (shared && (mesh as THREE.BatchedMesh).isBatchedMesh) (mesh as unknown as { _visibilityChanged: boolean })._visibilityChanged = true;
       yield;
     }
   }

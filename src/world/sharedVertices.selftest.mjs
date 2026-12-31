@@ -124,6 +124,16 @@ for (const mode of ['range', 'edge', 'two attributes', 'whole']) {
     [...sharePropsVertices(group, batches)];
     assert.equal(batch.geometry.index !== null, batches, 'the batches only where the caller says (flat varyings: a rewritten index a part)');
   }
+  {
+    // a batch drawn before its corners are shared: its draw list's starts are bytes of the index it draws by, so the list
+    // is made again (kept, a phone's timber drew from a quarter of the way in, or not at all: GL_INVALID_OPERATION)
+    const group = new THREE.Group(), batch = new THREE.BatchedMesh(2, 12000, 0, new THREE.MeshBasicMaterial()), camera = new THREE.PerspectiveCamera();
+    batch.name = 'props-bucket-wall-batch'; batch.sortObjects = false; batch.perObjectFrustumCulled = false; group.add(batch);
+    const draw = () => { batch.onBeforeRender(null, null, camera, batch.geometry, batch.material); return [...batch._multiDrawStarts.slice(0, batch._multiDrawCount)]; };
+    for (let i = 0; i < 2; i++) { const part = soup(20); part.deleteAttribute('aDamage'); batch.addInstance(batch.addGeometry(part)); }
+    const plain = draw(); [...sharePropsVertices(group, true)]; const bytes = batch.geometry.index.array.BYTES_PER_ELEMENT;
+    assert.ok(plain[1] > 0 && bytes > 1); assert.deepEqual(draw(), plain.map((start) => start * bytes), 'the shared batch draws the ranges it drew');
+  }
   const one = soup(), two = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(one.attributes)) two.setAttribute(k, a);
   assert.equal(run(one), true); assert.equal(run(two), false, 'streams another geometry shares by already');
   assert.equal(run(new THREE.BoxGeometry()), false, 'an indexed geometry');
