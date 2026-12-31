@@ -327,7 +327,8 @@ for (const [id, source] of Object.entries(sources)) {
       for(const [x,y] of [[.90,3.03976],[1.00,3.01360],[1.10,2.97733]])
         near(ray(stationDetail,[x,4,-.90],[0,-1,0])?.y??NaN,y,.004,
           `${id}: source separate RWS outboard sloping body at x=${x}`);
-      near(ray(stationDetail,[.50,4,-.85],[0,-1,0])?.y??NaN,2.77643,.003,
+      // (roof-guns-292: between the sight's bracket and the trunnion arm; the sight's case hangs over the old point)
+      near(ray(stationDetail,[.56,4,-.85],[0,-1,0])?.y??NaN,2.77643,.003,
         `${id}: measured full-width low RWS cradle is present independently of the MG`);
       near(ray(get('turretDark'),[-.954,3,0],[0,0,-1])?.z??NaN,-2.04698,.009,
         `${id}: source straight tapered antenna at fixed height`);

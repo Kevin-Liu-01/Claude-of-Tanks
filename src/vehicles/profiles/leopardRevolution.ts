@@ -1,4 +1,9 @@
 import { addFieldRoofWeapon } from './fieldRoofWeapon.ts';
+import { armouredCase, armouredPedestal, bolts, sideBracket, sideChute, sightWindow, slewBearing, trunnionArms } from './remoteGunStation.ts';
+import { gunTub } from './roofStationArmour.ts';
+import { bevelled, turnedY, type XYZ } from './stationHardware.ts';
+import { bucketSink } from './stationSlots.ts';
+import { captureAuxiliaryStock } from './auxiliaryStation.ts';
 import { antennaPart } from './antennaPart.ts';
 // Independently authored Revolution geometry, measured against the owner's
 // September 2026 reference. The source remains a local comparison asset: no
@@ -283,21 +288,34 @@ export function buildLeopardRevolution(P: TankBuilderPort): void {
 
   // Remote weapon station: all equipment shares its spindle, and its gun
   // fires straight along +Z; no barrel-only arbitrary rotation.
-  equip('turretDetail', cylY(0.23, 0.25, 0.10, 24), 0.858, 2.278, -1.596);
-  equip('turretDetail', box(0.26, 0.28, 0.25), 0.858, 2.459, -1.596);
-  equip('turretDark', cylX(0.11, 0.44, 18), 0.858, 2.604, -1.596);
-  const weaponHood = new THREE.CapsuleGeometry(0.133, 0.565, 6, 16);
-  weaponHood.rotateX(Math.PI / 2).scale(1, 0.59, 1);
-  equip('turretDetail', weaponHood, 0.858, 2.788, -1.534);
-  equip('turretDetail', box(0.22, 0.19, 0.28), 1.083, 2.687, -1.58);
-  equip('turretDark', box(0.16, 0.16, 0.24), 0.56, 2.650, -1.55);
-  equip('turretGlass', box(0.12, 0.115, 0.012), 0.56, 2.650, -1.423);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the station turns whole with its gun on a bolted bearing: an armoured
+  // pedestal, trunnion arms on the MG3's own trunnion, cut cheeks in place of the closed capsule that hid the gun (and
+  // stood still while it laid), the cased ammunition on the right and the framed sight on the left.
+  const finishStation = captureAuxiliaryStock(P, 'revolutionRemoteMachineGun'), q = !!P.q;
+  const rws = bucketSink((bucket, g, x, y, z) => equip(bucket, g, x, y, z), 0.858, 2.778, -1.534, q, true);
+  slewBearing(rws, q, 0, -0.062, -0.548, -0.450, 0.250);
+  armouredPedestal(rws, q, 0, -0.062, -0.452, -0.236, [0.150, 0.145], [0.128, 0.122]);
+  rws('paint', bevelled(0.420, 0.030, 0.330, 0.006, 0.006), 0, -0.222, -0.040);
+  rws('paint', turnedY([[0, -0.210], [0.052, -0.210], [0.046, -0.170], [0, -0.170]], q ? 16 : 10), 0, 0, -0.036);
+  bolts(rws, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [a * 0.192, -0.207, -0.040 + b * 0.147]), 'y+', 0.008, 0.007);
+  // each arm's shaft ends 2.5 mm off the cradle's cheek (left) and the head of its pin (right), which turn with the gun
+  for (const [side, cradle] of [[-1, 0.0405], [1, 0.0735]] as const)
+    trunnionArms(rws, q, { arm: 0.096, t: 0.020, sides: [side], foot: -0.208, low: [-0.070, 0.060], boss: 0.036, cradle, drive: 0 });
+  gunTub(rws, q, { x0: -0.134, x1: 0.134, foot: -0.208, top: 0.050, back: -0.195, front: 0.120, lip: 0.050, rear: false });
+  armouredCase(rws, 'paint', { x: 0.262, y: -0.080, z: -0.046, w: 0.150, h: 0.190, d: 0.270 }, ['x+', 'z+'], 0.012);
+  sideBracket(rws, 0.160, 0.188, -0.140, [-0.120, 0.030], 0.10);
+  sideChute(rws, q, 1, 0.262, 0.016, 0.066, 0.134, 0.004, 0.070, [0.088, 0.058]);
+  armouredCase(rws, 'paint', { x: -0.272, y: -0.110, z: -0.016, w: 0.170, h: 0.170, d: 0.250 }, ['x-'], 0.012);
+  sideBracket(rws, -0.160, -0.188, -0.150, [-0.080, 0.050], 0.10);
+  sightWindow(rws, -0.272, -0.106, 0.109, 0.116, 0.092);
+  rws('paint', bevelled(0.186, 0.012, 0.080, 0.003, 0.003), -0.272, -0.022, 0.110);
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): a working station (the remote MG)
   const mg = FITTINGS.pintleMG({ mats: P.mats, cls: 'mg3', scale: 0.74,
     tone: 'two-tone', elev: 0, ammo: false, shield: false, ring: false, seed: 260905, remoteControlled: true, ridingCradle: true });
   mg.name = 'revolutionRemoteMachineGun';
   mg.position.set(0.858, 2.605 - ROOF_BASE, -1.57 - YAW_Z);
   P.turretG.add(mg);
+  finishStation();
 
   // Rear electronics lids and railings are supported by the rising bustle.
   for (const x of [-0.40, 0.40]) {

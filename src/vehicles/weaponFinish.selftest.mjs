@@ -120,7 +120,10 @@ import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
   assert.ok(detailMeshes >= 1, 'a receipt build keeps the station body in the fitting paint');
   const weaponSteel = new THREE.MeshStandardMaterial();
   weaponSteel.userData = { weaponFinish: 'weaponSteel', weaponUvScale: WEAPON_STEEL_UV_REPEATS_PER_M };
-  const rendered = FITTINGS.openYokeRws({ mats: { ...mats, weaponSteel }, sizeStandard: 'k2b-compact-tower' });
+  // roof-guns-292: the station's ammunition box is the army's issue drab, as every rendered set carries it
+  const ammoDrab = new THREE.MeshStandardMaterial();
+  ammoDrab.userData = { weaponFinish: 'ammoDrab', weaponUvScale: WEAPON_STEEL_UV_REPEATS_PER_M };
+  const rendered = FITTINGS.openYokeRws({ mats: { ...mats, weaponSteel, ammoDrab }, sizeStandard: 'k2b-compact-tower' });
   let hullMeshes = 0, steelMeshes = 0, flatMeshes = 0;
   rendered.traverse((o) => {
     if (!o.isMesh) return;
@@ -130,7 +133,7 @@ import { betweenBuilds } from '../../tools/build-loop-yield.mjs';
   });
   assert.ok(hullMeshes >= 1 && steelMeshes >= 1, `a rendered station paints its body with the hull and its gun in weapon steel (${hullMeshes}/${steelMeshes})`);
   assert.equal(flatMeshes, 0, 'no rendered station mesh keeps the flat fitting paint or hardware gunmetal');
-  weaponSteel.dispose();
+  weaponSteel.dispose(); ammoDrab.dispose();
   const dir = new URL('./profiles/', import.meta.url);
   for (const file of readdirSync(dir).filter((f) => f.endsWith('.ts'))) {
     const text = readFileSync(new URL(file, dir), 'utf8');

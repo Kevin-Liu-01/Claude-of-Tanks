@@ -13,6 +13,10 @@ import {addAmx40CastNose,addAmx40Cupola,addAmx40LauncherGuard,addAmx40SideStowag
 import {sourceMachineGun} from './sourceMachineGun.ts';
 import {libraryStationGun} from './libraryRoofMg.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';
+import {cupolaGunQuadrant,mountSink} from './cupolaGunMount.ts';
+import {bolts,searchlightDrum} from './remoteGunStation.ts';
+import {bevelled,cutPlate,type XYZ} from './stationHardware.ts';
+import {placed,stationSink} from './stationSlots.ts';
 import {addAmx40RightRoofGrip,addAmx40ObliqueRoofSight,addAmx40WeaponSideMechanism} from './amx40XRoofFixtures.ts';
 import {addAmx40RearStowage} from './amx40XRearStowage.ts';
 import {addAmx40Mantlet} from './amx40XMantlet.ts';
@@ -176,15 +180,25 @@ function turretFittings(P:TankBuilderPort):void {
 function roofWeapon(P:TankBuilderPort):void {
   // Cupola-mounted light weapon: receiver, aligned barrel and actual support.
   const mg=sourceMachineGun(P,YAW);
-  mg.add('turretDetail',box(.105,.104,.092),-1.112,2.469,-.22);
-  mg.add('turretDark',cylY(.039,.050,.12,18),-1.144,2.538,-.20);
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // cupola gun is the fleet's 7.62 mm construction at true length (libraryRoofMg.ts libraryStationGun, remote: fired from
   // the cupola) on the drawn bore, in place of the drawn receiver, butt block, rod and hider
   libraryStationGun(mg,{cls:'mag',x:-1.172,boreY:2.607,pivotZ:-.0035});
-  mg.add('turretDetail',cylZ(.118,.013,24),-1.070,2.659,.350);
+  // roof-guns-292: the gun rides a quadrant in the cup of a post, on a bracket off the cupola's foot, in place of a loose
+  // block; the bare disc ahead of it is its searchlight, cased and carried on the gun's own arm
+  const trunnion=[-1.172,2.607,-.057]as const;
+  cupolaGunQuadrant(P,mg,{pivot:YAW,trunnion,foot:-.176});
+  const out=Math.atan2(trunnion[0]+.5589,trunnion[2]+.225),arm=placed(mountSink(P,YAW,[-.5589,2.431,-.225]),0,0,0,0,out);
+  arm('paint',bevelled(.110,.026,.140,.005,.005),0,-.010,.610);
+  for(const s of[-1,1])arm('paint',cutPlate([[.568,-.018],[.660,-.018],[.660,-.032],[.596,-.090],[.568,-.090]],.012,.003),s*.036,0,0);
+  arm('paint',bevelled(.140,.100,.030,.005,.005),0,-.030,.584);
+  bolts(arm,'steel',[-1,1].flatMap((s)=>[-.066,.004].map((y):XYZ=>[s*.058,y,.599])),'z+',.009,.008);
+  const light=stationSink(mg,-1.070,2.659,.350,Boolean(P.q)),paint:typeof light=(slot,...part)=>light(slot==='steel'?'paint':slot,...part);
+  searchlightDrum(paint,Boolean(P.q),0,0,.0065,-.080,.110);
+  light('steel',cylZ(.098,.008,P.q?24:14),0,0,-.006);
+  paint('paint',bevelled(.060,.022,.080,.004,.004),-.062,-.098,-.060);
+  paint('paint',bevelled(.040,.022,.330,.004,.004),-.078,-.098,-.200);
   addAmx40WeaponSideMechanism(mg);
-  for(const z of[-.230,-.060])mg.add('turretDark',box(.167,.015,.014),-1.172,2.671,z);
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the exact gun is a working station (auxiliaryStation.ts)
   stationFromDrawnGun(mg.finish(),{name:'amx40XRoofGpmg',caliberMm:7.62});
 }

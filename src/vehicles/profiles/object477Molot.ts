@@ -22,6 +22,10 @@ import { reserveDecorVolume } from './fieldChest.ts';
 import { addShtoraEyes } from './shtora.ts';
 import { libraryRoofMg, libraryStationGun } from './libraryRoofMg.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
+import { ammunitionBox, sightHead } from './remoteCannonStation.ts';
+import { railCradle, sideBracket, sideChute, slewBearing, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { turned } from './stationHardware.ts';
+import { stationSink } from './stationSlots.ts';
 import { captureAuxiliaryStock } from './auxiliaryStation.ts';
 import { GUN_2A73, build152Gun } from './gun152.ts';
 import { MOLOT_FRAME as F } from '../russia152Frames.ts';
@@ -347,28 +351,25 @@ function addGunnerMg(P: TankBuilderPort): void {
   const { x, race, z, pivotY, pivotZ, muzzleZ } = MG;
   P.add('turret', cylY(.18, .20, .03, 20), x, race - .015, z);
   const w = sourceMachineGun(P, [0, 0, 0], { name: 'molotGunnerMgStation', caliberMm: 7.62,
-    yaw: [x, race, z], pivot: [x, pivotY, pivotZ], muzzle: [x, pivotY, muzzleZ] });
+    yaw: [x, race, z], pivot: [x, pivotY, pivotZ], muzzle: [x, pivotY, muzzleZ] }, { merged: true });
+  const q = Boolean(P.q), add = stationSink(w, x, pivotY, pivotZ, q), seat = race - pivotY, zc = z - pivotZ, foot = seat + .040, deck = -.128;
   w.stage('yaw');
-  w.add('turretDetail', cylY(.15, .16, .05, 20), x, race + .025, z);
-  // the slewing drive's low box behind the cradle, its cable gland
-  w.add('turretDetail', block(.28, .09, .30), x, race + .095, z - .04);
-  w.add('turretDark', box(.10, .05, .03), x, race + .09, z - .205);
-  for (const side of [-1, 1]) {
-    w.add('turretDetail', sectionSolid([
-      { z: z - .10, ring: [[x + side * .10 - .013, race + .13], [x + side * .10 + .013, race + .13], [x + side * .10 + .013, pivotY - .02], [x + side * .10 - .013, pivotY - .02]] },
-      { z: pivotZ + .07, ring: [[x + side * .10 - .013, race + .13], [x + side * .10 + .013, race + .13], [x + side * .10 + .013, pivotY + .04], [x + side * .10 - .013, pivotY + .04]] },
-    ]), 0, 0, 0);
-    w.add('turretDark', cylX(.03, .026, 14), x + side * .117, pivotY, pivotZ);
-  }
+  // roof-guns-292: a bolted slew bearing under a low wedge housing cut down behind the gun (its cable gland there), two cut
+  // arms with their bearings and drive, a railed cradle, an issue box with its chute and a hooded sight; they were a disc,
+  // a block, two flat cheeks and three boxes
+  slewBearing(add, q, 0, zc, seat - .004, seat + .044, .176);
+  slewHousing(add, foot, [{ z: zc - .150, half: .125, roof: .115, top: foot + .014 }, { z: -.062, half: .145, roof: .135, top: foot + .018 },
+    { z: -.046, half: .145, roof: .132, top: deck }, { z: .062, half: .145, roof: .132, top: deck }, { z: .130, half: .115, roof: .100, top: foot + .026 }], .010);
+  add('steel', turned([[0, zc - .176], [.012, zc - .176], [.012, zc - .160], [.018, zc - .156], [.018, zc - .140]], q ? 10 : 6), 0, foot + .004, 0);
+  trunnionArms(add, q, { arm: .094, t: .022, foot: deck, low: [-.044, .058], boss: .040, cradle: .074, drive: -1 });
   w.stage('pitch');
-  libraryStationGun(w, { cls: 'mag', x, boreY: pivotY, pivotZ, muzzleZ });
-  w.add('turretDetail', box(.15, .03, .52), x, pivotY - .075, pivotZ + .03);
-  // the belt box outboard (the gun's feed is on its left), the sight-and-camera head inboard with its two windows
-  w.add('turretAmmo', box(.12, .19, .30), x + .17, pivotY - .02, pivotZ - .04);
-  w.add('turretDetail', box(.13, .14, .21), x - .17, pivotY + .02, pivotZ + .05);
-  w.add('turretGlass', box(.06, .06, .012), x - .19, pivotY + .04, pivotZ + .161);
-  w.add('turretGlass', box(.035, .035, .012), x - .14, pivotY, pivotZ + .161);
-  w.add('turretDark', box(.15, .018, .24), x - .17, pivotY + .099, pivotZ + .06);
+  libraryStationGun(w, { cls: 'mag', x, boreY: pivotY, pivotZ, muzzleZ, feed: 'left' });
+  railCradle(add, .074, -.086, .046, -.150, .200);
+  // the belt box outboard (the gun's feed is on its left), the sight-and-camera head inboard
+  ammunitionBox(add, q, { x: .186, y: -.020, z: -.040, w: .112, h: .175, d: .300, out: 1 });
+  sideBracket(add, .070, .132, -.066, [-.120, -.060], .08);
+  sideChute(add, q, 1, .180, .078, .046, .094, -.040, .066, [.036, .048]);
+  sightHead(add, q, { x: -.192, y: .040, z: .050, w: .125, h: .140, d: .205, inner: 1, cradleX: -.064, hood: .040 });
   const station = w.finish();
   station.userData.yawArc = [...MG_ARC];
   station.userData.depressionByYaw = MG_DEPRESSION.map(([y, d]) => [y, d]);

@@ -12,6 +12,10 @@ import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';
+import { cupolaGunFork, mountSink } from './cupolaGunMount.ts';
+import { bolts } from './remoteGunStation.ts';
+import { bevelled, cutPlate, turned, turnedX, type XYZ } from './stationHardware.ts';
+import { placed } from './stationSlots.ts';
 import { blindTube } from './measuredPrimitives.ts';
 import { addAmx30XAftReturn } from './amx30XAftReturn.ts';
 
@@ -231,18 +235,44 @@ function roof(P: TankBuilderPort): void {
   // Source has an exposed coaxial/AA station attached to the command cupola.
   // The gun body and barrel share this straight axis, supported at the cradle.
   const mg = sourceMachineGun(P, [0, YAW_Y, YAW_Z]);
-  mg.add('turretDetail', box(.024, .108, .1437), -1.1258, 2.6484, .0727);
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // cupola gun is the fleet's 7.62 mm construction at true length (libraryRoofMg.ts libraryStationGun, remote: the
   // commander fires it from under armour) on the drawn bore, in place of the drawn receiver, rods and cover
   libraryStationGun(mg, { cls: 'mag', x: -1.1255, boreY: 2.7551, pivotZ: .221 });
-  mg.add('turretDetail', box(.262, .0201, .448), -.9464, 2.783, .0921);
+  // roof-guns-292: the gun rides a fork on a bracket off the cupola's plinth, in place of a loose block and a thin sheet
+  const pivot = [0, YAW_Y, YAW_Z] as const, trunnion = [-1.1255, 2.7551, .1348] as const;
+  cupolaGunFork(P, mg, { name: 'amx30XRoofGpmg', pivot, trunnion, gunZ: .0862, seat: -.166, box: .056 });
+  // the bracket: a plate from the plinth's wall to the socket, its gusset below, bolted to a pad on the wall
+  const out = Math.atan2(trunnion[0] + .553, trunnion[2] + .235), arm = placed(mountSink(P, pivot, [-.553, 2.589, -.235]), 0, 0, 0, 0, out);
+  arm('paint', bevelled(.150, .028, .300, .006, .006), 0, -.014, .600);
+  for (const s of [-1, 1]) arm('paint', cutPlate([[.455, -.020], [.690, -.020], [.690, -.040], [.480, -.150], [.455, -.150]], .014, .003), s * .050, 0, 0);
+  arm('paint', bevelled(.170, .160, .040, .005, .005), 0, -.082, .478);
+  bolts(arm, 'steel', [-1, 1].flatMap((s) => [-.030, -.130].map((y): XYZ => [s * .072, y, .498])), 'z+', .010, .008);
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the exact gun is a working station (auxiliaryStation.ts)
   stationFromDrawnGun(mg.finish(), { name: 'amx30XRoofGpmg', caliberMm: 7.62 });
   // Round night sight: actual forward-facing aperture, with its support leg.
-  equipment(P, 'turretDetail', box(.050, .180, .08), -.894, 2.725, .49);
   equipment(P, 'turretDetail', blindTube(.14165,.119,.249,.135,28), -.89409, 2.86170, .435735);
+  addNightSightMount(P, mountSink(P, pivot, [-.89409, 2.86170, .435735]));
   equipment(P, 'turretGlass', cylZ(.105, .003, 28), -.89409, 2.86170, .426735);
+}
+
+/** The night searchlight's dressing: its banded drum, bezel and clamps, domed back with the cable gland, and the cut yoke it
+ *  stands in on its pedestal arm from the cupola. */
+function addNightSightMount(P: TankBuilderPort, add: ReturnType<typeof mountSink>): void {
+  const q = Boolean(P.q), n = q ? 28 : 16, R = .1417;
+  for (const [z, h] of [[-.070, .010], [-.040, .010], [-.010, .010], [.108, .026]] as const)
+    add('paint', turned([[R - .004, z - h / 2], [R + .006, z - h / 2], [R + .006, z + h / 2], [R - .004, z + h / 2], [R - .004, z - h / 2]], n));
+  add('paint', turned([[0, -.146], [.100, -.140], [R - .006, -.122], [R - .006, -.110], [0, -.110]], n));
+  add('steel', turned([[0, -.158], [.014, -.158], [.014, -.140], [0, -.140]], q ? 10 : 6), .040, -.040, 0);
+  for (let i = 0; i < 3; i++) { const a = .5 + i * Math.PI * 2 / 3; add('steel', box(.022, .014, .040), (R + .008) * Math.cos(a), (R + .008) * Math.sin(a), .104, 0, 0, a); }
+  for (const s of [-1, 1]) {
+    add('paint', cutPlate([[-.026, -.190], [.026, -.190], [.022, .010], [.010, .026], [-.010, .026], [-.022, .010]], .012, .003), s * (R + .014), 0, .020);
+    add('steel', turnedX([[0, -.010], [.016, -.010], [.016, .010], [0, .010]], q ? 12 : 8), s * (R + .018), 0, .020);
+  }
+  add('paint', bevelled(R * 2 + .040, .016, .056, .004, .004), 0, -.186, .020);
+  // the pedestal's arm, back to the cupola's collar
+  add('paint', bevelled(.060, .044, .330, .006, .006), .070, -.214, -.110, 0, -.44);
+  for (const z of [.004, .036]) bolts(add, 'steel', [[-.030, -.178, z], [.030, -.178, z]], 'y+', .008, .007);
 }
 
 function basket(P: TankBuilderPort): void {

@@ -16,7 +16,12 @@
 // by `yaw` about its axis at (x, z).
 import * as THREE from 'three';
 import { KIT, FITTINGS } from './kit.ts';
+import { reserveDecorVolume } from './fieldChest.ts';
 import { captureAuxiliaryStock } from './auxiliaryStation.ts';
+import { armouredCase, boltedPlate, bolts, opticEyes, ringPoints, serviceHatch, sideBracket, sightWindow, trunnionArms } from './remoteGunStation.ts';
+import { feedChute } from './remoteCannonStation.ts';
+import { bevelled, turned, type XYZ } from './stationHardware.ts';
+import { bucketSink, placed } from './stationSlots.ts';
 import { auxiliaryWeaponProfile } from '../auxiliaryWeapons.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { LEO2A4_TURRET } from '../leopard2A4FamilyArmor.ts';
@@ -144,6 +149,15 @@ function flwReach(mg: THREE.Object3D, depression: number, elevation: number) {
   return {
     minX: pivot.x + minX,
     maxX: pivot.x + maxX,
+    /** How far the moving parts reach to a side (as |x|) within r of the trunnion's axis, at rest and recoiled. */
+    atTrunnion(side: number, r: number): number {
+      let out = 0;
+      for (let i = 0; i < points.length; i += 3) {
+        const z = points[i + 2]!;
+        if (Math.abs(points[i + 1]!) < r && z > -r && z < r + stroke) out = Math.max(out, side * (pivot.x + points[i]!));
+      }
+      return out;
+    },
     /** The cells over [x0, x1] x [z0, z1] the moving parts come lower than y in (heights from the gun's origin). */
     slot(y: number, x0: number, x1: number, z0: number, z1: number): FlwSlot | null {
       let sx0 = Infinity, sx1 = -Infinity, sz0 = Infinity, sz1 = -Infinity;
@@ -172,7 +186,7 @@ function flwReach(mg: THREE.Object3D, depression: number, elevation: number) {
  * cradle at the fit's height. Its parts are the station's yaw stock (they traverse with the gun).
  */
 export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): void {
-  const { box, cylY, cylZ } = KIT;
+  const { box, cylX, cylY } = KIT;
   const F = FITS[o.fit], s = F.s, ws = F.ws, full = o.fit === 'full';
   const Y = turretRoofY(o.z) - 0.002, gunY = Y + F.gunRise, seg = P.q ? 18 : 12;
   const yaw = o.yaw ?? 0, cos = Math.cos(yaw), sin = Math.sin(yaw), turn = new THREE.Matrix4();
@@ -210,55 +224,79 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
   const dh = F.drumH;
   // the base plate and its corner gussets tie the station into the roof; the powered slew ring and drum (the automated
   // tell: a ringed turntable, not a pintle post) and the drum's neck
-  turntablePart('turret', () => box(0.50 * ws, 0.030, 0.50 * s), rect(0.25 * ws, 0.25 * s), Y, 0.030);
+  turntablePart('turretDetail', () => box(0.50 * ws, 0.030, 0.50 * s), rect(0.25 * ws, 0.25 * s), Y, 0.030);
   for (const side of [-1, 1]) {
     turntablePart('turretDark', () => box(0.42 * ws, 0.026, 0.05), rect(0.21 * ws, 0.025), Y + 0.029, 0.026, 0, side * 0.21 * s);
   }
   turntablePart('turretDark', () => cylY(0.21 * s, 0.21 * s, 0.024, seg + 4), disc(0.21 * s, seg + 4), Y + 0.030, 0.024);
-  turntablePart('turret', () => cylY(0.16 * s, 0.185 * s, dh, seg + 4), disc(0.1725 * s, seg + 4), Y + 0.05, dh);
+  turntablePart('turretDetail', () => cylY(0.16 * s, 0.185 * s, dh, seg + 4), disc(0.1725 * s, seg + 4), Y + 0.05, dh);
   turntablePart('turretDark', () => cylY(0.135 * s, 0.135 * s, 0.05, seg), disc(0.135 * s, seg), Y + 0.02 + dh, 0.05);
   const deckTop = Y + 0.05 + dh, pedTop = gunY + 0.10;
-  // the cradle line: the yoke arms', bin's and pointer's heights
-  const troughC = Math.max(pedTop + 0.10 * s, Y - 0.02 + 0.0675 * s);
-  // the yoke's arms stand outboard of everything that moves (the fitting's cradle and the gun), on the deck
-  const armX = (side: number): number => side * Math.max(0.125 * ws, (side < 0 ? -reach.minX : reach.maxX) + clear + 0.019);
-  const armTop = troughC + 0.03 * s, armBottom = Math.min(troughC - 0.12 * s, deckTop - 0.005), armZ = -0.02 * s;
-  const podH = F.podH;
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): cut trunnion arms on the gun's own trunnion with their bearings and
+  // drive (the plain yoke plates stood 8 cm under and behind it), bolted flank plates, an issue ammunition case with its
+  // chute, and the sensor pod as a cased head with framed windows. All of it on the old parts' outlines.
+  const q = !!P.q, trunnion = mg.getObjectByName('auxiliaryWeaponPitch')!.position, pinY = gunY + trunnion.y;
+  const add = bucketSink((bucket, g, lx, y, lz) => put(bucket, g, lx, y, lz), 0, 0, 0, q);
+  // the arms stand outboard of everything that moves (the fitting's cradle and the gun), on the deck
+  const armT = full ? 0.028 : 0.020;
+  const armX = (side: number): number => side * ((side < 0 ? -reach.minX : reach.maxX) + clear + armT / 2);
+  const podH = F.podH, foot = full ? deckTop - 0.004 : Y + 0.054;
+  for (const side of [-1, 1] as const) {
+    trunnionArms(add, q, { arm: Math.abs(armX(side)), t: armT, sides: [side], foot, low: full ? [trunnion.z - 0.085, trunnion.z + 0.062] : [-0.046, 0.062],
+      boss: full ? 0.040 : 0.030, cradle: Math.min(reach.atTrunnion(side, 0.055) + 0.0025, Math.abs(armX(side)) - armT / 2 - 0.006) + 0.006, drive: full ? (side > 0 ? 1 : 0) : 0, y: pinY, z: trunnion.z });
+  }
+  // (none where the slew ring is slotted for the gun's sweep: one stood on air there)
+  const ringSlot = reach.slot(Y + 0.054 - gunY + clear, -0.21 * s - clear, 0.21 * s + clear, -0.21 * s - clear, 0.21 * s + clear), edge = clear + 0.007;
+  bolts(add, 'steel', ringPoints(q ? 10 : 6, 0.196 * s, 0.31)
+    .filter(([a, b]) => !ringSlot || a < ringSlot.x0 - edge || a > ringSlot.x1 + edge || b < ringSlot.z0 - edge || b > ringSlot.z1 + edge)
+    .map(([a, b]): XYZ => [a, Y + 0.054, b]), 'y+', 0.007, 0.006);
   let podX = 0, podZ = 0.42 * s, podY = F.podRise === null ? pedTop - 0.045 * s : Y + F.podRise;
   if (full) {
-    for (const side of [-1, 1]) {
-      put('turretDark', box(0.038, armTop - armBottom, 0.17 * s), armX(side), (armBottom + armTop) / 2, armZ);
-      // the trunnion's boss on the arm's outer face
-      put('turretDark', cylZ(0.030 * s, 0.03, 10), armX(side) + side * 0.034, troughC - 0.025 * s, armZ, 0, Math.PI / 2, 0);
-      // flank armour on each arm (no rear plate: the receiver's rear swings down behind the gun)
-      if (F.shields) put('turret', box(0.016, 0.17 * s, 0.46 * s), armX(side) + side * 0.010 * ws, troughC + 0.005 * s, 0.02 * s);
+    const plate = (side: number): number => armX(side) + side * (armT / 2 + 0.034);
+    for (const side of [-1, 1] as const) {
+      // the tie across the deck to the arm's foot, and the flank armour on its two stand-offs
+      add('paint', bevelled(0.036, 0.026, 0.150, 0.004, 0.004), armX(side) - side * 0.013, deckTop - 0.012, trunnion.z - 0.012);
+      const px = plate(side), y0 = deckTop + 0.030, y1 = pinY - 0.046;
+      boltedPlate(add, [[px, y0, -0.165], [px, y0, 0.190], [px, y0 + 0.050, 0.225], [px, y1 - 0.030, 0.225], [px, y1, 0.180], [px, y1, -0.150], [px, y1 - 0.035, -0.185], [px, y0 + 0.035, -0.185]],
+        0.014, 0.003, [0, y0, 0], 0.016, 0.006);
+      for (const lz of [trunnion.z - 0.060, trunnion.z + 0.036]) add('steel', cylX(0.010, 0.040, 8), armX(side) + side * (armT / 2 + 0.012), y0 + 0.030, lz);
     }
-    // the ammunition bin outboard of the yoke's -X arm, its bracket to the arm and its feed chute to the gun
-    const binX = armX(-1) - 0.019 - 0.0675 * ws + 0.005, binY = troughC - 0.025 * s;
-    put('turretDetail', box(0.135 * ws, 0.15 * s, 0.30 * s), binX, binY, -0.04 * s);
-    put('turretDark', box(0.06 * ws, 0.04, 0.05), binX + 0.055 * ws, troughC - 0.065 * s, -0.04 * s);
-    put('turretDark', box(0.014, 0.05, 0.10 * s), binX + 0.065 * ws, troughC + 0.045 * s, -0.02 * s);
-    // the IR pointer on the +X arm's front
-    const irZ = armZ + 0.085 * s + 0.045 * s - 0.01;
-    put('turretDetail', cylZ(0.022 * s, 0.09 * s, 10), armX(1), troughC + 0.015 * s, irZ);
-    put('turretGlass', cylZ(0.016 * s, 0.008, 10), armX(1), troughC + 0.015 * s, irZ + 0.05 * s);
-    // the sensor pod beside the yoke on its +X arm
-    podZ = armZ;
-    podX = armX(1) + 0.019 + 0.135 * ws - 0.004;
-    podY = Math.max(podY, Y + podH / 2 + 0.002);
+    // the ammunition case outboard of the -X flank on its bracket, and its chute over the arm into the feedway
+    const w = 0.135 * ws, binX = plate(-1) - w / 2 - 0.006, binY = pinY - 0.095, binH = 0.150;
+    armouredCase(add, 'paint', { x: binX, y: binY, z: -0.02, w, h: binH, d: 0.27 }, ['z+'], 0.010);
+    serviceHatch(add, q, -1, -(binX - w / 2), binY - 0.012, -0.02, 0.085, 0.150);
+    // its mouth stops beside the cradle: the belt's last links turn with the gun
+    const chuteTop = Math.max(binY + binH / 2 - pinY + 0.045, 0.072), lid = -binX;
+    feedChute(placed(add, 0, pinY, trunnion.z), q, [[-(lid - 0.012), binY + binH / 2 - pinY], [-(lid - 0.030), chuteTop - 0.006], [armX(-1) - 0.012, chuteTop],
+      [reach.minX - 0.018, chuteTop]], -0.034, 0.080, 0.030);
+    // the IR pointer on the +X flank plate
+    const irX = plate(1) + 0.026, irY = deckTop + 0.075;
+    add('paint', bevelled(0.030, 0.024, 0.060, 0.004, 0.004), plate(1) + 0.012, irY, 0.110);
+    add('steel', turned([[0, -0.055], [0.017, -0.055], [0.020, -0.046], [0.020, 0.036], [0.016, 0.040], [0.016, 0.034]], q ? 14 : 9), irX, irY, 0.120);
+    add('glass', turned([[0.017, 0], [0.010, 0.004], [0, 0.005]], q ? 14 : 9), irX, irY, 0.153);
+    // the sensor pod beside the flank on its +X arm
+    podZ = -0.02 * s;
+    podX = plate(1) + 0.123 * ws + 0.004;                                      // clear of the bustle's canvas as it turns
+    podY = Math.max(podY, Y + podH / 2 + 0.002) + 0.030;
+    sideBracket(add, plate(1), podX - 0.123 * ws, podY - podH * 0.30, [podZ - 0.045, podZ + 0.045], podH * 0.5);
   } else {
     // the compact fit's pod stays forward under the gun's depression
     podY = Math.min(podY, crown(-0.1375 * ws, 0.1375 * ws, podZ - 0.0875 * s, podZ + 0.0875 * s) - podH / 2 - 0.016);
   }
-  // the sensor pod: housing, crown, the day and thermal windows on its aim face, the rangefinder, the wiper bar
-  put('turretDark', box(0.27 * ws, podH, 0.17 * s), podX, podY, podZ);
-  put('turretDetail', box(0.275 * ws, 0.016, 0.175 * s), podX, podY + podH / 2 + 0.008, podZ);
-  put('turretGlass', box(0.085 * ws, Math.min(0.065 * s, podH * 0.42), 0.012), podX - 0.055 * ws, podY + podH * 0.14, podZ + 0.085 * s);
-  put('turretGlass', box(0.060 * ws, Math.min(0.050 * s, podH * 0.34), 0.012), podX + 0.065 * ws, podY + podH * 0.08, podZ + 0.085 * s);
-  put('turretDark', cylZ(0.020 * s, 0.014, 8), podX + 0.065 * ws, podY - podH * 0.27, podZ + 0.09 * s);
-  put('turretDark', box(0.20 * ws, 0.014, 0.014), podX, podY - podH * 0.43, podZ + 0.085 * s);
-  // the compact pod hangs on a bracket from the drum, under the gun's depression
-  if (!full) put('turretDark', box(0.03, 0.022, 0.225 * s), 0, podY - podH * 0.38, 0.2225 * s);
+  // the sensor pod: its case and hood, the framed day window and the thermal and rangefinder eyes on its aim face
+  const podW = full ? 0.246 * ws : 0.052, podD = 0.17 * s, face = podZ + podD / 2;
+  add('paint', bevelled(podW, podH, podD, full ? 0.010 : 0.004, full ? 0.008 : 0.004), podX, podY, podZ);
+  add('paint', bevelled(podW + 0.014, 0.012, podD + 0.030, 0.003, 0.003), podX, podY + podH / 2 + 0.004, podZ + 0.012);
+  if (full) {
+    sightWindow(add, podX - podW * 0.22, podY + podH * 0.06, face, podW * 0.36, podH * 0.44);
+    opticEyes(add, q, face, [[podX + podW * 0.26, podY + podH * 0.14, 0.024], [podX + podW * 0.26, podY - podH * 0.27, 0.013]]);
+    serviceHatch(add, q, 1, podX + podW / 2, podY - 0.004, podZ, podH * 0.52, podD * 0.60);
+    bolts(add, 'steel', ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).map(([a, b]): XYZ => [podX + a * podW * 0.38, podY + podH / 2 + 0.010, podZ + b * podD * 0.36]), 'y+', 0.006, 0.006);
+  } else {
+    opticEyes(add, q, face, [[podX, podY + podH * 0.20, 0.015], [podX, podY - podH * 0.22, 0.011]]);
+    // the compact pod hangs on a bracket from the drum, under the gun's depression
+    put('turretDark', box(0.03, 0.022, 0.225 * s), 0, podY - podH * 0.38, 0.2225 * s);
+  }
   // the cable drop under the gun's sweep and the conduit laid on the roof behind the station (seated on the roof's
   // lowest point under it where the bustle's roof falls away)
   const cableBottom = Y + 0.01;
@@ -273,5 +311,7 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
   mg.position.set(o.x, gunY, o.z);
   mg.rotation.y = yaw;
   P.turretG.add(mg);
+  // no decor stands on the gun: a radio whip had taken the receiver's flat top cover for roof
+  if (full) reserveDecorVolume(P.turretG, [o.x - 0.10, gunY + 0.02, o.z - 0.45], [o.x + 0.10, gunY + 0.60, o.z + 0.55]);
   finishStation();
 }

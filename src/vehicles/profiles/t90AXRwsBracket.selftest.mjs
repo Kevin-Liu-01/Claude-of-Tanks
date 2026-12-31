@@ -33,7 +33,8 @@ for(const quality of ['high','low']) {
     const bevel=hits(turret,[.42,4,.15],[0,-1,0])[0];
     assert.ok(bevel.face.normal.y>.51&&bevel.face.normal.y<.54&&bevel.face.normal.z>.84,
       `${quality}: inclined boss face must not be a bounding box`);
-    near(hits(turret,[.39,2.67,.10],[1,0,0],.15)[0],'x',.4153873,.001,
+    // (roof-guns-292: past the rim of the bolted cap that now stands on the boss over the cross shaft)
+    near(hits(turret,[.39,2.70,.15],[1,0,0],.15)[0],'x',.4153873,.001,
       `${quality}: inboard adjustment boss attaches to pivot`);
     assert.equal(hits(turret,[.50,2.60,-.15],[1,0,0],.28).length,0,
       `${quality}: former full-box fork cheeks must leave real air above their rear ends`);

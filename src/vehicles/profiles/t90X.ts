@@ -18,10 +18,14 @@ import { addT90MRwsHousing } from './t90MXRwsHousing.ts';
 import { addT90ASmokeTubes } from './t90AXSmoke.ts';
 import { addT90VRearGuards } from './t90VXRearGuards.ts';
 import { addT90VFrontGuard } from './t90VXFrontGuards.ts';
+import {feedChute,type StationSink} from './remoteCannonStation.ts';
+import {armouredCase,boltedPlate,bolts,liftingEye,opticEyes,railCradle,ringPoints,roofHatch,serviceHatch,sightWindow,trunnionArms} from './remoteGunStation.ts';
+import {bevelled,cutPlate,facePlate,turned,turnedX,turnedY,type XY,type XYZ} from './stationHardware.ts';
+import {bucketSink,placed,stationSink} from './stationSlots.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { addPintleBarrel, addPintleFeed, addPintleReceiver, createPintleLayout, MG_AMMO_CAN_SLOT, MG_CARTRIDGE_SLOT, MG_CLASSES,
   MG_TRUE_SCALE_FLOOR } from '../machineGunGeometry.ts';
-import { moldedBox, roundBar } from '../accessoryPrimitives.ts';
+import { moldedBox, roundBar, sweptTube } from '../accessoryPrimitives.ts';
 import { addT90SMRearBasket } from './t90SMXRearBasket.ts';
 import { stowagePart } from './stowagePart.ts';
 import { STOWAGE_KIT_IDS } from '../stowagePacker.ts';
@@ -936,6 +940,9 @@ function classicRoof(P: TankBuilderPort,d: Datum,mirror: number): void {
     classicMasts(P,d,mirror);
     return;
   }
+  // roof-guns-292: the remote gun's seat ring on the roof (its base hung 8 cm over the plate)
+  onTurret(P,d,'turretDetail',cylY(.175,.112,P.q?28:16),-.6353,2.206,.2909);
+  onTurret(P,d,'turretDetail',cylY(.160,.028,P.q?28:16),-.6353,2.2663,.2909);
   classicVCradle(P);
   classicMasts(P,d,mirror);
 }
@@ -945,49 +952,91 @@ function classicVCradle(P: TankBuilderPort): void {
   // generic Browning fitting. All spans are authored from hardware bounds.
   const d=V;
   const weapon=sourceMachineGun(P,d.yaw,{name:'vladimirRemoteNSVT',caliberMm:12.7,
-    yaw:[-.6353,2.5078,.2909],pivot:[-.6125,2.66,.294],muzzle:[-.6125,2.7254,1.83385]});
+    yaw:[-.6353,2.5078,.2909],pivot:[-.6125,2.66,.294],muzzle:[-.6125,2.7254,1.83385]},{merged:true});
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // remote NSVT is the fleet's NSVT construction (libraryRoofMg.ts libraryStationGun) on the station's bore and muzzle,
   // in place of the traced receiver block, rods and covers; its ammunition boxes stand on its right.
   libraryStationGun(weapon,{cls:'nsvt',x:-.6125,boreY:2.7254,pivotZ:.294,muzzleZ:1.83385,feed:'right'});
-  // 2026-10-19 (owner float sweep): the gun stood clear of its yoke; a trunnion pin through the pivot carries it in the
-  // yoke cheeks, the cradle legs run forward to the face plate and back to the ammunition box, and the face plate sits
-  // on the base.
-  weapon.add('turretDark',cylX(.018,.22,14),-.6125,2.66,.294);
+  // roof-guns-292 (Kevin, 2026-12-29/30: the older mounts "a lot more realistic like our other realistic detailed machine
+  // gun emplacements ... do the rest"): each measured block keeps its place and size and becomes the thing it stands for: a
+  // bolted drive base with its motor, two cut arms on bored trunnions, a railed cradle, the ammunition case with its lid,
+  // latches and chute, the links case behind it and the sight's armoured pod. They were plain boxes.
+  const q=Boolean(P.q),X=-.618,add=stationSink(weapon,X,2.7254,.294,q),py=-.0654;
+  weapon.stage('pitch');
+  railCradle(add,.083,-.100,.050,-.31,.20);
+  add('steel',cylX(.026,.176,q?14:9),0,py,0);
+  for(const s of [-1,1]as const)add('paint',bevelled(.012,.070,.090,.003,.004),s*.076,-.080,0);
   weapon.stage('yaw');
-  weapon.add('turretDetail',box(.208,.183,.140),-.6655,2.3868,-.0258);
-  for(const x of [-.7935,-.4772])weapon.add('turretDetail',box(.0481,.2098,.3285),x,2.4069,.23575);
-  weapon.add('turretDetail',box(.3342,.1728,.0386),-.6515,2.4185,.0572);
-  weapon.add('turretDetail',box(.2682,.030,.1421),-.6353,2.5078,.2909);
-  for(const x of [-.725,-.511])weapon.add('turretDetail',box(.0141,.233,.132),x,2.6335,.294);
-  weapon.add('turretDetail',box(.1796,.3217,.3059),-.434,2.5566,.5513);
-  weapon.add('turretDetail',box(.0882,.2329,.1917),-.4451,2.6043,.1477);
-  weapon.add('turretDetail',box(.4744,.2772,.3382),-1.0399,2.6868,.3268);
-  weapon.add('turretDetail',box(.5186,.0828,.3825),-1.0173,2.8288,.3435);
-  weapon.add('turretDetail',box(.2868,.2853,.3019),-.9469,2.7024,.0768);
-  weapon.add('turretDetail',cylX(.03,.470,14),-.8685,2.537,.135);
+  // the drive base: its floor on the turning race, two bolted side plates, their cross plate and deck, the traverse motor's
+  // case behind
+  add('paint',bevelled(.320,.022,.320,.006,.005),-.0173,-.4070,-.0610);
+  add('steel',cylY(.150,.028,q?24:14),-.0173,-.4300,-.0031);
+  for(const x of [-.1755,.1408])boltedPlate(add,[[x+Math.sign(x)*.024,-.418,-.222],[x+Math.sign(x)*.024,-.418,.106],[x+Math.sign(x)*.024,-.240,.106],[x+Math.sign(x)*.024,-.214,.060],[x+Math.sign(x)*.024,-.214,-.222]],.046,.006,[0,-.3,0],.026,.008,.14);
+  add('paint',bevelled(.300,.170,.034,.004,.004),-.017,-.307,-.215);
+  add('paint',bevelled(.300,.030,.250,.006,.005),-.017,-.222,-.040);
+  armouredCase(add,'paint',{x:-.0475,y:-.3386,z:-.3198,w:.208,h:.183,d:.140},['z-'],.012);
+  add('paint',bevelled(.150,.120,.032,.004,.004),-.0475,-.3300,-.2410); // the motor's flange on the cross plate
+  add('steel',turnedX([[0,-.150],[.028,-.150],[.028,.150],[0,.150]],q?14:9),-.230,-.240,-.159);
+  trunnionArms(add,q,{arm:.107,t:.022,foot:-.208,low:[-.070,.070],boss:.046,cradle:.083,drive:0,y:py});
+  // the sight's pod at the front right of the gun, on its bracket off the base
+  armouredCase(add,'paint',{x:.188,y:-.1688,z:.2573,w:.170,h:.322,d:.306},['y+'],.014);
+  serviceHatch(add,q,1,.276,-.180,.250,.180,.190);
+  opticEyes(add,q,.410,[[.188,-.075,.046],[.150,-.190,.024],[.226,-.190,.018]]);
+  add('paint',bevelled(.182,.012,.070,.003,.003),.188,-.012,.420);
+  armouredCase(add,'paint',{x:.178,y:-.1211,z:-.1463,w:.088,h:.233,d:.192},['x+'],.010);
+  add('steel',sweptTube([[.178,-.060,-.244],[.176,-.100,-.275],[.120,-.250,-.262],[.060,-.300,-.240]],.009,5,q?9:6));
+  // the ammunition case with its lid, side covers, latches and handle, on its shelf; the links case behind it
+  armouredCase(add,'paint',{x:-.4219,y:-.0386,z:.0328,w:.474,h:.277,d:.338},['x-','z+'],.014,false);
+  add('paint',bevelled(.518,.066,.382,.012,.008),-.3993,.1034,.0495);
+  for(const u of [-.12,.12]){add('steel',box(.034,.070,.010),-.415+u,.066,.206);add('steel',box(.020,.034,.012),-.415+u,.060,.214,.15);
+    add('steel',cylX(.010,.050,q?10:6),-.415+u,.118,-.143);}
+  add('steel',sweptTube([[-.500,.130,.050],[-.495,.166,.050],[-.385,.166,.050],[-.380,.130,.050]],.008,5,q?8:6));
+  armouredCase(add,'paint',{x:-.3289,y:-.023,z:-.2172,w:.286,h:.285,d:.302},['z-','y+'],.014);
+  for(const u of [-.10,.02])add('paint',bevelled(.120,.030,.040,.006,.005),-.200,-.196,u);
+  add('paint',bevelled(.300,.016,.300,.005,.005),-.330,-.186,.000);
+  feedChute(add,q,[[-.215,.136],[-.200,.172],[-.140,.168],[-.100,.110],[-.082,.050]],.0,.090,.032);
   weapon.finish();
 }
 
 function classicACradle(P: TankBuilderPort): void {
   const d=A;
   const weapon=sourceMachineGun(P,d.yaw,{name:'t90aRemoteNSVT',caliberMm:12.7,
-    yaw:[.631,2.304,-.021],pivot:[.632,2.595,.275],muzzle:[.632,2.656,1.527]});
+    yaw:[.631,2.304,-.021],pivot:[.632,2.595,.275],muzzle:[.632,2.656,1.527]},{merged:true,barrelFrom:.90});
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // remote NSVT is the fleet's NSVT construction (libraryRoofMg.ts libraryStationGun) on the station's bore and muzzle,
   // in place of the traced receiver block and rods; its two ammunition cases stand on its left.
   libraryStationGun(weapon,{cls:'nsvt',x:.632,boreY:2.656,pivotZ:.275,muzzleZ:1.527,feed:'left'});
-  // Two physical ammunition cases flank the open receiver cradle. Their
-  // dimensions come from independent source equipment islands, not a mask.
-  weapon.add('turretDetail',box(.414,.244,.171),.917,2.547,.303);
-  weapon.add('turretDetail',box(.452,.068,.198),.909,2.657,.303);
-  weapon.add('turretDetail',box(.320,.334,.206),.901,2.563,.028);
+  // Two physical ammunition cases flank the open receiver cradle. Their dimensions come from independent source equipment
+  // islands. roof-guns-292: their lids, covers, latches and handles are drawn, a chute feeds the gun, and it lies in a
+  // railed cradle.
+  const q=Boolean(P.q),add=stationSink(weapon,.632,2.656,.275,q),py=-.061;
+  railCradle(add,.074,-.092,.044,-.30,.20);
+  add('steel',cylX(.024,.156,q?14:9),0,py,0);
+  for(const s of [-1,1]as const)add('paint',bevelled(.012,.066,.080,.003,.004),s*.067,-.076,0);
+  armouredCase(add,'paint',{x:.294,y:-.109,z:.028,w:.394,h:.244,d:.171},['x+','z+'],.012,false);
+  add('paint',bevelled(.440,.062,.196,.010,.007),.283,.001,.028);
+  for(const u of [-.11,.11]){add('steel',box(.030,.060,.009),.290+u,-.030,.118);add('steel',box(.018,.030,.011),.290+u,-.036,.124,.15);}
+  add('steel',sweptTube([[.330,.026,.028],[.335,.060,.028],[.425,.060,.028],[.430,.026,.028]],.007,5,q?8:6));
+  armouredCase(add,'paint',{x:.275,y:-.093,z:-.247,w:.308,h:.334,d:.206},['x+','z-','y+'],.014);
+  for(const z of [-.20,.02])add('paint',bevelled(.060,.030,.040,.006,.005),.092,-.070,z);
+  feedChute(add,q,[[.150,.034],[.145,.068],[.105,.076],[.080,.045]],.010,.086,.030);
   addT90ARwsBracket(P);weapon.markSupport();
   weapon.stage('yaw');
-  weapon.add('turretDetail',box(.136,.302,.273),.500,2.538,.332);
-  weapon.add('turretDetail',box(.203,.197,.153),.631,2.355,-.155);
-  weapon.add('turretDetail',cylY(.092,.195,20),.631,2.304,-.021);
-  weapon.add('turretDetail',cylX(.032,.486,16),.800,2.358,-.047);
+  // the sight's pod left of the gun, the drive's case on the bracket, its post and the cross shaft
+  armouredCase(add,'paint',{x:-.132,y:-.118,z:.057,w:.112,h:.302,d:.273},['y+'],.012);
+  serviceHatch(add,q,-1,.190,-.150,.050,.170,.180);
+  opticEyes(add,q,.1935,[[-.132,-.035,.036],[-.132,-.135,.022],[-.132,-.205,.015]]);
+  add('paint',bevelled(.122,.012,.060,.003,.003),-.132,.030,.204);
+  armouredCase(add,'paint',{x:-.001,y:-.301,z:-.430,w:.203,h:.197,d:.153},['z-','y+'],.012);
+  add('paint',turnedY([[0,-.0975],[.112,-.0975],[.112,-.078],[.104,-.070],[.092,-.066],[.092,.090],[.086,.0975],[0,.0975]],q?20:12),-.001,-.352,-.296);
+  bolts(add,'steel',ringPoints(q?8:5,.103).map(([a,b]):XYZ=>[-.001+a,-.422,-.296+b]),'y+',.006,.006);
+  add('steel',turnedX([[0,-.243],[.026,-.243],[.026,-.200],[.032,-.196],[.032,.196],[.040,.200],[.040,.236],[.032,.243],[0,.243]],q?16:10),.168,-.298,-.322);
+  // the bracket's bolted caps over the cross shaft and the pivot, and the cable from the drive to the pod
+  for(const [x,s]of [[-.2175,-1],[.1355,1]]as const){
+    const cap=turnedX([[.046,-.004],[.046,.010],[.034,.014],[.030,.008],[0,.008]],q?14:9);
+    add('steel',s>0?cap:KIT.xform(cap,0,0,0,0,Math.PI),x,.002,-.168);
+  }
+  add('steel',sweptTube([[-.070,-.250,-.500],[-.120,-.240,-.520],[-.170,-.180,-.360],[-.150,-.130,-.075]],.008,5,q?9:6));
   weapon.finish();
 }
 
@@ -1538,17 +1587,53 @@ function mSight(P:TankBuilderPort):void {
 function modernMRws(P: TankBuilderPort): void {
   const d=M,x=-.426,z=-1.031;
   const station=beginAuxiliaryStation(P,{name:'modernMRws',caliberMm:12.7,yaw:[-0.426-d.yaw[0],2.059-d.yaw[1],-1.031-d.yaw[2]],pivot:[-0.154-d.yaw[0],2.759-d.yaw[1],-1.17-d.yaw[2]],muzzle:[-0.154-d.yaw[0],2.763-d.yaw[1],-0.132-d.yaw[2]]});
-  const weapon=sourceMachineGun(P,d.yaw);
+  const weapon=sourceMachineGun(P,d.yaw,undefined,{barrelFrom:-.65});
   onTurret(P,d,'turretDetail',cylY(.309,.291,28).scale(1,1,1.342),x,2.059,z);
   addT90MRwsHousing(P);
+  // roof-guns-292: the housing's sight window in its framed recess, roof hatch and lifting eyes, the race's bolts, a
+  // trunnion arm bolted to the housing's roof, and an armoured trough round the gun (outer wall, front plate cut for the
+  // barrel, floor) that stands still while the gun lays in it. A plate used to pitch through the housing and the receiver.
+  const q=Boolean(P.q),put=(bucket:string,g:THREE.BufferGeometry,px:number,py:number,pz:number):void=>onTurret(P,d,bucket,g,px,py,pz);
+  const add=bucketSink(put,-.154,2.763,-1.17,q,true),house=bucketSink(put,-.4263,0,-.971,q,true);
+  bolts(house,'steel',ringPoints(q?14:8,1,.1).map(([a,b]):XYZ=>[.268*a,2.2045,-.060+.355*b]),'y+',.009,.008);
+  const face=placed(house,0,2.500,.0915,-.107);
+  sightWindow(face,0,0,0,.205,.245);
+  face('paint',bevelled(.250,.012,.060,.003,.003),0,.150,.020);
+  roofHatch(house,q,-.030,2.700,-.040,.200,.160);
+  for(const s of [-1,1])liftingEye(house,q,s*.130,2.699,.085,.014);
+  bolts(house,'steel',([[-.150,-.075],[-.165,.030],[.090,-.150],[-.060,-.185]]as const).map(([a,b]):XYZ=>[a,2.700,b]),'y+',.007,.006);
+  trunnionArms(add,q,{arm:.076,t:.022,sides:[-1],foot:-.063,low:[.008,.118],boss:.044,cradle:.060,drive:0});
+  const wall:XY[]=[[-.228,-.300],[-.196,-.372],[.020,-.372],[.052,-.330],[.052,-.020],[.010,.030],[-.110,.030],[-.160,-.020],[-.228,-.090]];
+  add('paint',cutPlate(wall,.016,.004),.142,0,0);
+  add('paint',bevelled(.020,.030,.230,.005,.005),.148,-.330,-.080);
+  bolts(add,'steel',([[-.20,-.29],[-.20,-.12],[-.10,-.29],[.03,-.29],[.03,-.05],[-.06,.005]]as const).map(([a,b]):XYZ=>[.150,b,a]),'x+',.008,.007);
+  serviceHatch(add,q,1,.153,-.160,-.095,.150,.150);
+  add('paint',facePlate([[-.058,-.372,.050],[.140,-.372,.050],[.140,-.022,.050],[.072,-.022,.050],[.072,-.135,.050],[-.058,-.135,.050]],.016,.004,[0,0,-.4]));
+  bolts(add,'steel',([[-.035,-.345],[.118,-.345],[.110,-.060],[-.035,-.165]]as const).map(([a,b]):XYZ=>[a,b,.050]),'z+',.008,.007);
+  add('paint',bevelled(.200,.014,.196,.004,.004),.042,-.366,-.052);
+  add('paint',facePlate([[-.058,-.372,-.146],[.140,-.372,-.146],[.140,-.272,-.146],[-.058,-.272,-.146]],.014,.004,[0,0,0]));
+  bolts(add,'steel',[-.030,.115].map((a):XYZ=>[a,-.310,-.153]),'z-',.007,.006);
+  // the shaft from the trough's wall to the cradle, with its cap outside
+  add('steel',turnedX([[0,.054],[.024,.054],[.024,.126],[.034,.126],[.034,.158],[.026,.164],[0,.164]],q?14:9));
   station.mark('yaw');
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // remote Kord is the fleet's Kord construction (libraryRoofMg.ts libraryStationGun) on the station's bore and muzzle,
-  // in place of the traced receiver block, rods and the cover box that hid them; its shield and brow plate stay.
+  // in place of the traced receiver block, rods and the cover box that hid them.
   libraryStationGun(weapon,{cls:'kord',x:-.154,boreY:2.763,pivotZ:-1.17,muzzleZ:-.132});
-  weapon.add('turretDetail',box(.246,.477,.035),-.145,2.59,-1.135);
-  weapon.add('turretDetail',box(.246,.030,.29),-.145,2.814,-1.007,.15);
+  // the gun's own steel cradle and the heat shield over its barrel's root, where the brow plate was
+  const gun=stationSink(weapon,-.154,2.763,-1.17,q);
+  kordTroughCradle(gun,q);
   station.attachPitch(weapon.finish());
+}
+/** The Kord's narrow steel cradle in the T-90M's trough: a ribbed tray under the receiver, two trunnion lugs, and the vented
+ *  heat shield over the barrel's root on its two clamps. */
+function kordTroughCradle(add:StationSink,q:boolean):void {
+  add('steel',bevelled(.112,.014,.400,.003,.003),0,-.070,-.110);
+  for(const s of [-1,1])add('steel',cutPlate([[-.300,-.074],[.080,-.074],[.080,-.050],[.030,-.040],[.020,.022],[-.020,.022],[-.030,-.040],[-.300,-.050]],.008,.002),s*.055,0,0);
+  const hood:XY[]=[[-.052,-.012],[-.046,.030],[-.024,.050],[.024,.050],[.046,.030],[.052,-.012],[.046,-.012],[.040,.027],[.021,.044],[-.021,.044],[-.040,.027],[-.046,-.012]];
+  add('steel',sectionSolid([{z:.130,ring:[...hood].reverse()},{z:.330,ring:[...hood].reverse()}]));
+  for(const z of [.165,.295])add('steel',turned([[.016,z-.010],[.046,z-.010],[.046,z+.010],[.016,z+.010]],q?14:9));
+  for(let i=0;i<4;i++)add('steel',box(.050,.006,.016),0,.052,.175+i*.036);
 }
 
 function modernSmRws(P: TankBuilderPort): void {
@@ -1561,7 +1646,7 @@ function modernSmRws(P: TankBuilderPort): void {
   // Distinct rear-leaning folded hood, retaining the open weapon channel.
   smFoldedHood(P,.321,.519,.398,-1.621);
   smFoldedHood(P,.630,.790,.651,-1.595);
-  weapon.add('turretDetail',box(.44,.30,.035),.555,2.633,-1.607);
+  smRwsDressing(P);
   station.mark('yaw');
   addSmRwsKord(weapon);
   station.attachPitch(weapon.finish());
@@ -1608,6 +1693,30 @@ function addSmRwsKord(weapon: ReturnType<typeof sourceMachineGun>): void {
   weapon.add('turretDark',new THREE.BoxGeometry(.094,.018,.30,1,1,3),.5805,floorTop-.009,-1.33);
   weapon.add('turretDark',new THREE.BoxGeometry(.06,floorTop-.018-2.904,.08),.5805,(floorTop-.018+2.904)/2,-1.405);
   weapon.add('turretDark',cylX(.02,.111,12),.5745,2.987,-1.405);
+}
+
+/** roof-guns-292: the station's bolted race, framed window, roof hatch and lifting eyes, the hoods' covers, hatch and trunnion
+ * cap, and the rear plate with its louvres standing still with them (it pitched with the gun, through the hoods). */
+function smRwsDressing(P:TankBuilderPort):void {
+  const q=Boolean(P.q),add=bucketSink((bucket,g,x,y,z)=>onTurret(P,S,bucket,g,x,y,z),.5528,0,0,q,true);
+  bolts(add,'steel',ringPoints(q?12:7,1,.26).map(([a,b]):XYZ=>[.262*a,2.4134,-.9762+.281*b]),'y+',.008,.007);
+  // the window's frame in the recess, its wiper and the visor's bolts
+  for(const s of [-1,1]){add('paint',bevelled(.200,.012,.022,.003,.003),0,2.653+s*.104,-.842);add('paint',bevelled(.012,.216,.022,.003,.003),s*.098,2.653,-.842);}
+  add('steel',box(.006,.160,.006),-.030,2.645,-.844,0,0,.32);
+  bolts(add,'steel',[-.075,0,.075].map((a):XYZ=>[a,2.7753,-.832]),'y+',.006,.005);
+  roofHatch(add,q,-.055,2.7753,-.965,.170,.150);
+  for(const [x,z]of [[-.130,-.880],[.030,-1.110]]as const)liftingEye(add,q,x,2.774,z,.013);
+  // the right hood's outer face: a bolted cover, the service hatch and the trunnion's cap
+  const R=.790-.5528,L=.321-.5528;
+  boltedPlate(add,[[R+.006,2.560,-1.470],[R+.006,2.560,-1.225],[R+.006,2.760,-1.235],[R+.006,2.850,-1.300],[R+.006,2.850,-1.480]],.012,.003,[0,2.7,-1.4],.016,.006);
+  serviceHatch(add,q,1,R+.010,2.690,-1.355,.120,.130);
+  add('steel',turnedX([[.052,-.004],[.052,.010],[.038,.015],[.034,.008],[0,.008]],q?16:10),R,2.987,-1.405);
+  bolts(add,'steel',ringPoints(5,.043,.4).map(([a,b]):XYZ=>[R+.011,2.987+b,-1.405+a]),'x+',.005,.004);
+  boltedPlate(add,[[L-.006,2.560,-1.470],[L-.006,2.560,-1.225],[L-.006,2.700,-1.230],[L-.006,2.790,-1.320],[L-.006,2.790,-1.480]],.012,.003,[0,2.7,-1.4],.016,.006);
+  // the rear plate between the hoods: bolted down both edges, louvred
+  add('paint',bevelled(.440,.300,.035,.006,.006),.0022,2.633,-1.607);
+  for(let i=0;i<5;i++)add('steel',box(.260,.008,.016),.0022,2.555+i*.034,-1.6255,.5);
+  bolts(add,'steel',[-.195,.200].flatMap((x)=>[2.520,2.633,2.745].map((y):XYZ=>[x,y,-1.6245])),'z-',.008,.007);
 }
 
 function smRwsHousing(P:TankBuilderPort):void {

@@ -10,6 +10,8 @@ import { beamBetween, blindTube } from './measuredPrimitives.ts';
 import { jagdpanzerBell, jagdpanzerFixedCollar, jagdpanzerBearingDome } from './jagdpanzerE100XGun.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';
+import { ringPoints } from './remoteGunStation.ts';
+import { bevelled, boltHead, turned } from './stationHardware.ts';
 
 const { box, cylX, cylY, cylZ, torus } = KIT;
 const PITCH = [-.0007, 2.33805, .20] as const;
@@ -180,6 +182,23 @@ function hatches(P0:TankBuilderPort):void {
   place(P,'hullDetail',box(.086,.16,.053),-.0126,1.671,3.528);
 }
 
+/** The MG 42 ahead of its receiver, along +Z round the middle of its length: eight ribs and the bands between the jacket's
+ *  open slots, the barrel within, and the muzzle cone with its mouth. */
+function mg42Barrel(q:boolean):THREE.BufferGeometry[] {
+  const back=-.3796,mouth=.3796,cone=mouth-.105,n=q?20:12,sides=8,r=.0285,out:THREE.BufferGeometry[]=[];
+  out.push(turned([[0,back],[.030,back],[.030,back+.075],[r,back+.080],[r-.006,back+.080],[0,back+.080]],n),
+    turned([[0,back+.075],[.012,back+.075],[.012,cone+.010],[0,cone+.010]],q?10:7),
+    turned([[0,cone-.006],[r+.001,cone-.006],[r+.001,cone+.012],[.022,cone+.024],[.0327,mouth-.006],[.0327,mouth],[.024,mouth],[.017,mouth-.040],[0,mouth-.040]],n));
+  const from=back+.076,run=cone-.002-from,bands=5;
+  for(let i=0;i<sides;i++){
+    const a=(i+.5)*Math.PI*2/sides;
+    out.push(KIT.box(.0085,.004,run).translate(0,r-.002,from+run/2).rotateZ(a));
+  }
+  for(let i=1;i<=bands;i++){const z=from+run*i/(bands+1);
+    out.push(turned([[r-.0045,z-.009],[r,z-.009],[r,z+.009],[r-.0045,z+.009],[r-.0045,z-.009]],q?16:sides));}
+  return out;
+}
+
 function cupolaWeapon(P:TankBuilderPort):void {
   // This is the existing source-measured enclosed cupola weapon, not an
   // extra free-standing pintle. Its receiver root enters the cupola casting
@@ -187,10 +206,15 @@ function cupolaWeapon(P:TankBuilderPort):void {
   // muzzle recess is inferred where the reference has a flat muzzle cap.
   const station=new THREE.Group();
   station.name='jpze100XEnclosedCupolaWeapon';
-  const receiver=new THREE.Mesh(box(.0794,.172,.1296),P.mats.dark);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the MG 42's slotted jacket, its barrel inside and its muzzle cone on
+  // the measured jacket's length and mouth, out of a ball in a bolted armoured collar. The block and the closed pipe that
+  // stood for them keep their stations.
+  const q=Boolean(P.q),n=q?20:12;
+  const receiver=new THREE.Mesh(KIT.mergeAll([bevelled(.0794,.172,.1296,.008,.008),
+    turned([[0,-.030],[.050,-.030],[.058,0],[.054,.030],[.036,.0520],[0,.0520]],n).translate(0,.0054,.0126)]),P.mats.dark);
   receiver.name='jpze100XCupolaReceiver';
   receiver.position.set(.4766,3.288,-3.0801);
-  const barrel=new THREE.Mesh(blindTube(.0327,.004,.7592,.040,20),P.mats.dark);
+  const barrel=new THREE.Mesh(KIT.mergeAll(mg42Barrel(q)),P.mats.dark);
   barrel.name='jpze100XCupolaBarrel';
   barrel.position.set(.4764,3.2934,-2.6612);
   receiver.castShadow=receiver.receiveShadow=true;
@@ -202,6 +226,10 @@ function cupolaWeapon(P:TankBuilderPort):void {
   station.userData.supportAssembly='enclosed-cupola';
   station.userData.sourceGeometryBasis='measured receiver/jacket; inferred8mm blind muzzle recess';
   P.hullG.add(station);
+  // the collar on the cupola's face, its bolts round the ball
+  const face=(g:THREE.BufferGeometry,x=0,y=0,z=0)=>place(P,'hullDetail',KIT.xform(g,x,y,z).rotateX(-.17),.4766,3.2934,-3.0675,0);
+  face(turned([[.060,-.075],[.108,-.075],[.108,.000],[.100,.012],[.070,.020],[.060,.012],[.060,-.075]],n));
+  if(q)for(const [x,y]of ringPoints(8,.086,.2))face(boltHead('z+',.009,.009),x,y,.013);
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): a working station: the cupola's MG 42 turns with the cupola
   // and fires (a hull-owned station, auxiliaryStation.ts)
   stationFromDrawnGun(station,{name:'jpze100XCupolaStation',caliberMm:7.92});

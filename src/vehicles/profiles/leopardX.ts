@@ -1,4 +1,7 @@
 import { tankSeedId } from '../tankIdAliases.ts';
+import { armouredCase, bolts, liftingEye, ringPoints, serviceHatch, sightWindow, slewHousing, trunnionArms } from './remoteGunStation.ts';
+import { bevelled, cutPlate, turnedY, type XYZ } from './stationHardware.ts';
+import { bucketSink, placed } from './stationSlots.ts';
 import { LEOPARD_A7_FORWARD_CHEEK, LEOPARD_X_CHEEKS, LEOPARD_X_WEDGES, leopardA7ForwardCheekRing, leopardXCheekBacks,
   leopardXCheekStations, leopardXShellRing, leopardXWedgePieces, type LeopardXCheekFront } from '../leopardXWedges.ts';
 import { antennaPart } from './antennaPart.ts';
@@ -1134,20 +1137,33 @@ function a6LowHatchMG(P:TankBuilderPort,d:Datum): void {
 
 function a4RemoteMount(P:TankBuilderPort,d:Datum): void {
   const finishSupport=captureAuxiliaryStock(P,`${tankSeedId(P.spec.id)}RoofMachineGun`); // matches the literal schema-1 names
-  equip(P,d,'turretDetail',cylY(.12,.16,.36,20),.743,2.62,-.926);
-  // Source crossbar is a broad low cradle, separate from the tall weapon
-  // cheeks and from the outboard receiver/ammunition body.
-  equip(P,d,'turretDetail',box(.55891,.12256,.40355),.73998,2.7160,-.9222);
-  for(const x of [.634,.854]) equip(P,d,'turretDetail',box(.024,.185,.266),x,2.868,-.929);
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): a flanged, ribbed column, a faceted armoured body on the source
+  // crossbar's outline, cut trunnion arms on the gun's own trunnion where two plain cheeks stood short of it, and the
+  // sight as a cased head with a framed window on its bracket.
+  const q=Boolean(P.q),add=bucketSink((bucket,g,x,y,z)=>equip(P,d,bucket,g,x,y,z),.743,0,-.926,q,true);
+  add('paint',turnedY([[0,2.436],[.196,2.436],[.196,2.462],[.188,2.470],[.156,2.474],[.120,2.640],[.150,2.656],[.150,2.668],[0,2.668]],q?26:16));
+  bolts(add,'steel',ringPoints(q?10:6,.176,.2).map(([a,b]):XYZ=>[a,2.468,b]),'y+',.010,.008);
+  for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;add('paint',KIT.xform(cutPlate([[-.176,2.470],[-.128,2.470],[-.112,2.640],[-.136,2.640]],.014,.002),0,0,0,0,a));}
+  slewHousing(add,2.655,[{z:-.202,half:.262,roof:.232,top:2.752},{z:-.150,half:.279,roof:.262,top:2.777},{z:.150,half:.279,roof:.262,top:2.777},{z:.202,half:.262,roof:.232,top:2.752}],.012);
+  for(const s of [-1,1]as const)serviceHatch(add,q,s,.271,2.712,0,.070,.190);
+  for(const f of [-1,1])bolts(add,'steel',[-.18,0,.18].map((a):XYZ=>[a,2.705,f*.202]),f>0?'z+':'z-',.009,.007);
+  for(const [a,b]of [[-.205,.150],[.205,-.150]]as const)liftingEye(add,q,a,2.776,b,.015);
+  // each arm's shaft ends 2.5 mm off the gun's can (left) and the head of the cradle's pin (right), which turn with the gun
+  for(const [side,cradle] of [[-1,.0997],[1,.0757]]as const)
+    trunnionArms(placed(add,.023,0,0),q,{arm:.112,t:.022,sides:[side],foot:2.776,low:[-.070,.060],boss:.036,cradle,drive:side>0?1:0,y:3.043,z:-.007});
   // 2026-10-08 (owner, 6763d7cc0): the original 7.62 mm station is activated (automatic), its support captured. A remote
   // station's gun has no crew butt, so the owner's own seat and stretch put its receiver back on the source stations
   // (push 5's leopardX receipt: rear -1.214, barrel -0.087). The lane's round-4 forward shift (-0.925, stretch 1.609)
   // corrected a crew gun's butt growth and does not apply to the activated station.
   mg(P,d,.766,2.79,-.969,false,1.713,.74,true);
   a4OutboardReceiver(P,d);
-  equip(P,d,'turretDetail',box(.257,.184,.306),.381,3.005,-1.055);
-  equip(P,d,'turretDark',box(.204,.138,.014),.381,3.005,-.897);
-  equip(P,d,'turretGlass',box(.151,.091,.008),.381,3.005,-.884);
+  armouredCase(add,'paint',{x:-.362,y:3.005,z:-.129,w:.257,h:.184,d:.306},['x-'],.012);
+  sightWindow(add,-.362,3.008,.024,.160,.096);
+  add('paint',bevelled(.274,.012,.080,.003,.003),-.362,3.098,.040);
+  // its bracket: a cut post on the body and the plate under the case
+  add('paint',cutPlate([[-.190,2.776],[-.060,2.776],[-.075,2.880],[-.050,2.914],[-.200,2.914]],.024,.004),-.262,0,0);
+  add('paint',bevelled(.200,.014,.180,.004,.004),-.330,2.914,-.128);
+  bolts(add,'steel',[-.170,-.085].map((c):XYZ=>[-.274,2.820,c]),'x-',.007,.006);
   finishSupport();
 }
 

@@ -144,6 +144,15 @@ function worldPart(root,part) {
   for(let index=0;index<position.count;index++) {
     if(local.containsPoint(point.fromBufferAttribute(position,index))){actualVertex=true;break;}
   }
+  // roof-guns-292: a remote station's own sight pane is drawn on the station (`<station>_<stage>_<bucket>`), which turns
+  // apart from the turret's glass; its receipt is read there, in the same bucket frame
+  const bucketFrame=mesh.matrixWorld.clone().invert(),toBucket=new THREE.Matrix4();
+  if(!actualVertex)owner.traverse(object=>{
+    if(actualVertex||!object.isMesh||!object.name.endsWith(`_${part.bucket}`))return;
+    const own=object.geometry.getAttribute('position');toBucket.multiplyMatrices(bucketFrame,object.matrixWorld);
+    for(let index=0;index<own.count&&!actualVertex;index++)
+      actualVertex=local.containsPoint(point.fromBufferAttribute(own,index).applyMatrix4(toBucket));
+  });
   assert.ok(actualVertex,`${part.bucket}: receipt contains a real authored surface vertex, not an empty metadata box`);
   box.applyMatrix4(mesh.matrixWorld);
   return {...part,min:box.min.toArray(),max:box.max.toArray()};

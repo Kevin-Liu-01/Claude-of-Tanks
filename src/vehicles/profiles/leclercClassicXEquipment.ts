@@ -5,6 +5,7 @@ import { sectionSolid } from './sectionSolid.ts';
 import { sourceMachineGun } from './sourceMachineGun.ts';
 import { libraryStationGun } from './libraryRoofMg.ts';
 import { stationFromDrawnGun } from './auxiliaryStation.ts';
+import { cupolaGunFork } from './cupolaGunMount.ts';
 import { classicTurret, classicGun, LECLERC_CLASSIC_X_DATUMS as D } from './leclercClassicXFrame.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 const { box, cylZ } = KIT;
@@ -87,11 +88,14 @@ function mountedGun(P: TankBuilderPort): void {
   // game-required weapon is an explicit native-only addition, not an oracle
   // match or an invented source object. All its solids share one real owner.
   const mg = sourceMachineGun(P, D.turretPivot);
-  mg.add('turretDetail', box(.088, .055, .115), .88, 2.497, .18);
   // Owner 2026-10-28 ("... show actual machine guns that need to be actual machine guns of current dimensions"): the
   // roof gun is the fleet's 7.62 mm construction at true length (libraryRoofMg.ts libraryStationGun, remote: fired from
   // under armour) on the drawn bore, in place of the drawn receiver block, rod and open tube
-  libraryStationGun(mg, { cls: 'mag', x: .88, boreY: 2.553, pivotZ: .35 });
+  // roof-guns-292: the gun rides a fork on a socket bolted to the hatch's crown. It stood 8 cm over the hatch on a loose
+  // block, with no room for a mount, and its rear swung through the hatch as it rose: its bore is 11 cm higher.
+  const boreY = 2.663;
+  libraryStationGun(mg, { cls: 'mag', x: .88, boreY, pivotZ: .35 });
+  cupolaGunFork(P, mg, { name: 'leclercClassicXRoofGpmg', pivot: D.turretPivot, trunnion: [.88, boreY, .2965], gunZ: .0535, seat: -.190 });
   // VH.14 (coordinator ruling 2026-10-14: every drawn gun works): the exact gun is a working station (auxiliaryStation.ts)
   stationFromDrawnGun(mg.finish(), { name: 'leclercClassicXRoofGpmg', caliberMm: 7.62 });
 }

@@ -8,6 +8,9 @@ import { markSmokeTube } from '../vehicleAuxiliaryGeometry.ts';
 import { KIT, FITTINGS, orientedSlab } from './kit.ts';
 import type { TankBuilderPort } from '../tankFactoryCore.ts';
 import { sectionSolid, type SolidSection } from './sectionSolid.ts';
+import { bolts, liftingEye, opticEyes, ringPoints, serviceHatch, sightWindow } from './remoteGunStation.ts';
+import { bevelled, turnedX, type XYZ } from './stationHardware.ts';
+import { bucketSink, placed } from './stationSlots.ts';
 import { addT14CornerJunction, sourceCornerZ } from './t14XCorner.ts';
 import { markEraHitFaces, markEraFurniture } from './eraHitFaces.ts';
 import { t14XReturnRollers } from './t14XReturnRollers.ts';
@@ -573,9 +576,32 @@ function addRwsCradle(P: TankBuilderPort): void {
     section(x, x + .058, 2.785, 2.87, -1.832, -1.439, -1.844, -1.463);
     section(x, x + .058, 2.87, 2.96, -1.844, -1.463, -1.844, -1.507);
     section(x, x + .058, 2.96, 3.150, -1.844, -1.507, -1.766, -1.633);
-    P.addEquipment('turretDark', cylZ(.025, .016, 12), x + .029, localY(3.055), localZ(-1.842));
+    P.addEquipment('turretDark', cylZ(.025, .016, 12), x + .029, localY(3.055), localZ(-1.810)); // (on the raked back: it stood 3 cm behind it)
   }
-  P.addEquipment('turretDark', box(.008, .07, .20), .173, localY(2.901), localZ(-1.704));
+  // roof-guns-292 (Kevin, 2026-12-30: "do the rest"): the measured fork is dressed as armour: a bolted foot flange, bearing
+  // caps on the gun's own trunnion line, a hinged hatch and bolted plates on its walls, lifting eyes, the sight's framed
+  // window and eyes under a hood in the sloping front
+  // its lenses are dark steel, not glass: the station draws paint and steel, as it did
+  const q = Boolean(P.q), add = bucketSink((bucket, g, x, y, z) => P.addEquipment(bucket === 'turretGlass' ? 'turretDark' : bucket, g, x, y, z), 0, localY(0), localZ(0), q, true);
+  const trunnion: XYZ = [0, 1.352 - localY(0), -1.4213 - localZ(0)];
+  add('paint', bevelled(.500, .024, .470, .006, .006), -.081, 2.590, -1.584);
+  bolts(add, 'steel', [-.313, -.081, .151].flatMap((x) => [-1.803, -1.365].map((z): XYZ => [x, 2.602, z])), 'y+', .009, .008);
+  for (const [s, x] of [[1, .168], [-1, .330]] as const) {
+    const cap = turnedX([[.052, x - .004], [.052, x + .010], [.040, x + .015], [.036, x + .008], [0, x + .008]], q ? 18 : 11);
+    add('steel', s > 0 ? cap : cap.rotateY(Math.PI), ...trunnion);
+    bolts(add, 'steel', ringPoints(q ? 6 : 4, .045, .3).map(([a, b]): XYZ => [s * (x + .011), trunnion[1] + a, trunnion[2] + b]), s > 0 ? 'x+' : 'x-', .006, .005);
+  }
+  serviceHatch(add, q, 1, .170, 2.852, -1.650, .080, .200);
+  serviceHatch(add, q, 1, .112, 2.690, -1.610, .110, .240);
+  for (const [x, facing] of [[.110, 'x+'], [-.330, 'x-']] as const) bolts(add, 'steel', [-1.770, -1.600, -1.440].map((z): XYZ => [x, 2.752, z]), facing, .009, .008);
+  add('paint', bevelled(.012, .120, .230, .003, .003), -.332, 2.678, -1.610);
+  bolts(add, 'steel', [-1.700, -1.520].flatMap((z) => [2.636, 2.720].map((y): XYZ => [-.337, y, z])), 'x-', .006, .005);
+  add('paint', bevelled(.010, .200, .040, .003, .003), -.333, 2.930, -1.790);
+  liftingEye(add, q, .080, 3.150, -1.690, .016);
+  const face = placed(add, -.112, 2.676, -1.404, -.278);
+  sightWindow(face, -.050, .010, .002, .150, .100);
+  opticEyes(face, q, .002, [[.080, .036, .026], [.080, -.034, .016]]);
+  face('paint', bevelled(.330, .012, .070, .003, .003), -.005, .080, .030);
   // Source Object_15 is a full-depth positive-X support beside the weapon,
   // not an empty fork across this entire width. The narrow negative-X gap
   // and forward receiver clearance remain genuinely open.

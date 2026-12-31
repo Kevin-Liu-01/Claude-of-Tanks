@@ -37,7 +37,8 @@ function compiledFinish(material) {
 }
 
 const m1a3ReferenceTank = make('m1a3');
-const m1a3Browning = m1a3ReferenceTank.root.getObjectByName('browningDerivedMachineGunBody');
+// roof-guns-292: the M1A3's station carries the fleet's M2 as its own steel mesh (it was a pintle fitting's body)
+const m1a3Browning = m1a3ReferenceTank.root.getObjectByName('m1a3RemoteWeaponTower')?.getObjectByName('sourceMachineGun_turretDark');
 assert.ok(m1a3Browning?.isMesh, 'M1A3 exposes the canonical Browning gunmetal reference');
 const M1A3_BROWNING_GUNMETAL = Object.freeze(materialFinish(m1a3Browning.material));
 const M1A3_BROWNING_SHADER = compiledFinish(m1a3Browning.material);
