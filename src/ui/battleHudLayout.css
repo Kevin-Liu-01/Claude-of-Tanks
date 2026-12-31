@@ -414,6 +414,14 @@ body[data-cot-battle-layout]:not([data-objective-seat='corner']) .cot-mode-statu
 body[data-cot-battle-layout]:not([data-objective-seat='corner']) .cot-mode-status.stacked .seg{display:block}
 /* (stacked lines with leading of their own: zh's lines touched at 13 px on 13, gauntlet r4) */
 body[data-cot-battle-layout]:not([data-objective-seat='corner']) .cot-mode-status.stacked .mv{line-height:1.3}
+/* (up to 560 px tall the narrow kill card's pads are 4 px, not 8: it ran 4 px onto the sight's GUN TRAVEL LIMIT at 960x540) */
+@media (max-height:560px){body:not(.cot-touch-layout) .cot-ribbon.tight{min-height:calc(var(--kc-art-h) + 8px);padding-top:4px;padding-bottom:4px}}
+/* (a short mouse window: a flight's three parts on two lines, the plate's own pads closer, so the condition lane and the alert
+   keep their place over the sight; at 960x540 three lines sent the alert under it, into the kill card's place) */
+@media (max-height:600px){
+  body[data-cot-battle-layout][data-cot-width][data-cot-height]:not(.cot-touch-layout):not([data-objective-seat='corner']) .cot-mode-status.stacked:has(.seg:nth-child(3)){padding-top:3px;padding-bottom:3px}
+  body[data-cot-battle-layout]:not(.cot-touch-layout):not([data-objective-seat='corner']) .cot-mode-status.stacked .mv:has(.seg:nth-child(3)) :is(.seg:nth-child(-n+2),.seg:nth-child(2) .sep){display:inline}
+}
 /* (Main 254: on the two smallest touch windows the Frontline's objective drops its hostiles part, "LINE 2/3 · WAVE 3" on
    one line, so DETECTED keeps its row over the sight; surfaceRegistry.ts records it) */
 @media (max-height:299px) and (orientation:landscape), (max-width:340px) and (orientation:portrait){
@@ -708,6 +716,7 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout[d
 body[data-cot-battle-layout][data-cot-width][data-cot-height].cot-touch-layout.cot-spectating .cot-net{top:var(--hud-fps-top,8px);bottom:auto}
 body[data-cot-battle-layout][data-cot-width][data-cot-height]:not(.cot-touch-layout):is([data-cot-width='phone'],[data-cot-width='compact']) .cot-net{left:var(--hud-network-left,120px);right:auto;top:calc(var(--hud-objective-bottom,64px) + 8px);width:88px;height:20px;min-height:20px;padding:0;justify-content:center;box-sizing:border-box}
 body[data-cot-battle-layout][data-cot-width][data-cot-height]:not(.cot-touch-layout):is([data-cot-width='phone'],[data-cot-width='compact']) .cot-net .ping{display:none}
+body[data-cot-battle-layout][data-cot-width][data-cot-height][data-network-corner]:not(.cot-touch-layout):is([data-cot-width='phone'],[data-cot-width='compact']) .cot-net{left:8px;top:8px;justify-content:flex-start}
 /* (AUTO AIM and SCOPE one size, 48 px, between the stick and FIRE: AUTO AIM alone at 44 px read as the lesser of the
    pair, gauntlet r8) */
 @media (max-width:340px) and (orientation:portrait){
@@ -742,6 +751,12 @@ body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientati
 }
 body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout) .cot-alert.show{transform:translate(-50%,0)}
 body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout) .cot-alert .cot-c-notice__body{overflow-wrap:anywhere}
+/* (the event lane's seat one line tall, where its two lines have no band over the sight: guidancePlan.ts eventSeat `line`;
+   the detail beside the event's words, a longer line ending in an ellipsis) */
+body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout)[data-event-line] .cot-alert{
+  height:28px;min-height:0;padding-block:0;max-width:var(--hud-event-line-w,420px);white-space:nowrap}
+body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout)[data-event-line] .cot-alert .cot-c-notice__body{flex-direction:row;align-items:baseline;gap:var(--s2);min-width:0}
+body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout)[data-event-line] .cot-alert .cot-c-notice__body>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
 body[data-cot-battle-layout][data-cot-width][data-cot-height][data-cot-orientation][data-hud-notices]:not(.cot-touch-layout) .cot-prebattle{
   top:var(--hud-countdown-top,22%);transform:translateX(-50%) scale(var(--hud-countdown-scale,1));transform-origin:50% 0;
 }

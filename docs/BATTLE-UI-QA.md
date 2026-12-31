@@ -119,11 +119,23 @@ window after it, so what a run measured hung on its order, and the release's ord
 
 The arithmetic is `src/ui/cornerMapPlan.ts`. The overlap check weighs thumb controls drawn as circles as circles.
 
-Not cleared, with the map at rest at 1024x600 and also on 291.1: with the binoculars up the kill card has no room over the
-call-ins and lies on the condition notice, or on Combined Arms' zone chips. Not cleared, at windows outside the check's
-eight: the call-ins' row is wider than the gap between the speedometer and
-the map, at rest too, at 768x1024 and 800x600 (and runs off the edge at 700x900, as Watch's bar does); the large map leaves
-the controls strip 12 px short on each side at the same two.
+The rest of what the check showed, with the map at either size, was cleared on 2026-12-30 (Kevin: "continue everything"):
+
+- 1024x600 and 960x540: the kill card lay on the condition notice or on the zone chips with the binoculars up. The zone chips
+  stand beside the objective on short mouse windows, and the card yields to the condition lane's box and to the chips. An alert
+  that has no two-line band over the sight takes one line there before it goes under the sight (`eventSeat`).
+- 700x900, 768x1024 and 800x600: the call-ins ran off the window or under the map. The row is as wide as its six slots, moves
+  off the hull panel, the dial and the map, then narrows its slots to 44 px, then stands over them (`mouseRackSeat`).
+- 700x900: Watch's bar ran off both edges. It is as wide as its content, at most the window less 24 px.
+- 768x1024: the condition notice lay on the rosters. 800x600: DETECTED lay on the systems row (`clearDetection`).
+- 700x900: right of a view's map the fps strip stood in the notices' column and sent both 28 px down in the drone's and the
+  gunship's views. On phone- and compact-width mouse windows it stands in the top-left corner where the score leaves one.
+- 960x540: a flight's three-line objective sent the alert under the sight. Its first two parts share a line on mouse windows
+  up to 600 px tall. The narrow kill card is 8 px shorter up to 560 px tall, off GUN
+  TRAVEL LIMIT.
+- 768x1024, large map: the controls strip lay 12 px on the speedometer and on the map. In a gap under 240 px it stands over
+  the speedometer (`hintsPlace`).
+- 390x844: the gunship's SCOPE lay on INFRARED. 844x390: a ride-along's feeds lay on the items and FREE LOOK.
 
 ## Map and battlefield agreement
 

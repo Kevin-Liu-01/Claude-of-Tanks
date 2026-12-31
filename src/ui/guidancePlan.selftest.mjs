@@ -420,5 +420,22 @@ console.log(`guidancePlan.selftest: PASS (${Object.keys(FURNITURE.sizes).length}
   assert.equal(row.y1 - row.y0, oneRow.h, `one line where the two do not fit (${JSON.stringify(row)})`);
   assert.ok(![...crowded, ...tinyRing].some((b) => overlaps(row, b)), 'the one line covers nothing');
   assert.ok([...crowded, ...tinyRing].some((b) => overlaps(at({ ring: tinyRing, small: null }, crowded), b)), 'control: without the small phone\'s seats the alert covers a control');
+  // a short mouse window (2026-12-30, Kevin: "continue everything"): the alert's one line over the sight where its two have no
+  // band there (a flight's three-line objective at 1024x600), and under it only where the line has none either
+  const line = { w: 420, h: 28 }, shortMouse = [box(512 - 93, 207, 512 + 93, 393)];
+  const seatAt = (laneBottom, form) => eventSeat(1024, 600, laneBottom, EVENT_SEAT.mouse, [], shortMouse, null, null, form);
+  assert.deepEqual(seatAt(144, line), box(352, 150, 672, 194), 'two lines where they fit');
+  assert.deepEqual(seatAt(168, line), box(302, 174, 722, 202), 'one line where they do not');
+  assert.ok(seatAt(168, null).y0 > 393, 'control: without it the seat went under the sight');
+  assert.ok(seatAt(180, line).y0 > 393, 'and it goes there where the line has no band');
+  // the detection off the controls and the event lane's seat, else where its plan put it
+  const { clearDetection } = await import('./guidancePlan.ts');
+  const systems = box(16, 480, 359, 524), dial = box(184, 364, 292, 472), map = box(592, 392, 784, 584), alert = box(240, 150, 560, 194);
+  const sightAt = [box(307, 207, 493, 393)], blocked = [systems, dial, map, alert];
+  const moved = clearDetection({ x: 300, y: 492, w: 200, h: 32 }, 800, 600, alert.y1, blocked, sightAt);
+  assert.ok(moved && moved.y >= 393 && moved.x + moved.w / 2 === 400, `800x600: off the systems row, on the centre line (${JSON.stringify(moved)})`);
+  assert.ok(![...blocked, ...sightAt].some((b) => overlaps(box(moved.x, moved.y, moved.x + moved.w, moved.y + moved.h), b)), 'and on nothing else');
+  assert.equal(clearDetection({ x: 300, y: 410, w: 200, h: 32 }, 800, 600, alert.y1, blocked, sightAt), null, 'a clear one keeps its place');
+  assert.equal(clearDetection({ x: 384, y: 492, w: 32, h: 32 }, 800, 600, alert.y1, blocked, sightAt), null, 'never narrower than its words');
 }
 console.log('guidancePlan.selftest: the notice lanes\' places (the condition lane, the event seat, its compact width, its fallback off the sight)');

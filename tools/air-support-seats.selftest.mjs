@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VIEW_CONTROLS } from '../src/ui/hudViewControls.ts';
 import { SEATS, crossing, seatsProblems } from './air-support-seats.mjs';
-import { SEAT_GAP, planStrikeSeats } from '../src/ui/strikeSeats.ts';
+import { SEAT_GAP, mouseRackSeat, planStrikeSeats } from '../src/ui/strikeSeats.ts';
 
 // the recorded measures (measureSeats at each size, the binoculars up): before/ on integ/276, after/ with this item
 const FIXTURES = JSON.parse(readFileSync('tools/air-support-seats.fixtures.json', 'utf8'));
@@ -97,6 +97,30 @@ assert.ok(seatsProblems(planted).some((p) => p.startsWith('rack ') && p.includes
     }
   }
   assert.ok(planned > 300, `the sweep planned ${planned} of 400`);
+}
+
+// ---- a mouse layout's call-ins (2026-12-30): six in a row over the tray, off the hull panel, the dial and the map, on the
+// recorded boxes of the windows where the row had run off the window or under the map
+{
+  const b = (x, y, r, d) => ({ x, y, w: r - x, h: d - y });
+  const meets = (p, q) => Math.min(p.x + p.w, q.x + q.w) - Math.max(p.x, q.x) > 0 && Math.min(p.y + p.h, q.y + q.h) - Math.max(p.y, q.y) > 0;
+  const windows = [ // [width, height, tray centre, systems top, [hull panel, dial, map]]
+    [1024, 600, 565, 468, [b(16, 381, 176, 584), b(184, 476, 292, 584), b(838, 414, 1008, 584)], 64],
+    [960, 540, 226, 420, [b(16, 209, 176, 412), b(184, 304, 292, 412), b(770, 350, 943, 523)], 54],
+    [800, 600, 226, 480, [b(16, 269, 176, 472), b(184, 364, 292, 472), b(592, 392, 784, 584)], 44],
+    [768, 1024, 226, 906, [b(16, 693, 176, 896), b(184, 788, 292, 896), b(532, 788, 752, 1008)], 54],
+    [700, 900, 505, 792, [b(8, 620, 128, 772), b(141, 691, 221, 771)], 54],
+  ];
+  for (const [w, h, centre, systemsTop, beside, slot] of windows) {
+    const at = mouseRackSeat(6, w, centre, systemsTop, h / 2 + Math.min(w, h) * 0.15 + 3, beside);
+    const row = { x: at.x, y: at.top, w: at.w, h: 64 };
+    assert.equal(at.slot, slot, `${w}x${h}: the slot's width`);
+    assert.equal(at.w, 6 * at.slot + 5 * at.gap, `${w}x${h}: as wide as its six`);
+    assert.ok(at.x >= 0 && at.x + at.w <= w, `${w}x${h}: on the window (${JSON.stringify(at)})`);
+    for (const box of beside) assert.ok(!meets(row, box), `${w}x${h}: off ${JSON.stringify(box)} (${JSON.stringify(at)})`);
+  }
+  // (control: the fixed offset, 344 px from the dial, met the map at 800x600)
+  assert.ok(meets({ x: 310, y: 379, w: 344, h: 64 }, windows[2][4][2]), 'the seat before lay on the map');
 }
 
 // ---- the capture tool runs this judge with its negative control
