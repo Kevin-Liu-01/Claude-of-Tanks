@@ -9,7 +9,7 @@ import { scratchCanvas } from './uiCanvas.ts';
 import { addPlateObstacle, addSightFurniture, addSightNoticeCut, clearSightFurniture, setSightNotice, settleSightFurniture } from './sightFurniture.ts';
 import { battleSightShift as sightShiftIn, onBattleSightShift as onSightShiftIn, publishBattleBands as publishBandsIn,
   type BattleBandBox } from './battleSight.ts';
-import { cornerMapCap, spectateBarSeat } from './cornerMapPlan.ts';
+import { cornerMapCap, rideBarSeat, spectateBarSeat } from './cornerMapPlan.ts';
 import { planTouchNotices, TOUCH_COMPACT_ALERT, TOUCH_COMPACT_NOTICE, TOUCH_NOTICE_GAP, TOUCH_ONE_ROW, touchSightKeepOut, type TouchBox, type TouchSize } from './touchNoticePlan.ts';
 import { cardNaturalSize, conditionLane, CONDITION_LANE_H, EVENT_LINE_H, clearDetection, GUIDANCE_GAP, eventSeat, EVENT_SEAT, heldCardSize, planGuidance, planTouchGuidance, type GuidanceBox, type GuidanceInput, type GuidancePlan, type GuidanceSize } from './guidancePlan.ts';
 import { VIEW_CONTROL_PARTS, VIEW_CONTROL_SELECTOR } from './hudViewControls.ts';
@@ -1289,8 +1289,13 @@ export function installBattleHudLayout(root: HTMLElement): void {
     let watchBand = 0;
     // (a landscape phone under 300 px tall seats a riding bar on the floor, over the hull panel: watchHud.ts)
     const watchLow = watchView === 'ride' && touch && width > height && height < 300 ? watchBar : null;
+    // (a landscape phone's large map: the bar stands beside it, not under it on the sight, cornerMapPlan.ts)
+    const beside = watchBar && !watchLow && touch && width > height ? rideBarSeat(map, watchBar.width, width, Math.max(12, safeInsets().right)) : null;
+    setLayoutVar('--hud-watch-x', beside ? `${Math.round(beside.x)}px` : '');
+    setLayoutVar('--hud-watch-max', beside ? `${Math.floor(beside.max)}px` : '');
     if (watchBar && !watchLow) {
-      const crosses = (box: DOMRect | null): box is DOMRect => !!box && box.right > watchBar.left && box.left < watchBar.right;
+      const barLeft = beside ? beside.x - watchBar.width / 2 : watchBar.left;
+      const crosses = (box: DOMRect | null): box is DOMRect => !!box && box.right > barLeft && box.left < barLeft + watchBar.width;
       // A phone- or compact-width window hangs its map (and, on touch in portrait, its toolbar) under the head band
       // (battleHudLayout.css --hud-objective-bottom), so they move under the bar; elsewhere they hold their corners, and
       // the bar clears the ones it would cross.

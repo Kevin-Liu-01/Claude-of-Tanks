@@ -5550,8 +5550,8 @@
       "id": "olifant-tier3-peer",
       "purpose": "Tier III Olifant Mk 2 against the Centurion Mk 5/2 it was cloned from",
       "band": [
-        0.75,
-        0.75
+        0.5,
+        0.5
       ],
       "aId": "olifant_mk2",
       "bId": "centurion5_2",
@@ -5564,15 +5564,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 6,
-      "bWins": 0,
-      "draws": 6,
-      "aScore": 0.75,
-      "averageDurationS": 84.95,
-      "averageAEndHp": 1133.17,
-      "averageBEndHp": 148,
-      "averageADamage": 1752,
-      "averageBDamage": 916.83
+      "aWins": 4,
+      "bWins": 4,
+      "draws": 4,
+      "aScore": 0.5,
+      "averageDurationS": 77.08,
+      "averageAEndHp": 381.33,
+      "averageBEndHp": 327.58,
+      "averageADamage": 1572.42,
+      "averageBDamage": 1668.67
     },
     {
       "id": "ttd120-tier6-peer",
@@ -5596,11 +5596,11 @@
       "bWins": 10,
       "draws": 0,
       "aScore": 0.167,
-      "averageDurationS": 23.26,
-      "averageAEndHp": 28.33,
-      "averageBEndHp": 656.17,
-      "averageADamage": 1643.83,
-      "averageBDamage": 2271.67
+      "averageDurationS": 22.84,
+      "averageAEndHp": 48.83,
+      "averageBEndHp": 453,
+      "averageADamage": 1847,
+      "averageBDamage": 2251.17
     },
     {
       "id": "ttd140-tier8-peer",
@@ -5653,10 +5653,10 @@
       "draws": 12,
       "aScore": 0.5,
       "averageDurationS": 90.02,
-      "averageAEndHp": 1486.25,
-      "averageBEndHp": 1493.25,
-      "averageADamage": 556.75,
-      "averageBDamage": 563.75
+      "averageAEndHp": 705.67,
+      "averageBEndHp": 715.42,
+      "averageADamage": 1334.58,
+      "averageBDamage": 1344.33
     },
     {
       "id": "olifant-optimum-centurion-peer",
@@ -5676,15 +5676,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 4,
-      "bWins": 0,
-      "draws": 8,
-      "aScore": 0.667,
-      "averageDurationS": 84.72,
-      "averageAEndHp": 1133.17,
-      "averageBEndHp": 207,
-      "averageADamage": 1693,
-      "averageBDamage": 916.83
+      "aWins": 2,
+      "bWins": 6,
+      "draws": 4,
+      "aScore": 0.333,
+      "averageDurationS": 74.28,
+      "averageAEndHp": 359.67,
+      "averageBEndHp": 498.25,
+      "averageADamage": 1401.75,
+      "averageBDamage": 1690.33
     },
     {
       "id": "olifant-gt9-tier4-peer",
@@ -5704,15 +5704,15 @@
         601
       ],
       "duels": 12,
-      "aWins": 7,
-      "bWins": 5,
+      "aWins": 6,
+      "bWins": 6,
       "draws": 0,
-      "aScore": 0.583,
-      "averageDurationS": 29.93,
-      "averageAEndHp": 582.42,
-      "averageBEndHp": 312.25,
-      "averageADamage": 1687.75,
-      "averageBDamage": 1567.58
+      "aScore": 0.5,
+      "averageDurationS": 29.84,
+      "averageAEndHp": 397,
+      "averageBEndHp": 434.92,
+      "averageADamage": 1565.08,
+      "averageBDamage": 1753
     },
     {
       "id": "olifant-gt9-tier5-reach",
@@ -5736,11 +5736,11 @@
       "bWins": 7,
       "draws": 0,
       "aScore": 0.417,
-      "averageDurationS": 30.34,
-      "averageAEndHp": 450.83,
-      "averageBEndHp": 585.58,
-      "averageADamage": 1664.42,
-      "averageBDamage": 1699.17
+      "averageDurationS": 29.32,
+      "averageAEndHp": 243.67,
+      "averageBEndHp": 408.58,
+      "averageADamage": 1841.42,
+      "averageBDamage": 1906.33
     },
     {
       "id": "merkava-tier7-peer",

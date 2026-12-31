@@ -3,7 +3,7 @@
 // overlap probe recorded on 291.1 (tools/battle-hud-overlap.browser.mjs --map=large, the live half). Copyright © 2026 Kevin B. Liu.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cornerMapCap, spectateBarSeat } from './cornerMapPlan.ts';
+import { cornerMapCap, rideBarSeat, spectateBarSeat } from './cornerMapPlan.ts';
 
 const box = (left, top, right, bottom) => ({ left, top, right, bottom, width: right - left, height: bottom - top });
 const reach = (w, h) => Math.max(Math.min(w, h) * 0.15 + 8, 80);
@@ -50,6 +50,19 @@ for (const [w, h, map, want, leftward] of [[1366, 768, box(1015, 393, 1350, 752)
 assert.equal(spectateBarSeat(box(1064, 500, 1424, 884), 1440, 900, false).x, null, '1440x900: room enough, the bar stays centred');
 assert.equal(spectateBarSeat(null, 1440, 900, false), null);
 assert.equal(spectateBarSeat(box(8, 74, 164, 230), 700, 900, false), null, 'a map in another corner');
+
+// ---- Watch's bar on a landscape phone: beside the large map in the upper left corner, never under it on the sight
+const upper = box(12, 8, 150, 146);
+for (const [w, bar] of [[740, 508], [667, 508], [640, 508]]) {
+  const seat = rideBarSeat(upper, bar, w, 12), size = Math.min(bar, seat.max);
+  assert.ok(seat.x - size / 2 >= upper.right + 8 && seat.x + size / 2 <= w - 12 + 1e-9, `${w}: the bar ${seat.x - size / 2}-${seat.x + size / 2}`);
+  // (measured again at the width it was given, the seat stands: the layout reads its own bar back)
+  assert.deepEqual(rideBarSeat(upper, size, w, 12), seat, `${w}: settles`);
+}
+assert.equal(rideBarSeat(upper, 508, 844, 12), null, '844: the centred bar clears the map');
+assert.equal(rideBarSeat(box(12, 8, 104, 100), 508, 740, 12), null, '740 with the map at rest: centred');
+assert.equal(rideBarSeat(upper, 508, 600, 12), null, '600: too little room beside it, under the map');
+assert.equal(rideBarSeat(null, 508, 740, 12), null);
 
 // ---- the layout uses them, and both width classes that size the bar by hand keep the cap
 const layout = readFileSync('src/ui/battleHudLayout.ts', 'utf8'), surfaces = readFileSync('src/ui/responsiveSurfaces.css', 'utf8');

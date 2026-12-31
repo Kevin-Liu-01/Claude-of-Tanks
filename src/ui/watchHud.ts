@@ -69,8 +69,8 @@ const STYLE = `
 /* its seat is the layout's (battleHudLayout.ts): flying on the floor, lifted over the map where it would meet it; riding
    and driving under the score's band, below the map and the touch toolbar where it would cross them */
 /* (never wider than the window: the plate gives up its spare width first; at 700x900 the bar ran off both edges) */
-.cot-watch{position:absolute;left:50%;bottom:max(var(--inset-bottom),var(--hud-watch-lift,0px));transform:translateX(-50%);z-index:var(--z-hud-controls);
- width:max-content;max-width:calc(100vw - 24px);
+.cot-watch{position:absolute;left:var(--hud-watch-x,50%);bottom:max(var(--inset-bottom),var(--hud-watch-lift,0px));transform:translateX(-50%);z-index:var(--z-hud-controls);
+ width:max-content;max-width:var(--hud-watch-max,calc(100vw - 24px));
  display:flex;align-items:stretch;gap:var(--s1);pointer-events:none;font-family:var(--font-ui);color:var(--ink-1)}
 .cot-watch[hidden]{display:none}
 html[data-watch=ride] .cot-watch,html[data-watch=drive] .cot-watch,html[data-watch=drone] body[data-watch-top] .cot-watch{bottom:auto;top:var(--hud-watch-top,calc(var(--inset-top) + 76px))}

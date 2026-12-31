@@ -116,6 +116,9 @@ window after it, so what a run measured hung on its order, and the release's ord
 - The binoculars' call-ins lay under it at 900x700. The map steps back while they are up, never under its first step.
 - Watch's bar, DRIVE with it, was seated below the window at 1280x720 and 1366x768: it hung under any map that starts over
   the middle, a large one in the lower corner too.
+- On a landscape phone Watch's bar hung under the large map, on the sight, and at 740x360 on the systems row (2026-12-30). It
+  stands beside the map where 460 px or more are left there, its name plate giving up width first (`rideBarSeat`). A window
+  up to 600 px wide wraps the bar in two rows, and at 568x320 it still covers the sight at both sizes.
 
 The arithmetic is `src/ui/cornerMapPlan.ts`. The overlap check weighs thumb controls drawn as circles as circles.
 
