@@ -11086,20 +11086,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4505,-0.14,-0.39],
-        "max": [0.36,0.295,1.18],
+        "min": [-0.4425,-0.1,-0.4],
+        "max": [0.3815,0.295,1.18],
         "parts": [
           {
-            "min": [-0.4505,-0.1,-0.37],
-            "max": [0.17,0.225,1.18]
+            "min": [-0.077,-0.069,0.15],
+            "max": [0.077,0.057,1.18]
           },
           {
-            "min": [-0.437,-0.14,-0.39],
-            "max": [0.36,0.295,0.43]
+            "min": [-0.4425,-0.1,-0.4],
+            "max": [0.3815,0.2796,0.58]
           },
           {
-            "min": [0.2355,0.122,0.1885],
-            "max": [0.3295,0.293,0.2035]
+            "min": [-0.4325,-0.0905,-0.338],
+            "max": [0.3685,0.295,0.3359]
+          },
+          {
+            "min": [0.2321,0.1325,0.198],
+            "max": [0.3309,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -11129,8 +11133,8 @@
       }
     ]
   },
-  "geometryHash": "db970cc5",
-  "metadataHash": "ef4d0fd7",
+  "geometryHash": "0b4541c3",
+  "metadataHash": "62b22509",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": 0.0299
@@ -11154,10 +11158,10 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 17,
+      "armorPaint": 13,
       "hullRubber": 1,
       "canvas": 2,
-      "gunmetal": 11,
+      "gunmetal": 10,
       "opticGlass": 3,
       "fittingPaint": 2,
       "wood": 1,
@@ -11189,16 +11193,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23742,
-      "sha256": "be80bf02242baa0b9f8f2b8f65b2fddd2bb54c98f4ad65bb85db8faf68a97048",
+      "bytes": 23706,
+      "sha256": "a2270b8c337c9adaf81d7b38ebda735cb13ec8fbec4651f8e54aa08fa76a6e84",
       "thumbnail": {
         "file": "thumbs/t72b3m_szabla_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9736,
-        "sha256": "ad216533c5590effc58aba0cacb87339b46b4656cecafd2da49047bc2269f1a7",
-        "frame": [25,117,229,249]
+        "bytes": 9742,
+        "sha256": "b0bda9ef4a141467c6a8bd35d60e13e609ebda901bc582f09148d10fe6469a0a",
+        "frame": [25,118,229,249]
       }
     },
     "top": {
@@ -11206,16 +11210,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 13684,
-      "sha256": "14130699ef6f7c23f9e9a3656748a248803ed190bc1e79fc589568389fceaa95"
+      "bytes": 13784,
+      "sha256": "6645e0a7477361a2fe0f35f5daa93933c8a8989d4cd30cb29dd749eb9e8249cc"
     },
     "side": {
       "file": "t72b3m_szabla_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10178,
-      "sha256": "d7805fd42f4664150d71d7ca1b8a8d45f4f5184b6edae6e726c4375a6b6e47ba"
+      "bytes": 10384,
+      "sha256": "23605901de27a44d3207ce6caa4c5e4dfc33ad04e52224487b9d2b25b1d2eb12"
     },
     "topSilhouette": {
       "file": "t72b3m_szabla_top_silhouette.png",
@@ -11230,32 +11234,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4512,
-      "sha256": "70b80799dc85c33fd04997dcbc5adb06fb807db17b6ce96144daa9e9a799a576"
+      "bytes": 4602,
+      "sha256": "b2cfba8960b8dd4a848ba8556ee001b870d21a5b4346ef024c7d2a94387b77d0"
     },
     "armorSide": {
       "file": "t72b3m_szabla_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28298,
-      "sha256": "8128c2c79385c18b4b42dd9d3237e1248733c75d554ac5c7c35560273a543fd9"
+      "bytes": 28454,
+      "sha256": "a55ac859e329c67479fbc62190103eb0636dbcc357f0ff6368cd3d7f20141041"
     },
     "modulesSide": {
       "file": "t72b3m_szabla_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24406,
-      "sha256": "321b25ce034db7c6aea69313d79fc5b936a2a263b9881eb1a8dd5cd5b29c227d"
+      "bytes": 24542,
+      "sha256": "881ddcc102eb257f73dac1a4ece19cee5661f9df06edeb05b198ada12cdfc9ab"
     },
     "crewSide": {
       "file": "t72b3m_szabla_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21530,
-      "sha256": "bbfe46f5e911ad38ea7f259477131c02a238565e280ff03f4b44ecbb0dad618a"
+      "bytes": 21720,
+      "sha256": "bc7919020d4c46e77cf49c53c59f2b406c5848a0cc4b30399a8b4e013f0dcc32"
     },
     "markings": {
       "file": "t72b3m_szabla_markings.png",
@@ -11268,8 +11272,8 @@
     "technicalLabels": {
       "file": "t72b3m_szabla_technical.json",
       "mime": "application/json",
-      "bytes": 5447,
-      "sha256": "d9fe916255c6c46900eb05477282b053bb34fe6faa679cff8f9e6fd1b44966b3"
+      "bytes": 5450,
+      "sha256": "c5401cfadaa1cec795fa3c8ee19f57153f5a06dd7cc2c56fb13aaa9aeb3db524"
     }
   }
 }

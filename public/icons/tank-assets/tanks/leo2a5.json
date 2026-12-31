@@ -1253,20 +1253,20 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.7975,-0.12,-0.33],
-        "max": [0.36,0.265,1.1],
+        "min": [-0.805,-0.13,-0.33],
+        "max": [0.389,0.324,1.1],
         "parts": [
           {
-            "min": [-0.5495,-0.08,-0.31],
-            "max": [0.1,0.135,1.1]
+            "min": [-0.805,-0.106,-0.33],
+            "max": [0.389,0.3066,1.1]
           },
           {
-            "min": [-0.7975,-0.12,-0.33],
-            "max": [0.36,0.265,0.3]
+            "min": [-0.795,-0.13,-0.325],
+            "max": [0.376,0.324,0.322]
           },
           {
-            "min": [0.238,0.067,0.1495],
-            "max": [0.332,0.249,0.1625]
+            "min": [0.2268,0.095,0.198],
+            "max": [0.3424,0.2854,0.204]
           }
         ],
         "turretLocal": false
@@ -1303,8 +1303,8 @@
       }
     ]
   },
-  "geometryHash": "5281fddd",
-  "metadataHash": "d2435b24",
+  "geometryHash": "0ecff64f",
+  "metadataHash": "af9a369a",
   "presentationAnchor": {
     "xM": 0.0022,
     "zM": 0.1418
@@ -1330,9 +1330,9 @@
       "trackPad": 1,
       "trackPadSimplified": 1,
       "fittingPaint": 11,
-      "armorPaint": 17,
+      "armorPaint": 14,
       "hullRubber": 1,
-      "gunmetal": 10,
+      "gunmetal": 9,
       "opticGlass": 3,
       "canvas": 4,
       "unclassified": 15,
@@ -1364,39 +1364,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23984,
-      "sha256": "e62c30632a34f5c2089b20bcf44437368a8930625d7c55825177089e7dc48f50"
+      "bytes": 24140,
+      "sha256": "a0ee1081265f9f77cfda75670c0f2da2801f85a446c2d547746c4d28f5e83fed"
     },
     "modulesSide": {
       "file": "leo2a5_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22900,
-      "sha256": "7934848c951bde123c275b988cf19d6feed32c59b052d829335be5e8bc67767d"
+      "bytes": 23074,
+      "sha256": "349d9fbd3c26b580b017aa42ad3e79b3af4e84acfb5217ed8478367687dadfd0"
     },
     "crewSide": {
       "file": "leo2a5_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20200,
-      "sha256": "96480d61ffb52c6143c0ce15db70c5e0f75e308cbc0b851d61e483370d79df07"
+      "bytes": 20276,
+      "sha256": "78c8207f8f2caddb816450e734e95922249a27e01d9064e9f23db96cc5a9b0b0"
     },
     "angle": {
       "file": "leo2a5_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28198,
-      "sha256": "b9ba0365274ba5b3f2a0e26a5bcdefe5ac1d467e46b56ac951ae80b4e8fb895b",
+      "bytes": 28480,
+      "sha256": "69b3e41d0215d9d0c50ca334a5573a8072d63767ca659f76036d57cd1a5b7188",
       "thumbnail": {
         "file": "thumbs/leo2a5_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10806,
-        "sha256": "efe6385941622f3841955d6049abac9ba99bf46d5406a850a54976b1c499ac06",
+        "bytes": 10892,
+        "sha256": "535a3824146a9663d2f3be9629c4d7cbeb7a85a8f24bb3332b8a82aef33e68d9",
         "frame": [23,105,225,250]
       }
     },
@@ -1405,16 +1405,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17268,
-      "sha256": "d7a1d3651fce3602dfb0416862af61cb20551d249eac02e23f7fe8ea4534c55e"
+      "bytes": 17338,
+      "sha256": "7cd5c3ab4d58b562f24e08d58350040523911b732310efd8511c1117d603ae58"
     },
     "side": {
       "file": "leo2a5_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 13684,
-      "sha256": "e93aee0c3d3c30a656219db4319d246deeb41a583f2adb54c5fd3a5582eceb94"
+      "bytes": 13874,
+      "sha256": "47d8eeab0637d218e9a279bf325800ebd73f8920f227a86df949e0663e6a00d5"
     },
     "topSilhouette": {
       "file": "leo2a5_top_silhouette.png",
@@ -1429,8 +1429,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5208,
-      "sha256": "03a56ff6837e8a09fb8c6fbf2283d4bff95b09ef00de0893e1bc3c4e024f7f31"
+      "bytes": 5266,
+      "sha256": "4ff7cd8e0d7086779287e4c95d4b11e0b53a59ae8bfee6489d57db904f36f237"
     },
     "markings": {
       "file": "leo2a5_markings.png",
@@ -1443,8 +1443,8 @@
     "technicalLabels": {
       "file": "leo2a5_technical.json",
       "mime": "application/json",
-      "bytes": 4952,
-      "sha256": "c1a95c4f10351f2c847b7d9b1a28a0f5fc9014b36d9b3a16777a1fe030d9565d"
+      "bytes": 4953,
+      "sha256": "1331d565106d18de9ba9cee9c69e9e27b71fd434a35c8f6ebe61585efa6911a8"
     }
   }
 }

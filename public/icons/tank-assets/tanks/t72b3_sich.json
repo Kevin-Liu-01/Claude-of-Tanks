@@ -27471,20 +27471,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4505,-0.105,-0.37],
-        "max": [0.36,0.295,1.05],
+        "min": [-0.4425,-0.1,-0.4],
+        "max": [0.3815,0.295,1.05],
         "parts": [
           {
-            "min": [-0.4505,-0.1,-0.37],
-            "max": [0.17,0.225,1.05]
+            "min": [-0.077,-0.069,0.15],
+            "max": [0.077,0.0571,1.05]
           },
           {
-            "min": [-0.437,-0.105,-0.3495],
-            "max": [0.36,0.295,0.3066]
+            "min": [-0.4425,-0.1,-0.4],
+            "max": [0.3815,0.2796,0.2827]
           },
           {
-            "min": [0.2355,0.122,0.1885],
-            "max": [0.3295,0.293,0.2035]
+            "min": [-0.4325,-0.0905,-0.338],
+            "max": [0.3685,0.295,0.3103]
+          },
+          {
+            "min": [0.2321,0.1325,0.198],
+            "max": [0.3309,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -27514,8 +27518,8 @@
       }
     ]
   },
-  "geometryHash": "12bf90cc",
-  "metadataHash": "514812cc",
+  "geometryHash": "28cda117",
+  "metadataHash": "ae5d1ad9",
   "presentationAnchor": {
     "xM": 0.0013,
     "zM": 0.0469
@@ -27539,9 +27543,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 19,
+      "armorPaint": 15,
       "hullRubber": 1,
-      "gunmetal": 8,
+      "gunmetal": 7,
       "canvas": 6,
       "unclassified": 5,
       "gearShadow": 1,
@@ -27573,39 +27577,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 37246,
-      "sha256": "4c5ac543c0a253531bcef552f78c70391104be1f923faa9178aaeadcf8209cfb"
+      "bytes": 37466,
+      "sha256": "d6cb9d128e0745555e9129739c8d77d1dd3adff40863304ae9d34cc49817ce44"
     },
     "modulesSide": {
       "file": "t72b3_sich_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28912,
-      "sha256": "710c9a3027aa45c76d17f81941c84c489e95520b5426f930eff86fbe49ed8cfc"
+      "bytes": 29046,
+      "sha256": "3c218e4b9ce17d0cdd7190050ccd6535af35dff3c8472c75bc0ab8173797bd69"
     },
     "crewSide": {
       "file": "t72b3_sich_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25756,
-      "sha256": "4ad4ef10918db281ef2910d76973c9154e8904c7e4c0ebe1eee41de76b17adba"
+      "bytes": 27202,
+      "sha256": "775f5204d92d2fccae14c19b509275dcd471a4b5dab1ffc8d9ab16bff9dadf78"
     },
     "angle": {
       "file": "t72b3_sich_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29912,
-      "sha256": "0ffa3985a759bd8939a9be0bcd762aee20f57bff92b3b5d0c67c98ffe89b6daf",
+      "bytes": 29954,
+      "sha256": "6470dda81e93da9db6e0f9e09dbd1098409343c609839da2000f5e69f8319472",
       "thumbnail": {
         "file": "thumbs/t72b3_sich_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11348,
-        "sha256": "75ef962942e14e6c787a0f65f8db5e29ee7a3e316107e50a451655fbc3dc3258",
+        "bytes": 11350,
+        "sha256": "c85b7e15564cd7bdd998d8b03adbabb5b42798fa09a366c07e4d1b651ac50f97",
         "frame": [27,110,232,249]
       }
     },
@@ -27614,16 +27618,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18620,
-      "sha256": "419f5fdf14f70456b8f1be5a02265f6821387011f18514bee0f53c24d7fb020b"
+      "bytes": 18572,
+      "sha256": "ab1dd1f4826288d0f7d3900365f2c4db842462eb1760b04a9e69293ae7e9650e"
     },
     "side": {
       "file": "t72b3_sich_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11336,
-      "sha256": "fe8c23259035fcaec0b219f6d3800ae0682ac1ec9ac82705a7096de6be26114c"
+      "bytes": 10442,
+      "sha256": "b9d1b3b2f185c014d0980907f447f679d10528b65c80dac657443819709f33b2"
     },
     "topSilhouette": {
       "file": "t72b3_sich_top_silhouette.png",
@@ -27638,8 +27642,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4251,
-      "sha256": "bd7de843418e1e1213d53bdd47b00cb1e3ac4327a3341df509837cd1bc655fad"
+      "bytes": 4424,
+      "sha256": "6964528e3e1e3281e8eb96ac3e20804195c6918cd13d6bd49e1d4a70876fae88"
     },
     "markings": {
       "file": "t72b3_sich_markings.png",
@@ -27652,8 +27656,8 @@
     "technicalLabels": {
       "file": "t72b3_sich_technical.json",
       "mime": "application/json",
-      "bytes": 4875,
-      "sha256": "08697992974eea11cf970b7e47f52c5e00e9bf94939fbf92ea7e0065e3e7bf74"
+      "bytes": 4985,
+      "sha256": "704a6c8d862924371d07ca710d9f7cac609691e960f29376040c8b9c989a88ca"
     }
   }
 }

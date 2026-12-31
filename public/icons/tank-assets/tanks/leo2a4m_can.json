@@ -623,7 +623,7 @@
       {
         "volumeId": "M08",
         "name": "optics",
-        "min": [-1.0617,0.4775,-0.3957],
+        "min": [-1.066,0.4775,-0.3957],
         "max": [0.5415,1.0867,1.2859],
         "parts": [
           {
@@ -635,8 +635,8 @@
             "max": [-0.448,0.9294,-0.3578]
           },
           {
-            "min": [-1.0617,0.9264,-0.2833],
-            "max": [-1.0386,0.9635,-0.2713]
+            "min": [-1.066,0.898,-0.2733],
+            "max": [-1.034,0.9679,-0.2673]
           },
           {
             "min": [-0.9777,0.8994,-0.2142],
@@ -740,8 +740,8 @@
       }
     ]
   },
-  "geometryHash": "1894e449",
-  "metadataHash": "6ce16a8c",
+  "geometryHash": "a8b751ee",
+  "metadataHash": "21111c8c",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.2466
@@ -766,7 +766,7 @@
       "trackPadSimplified": 1,
       "fittingPaint": 7,
       "trackSteel": 2,
-      "armorPaint": 15,
+      "armorPaint": 14,
       "gunmetal": 14,
       "hullRubber": 1,
       "opticGlass": 3,
@@ -801,16 +801,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27460,
-      "sha256": "715f74b08b37b6ab6c3df515e73976fa634781ba6d84a1cd15a1a55ff736fe9f",
+      "bytes": 27564,
+      "sha256": "a039e5dce7736608b67dd7feb1f44eaa1484cdd52abada160ba66ab861ad8e8c",
       "thumbnail": {
         "file": "thumbs/leo2a4m_can_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10950,
-        "sha256": "26b1bdb058f9b2b0c72b6e2c40a3415312c7fc631af995077e17dbe36413da74",
-        "frame": [23,107,225,249]
+        "bytes": 11170,
+        "sha256": "5844a9f968247ef45430bfc23aad57c4574af4ba24095fb20935705d39798968",
+        "frame": [23,105,226,250]
       }
     },
     "top": {
@@ -818,16 +818,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12576,
-      "sha256": "e5e6c9733ee5703afb84a28b0674b6c00c6d3fa109b6f31f02c85823af3dc216"
+      "bytes": 12582,
+      "sha256": "14729785ac5893677cd7e0ad2551d4eba62736ed236d26d41e6b261bc01e8cd7"
     },
     "side": {
       "file": "leo2a4m_can_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10208,
-      "sha256": "7e036faaf08d15e8a071b6bac1be28d230d75a9f0cb7665ca6687670269c0824"
+      "bytes": 10258,
+      "sha256": "5477e2f605f5f50c065ceb2cc1be178c55384cf31b37cdc403922eae479e4630"
     },
     "topSilhouette": {
       "file": "leo2a4m_can_top_silhouette.png",
@@ -842,32 +842,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5047,
-      "sha256": "3db4121768f29fc39053b207621b41398cd3620d7c0562084af1c61f64a36091"
+      "bytes": 5043,
+      "sha256": "a07af97dfecc304fc15a87101f12e2fc45c9341818c01ff0f4912b9fa94caa5a"
     },
     "armorSide": {
       "file": "leo2a4m_can_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29732,
-      "sha256": "e14b108cc680d0d7213a2c9c7dbb257f45e2016a162a9e37faea588dac794048"
+      "bytes": 29712,
+      "sha256": "2b20b9f4b308c0c15fb53d7da98cacd9fb9483398a3d8e176158a797a29e3399"
     },
     "modulesSide": {
       "file": "leo2a4m_can_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27536,
-      "sha256": "19f7c1934c8b963a22f4bdfda8a75620d8957b20329e4a619969e7a48b8151ab"
+      "bytes": 27550,
+      "sha256": "5f558bf06486f4317bacaabb702410dd68a9c0eb705a94e119f763f3a9540c2a"
     },
     "crewSide": {
       "file": "leo2a4m_can_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25612,
-      "sha256": "91c757bd896ee59bbddcc091b64dc6b07ce89ae5ce8bca40942391197bfe83fd"
+      "bytes": 25658,
+      "sha256": "e633c503d502e20abc7ceed33e1c69b06939d1908c082b46dae560d90ea5f041"
     },
     "markings": {
       "file": "leo2a4m_can_markings.png",

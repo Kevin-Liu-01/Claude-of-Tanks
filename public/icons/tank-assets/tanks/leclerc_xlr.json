@@ -4497,20 +4497,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.7975,-0.12,-0.33],
-        "max": [0.36,0.265,1.1],
+        "min": [-0.805,-0.126,-0.372],
+        "max": [0.389,0.324,1.1],
         "parts": [
           {
-            "min": [-0.5495,-0.08,-0.31],
-            "max": [0.1,0.135,1.1]
+            "min": [-0.805,-0.106,-0.372],
+            "max": [0.389,0.3185,1.1]
           },
           {
-            "min": [-0.7975,-0.12,-0.33],
-            "max": [0.36,0.265,0.3]
+            "min": [-0.795,-0.126,-0.335],
+            "max": [0.376,0.324,0.372]
           },
           {
-            "min": [0.238,0.067,0.1495],
-            "max": [0.332,0.249,0.1625]
+            "min": [0.2268,0.095,0.173],
+            "max": [0.3424,0.2854,0.179]
           }
         ],
         "turretLocal": false
@@ -4540,8 +4540,8 @@
       }
     ]
   },
-  "geometryHash": "c84bd62a",
-  "metadataHash": "8203a271",
+  "geometryHash": "ffa8cebb",
+  "metadataHash": "18bd8f6d",
   "presentationAnchor": {
     "xM": -0.0025,
     "zM": 0.0027
@@ -4565,8 +4565,8 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 18,
-      "gunmetal": 10,
+      "armorPaint": 14,
+      "gunmetal": 9,
       "opticGlass": 3,
       "fittingPaint": 2,
       "wood": 1,
@@ -4600,39 +4600,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27348,
-      "sha256": "b232aa5aa2d168014020da5e121e090a5b25e38416791bc02e5ee0e97d819270"
+      "bytes": 27494,
+      "sha256": "45bc5748e7c03713dda3c8b36ff73041842214dc48897b60ce2fda2f5f862f71"
     },
     "modulesSide": {
       "file": "leclerc_xlr_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26200,
-      "sha256": "09a6df730ec4157388d543a269cdaf4e4d65b3f88466c350ea5abf694fba41d5"
+      "bytes": 26180,
+      "sha256": "9bb171674e20fae640fb198bc0fce634e12324fa324af0009384121bc7291c92"
     },
     "crewSide": {
       "file": "leclerc_xlr_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22630,
-      "sha256": "5b2e150f83a5aeee9663491755e32307e4c5dc441b19edbf75d2b14683a86319"
+      "bytes": 22834,
+      "sha256": "fd378b57dd66363b0d31aec59ca4bbac0ac3056d272bf7aab4fe34abcaa8013a"
     },
     "angle": {
       "file": "leclerc_xlr_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25154,
-      "sha256": "49fbddd28a89c465cc3cc154eb3313402249da1bb0205cb6e2c003c1a27e91a4",
+      "bytes": 25656,
+      "sha256": "ecdbf2440eca3e745baa2efebf6f5c965887f91abb71b1912782b5cb591b9e38",
       "thumbnail": {
         "file": "thumbs/leclerc_xlr_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10014,
-        "sha256": "772ed1b4883cacb53adda7acc91c680fc0ec0ac2cfec280ed28e513d1f1b49a9"
+        "bytes": 10144,
+        "sha256": "d4cdf86117aa7a7cd4b2253256a4605f8e35cc51ad3f59c356acd991aa6f58fb"
       }
     },
     "top": {
@@ -4640,16 +4640,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12842,
-      "sha256": "fdc4c15162c18a2893fa4470eb5a67885d7dde4c75b98ec293d76933068c1118"
+      "bytes": 12978,
+      "sha256": "5e93bc04d40059b5c116dfcd505a184278f4a47f5b5b72334559d9d31f421055"
     },
     "side": {
       "file": "leclerc_xlr_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9846,
-      "sha256": "e2cf2555286f2ddaea1837303032074390db56abfe8bf68a77a961d99674f2fc"
+      "bytes": 10012,
+      "sha256": "edb33cb41688eb23c5f192a13614aa9dad2999b725072f886c5b473e57263192"
     },
     "topSilhouette": {
       "file": "leclerc_xlr_top_silhouette.png",
@@ -4664,8 +4664,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4200,
-      "sha256": "c222dcb0a366c1c4496adf3b31f38505331653c76d2631a229ef1d15e4b1fea5"
+      "bytes": 4251,
+      "sha256": "e13842294c963efd7ab6cc20caae470bd228162fb4bf1fb3873bd020ee76cffe"
     },
     "markings": {
       "file": "leclerc_xlr_markings.png",
@@ -4678,8 +4678,8 @@
     "technicalLabels": {
       "file": "leclerc_xlr_technical.json",
       "mime": "application/json",
-      "bytes": 5793,
-      "sha256": "4f195b8450e505f0865e69600624f61237ff1e8fe2961e6e67559ebabeb2ec6c"
+      "bytes": 5795,
+      "sha256": "bcea33f70d94c710f58f7347453c62d3ce74bb1a4a12e9b695b344d3e07bfb1e"
     }
   }
 }

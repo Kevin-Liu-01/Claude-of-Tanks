@@ -499,7 +499,7 @@
       }
     ]
   },
-  "geometryHash": "83b0d88d",
+  "geometryHash": "5900a6e7",
   "metadataHash": "b15dc3eb",
   "presentationAnchor": {
     "xM": 0.0025,
@@ -524,8 +524,8 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 13,
-      "gunmetal": 15,
+      "armorPaint": 10,
+      "gunmetal": 13,
       "opticGlass": 3,
       "wood": 1,
       "unclassified": 17,
@@ -558,15 +558,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22484,
-      "sha256": "0fadefd62fdf8c4adbe77be5594e85b92cbeb73d4be7400f3d4bf97d280cfbdb",
+      "bytes": 22494,
+      "sha256": "97fafab7b6f6552b4af006210997a94680ea6287f72ee9fb60f89d46b183dcfb",
       "thumbnail": {
         "file": "thumbs/object477_molot_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9446,
-        "sha256": "99e6068e5c7f51c7c8312f0d3b05e3c6c3b2f73add1e3c68f58740a22d53c31c",
+        "bytes": 9442,
+        "sha256": "8aea8aeebb3c439ffedcfda081901b5d3f518b1ffe709997c141086ba2459565",
         "frame": [17,128,225,248]
       }
     },
@@ -575,16 +575,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9986,
-      "sha256": "b737ce94de352792fd883be1932295650fa505f27ea88b65aec5d6d74fafc23d"
+      "bytes": 9998,
+      "sha256": "1d5a0d8a457efe8b85dd23e915ced46ef647584d3a8e49efa95b39d1ca9de93d"
     },
     "side": {
       "file": "object477_molot_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9192,
-      "sha256": "d6700cfc75b73f26997f92de561f7e927524ab5a286868e55b332643362ade78"
+      "bytes": 9186,
+      "sha256": "dae109a9d0a3341fa31b23bec6ef18d0a8f82045d868ad3ce91c8a457eb15888"
     },
     "topSilhouette": {
       "file": "object477_molot_top_silhouette.png",
@@ -599,32 +599,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4103,
-      "sha256": "dcb0bc04db0a8cea0ddaf9dde024cccf2b605e93cd8649c418c4d13c45a221b1"
+      "bytes": 4116,
+      "sha256": "b110995d2f04ed0280113a0562349e49f0c371eb195b9a90868c32ff15b60252"
     },
     "armorSide": {
       "file": "object477_molot_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22830,
-      "sha256": "d4045ea670a6647ac0984fc2974adb711bce4ac85a495fa8da3ac74ecd09b36f"
+      "bytes": 22812,
+      "sha256": "acb274a47a1496ae9e0d45d1cd22c1fcdcc32ed475c12b1775992f45ad029cef"
     },
     "modulesSide": {
       "file": "object477_molot_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21160,
-      "sha256": "0af4f58524a8f5e7163bff62c82ee6e7ac793de5999ba53e4bafb5340b97f095"
+      "bytes": 21156,
+      "sha256": "36c55179466a7e3dad52c2692afebfec4afb97acf9dfb2b24b8a51d20de3799a"
     },
     "crewSide": {
       "file": "object477_molot_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19514,
-      "sha256": "dfdd8143a75909057e0f7957751be2651148e1322fbc1c8563da4327af7e1aab"
+      "bytes": 19536,
+      "sha256": "1378c9c9bc42a99cc346adaa8dbb10d3f8874f39089833f86d3522ae9b88655f"
     },
     "markings": {
       "file": "object477_molot_markings.png",

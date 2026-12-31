@@ -3368,12 +3368,12 @@
       {
         "volumeId": "M08",
         "name": "optics",
-        "min": [-0.9777,0.6865,-1.575],
+        "min": [-0.9777,0.6865,-1.576],
         "max": [0.675,1.225,1.8001],
         "parts": [
           {
-            "min": [0.27,0.941,-1.575],
-            "max": [0.37,1.011,-1.561]
+            "min": [0.274,0.946,-1.576],
+            "max": [0.374,1.016,-1.568]
           },
           {
             "min": [-0.3651,1.145,-0.421],
@@ -3497,8 +3497,8 @@
       }
     ]
   },
-  "geometryHash": "349f07a1",
-  "metadataHash": "de7a3acd",
+  "geometryHash": "b44dd74c",
+  "metadataHash": "2a6a5a60",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1618
@@ -3558,15 +3558,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27408,
-      "sha256": "4b7de047736e19dcffc2109a44e64554685d77fa40b1c50efbf42a7d83482c93",
+      "bytes": 27436,
+      "sha256": "b6f1cfdedaee9b61efba75f9ba630fed4ed173bc0cfe3fe7056e1526b30a77b3",
       "thumbnail": {
         "file": "thumbs/leo2a4_otco_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10538,
-        "sha256": "3bbe10d11423aee69757a785d1c02e8c40c0c55a28f0adf782d53b5583297504",
+        "bytes": 10454,
+        "sha256": "79e49e2141fd30afb536dbf4ebeca386cb6ae3cf8b9fe84c4d4299cfe1ae15cd",
         "frame": [24,115,225,250]
       }
     },
@@ -3575,16 +3575,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12312,
-      "sha256": "a1550f5f9c5179d60514ed5ddc83d0bcf450dfc78485619c2bb2166e59d10396"
+      "bytes": 12330,
+      "sha256": "7ddf9ef68d9926a0a0c0755c3e2be9800dac71f5eea7d6a2db24cafefbaffe44"
     },
     "side": {
       "file": "leo2a4_otco_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11482,
-      "sha256": "8c281ad73d1cd84979f48ddb60d0442edbff56427f89c3576079b05c5e06a42c"
+      "bytes": 11528,
+      "sha256": "d001b3c1b1ac13a92eb82187659a18a39cc650a0e746fc1461b967c2d23dc455"
     },
     "topSilhouette": {
       "file": "leo2a4_otco_top_silhouette.png",
@@ -3599,32 +3599,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4682,
-      "sha256": "972db40fd9bc46b4e4a03f856b0baa11475488841eeb8f86d876c28c138bbade"
+      "bytes": 4684,
+      "sha256": "135ba7144b8ee70d6a218a17ceea75ab9b9aaedf5c5c1d2d9ef3e78293100a43"
     },
     "armorSide": {
       "file": "leo2a4_otco_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29182,
-      "sha256": "2fac91afb11eb6cb143c8676532799667fb07246709acf0be6a6ab6ae61e3017"
+      "bytes": 29238,
+      "sha256": "5c3501a851d6e4d8cbfbdf5efdb75c205ca8f6d0afeff173ffe56f16455a3584"
     },
     "modulesSide": {
       "file": "leo2a4_otco_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29270,
-      "sha256": "8a5c915fbd36acff6d766ef8e14c81bca198a4450601d790560204e3146cf239"
+      "bytes": 29306,
+      "sha256": "3c22942c62abd62eade57b8a762b9d6cd9ba129ae42c6e0dd057fe3f3b830853"
     },
     "crewSide": {
       "file": "leo2a4_otco_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26798,
-      "sha256": "130258d720527724f170e6328de941f373d7f4945a46122a0a554278c98ecfb1"
+      "bytes": 26794,
+      "sha256": "27400495cbe2276db26c86d58bedcd058b7c7a528b56b984f4040e7256c8331a"
     },
     "markings": {
       "file": "leo2a4_otco_markings.png",
@@ -3638,7 +3638,7 @@
       "file": "leo2a4_otco_technical.json",
       "mime": "application/json",
       "bytes": 5193,
-      "sha256": "6a60a66bcda8c7afeef5ef775cb0795a0794a8131c08cd69a67cdfcd6cd2caed"
+      "sha256": "f31e696624b4c655cdf1b065749ad2a2810a66d220ba2a182eaee6c1fd5fefaf"
     }
   }
 }

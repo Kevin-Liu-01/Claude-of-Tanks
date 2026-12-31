@@ -15015,9 +15015,13 @@
       {
         "volumeId": "M09",
         "name": "optics",
-        "min": [0.5977,0.7124,0.0732],
-        "max": [0.8013,0.9092,0.093],
+        "min": [-0.6316,0.7124,-1.1171],
+        "max": [0.8013,1.1816,0.093],
         "parts": [
+          {
+            "min": [-0.6316,1.0016,-1.1171],
+            "max": [-0.4696,1.1816,-1.1091]
+          },
           {
             "min": [0.5977,0.7124,0.0732],
             "max": [0.8013,0.9092,0.093]
@@ -15042,11 +15046,11 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.0707,-0.0096,-0.4183],
+        "min": [-0.0707,-0.0316,-0.4183],
         "max": [0.1262,0.1515,0.8091],
         "parts": [
           {
-            "min": [-0.0707,-0.0096,-0.4183],
+            "min": [-0.0707,-0.0316,-0.4183],
             "max": [0.1262,0.1515,0.8091]
           }
         ],
@@ -15077,8 +15081,8 @@
       }
     ]
   },
-  "geometryHash": "eff1ab53",
-  "metadataHash": "368b41e8",
+  "geometryHash": "97c0e43d",
+  "metadataHash": "8528d805",
   "presentationAnchor": {
     "xM": 0.0028,
     "zM": -0.0301
@@ -15104,10 +15108,10 @@
       "trackPadSimplified": 1,
       "armorPaint": 11,
       "hullRubber": 1,
-      "gunmetal": 11,
+      "gunmetal": 10,
       "unclassified": 18,
       "gearShadow": 1,
-      "opticGlass": 1
+      "opticGlass": 2
     }
   },
   "muzzleBore": {
@@ -15134,39 +15138,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29200,
-      "sha256": "8c990f39aeb71eec042c1ddcfb520417ea882481d838e0605c819cd96aabfc91"
+      "bytes": 29202,
+      "sha256": "cb4ffc00ecaceaa6314a4e5a9dcb8e73e6883ba7bbd2db350151552d19e0529a"
     },
     "modulesSide": {
       "file": "t90ms_tagil_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22720,
-      "sha256": "1398e0042d9509ad68915a62c3c198eb354f719aa26a65f653806e5c5389f0d7"
+      "bytes": 22682,
+      "sha256": "524deb3cdbb2c9a602b3aa3e2aa045a13899d03b6c3f6016b3bc25a84d273a47"
     },
     "crewSide": {
       "file": "t90ms_tagil_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21242,
-      "sha256": "657e9084bcdcc53427a8c61a1300df25128e4e75f468eca0918ede7b38349c6b"
+      "bytes": 21256,
+      "sha256": "5d5ed6b1b8d5f2a4b351b6c2a05b8c57480c1a151af59aa71ac5db935949d158"
     },
     "angle": {
       "file": "t90ms_tagil_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28492,
-      "sha256": "c74fe3fadc7dcce796b978ef4950b67bdc38fcfd18c6be31fbbaa6a55efec935",
+      "bytes": 28572,
+      "sha256": "0bc27df7c7c2334a46ed024e2a43728ac113e490473a76ba2da27a2cd8260063",
       "thumbnail": {
         "file": "thumbs/t90ms_tagil_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11396,
-        "sha256": "a0efdbf42f3f8dfe8c6658a7321aea6d54a770ad4b34fb9b560331d84e28453b",
+        "bytes": 11408,
+        "sha256": "40382700da5522cf179ee3f0b7046a3bc63607b120a74c6af04407a2ba1be0ff",
         "frame": [22,103,228,250]
       }
     },
@@ -15175,16 +15179,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11264,
-      "sha256": "59e76532df07038341b6e7e8269f0dd8e45584b06d03d674329fd8cde76b3f35"
+      "bytes": 11272,
+      "sha256": "ea6e11d99f3c44b768e140b4f2d500a301d2956c6f087fcbc0b08507d860062e"
     },
     "side": {
       "file": "t90ms_tagil_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9996,
-      "sha256": "dcaf26afdf28c953bcec887b636faffe573725082aa76a7e476d26a85c992981"
+      "bytes": 9998,
+      "sha256": "6603558ec234b5bad61141b11e77410e89d0d9af9bb111633fca9727526c95d6"
     },
     "topSilhouette": {
       "file": "t90ms_tagil_top_silhouette.png",
@@ -15199,8 +15203,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4227,
-      "sha256": "18bcda996f8e47a08419a490eed09bdc449ac1e7b35f1f3f5b278c39478bb6c5"
+      "bytes": 4212,
+      "sha256": "478f6a191a3bd404289378e55927154cef707923a73136a0e6b57f934423d0eb"
     },
     "markings": {
       "file": "t90ms_tagil_markings.png",
@@ -15213,8 +15217,8 @@
     "technicalLabels": {
       "file": "t90ms_tagil_technical.json",
       "mime": "application/json",
-      "bytes": 4419,
-      "sha256": "78a5fe2f4ed79f9a64a0567c3763901b95d0dbb10096e29b22d40c4b80ef03b4"
+      "bytes": 4525,
+      "sha256": "b7bcfe1b2f8bc45ca7b15ebfb7d0a225e78fcaf5e0dc09730b57176af40d569d"
     }
   }
 }

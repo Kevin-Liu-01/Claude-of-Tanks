@@ -9480,20 +9480,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.64,-0.18,-0.4181],
-        "max": [0.0921,0.15,1.32],
+        "min": [-0.6515,-0.18,-0.4181],
+        "max": [0.098,0.2116,1.32],
         "parts": [
           {
-            "min": [-0.64,-0.053,-0.4181],
-            "max": [0.0921,0.15,1.32]
+            "min": [-0.6515,-0.15,-0.4181],
+            "max": [0.098,0.2116,1.32]
           },
           {
-            "min": [-0.63,-0.18,-0.33],
-            "max": [0.09,0.13,0.4]
+            "min": [-0.641,-0.18,-0.31],
+            "max": [0.093,0.146,0.461]
           },
           {
-            "min": [-0.3,-0.015,0.4],
-            "max": [-0.18,0.075,0.412]
+            "min": [-0.527,-0.064,0.399],
+            "max": [-0.239,0.0755,0.41]
           }
         ],
         "turretLocal": false
@@ -9523,8 +9523,8 @@
       }
     ]
   },
-  "geometryHash": "aa9e7239",
-  "metadataHash": "8fab7aa5",
+  "geometryHash": "d0e97d04",
+  "metadataHash": "45753e6a",
   "presentationAnchor": {
     "xM": -0.0005,
     "zM": 0.0614
@@ -9548,9 +9548,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "gunmetal": 17,
+      "gunmetal": 15,
       "wood": 1,
-      "armorPaint": 25,
+      "armorPaint": 20,
       "opticGlass": 5,
       "unclassified": 20,
       "gearShadow": 2,
@@ -9582,15 +9582,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27806,
-      "sha256": "43f78eba78e5ee1be98327d4f3eb385aa12665c9a6d22799321ae87d8e443b1a",
+      "bytes": 28074,
+      "sha256": "fabb15fb52cdcd1c337f0e16e8628acb2ac2f01750d0c30440510ed8fd6e1ce2",
       "thumbnail": {
         "file": "thumbs/bm_oplot_m_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11214,
-        "sha256": "8a92226303499b7ad6b1bca9ed922764732fef287c43751ce345b918d0c8a4dd",
+        "bytes": 11314,
+        "sha256": "55c6342975dabd41c0a9e87edb0b5e122e7884e326a443a2a52e6f13768fa0f5",
         "frame": [23,113,227,249]
       }
     },
@@ -9599,16 +9599,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15242,
-      "sha256": "84b9140a9fa67c4aa4e54210dc1f67c97f1ac2e5b8c168c7aba441814e901619"
+      "bytes": 15096,
+      "sha256": "8001a81c613427de22bc005a5543328cd2ccbe95c7973d4010b306163352ddd3"
     },
     "side": {
       "file": "bm_oplot_m_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10274,
-      "sha256": "edfafbdb9c496ad75eab836dc740f8542ae9d0e4bc6d2e8b8f3976b626a8148d"
+      "bytes": 10348,
+      "sha256": "3c15f41d0d2215b97e82a2b0542767481bc263629235ea727aea0ee483ce227b"
     },
     "topSilhouette": {
       "file": "bm_oplot_m_top_silhouette.png",
@@ -9623,32 +9623,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4404,
-      "sha256": "73fe5bda13f112fc637b152e5d00b2e30bb976089dde68905dd8188dc0f514a3"
+      "bytes": 4454,
+      "sha256": "fa266ec6c013e8ad9957752274d68ce5d4fb7bc386e8c0d70c72bbfa15ec887b"
     },
     "armorSide": {
       "file": "bm_oplot_m_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28876,
-      "sha256": "4f795c620e3b01a8bde38135f8a63a7e79529f9f1dfe1765aa7e6f1c53147435"
+      "bytes": 28906,
+      "sha256": "c4a499873a82eb14d5f187d57d4f1e2e459267d5d27bc73152927bccd587c96f"
     },
     "modulesSide": {
       "file": "bm_oplot_m_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23868,
-      "sha256": "afae24ad0ed55ab0045347fe475e33f1901b3fd3c17be59656e9ef31ae3513ff"
+      "bytes": 23944,
+      "sha256": "f3dff88d4a269e41736f2f9f686245a4d40a61f73b3388a47c2cee9c2b2d861f"
     },
     "crewSide": {
       "file": "bm_oplot_m_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22310,
-      "sha256": "c1bad932c03b4ec16c54eff0e516809ba53a707fad1f5942ea8e616a2c28fe79"
+      "bytes": 22380,
+      "sha256": "489115011a3bbd5ca5e809c23d9cbb340ab81148cd4c12420d443cbe5c91b0a2"
     },
     "markings": {
       "file": "bm_oplot_m_markings.png",
@@ -9661,8 +9661,8 @@
     "technicalLabels": {
       "file": "bm_oplot_m_technical.json",
       "mime": "application/json",
-      "bytes": 5471,
-      "sha256": "5eadadba10da97e962bc8e20d486bc8f2b8fcd8bf1c974e1a4a4ec0d6134f24d"
+      "bytes": 5467,
+      "sha256": "440448be2712b4f2c393921827a175d18a672a4f060abc212243e3ec5bdcf10a"
     }
   }
 }

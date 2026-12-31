@@ -5551,19 +5551,23 @@
         "volumeId": "M12",
         "name": "roofGun",
         "min": [-0.4999,-0.1,-0.4181],
-        "max": [0.3969,0.29,1.14],
+        "max": [0.4159,0.29,1.14],
         "parts": [
           {
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.14]
+          },
+          {
             "min": [-0.4999,-0.0906,-0.4181],
-            "max": [0.1844,0.229,1.14]
+            "max": [0.4159,0.2755,0.3203]
           },
           {
             "min": [-0.4789,-0.1,-0.3],
-            "max": [0.3969,0.29,0.29]
+            "max": [0.4029,0.29,0.29]
           },
           {
-            "min": [0.2144,0.142,0.2],
-            "max": [0.3769,0.27,0.212]
+            "min": [0.2398,0.1364,0.208],
+            "max": [0.3524,0.2675,0.214]
           },
           {
             "min": [-0.4589,0.147,-0.027],
@@ -5597,8 +5601,8 @@
       }
     ]
   },
-  "geometryHash": "4a5274b5",
-  "metadataHash": "935a9883",
+  "geometryHash": "55c5a707",
+  "metadataHash": "6a8cf1e9",
   "presentationAnchor": {
     "xM": 0.0003,
     "zM": -0.4368
@@ -5623,9 +5627,9 @@
       "trackPadSimplified": 1,
       "fittingPaint": 9,
       "opticGlass": 6,
-      "gunmetal": 20,
-      "armorPaint": 17,
-      "canvas": 2,
+      "gunmetal": 19,
+      "armorPaint": 13,
+      "canvas": 1,
       "wood": 1,
       "hullRubber": 1,
       "unclassified": 20,
@@ -5656,15 +5660,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25042,
-      "sha256": "cb33f05ed2cc1947e42a1602caaabbeb06607abf1b31f456ae9273254b96f6bd",
+      "bytes": 25054,
+      "sha256": "f73b77737ac390d7b4d15c347d7e5350726255a4fd089be3c1237ab96b3320e4",
       "thumbnail": {
         "file": "thumbs/ztz99a2_qinglong_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10344,
-        "sha256": "e80d464b9256304614e0f5adcb6895d64bc4a591e6e3d9fef1ae4b698149800d",
+        "bytes": 10334,
+        "sha256": "00148e9bfd5490b2c60d616c089f8f583cb5c99ad49012e26c8cc13f93899bac",
         "frame": [11,118,223,248]
       }
     },
@@ -5673,16 +5677,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9586,
-      "sha256": "2cbb8e4d5d6f8a95fab8cce6fa28092c89955d4c296768a8273c86189c56f77f"
+      "bytes": 9582,
+      "sha256": "b700e38314526982ef7f7250309974aebc7ee5ba6043567d0287f054aed86def"
     },
     "side": {
       "file": "ztz99a2_qinglong_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8060,
-      "sha256": "4b34a080fba9e0b53662e0e9ac0e41c4cd4c6b662fb393bdf5b7f6b1d62ea879"
+      "bytes": 8110,
+      "sha256": "7d01ed59d016e86e5cceb1855a93ffe7d8ad4a2a5f4af89c2e9b69fe28b392cb"
     },
     "topSilhouette": {
       "file": "ztz99a2_qinglong_top_silhouette.png",
@@ -5697,32 +5701,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3883,
-      "sha256": "67e16f4b02bcffb38f60b1ddf6a966afa3622eb38a05d4b7aad8f143c7986529"
+      "bytes": 3933,
+      "sha256": "632293c0e42044d317cde1724a683cafabc5a14c1139457010ff4ceb0f56f2ab"
     },
     "armorSide": {
       "file": "ztz99a2_qinglong_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21584,
-      "sha256": "3a00655849bbaf360dc5ad179d96c665477b00382f85246a2bcfb335df1dbc27"
+      "bytes": 21724,
+      "sha256": "7db0c39b01f829bae9e8b1de7f43058a65b9cdb4c8f4e15d907a184d18f7e1d1"
     },
     "modulesSide": {
       "file": "ztz99a2_qinglong_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19884,
-      "sha256": "9da01b65df4e87b53bb704850bdc8d7a43636f66e0c4fd44b6172275a296a962"
+      "bytes": 19978,
+      "sha256": "b7711aea31044d6f6e04fea2a8f7183357912f6a8dd7a1b6f5872709bcf946d3"
     },
     "crewSide": {
       "file": "ztz99a2_qinglong_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16368,
-      "sha256": "a25e725e2b0d9abb154b7b89acd40028e54ef653f035d8f618112d9363066fde"
+      "bytes": 17272,
+      "sha256": "77a078c9c6875d2fd0acf20edc417802735536a82be8bb24d0a6076ad47c21bc"
     },
     "markings": {
       "file": "ztz99a2_qinglong_markings.png",
@@ -5735,8 +5739,8 @@
     "technicalLabels": {
       "file": "ztz99a2_qinglong_technical.json",
       "mime": "application/json",
-      "bytes": 5587,
-      "sha256": "beed5d83570b40e2a707225fcf28b7126e0472a7079dfc8c0697403ccfca04c4"
+      "bytes": 5593,
+      "sha256": "38b880e024ed4846720c3be5a2dfc04c2fb64a47deaba832bbf043af9bb970e0"
     }
   }
 }

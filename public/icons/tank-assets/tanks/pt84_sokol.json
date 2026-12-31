@@ -6844,20 +6844,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.33,-0.15,-0.34],
-        "max": [0.265,0.255,1.3],
+        "min": [-0.327,-0.163,-0.4181],
+        "max": [0.284,0.264,1.3],
         "parts": [
           {
-            "min": [-0.33,-0.07,-0.31],
-            "max": [0.265,0.255,1.3]
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.3]
           },
           {
-            "min": [-0.32,-0.15,-0.34],
-            "max": [0.26,0.235,0.34]
+            "min": [-0.327,-0.157,-0.4181],
+            "max": [0.284,0.2487,0.3363]
           },
           {
-            "min": [-0.3,0.099,0.19],
-            "max": [-0.145,0.208,0.202]
+            "min": [-0.314,-0.163,-0.31],
+            "max": [0.274,0.264,0.243]
+          },
+          {
+            "min": [-0.2672,0.1024,0.203],
+            "max": [-0.1487,0.2407,0.209]
           }
         ],
         "turretLocal": false
@@ -6887,8 +6891,8 @@
       }
     ]
   },
-  "geometryHash": "c681a859",
-  "metadataHash": "659db12d",
+  "geometryHash": "425310aa",
+  "metadataHash": "68d30e37",
   "presentationAnchor": {
     "xM": 0.0022,
     "zM": 0.0474
@@ -6912,8 +6916,8 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 18,
-      "gunmetal": 11,
+      "armorPaint": 16,
+      "gunmetal": 10,
       "opticGlass": 3,
       "wood": 1,
       "unclassified": 20,
@@ -6946,15 +6950,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25526,
-      "sha256": "738198b84c375d7b7736496644de93b07e5f4c765875d22a359ef8f82ba848a0",
+      "bytes": 25650,
+      "sha256": "47cad135109f88061208eaf33942c1819dfa35a9e66ae1cda980c6d3ea83b877",
       "thumbnail": {
         "file": "thumbs/pt84_sokol_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10500,
-        "sha256": "6196797cfc634ef00e3e833c5c7f1499932e90d1a75b5e91d028c209a34b1afa",
+        "bytes": 10546,
+        "sha256": "e5bcac5e56c33d5bc729ea7de3b5f8f0f5b67c0e5fc69cc4877b6eeed0cc10f4",
         "frame": [22,107,229,249]
       }
     },
@@ -6963,16 +6967,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12598,
-      "sha256": "6fc2ffc947bdd044f24eaca819b53885fedf34211839f5265e716d00f08cf774"
+      "bytes": 12658,
+      "sha256": "f94d40aaa2176d7930d39dacc6f8156b902b1ee012f6395904488caca26cc205"
     },
     "side": {
       "file": "pt84_sokol_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9640,
-      "sha256": "e3aeff4d142db202d5b946163b6871944f234dcb8899fccd82f3705a9c3ca40b"
+      "bytes": 9712,
+      "sha256": "ea728b58fcecb848203a453a78856831eaf937e3d3505cdd9b36a46281b53bca"
     },
     "topSilhouette": {
       "file": "pt84_sokol_top_silhouette.png",
@@ -6987,32 +6991,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4516,
-      "sha256": "e2573805dd3326a5f5aa16b6df9df1ad8531a9604ed640831ef0d80db243d365"
+      "bytes": 4555,
+      "sha256": "37612faeffe413007b0e8adc3a0a084cd4acb6e96a3c282b7fd6eb42a6a2777a"
     },
     "armorSide": {
       "file": "pt84_sokol_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24510,
-      "sha256": "9e038d5086d9d485f6d05de061d4000ffc0b3c94f1d04e64a0a279610b3a41ac"
+      "bytes": 24624,
+      "sha256": "9d92c98bbf3d5fdc783d2248a6e59ec6d2fa9837050504424281b09ec900ed27"
     },
     "modulesSide": {
       "file": "pt84_sokol_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22798,
-      "sha256": "b987b2da4013ec24ba522a2718822c34308f7e910c927830a6acedb51da5eaec"
+      "bytes": 22766,
+      "sha256": "1df359208e941a88ae167b5fa2e31e86385f1a93632d9a01884de18b881259f6"
     },
     "crewSide": {
       "file": "pt84_sokol_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20918,
-      "sha256": "310e00b0787794b2a1f419cb60aac0aed48106cfb77539a4bcf3908c8ef4cacd"
+      "bytes": 20960,
+      "sha256": "a075edb854bff2bb06e2af9a446854b51b65b7beea2da0cd9a3112d9d0a69db6"
     },
     "markings": {
       "file": "pt84_sokol_markings.png",
@@ -7025,8 +7029,8 @@
     "technicalLabels": {
       "file": "pt84_sokol_technical.json",
       "mime": "application/json",
-      "bytes": 5449,
-      "sha256": "8bf695d3680de05b861674d7966a38f41e224acf094290f7f3658762a5fe361b"
+      "bytes": 5454,
+      "sha256": "a62489390abddf1af8048d5988b778947131d910aeb0a9da061c76bf44b7b70f"
     }
   }
 }

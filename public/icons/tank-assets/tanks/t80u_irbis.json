@@ -9665,20 +9665,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4519,-0.16,-0.4181],
-        "max": [0.3744,0.295,1.09],
+        "min": [-0.4579,-0.1583,-0.4181],
+        "max": [0.3959,0.295,1.09],
         "parts": [
           {
-            "min": [-0.4519,-0.11,-0.4181],
-            "max": [0.1844,0.205,1.09]
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.09]
           },
           {
-            "min": [-0.4419,-0.16,-0.265],
-            "max": [0.3744,0.295,0.19]
+            "min": [-0.4579,-0.1093,-0.4181],
+            "max": [0.3959,0.2796,0.3153]
           },
           {
-            "min": [0.2499,0.122,0.1885],
-            "max": [0.3439,0.293,0.2035]
+            "min": [-0.4419,-0.1583,-0.265],
+            "max": [0.3829,0.295,0.238]
+          },
+          {
+            "min": [0.2465,0.1325,0.198],
+            "max": [0.3453,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -9708,8 +9712,8 @@
       }
     ]
   },
-  "geometryHash": "e56f5efa",
-  "metadataHash": "b5095db4",
+  "geometryHash": "4c343a4c",
+  "metadataHash": "fb170fcd",
   "presentationAnchor": {
     "xM": -0.0006,
     "zM": -0.0461
@@ -9733,8 +9737,8 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 17,
-      "gunmetal": 10,
+      "armorPaint": 13,
+      "gunmetal": 9,
       "opticGlass": 3,
       "canvas": 5,
       "unclassified": 5,
@@ -9766,15 +9770,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25388,
-      "sha256": "420ef0abf6d9e4f011b04a3fc9bbec5475d7d71b22a5e206c2c98abe7b33ae00",
+      "bytes": 25690,
+      "sha256": "8846592fad7b5c8adcc281e25821c3255b883736d3064ee4ef3981eaa9349994",
       "thumbnail": {
         "file": "thumbs/t80u_irbis_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9906,
-        "sha256": "84089c74779e6e04b4e1e5309ef1cbdf1d5b55f1ac5877f55686eef8df19285e",
+        "bytes": 9934,
+        "sha256": "fbbffbc6d82648160b3e86c2c99f192964b76af688e9d4107a3d8257ae6dce89",
         "frame": [24,121,231,249]
       }
     },
@@ -9783,16 +9787,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16880,
-      "sha256": "bf5a4f3e07c7e5c25502ec816e286f8550ed6a90f60478616b9107415ac0ffe7"
+      "bytes": 17018,
+      "sha256": "712056cc589c8aa6bf3d89e98686d8027e10f693591c3fd13b70287a2d6d820b"
     },
     "side": {
       "file": "t80u_irbis_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9186,
-      "sha256": "69e27d8bd4e385465bf739512135a638cf59adf65b37ea15c94f5873ff20a442"
+      "bytes": 9200,
+      "sha256": "c9c33a2a2f80141944f378dc2838eae1efcabe974c67ad87e6dcc671e3732f32"
     },
     "topSilhouette": {
       "file": "t80u_irbis_top_silhouette.png",
@@ -9807,32 +9811,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4170,
-      "sha256": "91317fd0b81bf3c77915a194eb30ff3f17cc37b13640eb3136641396aba242ae"
+      "bytes": 4222,
+      "sha256": "ef9a0c870a52b02a539f4cf201b37b5e66a78823c65b556e87d589e80cc54e76"
     },
     "armorSide": {
       "file": "t80u_irbis_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 31138,
-      "sha256": "facefc8eb548f10cc2cbf1cc402ba75b99af3cb00bf5c12d7c484d4564a8fba5"
+      "bytes": 31144,
+      "sha256": "49b70ccd4db3bd9fe7ddc37d9fe916394c62e36bcd1ac2ec4e73bbc26b473fd6"
     },
     "modulesSide": {
       "file": "t80u_irbis_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26676,
-      "sha256": "1b86e6d3b7d6f99b6edd8e3e437dd8a40e9afed98919d714190ea3d9a626c583"
+      "bytes": 26600,
+      "sha256": "6ba3eb4f10f4997349a7945c49483eed4f734d8d07b5c4096df9b98a8a443210"
     },
     "crewSide": {
       "file": "t80u_irbis_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24104,
-      "sha256": "7f305fe7adc14fff15f7eb9c89fc7c90e2ac6d7fc62d316ba83de592f07ea69e"
+      "bytes": 23986,
+      "sha256": "146a52fd58e194f597e2ae43a4556a1099ad3b544df5586937b1ed7a7ed5604a"
     },
     "markings": {
       "file": "t80u_irbis_markings.png",
@@ -9845,8 +9849,8 @@
     "technicalLabels": {
       "file": "t80u_irbis_technical.json",
       "mime": "application/json",
-      "bytes": 5341,
-      "sha256": "3d157220358f007f4af3db3eaffe42acdb37fe41e9da96c3c12b0f9d266db3a7"
+      "bytes": 5344,
+      "sha256": "b65565de0b027d244550129e887fcb3e8c87f62cd59274679c69e71e66ea2dcf"
     }
   }
 }

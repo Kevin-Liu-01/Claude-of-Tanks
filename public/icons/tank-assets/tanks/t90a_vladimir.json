@@ -6117,12 +6117,16 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.11,-0.0175,-0.4181],
-        "max": [0.11,0.1367,1.5399],
+        "min": [-0.0935,-0.0496,-0.4181],
+        "max": [0.0921,0.1367,1.5399],
         "parts": [
           {
-            "min": [-0.11,-0.0175,-0.4181],
-            "max": [0.11,0.1367,1.5399]
+            "min": [-0.0935,-0.0253,-0.4181],
+            "max": [0.0921,0.1367,1.5399]
+          },
+          {
+            "min": [-0.0885,-0.0496,-0.31],
+            "max": [0.0775,0.1154,0.2]
           }
         ],
         "turretLocal": false
@@ -6152,8 +6156,8 @@
       }
     ]
   },
-  "geometryHash": "e93e9c8f",
-  "metadataHash": "80998b9e",
+  "geometryHash": "47746f13",
+  "metadataHash": "60c5c0a6",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0887
@@ -6177,10 +6181,10 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 24,
+      "armorPaint": 13,
       "hullRubber": 1,
-      "gunmetal": 9,
-      "opticGlass": 2,
+      "gunmetal": 10,
+      "opticGlass": 3,
       "unclassified": 20,
       "gearShadow": 1,
       "canvas": 1
@@ -6210,39 +6214,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17928,
-      "sha256": "69db6e1ff92cf6713c9ea85c6c229453559343b516f44b230697bdaa06abf679"
+      "bytes": 17846,
+      "sha256": "25cd532e34b4dedaa26b8c3d6d8e44f9f1cd0bea41e1b5b3c0f97a0ade028bf2"
     },
     "modulesSide": {
       "file": "t90a_vladimir_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 16658,
-      "sha256": "c51115ce00f3fbc35580110fb0b3dc70acff6731dee1a2a76f3f7427cb173cdc"
+      "bytes": 16726,
+      "sha256": "19a4bf5ea73bde7345940d41d84c1f2939860809645846b20d1573fe0fcae868"
     },
     "crewSide": {
       "file": "t90a_vladimir_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15212,
-      "sha256": "d55a388c3a40b2148cc08bb0851ef69f5027886a017d97188cbbb664a34c8f9e"
+      "bytes": 15140,
+      "sha256": "6903f22562028bbe07f285e310f2ec89958006f0fd735a27a6127f5fb8b164a9"
     },
     "angle": {
       "file": "t90a_vladimir_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 25498,
-      "sha256": "188b58cb990ab677a2ac983afbc9e3b19dcf72cc4f1c6bdcdeca2c5b0a9126b8",
+      "bytes": 25676,
+      "sha256": "78a4301617ef28f972c29fb675b20ccbfa90792b48e8b923a483e6e830dbb1d6",
       "thumbnail": {
         "file": "thumbs/t90a_vladimir_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10252,
-        "sha256": "0f16ab23d10f6a4a9a8ecc13b0948b18f11771f9d03c9d4e98e77de34b23c959",
+        "bytes": 10224,
+        "sha256": "b21a1aa1aef473219751f06475a722816567dc92d703888f4dcd0df8d98cffd2",
         "frame": [22,120,225,249]
       }
     },
@@ -6251,16 +6255,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 11960,
-      "sha256": "81a0834b31e42e9d17e0fbc6527c6a7631c2605fafc1d9bc44950c08d8420730"
+      "bytes": 11966,
+      "sha256": "58d0025da8f148dc97fca044232d53673de9435db4a1c3abc4596778a5638951"
     },
     "side": {
       "file": "t90a_vladimir_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9656,
-      "sha256": "78843c008ec7378fb097f999f951ca0dfb4f016a140fdb3cdd1a2018b0868f4c"
+      "bytes": 9558,
+      "sha256": "452377b1d678a0500d067013e89082ce361841e4db34fd7ebec23e6a28bd8382"
     },
     "topSilhouette": {
       "file": "t90a_vladimir_top_silhouette.png",
@@ -6275,8 +6279,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4035,
-      "sha256": "638ba00693dee9338926e92b90d7773ea9186efb1452069511042eb832c2290d"
+      "bytes": 4074,
+      "sha256": "7df459100857b0540794fab05be47f50fbce3e1b074f430b2ff2f5ac8806b385"
     },
     "markings": {
       "file": "t90a_vladimir_markings.png",
@@ -6289,8 +6293,8 @@
     "technicalLabels": {
       "file": "t90a_vladimir_technical.json",
       "mime": "application/json",
-      "bytes": 4321,
-      "sha256": "1e729e510772921c2e1af8d158cebcf32ca19e90774f8fa01d12b28988c63c96"
+      "bytes": 4333,
+      "sha256": "53c3ae194d48e40e4d806015d60c5beb8db053c997213917a5819970f4d4bcc5"
     }
   }
 }

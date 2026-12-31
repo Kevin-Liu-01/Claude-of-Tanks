@@ -130,8 +130,8 @@
         "verts": [
           [1.02,0.54,3.5384],
           [1.02,0.54,-3.2804],
-          [1.02,1.1557,-3.2804],
-          [1.02,1.1557,3.5384]
+          [1.02,1.3149,-3.2804],
+          [1.02,1.3149,3.5384]
         ]
       },
       {
@@ -145,8 +145,8 @@
         "verts": [
           [-1.02,0.54,-3.2804],
           [-1.02,0.54,3.5384],
-          [-1.02,1.1557,3.5384],
-          [-1.02,1.1557,-3.2804]
+          [-1.02,1.3149,3.5384],
+          [-1.02,1.3149,-3.2804]
         ]
       },
       {
@@ -648,28 +648,28 @@
       {
         "volumeId": "M03",
         "name": "engine",
-        "min": [-0.95,0.6686,-3.2804],
+        "min": [-0.95,0.5506,-3.2804],
         "max": [0.95,1.8775,-1.8857],
         "turretLocal": false
       },
       {
         "volumeId": "M04",
         "name": "transmission",
-        "min": [-0.95,0.757,-3.5077],
+        "min": [-0.95,0.6686,-3.5077],
         "max": [0.95,1.3468,-3.2804],
         "turretLocal": false
       },
       {
         "volumeId": "M05",
         "name": "fuelTank",
-        "min": [-0.95,0.757,-1.8857],
+        "min": [-0.95,0.5506,-1.8857],
         "max": [0.95,1.6122,-1.3691],
         "turretLocal": false
       },
       {
         "volumeId": "M06",
         "name": "ammoRack",
-        "min": [0.15,0.816,1.782],
+        "min": [0.15,0.5506,1.782],
         "max": [1,1.6122,3.2801],
         "turretLocal": false
       },
@@ -736,15 +736,15 @@
       {
         "volumeId": "M09",
         "name": "trackL",
-        "min": [-1.6775,0.043,-3.5695],
-        "max": [-1.0425,1.09,3.658],
+        "min": [-1.6775,0.043,-3.5674],
+        "max": [-1.0425,1.24,3.6569],
         "turretLocal": false
       },
       {
         "volumeId": "M10",
         "name": "trackR",
-        "min": [1.0425,0.043,-3.5695],
-        "max": [1.6775,1.09,3.658],
+        "min": [1.0425,0.043,-3.5674],
+        "max": [1.6775,1.24,3.6569],
         "turretLocal": false
       },
       {
@@ -773,15 +773,15 @@
       {
         "volumeId": "C01",
         "name": "driver",
-        "min": [-0.6297,0.8786,1.8612],
+        "min": [-0.6297,0.8507,1.8612],
         "max": [-0.1703,1.5986,3.5659],
         "turretLocal": false
       },
       {
         "volumeId": "C02",
         "name": "gunner",
-        "min": [-0.7047,-0.656,0.0143],
-        "max": [-0.2453,0.6961,0.7929],
+        "min": [-0.5047,-0.8346,0.1143],
+        "max": [-0.0453,0.5175,0.9357],
         "turretLocal": true
       },
       {
@@ -794,14 +794,14 @@
       {
         "volumeId": "C04",
         "name": "loader",
-        "min": [0.3953,-0.843,-0.6112],
-        "max": [0.8547,0.727,-0.1388],
+        "min": [0.3453,-0.9695,-0.5447],
+        "max": [0.8047,0.7181,-0.1052],
         "turretLocal": true
       }
     ]
   },
-  "geometryHash": "0f129614",
-  "metadataHash": "96347c28",
+  "geometryHash": "935b60d9",
+  "metadataHash": "805ceff7",
   "presentationAnchor": {
     "xM": 0,
     "zM": 0
@@ -858,16 +858,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27904,
-      "sha256": "1202a59b2c9d00fb6b8a389ba1615206eb0995c5e5d1fe7a7993bf5a79f4a75c",
+      "bytes": 28122,
+      "sha256": "4864fd1bd1b497900f26e8cbb62e1eda18b56b92731a7045a0e015d726911f9e",
       "thumbnail": {
         "file": "thumbs/ttd_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11582,
-        "sha256": "f0eb741e49487cec1d8a34858285b1540766f7714651524493efa17ddc78598c",
-        "frame": [24,115,225,250]
+        "bytes": 11500,
+        "sha256": "096415d94cf274fea1f251b7c43430dd707d96ff07ab2fdd280cc56321ebfaa2",
+        "frame": [23,115,226,250]
       }
     },
     "top": {
@@ -875,16 +875,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15130,
-      "sha256": "322b189ebd1cceea8361c53e59c533e764e27d1e0278d15e5d46c3083b2a94e5"
+      "bytes": 15136,
+      "sha256": "b21ef94bde02fc0089a26bf518dad73312f7bfd44cbee4f89cae44c813a04fc3"
     },
     "side": {
       "file": "ttd_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14738,
-      "sha256": "be4163671e2fa01c6cbcf34467a6b6372e1f165710e02110e32eb3e3a546a315"
+      "bytes": 14280,
+      "sha256": "37fde70ac197484fc71e290b833e485d76b6240d898a8225f2d29beb6174a3fe"
     },
     "topSilhouette": {
       "file": "ttd_top_silhouette.png",
@@ -899,32 +899,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4799,
-      "sha256": "e8841069c1bf0d64bf37a875f68a041e269c887cfd8a98e4deadb2ff6a49b539"
+      "bytes": 4724,
+      "sha256": "6ab9390fd3688f07e8d1654090a714fcfc64754e15542ad4d56190077ed170cc"
     },
     "armorSide": {
       "file": "ttd_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30604,
-      "sha256": "cf228619033c0e7bdb90f006bbbf5f39c3c52c211e6111950a3d9d8555e11610"
+      "bytes": 28580,
+      "sha256": "ecdbf41ef32a64d68e9c13099befbb8375d8b99e048ff37fae26c3c270aa0d10"
     },
     "modulesSide": {
       "file": "ttd_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 32474,
-      "sha256": "33710541633c5f949b41979b8acaa02e1e0918fdede48b9078d758113ca1addf"
+      "bytes": 31898,
+      "sha256": "fe7446aef7d93581f55fe977922f30f4fb57c2c22bbd3d4ce8a0d64193ded508"
     },
     "crewSide": {
       "file": "ttd_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30918,
-      "sha256": "75942b70fab433e931345e1a104a735392244302620cde761d5e270714b28cf5"
+      "bytes": 31072,
+      "sha256": "56350bfbaea0ef73ad3342449164811a00515ec999f249581235d84117215385"
     },
     "markings": {
       "file": "ttd_markings.png",
@@ -937,8 +937,8 @@
     "technicalLabels": {
       "file": "ttd_technical.json",
       "mime": "application/json",
-      "bytes": 5279,
-      "sha256": "493d20287cb4e8a1a52c4ed4ff20b6c2acf2ec09e2a18265298ca75578b119d3"
+      "bytes": 5254,
+      "sha256": "f0254d9be362c90519b2602f680ef6b6b9bd364b62d498a00c4177b8a156048f"
     }
   }
 }

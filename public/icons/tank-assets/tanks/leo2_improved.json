@@ -1358,20 +1358,24 @@
       {
         "volumeId": "M08",
         "name": "optics",
-        "min": [-0.9777,0.6865,-1.4775],
+        "min": [-0.9777,0.6865,-1.4725],
         "max": [0.797,1.225,1.8001],
         "parts": [
           {
-            "min": [0.2964,0.9722,-1.4775],
-            "max": [0.3729,1.0307,-1.4655]
+            "min": [0.3147,0.9814,-1.4725],
+            "max": [0.3984,1.0558,-1.4645]
           },
           {
-            "min": [0.4156,0.9693,-1.4775],
-            "max": [0.4696,1.0143,-1.4655]
+            "min": [0.4379,1.0068,-1.4675],
+            "max": [0.4879,1.056,-1.4615]
           },
           {
-            "min": [0.2339,0.9881,-1.4],
-            "max": [0.2613,1.0169,-1.392]
+            "min": [0.4489,0.9518,-1.4675],
+            "max": [0.4769,0.9798,-1.4615]
+          },
+          {
+            "min": [0.2996,0.9674,-1.377],
+            "max": [0.3336,1.0006,-1.372]
           },
           {
             "min": [-0.3651,1.145,-0.421],
@@ -1511,8 +1515,8 @@
       }
     ]
   },
-  "geometryHash": "b067e376",
-  "metadataHash": "ab383974",
+  "geometryHash": "745af6a7",
+  "metadataHash": "ca1b9f84",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.1662
@@ -1535,7 +1539,7 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 17,
+      "armorPaint": 16,
       "gunmetal": 12,
       "hullRubber": 1,
       "opticGlass": 3,
@@ -1570,15 +1574,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24812,
-      "sha256": "0552515fd96dcd4e1049cf16a572b3861a442a7ece27ffc1bdf2a8661efc6fcf",
+      "bytes": 25132,
+      "sha256": "e8f1aa1ef423e7204a8189f7e0fcdd0436eb766061deab0897fcafe8e10a0a02",
       "thumbnail": {
         "file": "thumbs/leo2_improved_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10248,
-        "sha256": "8daae2a03cb0ed293140456600325f045de0dd3292dd7b0b7af01c54970ff4c5",
+        "bytes": 10322,
+        "sha256": "eb1d9a693fe318080dc77cd3a97a24fd3dcf724c0bf2b5444b338b78411ecfe9",
         "frame": [23,117,225,249]
       }
     },
@@ -1587,16 +1591,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 12678,
-      "sha256": "2d079a6d77056c6ab94dcee60cab05023c8b4397c11a16ebce59971e7dd11763"
+      "bytes": 12694,
+      "sha256": "4e258a1cebbfe542a894e2688903db3b3c31b828c7f5c98bb0b57379072b3b62"
     },
     "side": {
       "file": "leo2_improved_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11522,
-      "sha256": "1847fdd1b7bcb8ff0c17d9e93a286be8fa11808b620ccc93bb29542db1eac15c"
+      "bytes": 11570,
+      "sha256": "73b2b2e5e0e55a44c21e2a84d4569f1598c055eb2e6b28173a57b2f24582da7c"
     },
     "topSilhouette": {
       "file": "leo2_improved_top_silhouette.png",
@@ -1611,32 +1615,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5042,
-      "sha256": "e1c3a1d4a59b529406a5dd8351879f54479ad071358a79601a9d57c0b82d8e1f"
+      "bytes": 5053,
+      "sha256": "e17bc6c054363dd51d288d5e2b822885fc620dab8ec469a85720f11070bbfda6"
     },
     "armorSide": {
       "file": "leo2_improved_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29212,
-      "sha256": "6cc0018966b54c644d5f0da5eda3e3375996384856d0520041de7da3d722d13a"
+      "bytes": 29362,
+      "sha256": "41c9ffcef1d55aa4521ad6414e45aa7c622fc7a1613d07882dc15e3d323822f0"
     },
     "modulesSide": {
       "file": "leo2_improved_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29030,
-      "sha256": "4cf6d0abdde9d87dfe83c8a13e8bfb7adbb0b5c859dff6a03ddf91a7595009e3"
+      "bytes": 29066,
+      "sha256": "5e3e939723bb87551b24a160aa69e146509bb96f6890658aa8f58915a47bf33d"
     },
     "crewSide": {
       "file": "leo2_improved_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26074,
-      "sha256": "5c191af925521103395e3947f4a26427fcb1cdd7ade80b086463073c598a02c0"
+      "bytes": 26212,
+      "sha256": "d1d1b2256948baa4614db8859d7e21fa3080d1f9f22c82050f91033fc6400adc"
     },
     "markings": {
       "file": "leo2_improved_markings.png",
@@ -1649,8 +1653,8 @@
     "technicalLabels": {
       "file": "leo2_improved_technical.json",
       "mime": "application/json",
-      "bytes": 5450,
-      "sha256": "a7070eaa64e498bc74b0a60d3fae126c266e25d864fe11fdff2dee35e9861b66"
+      "bytes": 5558,
+      "sha256": "1da5700aca3a44da301561ccf62fa1edfaade6ca049ce40a5783e766c79711d7"
     }
   }
 }

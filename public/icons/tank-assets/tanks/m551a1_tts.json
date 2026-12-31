@@ -2386,7 +2386,7 @@
         "volumeId": "M09",
         "name": "optics",
         "min": [-0.953,0.54,-0.7],
-        "max": [0.87,1.5325,1.602],
+        "max": [0.87,1.5708,1.602],
         "parts": [
           {
             "min": [-0.552,0.81,-0.7],
@@ -2429,12 +2429,8 @@
             "max": [-0.1429,0.854,0.1101]
           },
           {
-            "min": [-0.1935,1.4275,0.0493],
-            "max": [-0.0965,1.5325,0.0827]
-          },
-          {
-            "min": [-0.066,1.34,0.0601],
-            "max": [-0.004,1.4,0.0899]
+            "min": [-0.2135,1.3536,0.033],
+            "max": [-0.0724,1.5708,0.039]
           },
           {
             "min": [-0.552,0.81,0.192],
@@ -2476,24 +2472,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.6108,-0.112,-0.1743],
-        "max": [0.5319,0.4825,1.79],
+        "min": [-0.566,-0.066,-0.12],
+        "max": [0.47,0.4415,1.79],
         "parts": [
           {
-            "min": [-0.3189,-0.045,0.02],
-            "max": [0.5183,0.36,1.79]
+            "min": [-0.566,-0.027,-0.12],
+            "max": [0.47,0.4415,1.79]
           },
           {
-            "min": [-0.6108,0.0125,-0.1743],
-            "max": [0.4336,0.4825,0.49]
+            "min": [-0.556,-0.066,-0.115],
+            "max": [0.457,0.399,0.538]
           },
           {
-            "min": [-0.5891,-0.112,-0.1616],
-            "max": [0.5319,0.43,0.72]
-          },
-          {
-            "min": [0.2965,0.135,0.3293],
-            "max": [0.486,0.3275,0.3699]
+            "min": [0.2765,0.1486,0.313],
+            "max": [0.4176,0.3658,0.319]
           }
         ],
         "turretLocal": false
@@ -2530,8 +2522,8 @@
       }
     ]
   },
-  "geometryHash": "cf9246bb",
-  "metadataHash": "2597ad75",
+  "geometryHash": "3a73af9a",
+  "metadataHash": "fe73697a",
   "presentationAnchor": {
     "xM": 0.0001,
     "zM": -0.2153
@@ -2555,14 +2547,14 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 19,
+      "armorPaint": 18,
       "gunmetal": 10,
       "opticGlass": 3,
       "unclassified": 19,
       "gearShadow": 3,
       "machineGun": 1,
       "ammoBox": 1,
-      "fittingPaint": 2,
+      "fittingPaint": 3,
       "canvas": 1
     }
   },
@@ -2590,15 +2582,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 36896,
-      "sha256": "e45ca0ee4e7f2b11e1047a055f20a80f42a7415ce90b2c8ff55e3f909615f493",
+      "bytes": 37268,
+      "sha256": "a47b660967cc58a360d409a504a92c83a43046b4b094ac41b8e904dad6c8930b",
       "thumbnail": {
         "file": "thumbs/m551a1_tts_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 14368,
-        "sha256": "0fce22fcdeb1628f19d71ab69a1ab51ea46af040488d051314124cef6ad2fa63",
+        "bytes": 14296,
+        "sha256": "459a152822b12332e198de587dd4a1aa13162e8a875dce4e27aa3ae61f90815b",
         "frame": [24,84,226,250]
       }
     },
@@ -2607,16 +2599,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24990,
-      "sha256": "ca236671237a61bc69d61edb90a22b1ebc2805cfd4225c82621280f975bd6093"
+      "bytes": 25656,
+      "sha256": "f63ee6509be3d056be3e221f331334b7713484517a14549463fb570621733dbe"
     },
     "side": {
       "file": "m551a1_tts_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 18092,
-      "sha256": "8be7391fcd8e734cb071dd87d8086601bf42c7a6877361f2495f77bd0a20d6a8"
+      "bytes": 18268,
+      "sha256": "bfc5b72bc233f6ee75723187024f9998a0a2e839d1d45c9e15d6781cc986c497"
     },
     "topSilhouette": {
       "file": "m551a1_tts_top_silhouette.png",
@@ -2631,32 +2623,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5627,
-      "sha256": "119ce008d97c13ffb6ec37b13b3c35771f1d0aaec4d56aa0d5396650a6a78711"
+      "bytes": 5720,
+      "sha256": "8b8beff1600e2e3ae2c58c1fb971064a11b89da73e5a16206d7fcb703da4fb5d"
     },
     "armorSide": {
       "file": "m551a1_tts_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40904,
-      "sha256": "5188ef82e635f6730a8a90755096ea4290d87f2d8c21f6b2f13c8d7088c83dda"
+      "bytes": 40960,
+      "sha256": "1e437b07a976046c8f6f20cb7600fcb47ecfed6c5ea64b0661e0437b16386639"
     },
     "modulesSide": {
       "file": "m551a1_tts_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 39670,
-      "sha256": "fe0587f9e1cb16de532c00f50d56e7fdc44de6d03910b9081ca4ff6bbc9000d4"
+      "bytes": 39410,
+      "sha256": "1e34585acbd1e0ba253f36e5318f33421cbcb4354f189f8d93e724b36fe8f5c7"
     },
     "crewSide": {
       "file": "m551a1_tts_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 40500,
-      "sha256": "92c97505de97f8756a4c20a2626fe4d02cfcfeaa0168151f8a763f9b82977f44"
+      "bytes": 40606,
+      "sha256": "0e13ac180eceba2247587cbd264d7c9040343ab3de06ef8cc99c0cedb9d08a28"
     },
     "markings": {
       "file": "m551a1_tts_markings.png",
@@ -2669,8 +2661,8 @@
     "technicalLabels": {
       "file": "m551a1_tts_technical.json",
       "mime": "application/json",
-      "bytes": 5607,
-      "sha256": "2fcfeda3326841b188b4bf051a4f628176c45e94f3d04a3a57fbc8cb27c78b3e"
+      "bytes": 5590,
+      "sha256": "78e29ee2589964c632ae1109a79e51f0ca09ead48e5965f1e9cae060810b0625"
     }
   }
 }

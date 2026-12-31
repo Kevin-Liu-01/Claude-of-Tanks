@@ -1633,24 +1633,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.3346,-0.1403,-0.1113],
-        "max": [0.0911,0.0841,0.9065],
+        "min": [-0.3371,-0.1404,-0.1113],
+        "max": [0.0911,0.0874,0.9065],
         "parts": [
           {
             "min": [-0.0854,-0.063,-0.0455],
             "max": [0.0854,0.028,0.2555]
           },
           {
-            "min": [-0.3346,-0.1281,-0.1113],
-            "max": [0.0911,0.0787,0.9065]
+            "min": [-0.2884,-0.0443,-0.1113],
+            "max": [0.0911,0.0796,0.9065]
           },
           {
-            "min": [-0.3196,-0.1403,-0.098],
-            "max": [-0.1481,0.0542,0.119]
-          },
-          {
-            "min": [-0.2166,0.0131,0.0223],
-            "max": [-0.0397,0.0841,0.1352]
+            "min": [-0.3371,-0.1404,-0.1022],
+            "max": [-0.0381,0.0874,0.1492]
           }
         ],
         "turretLocal": false
@@ -1680,8 +1676,8 @@
       }
     ]
   },
-  "geometryHash": "6378351c",
-  "metadataHash": "80741eef",
+  "geometryHash": "6f99f302",
+  "metadataHash": "8c7ee972",
   "presentationAnchor": {
     "xM": -0.0001,
     "zM": -0.4257
@@ -1713,7 +1709,7 @@
       "hullRubber": 1,
       "unclassified": 21,
       "gearShadow": 2,
-      "machineGun": 5
+      "machineGun": 4
     }
   },
   "muzzleBore": {
@@ -1740,15 +1736,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24512,
-      "sha256": "0258f826de3aee118315a14f352fd384e2cdee822a2f60b44775e59c985d4267",
+      "bytes": 24524,
+      "sha256": "a335643c766ece447a744832e353e2b415f99bc0564bcf6038d888dcb61453d3",
       "thumbnail": {
         "file": "thumbs/vt4a1_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10008,
-        "sha256": "f1363d90b5fd5d557adbe32e9a6d9d05bbd7c674643f583bda80bee46c002f1a",
+        "bytes": 10010,
+        "sha256": "159911e02fed8b3e2d55bfab145975c407c0e6ebc6fa23d3552b25135cce5b41",
         "frame": [17,122,223,249]
       }
     },
@@ -1757,16 +1753,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 9730,
-      "sha256": "5b774249cb5f1c357af3e2c482d032abfad992825807dddb5da019fe2bce0460"
+      "bytes": 9728,
+      "sha256": "c2779df1618d0fdd85d70271756c6d8e177e343a43f220681c344cb6c7826776"
     },
     "side": {
       "file": "vt4a1_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8212,
-      "sha256": "97b8e365f98ce994580a93ec46efc5a88e24c3fe3fed73d7a90fa89fa177f988"
+      "bytes": 8426,
+      "sha256": "afff506a7aa13d10698b86ecc8da82dce0a15af14a4443025a1656b92f9ca900"
     },
     "topSilhouette": {
       "file": "vt4a1_top_silhouette.png",
@@ -1781,32 +1777,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 3895,
-      "sha256": "3d2df8dd322f718b0e4a044d182b3970da766f98add0cacc5832d260139275d0"
+      "bytes": 3888,
+      "sha256": "87343cc316ca019ff17e1165900e8343e5329962f8cc44e36f743e047d8326e9"
     },
     "armorSide": {
       "file": "vt4a1_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 21326,
-      "sha256": "85afa0301eccdac7c9db7946c979079c5aad7b2a462c4a36d395e2acb9f9aef9"
+      "bytes": 21382,
+      "sha256": "8b770b704321255c116cb9ddeef1635b27eb7039adcfe19aa008890ee208490d"
     },
     "modulesSide": {
       "file": "vt4a1_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19914,
-      "sha256": "5be6d5b92dd1a38e20681e897bd255da78d72cd5a3c8d36b4a2ea676e4aeb55d"
+      "bytes": 19906,
+      "sha256": "17f199b03ce284a12283bfac49fc85c904fe699ce5758fd1373ff1019a2f043f"
     },
     "crewSide": {
       "file": "vt4a1_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18232,
-      "sha256": "5cd8650468991c4d9bde9983f91836e011797e8f18a301d3dda3e04a88f4da58"
+      "bytes": 18304,
+      "sha256": "75d8c8799d41a82fcd2ea7cc6f8f4423f79be4b7980c988b66fba759d11da379"
     },
     "markings": {
       "file": "vt4a1_markings.png",
@@ -1819,8 +1815,8 @@
     "technicalLabels": {
       "file": "vt4a1_technical.json",
       "mime": "application/json",
-      "bytes": 5167,
-      "sha256": "e2943983c37346a302d6ce2ebd111ffd90f36dcd5f97962952b2cdcf55c80bc8"
+      "bytes": 5062,
+      "sha256": "710f9b4492b1209c74c37e6bc16f3948447b1707410c1b4babc2424f0ecbe262"
     }
   }
 }

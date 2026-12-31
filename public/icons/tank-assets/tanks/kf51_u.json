@@ -1848,24 +1848,20 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4534,-0.1905,-0.1351],
-        "max": [0.119,0.1143,1.2303],
+        "min": [-0.4567,-0.1905,-0.1387],
+        "max": [0.119,0.1188,1.2303],
         "parts": [
           {
             "min": [-0.1173,-0.0765,-0.0617],
             "max": [0.1173,0.038,0.3467]
           },
           {
-            "min": [-0.4534,-0.1739,-0.1351],
+            "min": [-0.3907,-0.0462,-0.1351],
             "max": [0.119,0.1133,1.2303]
           },
           {
-            "min": [-0.433,-0.1905,-0.133],
-            "max": [-0.2002,0.0736,0.1615]
-          },
-          {
-            "min": [-0.2933,0.0196,0.0302],
-            "max": [-0.0577,0.1143,0.1835]
+            "min": [-0.4567,-0.1905,-0.1387],
+            "max": [-0.0555,0.1188,0.2025]
           }
         ],
         "turretLocal": false
@@ -1895,8 +1891,8 @@
       }
     ]
   },
-  "geometryHash": "b90f01e6",
-  "metadataHash": "74bb07a5",
+  "geometryHash": "84e8c29f",
+  "metadataHash": "4db25dfc",
   "presentationAnchor": {
     "xM": -0.0019,
     "zM": 0.0252
@@ -1930,7 +1926,7 @@
       "canvas": 4,
       "unclassified": 16,
       "gearShadow": 2,
-      "machineGun": 5
+      "machineGun": 4
     }
   },
   "muzzleBore": {
@@ -1957,15 +1953,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28210,
-      "sha256": "440ba82215045bb3a3491ddca23743c99a786ba1508c7cf73dce323ec2008d99",
+      "bytes": 28252,
+      "sha256": "f3412303c7eafda3ebb552846e61205e0a082adef0120c23a06c6d2b7c4072de",
       "thumbnail": {
         "file": "thumbs/kf51_u_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10868,
-        "sha256": "563a3c94640b39245e3c1d22e69a9644da8cf2b7330ddc564fd5a6e931951491",
+        "bytes": 10878,
+        "sha256": "33d164fc0004e5f85cf746510b9d46c7abbb5ce77b2644964b374db10c067e61",
         "frame": [20,125,229,249]
       }
     },
@@ -1974,16 +1970,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 14976,
-      "sha256": "14c65e0ea8b8f29848eb4891bd6954f66737f22063d1e89b2fa7d054722d613a"
+      "bytes": 14952,
+      "sha256": "e40257c9b407fd710521386931a3c28a60aa290e510fd8e6df6cf03197b05c65"
     },
     "side": {
       "file": "kf51_u_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 11186,
-      "sha256": "0515e86d61c0eeda52f07d50030a8da06fa85708c75b734f8e9ed12e5720c63b"
+      "bytes": 11160,
+      "sha256": "ecd2658ee3259431ea1344a976d2a8b4f0dde7e9cd78c50aa7fb7ec2beed441b"
     },
     "topSilhouette": {
       "file": "kf51_u_top_silhouette.png",
@@ -1998,32 +1994,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4225,
-      "sha256": "c7c4f5eba16d53a18b2c21cfd61508d51a6d8420c70166296166e447986d2392"
+      "bytes": 4223,
+      "sha256": "008863a3d4eb99ad2699700fc381708c4e61a68e5e0572700c75f9e377521284"
     },
     "armorSide": {
       "file": "kf51_u_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27892,
-      "sha256": "85086088a85ba18f3874287b72e4099955cb2e5db1060c608f41f8da3ed6d5e5"
+      "bytes": 28026,
+      "sha256": "3e12c8e86fde78db49a3359e403d51e21237a04db8282c2676f36abb557ca91b"
     },
     "modulesSide": {
       "file": "kf51_u_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 28078,
-      "sha256": "5a92527282fe27c0f3329d4983c08fe407e5d2b966c81dc368741ba6cf7024d9"
+      "bytes": 28040,
+      "sha256": "c910476618ca696a0ecfe2fc914b9bd1cc649d740bb7aecb79051fcfd66bf8df"
     },
     "crewSide": {
       "file": "kf51_u_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24716,
-      "sha256": "131dfbda0e3a62d854acc54a9fe493a3ecefb4caed0eea6b4fb5033153ffb603"
+      "bytes": 24732,
+      "sha256": "6af5ecdef9f6dca652e26c9dacc9c98e1e10ff65d0e098de9cb6d0f28629793d"
     },
     "markings": {
       "file": "kf51_u_markings.png",
@@ -2036,8 +2032,8 @@
     "technicalLabels": {
       "file": "kf51_u_technical.json",
       "mime": "application/json",
-      "bytes": 5155,
-      "sha256": "03c8744e6624ad329dd0a9624d9bf42287835dad36d7380f6edb033c558c37f0"
+      "bytes": 5153,
+      "sha256": "1013100b2a8e5c312c0a271c301862a3a3dd169fe0dca68ed6a3549472069b6c"
     }
   }
 }

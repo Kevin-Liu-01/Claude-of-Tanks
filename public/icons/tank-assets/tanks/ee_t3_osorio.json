@@ -698,24 +698,20 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.37,-0.288,-0.152],
-        "max": [0.242,0.1832,0.9784],
+        "min": [-0.3748,-0.2856,-0.152],
+        "max": [0.2472,0.1776,0.9784],
         "parts": [
           {
             "min": [-0.0691,-0.0665,-0.032],
             "max": [0.0691,0.024,0.096]
           },
           {
-            "min": [-0.2152,-0.0667,-0.152],
-            "max": [0.242,0.1832,0.9784]
+            "min": [-0.3268,-0.1248,-0.152],
+            "max": [0.2472,0.1536,0.9784]
           },
           {
-            "min": [-0.37,-0.288,-0.144],
-            "max": [0.234,0.166,0.128]
-          },
-          {
-            "min": [-0.2,-0.0376,0.0144],
-            "max": [0.202,0.132,0.1884]
+            "min": [-0.3748,-0.2856,-0.1448],
+            "max": [0.2412,0.1776,0.216]
           }
         ],
         "turretLocal": false
@@ -752,8 +748,8 @@
       }
     ]
   },
-  "geometryHash": "d0f8b294",
-  "metadataHash": "30655412",
+  "geometryHash": "8a7a37bd",
+  "metadataHash": "be2d0709",
   "presentationAnchor": {
     "xM": -0.006,
     "zM": -0.1889
@@ -784,7 +780,7 @@
       "wood": 1,
       "unclassified": 24,
       "gearShadow": 2,
-      "machineGun": 4,
+      "machineGun": 3,
       "canvas": 1
     }
   },
@@ -812,15 +808,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 22758,
-      "sha256": "b2aacb1dc2475663567c1449c8fdbdf2a241e33e8e3b265cc4c2c3ace4c0cd9d",
+      "bytes": 22730,
+      "sha256": "7235a56545cf079260976e7efe3158238a1f328655e9ba99e9ed126f9ed825d5",
       "thumbnail": {
         "file": "thumbs/ee_t3_osorio_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9706,
-        "sha256": "725dfbeb287224790ce9492982d95b68f47dfe2734767b2fcf5cde7e92116f0d",
+        "bytes": 9684,
+        "sha256": "40c05792b558d792c8b9e81eed175d4f4ef38c7d0e00caa92ec045d44f18e095",
         "frame": [15,112,224,249]
       }
     },
@@ -829,16 +825,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 7186,
-      "sha256": "814b4fe8e46ab6452ca3d6e615824be57d67dd2516180ff9bd49fa257c661ae4"
+      "bytes": 7222,
+      "sha256": "69e8f0f3cce622f6c3e9be278fa66ae811988e13956102503896fe2ed9e8b10a"
     },
     "side": {
       "file": "ee_t3_osorio_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 8104,
-      "sha256": "b3ff3a790901771e86b90a8c1f7c588004cfec342348328252924e7512304568"
+      "bytes": 8080,
+      "sha256": "d4a2c845e24a7bbaefb756a8a38264c1e03a5ae68f2c8940ccf2dec9d5799dfd"
     },
     "topSilhouette": {
       "file": "ee_t3_osorio_top_silhouette.png",
@@ -853,32 +849,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4130,
-      "sha256": "5137748cc21912d9b452b343eb9b7899847d17c02c7f6b5f12eb0ec26ad6981f"
+      "bytes": 4133,
+      "sha256": "993d443c65291538cdb507b259264303994d3c114e003d46c338769999ec56e8"
     },
     "armorSide": {
       "file": "ee_t3_osorio_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20974,
-      "sha256": "1256cee6fb6528afc366d2222bcef0a54da6d93d3e8c171841575f417ad550cf"
+      "bytes": 20412,
+      "sha256": "ec7c8904843eb9c7add96a21e12769bbef40dbeadc421d64cf597a09460bb10c"
     },
     "modulesSide": {
       "file": "ee_t3_osorio_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 20564,
-      "sha256": "0529b119fc44539764e299fb4c53382f751a7830f0a799fadc8627bfc4745c52"
+      "bytes": 20574,
+      "sha256": "6ded579831bbe4711e27941df45fefd795781ad497668a2246cac104ea0d8490"
     },
     "crewSide": {
       "file": "ee_t3_osorio_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18324,
-      "sha256": "772a22aac192bcada3ae6f19cd7ba8bcade5f3b6bde6517015ceb618de4cee6f"
+      "bytes": 18334,
+      "sha256": "9d120d045bbccf1536c08800a4725e77b82ff63af8a96869cc5db3ee875d4a61"
     },
     "markings": {
       "file": "ee_t3_osorio_markings.png",
@@ -891,8 +887,8 @@
     "technicalLabels": {
       "file": "ee_t3_osorio_technical.json",
       "mime": "application/json",
-      "bytes": 5563,
-      "sha256": "ec19c099bc32c37c07b162cb2812cdad9a5ace786b89951deae7a75925639fdd"
+      "bytes": 5555,
+      "sha256": "28b00aa2937906ae0e2302197eb77bb2c323f85bd7da41f09f76469baa91432f"
     }
   }
 }

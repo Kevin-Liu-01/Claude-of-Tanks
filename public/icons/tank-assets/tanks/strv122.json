@@ -11040,16 +11040,16 @@
       {
         "volumeId": "M11",
         "name": "roofGun",
-        "min": [-0.3465,-0.047,-0.425],
-        "max": [0.485,0.2254,0.9574],
+        "min": [-0.3605,-0.025,-0.3062],
+        "max": [0.4875,0.2291,0.9574],
         "parts": [
           {
-            "min": [-0.1935,-0.039,-0.425],
-            "max": [0.381,0.138,0.9574]
+            "min": [-0.3605,-0.02,-0.3062],
+            "max": [0.4875,0.2291,0.9574]
           },
           {
-            "min": [-0.3465,-0.047,-0.261],
-            "max": [0.485,0.2254,0.295]
+            "min": [-0.348,-0.025,-0.23],
+            "max": [0.475,0.205,0.26]
           }
         ],
         "turretLocal": false
@@ -11086,8 +11086,8 @@
       }
     ]
   },
-  "geometryHash": "236ce491",
-  "metadataHash": "6697df95",
+  "geometryHash": "bf970948",
+  "metadataHash": "06f4aba7",
   "presentationAnchor": {
     "xM": 0.0026,
     "zM": -0.0229
@@ -11142,39 +11142,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 35576,
-      "sha256": "598331ccf2a9728e35a7b766417aa800bae157ccdd911ed326630b6f5b922636"
+      "bytes": 35680,
+      "sha256": "d132742c4db8cf3bd1028fc68928988e9f897ed0c4ad35038386680c47b1d31a"
     },
     "modulesSide": {
       "file": "strv122_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34008,
-      "sha256": "e59079567d7a53471c722f480f2551c89d0d8f31c40cfc682d00c344078d98b7"
+      "bytes": 33874,
+      "sha256": "2649b2c68966ed1ca83774ced433d7d11833be0564e1897cbe267629848d5c19"
     },
     "crewSide": {
       "file": "strv122_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 30984,
-      "sha256": "f70e4bcb376fa2c091cadd01f242e3a373d12fe9a079f0466c1e239b5b3784dc"
+      "bytes": 31004,
+      "sha256": "05d809dc923d67b02fffaa7027dae3b700772d236be7e8957e992ea640edd3ff"
     },
     "angle": {
       "file": "strv122_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29476,
-      "sha256": "f63e345984fed0a8874427026c9276a93cb63b644e2e28c2291431c827c48487",
+      "bytes": 29516,
+      "sha256": "19b0e34d6e33ac14e39d92008b072395878f01e7ac959b8aec47bb28c82735bb",
       "thumbnail": {
         "file": "thumbs/strv122_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 11734,
-        "sha256": "229aa0d95f9a2271477ca6a01eb78a44fe0b017dcafa9dfd32ca40628c2a6fca",
+        "bytes": 11726,
+        "sha256": "28eefea6b06183419c12b948c97e2e6e0c8ee229c843970e0bf17e5c2603a64c",
         "frame": [23,96,226,250]
       }
     },
@@ -11183,16 +11183,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17242,
-      "sha256": "c6eee38293100437e6a523a0a377323b79ba58de44242cef3557174c662ce840"
+      "bytes": 17264,
+      "sha256": "42b1590a96a10074e795d369f8b7bbb3234be3a54dfab60b793d71a7c538ff37"
     },
     "side": {
       "file": "strv122_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 14198,
-      "sha256": "805c29f67b6f8ecff2b61e9e67d5fb96310487efb49ee5c841278a53d3386939"
+      "bytes": 14216,
+      "sha256": "8803c287c15a9abbda25f26ea065a9ac829d0e0787eedc37c194c02e244e84eb"
     },
     "topSilhouette": {
       "file": "strv122_top_silhouette.png",
@@ -11207,8 +11207,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 5391,
-      "sha256": "2dcf3be9f1cba3d50f2678011a3642f8181d81f2f8a32933c52c7e57ddc69e52"
+      "bytes": 5412,
+      "sha256": "ef62855747588e95799dbf078cfecddaa1b77623d1a19902f3b2573f0b33ba36"
     },
     "markings": {
       "file": "strv122_markings.png",
@@ -11221,8 +11221,8 @@
     "technicalLabels": {
       "file": "strv122_technical.json",
       "mime": "application/json",
-      "bytes": 4740,
-      "sha256": "15b67cdd67a7ff20aaa398a81a25090ca7f6d5f4592dadf9d948b98ef01fa9ac"
+      "bytes": 4741,
+      "sha256": "9564efcbe0f2a1b92b6c89a3d00a7d3e01af567592df3662124a20924f773c00"
     }
   }
 }

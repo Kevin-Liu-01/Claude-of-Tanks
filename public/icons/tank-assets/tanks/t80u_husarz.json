@@ -52027,20 +52027,24 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.4205,-0.14,-0.4181],
-        "max": [0.33,0.295,1.01],
+        "min": [-0.4125,-0.079,-0.4181],
+        "max": [0.3515,0.295,1.01],
         "parts": [
           {
-            "min": [-0.4205,-0.067,-0.4181],
-            "max": [0.14,0.225,1.01]
+            "min": [-0.0334,-0.0405,0.2238],
+            "max": [0.0334,0.0334,1.01]
           },
           {
-            "min": [-0.407,-0.14,-0.39],
-            "max": [0.33,0.295,0.43]
+            "min": [-0.4125,-0.079,-0.4181],
+            "max": [0.3515,0.2796,0.36]
           },
           {
-            "min": [0.2055,0.122,0.1885],
-            "max": [0.2995,0.293,0.2035]
+            "min": [-0.4025,-0.0788,-0.338],
+            "max": [0.3385,0.295,0.3359]
+          },
+          {
+            "min": [0.2021,0.1325,0.198],
+            "max": [0.3009,0.2716,0.204]
           }
         ],
         "turretLocal": false
@@ -52070,8 +52074,8 @@
       }
     ]
   },
-  "geometryHash": "9b39e66b",
-  "metadataHash": "58dbd408",
+  "geometryHash": "ae1a1c38",
+  "metadataHash": "b19caff9",
   "presentationAnchor": {
     "xM": 0.001,
     "zM": -0.0465
@@ -52095,9 +52099,9 @@
       "trackBand": 2,
       "trackPad": 1,
       "trackPadSimplified": 1,
-      "armorPaint": 19,
+      "armorPaint": 15,
       "opticGlass": 4,
-      "gunmetal": 12,
+      "gunmetal": 11,
       "canvas": 5,
       "unclassified": 5,
       "gearShadow": 1,
@@ -52128,40 +52132,40 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 34296,
-      "sha256": "31d3b3b637fa12d3d0f6d5fcfb1f452adedd123581a851577716c5daffe9a3be"
+      "bytes": 34362,
+      "sha256": "465462ab75cb8291616799fb889f28a2d3bb56f88e47dbe88aa9fe3dada5b276"
     },
     "modulesSide": {
       "file": "t80u_husarz_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26436,
-      "sha256": "87095674ac91d4e540f7959924d8ead9a44fe29280ebaeb4ab8cc697e6e682b0"
+      "bytes": 26260,
+      "sha256": "bf888144df9ac7e0ba1fd8f4a191e2da3fc01f5f3e3a35c011a1d26b94ea3cb7"
     },
     "crewSide": {
       "file": "t80u_husarz_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24210,
-      "sha256": "0ed5a8ba832348a896eb2183e18e20ee4900cab588b6a5491f54b47329913595"
+      "bytes": 24398,
+      "sha256": "d83c4912e54aa585e66d1a6407d5b4d1a85e01d0138ca0bd1f2b1c287c2201d3"
     },
     "angle": {
       "file": "t80u_husarz_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 26466,
-      "sha256": "14078f35d1e3404893b1afe7674f7d8b76775304517a4bf96e7cf93eb7040b1f",
+      "bytes": 26436,
+      "sha256": "c322868091d5a21b366d746b108a29686e59ab18f95abf4e6f9f6712e00a4723",
       "thumbnail": {
         "file": "thumbs/t80u_husarz_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 9974,
-        "sha256": "2ae265d4f5b6fb62d8112e4890a35535b40a2b523721f21b90b47b85398d6ffe",
-        "frame": [25,121,229,249]
+        "bytes": 10000,
+        "sha256": "70c52ba34013d5b96cd60f4de785e3e76ce68e3acd5d49921a77a9b19c7beff5",
+        "frame": [25,122,229,249]
       }
     },
     "top": {
@@ -52169,16 +52173,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 18868,
-      "sha256": "8d1e3083cbff183c104ed3a7ac47ad1d2a79da8558ee82704fa478df25ebaae3"
+      "bytes": 18844,
+      "sha256": "f11bc5f37319f418fd0e9a897bb3c06f7a751651d9060b98dd61419604fa51c6"
     },
     "side": {
       "file": "t80u_husarz_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10146,
-      "sha256": "bbdb732ab8e2551157398fd5bf33cf9681fcb2530a5d8f9776b0f14688663192"
+      "bytes": 10218,
+      "sha256": "f4e9289dccc28745fc4a91a9149c6e91d28c9fd4c3235c84bcfed0e535f73215"
     },
     "topSilhouette": {
       "file": "t80u_husarz_top_silhouette.png",
@@ -52193,8 +52197,8 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4194,
-      "sha256": "34a830c3428daeec001b6f29fc352959f204887e22c7b3fbfc859080e6461d1f"
+      "bytes": 4238,
+      "sha256": "ad1cb288cf879ee7e3d83222b6f5a9d1d50caefca1e7b5e8de0a2adac70733ec"
     },
     "markings": {
       "file": "t80u_husarz_markings.png",
@@ -52207,8 +52211,8 @@
     "technicalLabels": {
       "file": "t80u_husarz_technical.json",
       "mime": "application/json",
-      "bytes": 5340,
-      "sha256": "f5efd8d5f8080967cabf308502fe9fec2559c9936b896094a0f32d43e6290f0b"
+      "bytes": 5342,
+      "sha256": "fb63ad2566bbd3a14d7d186c07472cf39766fa62e4609bae4b39e9b7764ba99c"
     }
   }
 }

@@ -4271,16 +4271,16 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.246,-0.504,-0.2195],
-        "max": [0.194,0.15,0.872],
+        "min": [-0.1207,-0.207,-0.1955],
+        "max": [0.1786,0.15,0.872],
         "parts": [
           {
             "min": [-0.1207,-0.104,-0.1955],
             "max": [0.1786,0.15,0.872]
           },
           {
-            "min": [-0.246,-0.504,-0.2195],
-            "max": [0.194,0.0861,0.4195]
+            "min": [0.0496,-0.207,0.197],
+            "max": [0.1747,0.0861,0.4195]
           }
         ],
         "turretLocal": false
@@ -4310,17 +4310,17 @@
       }
     ]
   },
-  "geometryHash": "1f81bb72",
-  "metadataHash": "cfc7523c",
+  "geometryHash": "5fd933ff",
+  "metadataHash": "3eca6af3",
   "presentationAnchor": {
-    "xM": -0.007,
-    "zM": -0.0209
+    "xM": -0.009,
+    "zM": 0.0003
   },
-  "presentationHash": "1fd2c689",
+  "presentationHash": "0e9de4ce",
   "presentationProjection": {
     "centerYM": 1.7157,
-    "topHalfM": 7.5551,
-    "sideHalfM": 3.7775
+    "topHalfM": 7.5324,
+    "sideHalfM": 3.7662
   },
   "appearance": {
     "version": 1,
@@ -4367,39 +4367,39 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 19882,
-      "sha256": "edf8e7c54c868f4f8fbe92c49b8a568c93bac1ea88419818b4bcd4f9f760cae9"
+      "bytes": 19872,
+      "sha256": "406b846c1b332ae67e5199496c9eb77f0bb18b7a19dccc89b20cca8666974413"
     },
     "modulesSide": {
       "file": "t90sm_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 17372,
-      "sha256": "ddee3e289d8645c2d78a7f0e90693046032bf3f77a631c54092ad54b97406b89"
+      "bytes": 17374,
+      "sha256": "8ddb1b36328e604c086e7c4ee4ea2ee182e3de6a2afd8cd29c540a4756d75ab1"
     },
     "crewSide": {
       "file": "t90sm_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15474,
-      "sha256": "45840cb51a9719c02bf5a0ce934bd854481cf0761b887c27037d97509660e944"
+      "bytes": 15540,
+      "sha256": "210e087db6232cc85ec338338c48080aaffb00440bd945e521f765a9f400f95b"
     },
     "angle": {
       "file": "t90sm_angle.webp",
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27648,
-      "sha256": "2973ecb3bbdac707d031b7f07a1aeb80b5fcd1b8463348f2ed3210a9f33d535f",
+      "bytes": 28578,
+      "sha256": "7ba6ea571700a771f31f0046055b9a47ba44e54c930b48dd13bad632749401a0",
       "thumbnail": {
         "file": "thumbs/t90sm_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10802,
-        "sha256": "b893748227464619b90b87e92e03ad8e61b1e449ed2a2ad4db6d698a400df704"
+        "bytes": 10868,
+        "sha256": "a6b35435489eab600540fbc9804c4d1b1e9811515662650e332892e59ff05c50"
       }
     },
     "top": {
@@ -4407,32 +4407,32 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 10388,
-      "sha256": "3eafb567dad71b4ec7ff7faff361f2ed0e8285cea9ec58a1045fa16041836845"
+      "bytes": 10650,
+      "sha256": "32ff3e18e6cb864586012fe442c40a7f812777c72a21bfcc41c22ed59f4179cd"
     },
     "side": {
       "file": "t90sm_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 9818,
-      "sha256": "09915be83285a42441f0c4d31d80c4098a73688d684800abe4997c7f66dbcdf7"
+      "bytes": 9876,
+      "sha256": "e43426bbd50bb69128a657c548c1785ada7449600ac981974c35a798e9f7e68c"
     },
     "topSilhouette": {
       "file": "t90sm_top_silhouette.png",
       "width": 128,
       "height": 128,
       "mime": "image/png",
-      "bytes": 1335,
-      "sha256": "8685faaa7f10d0bd0328102ef85d744dd2bf2652e482773aa9d40314265de0cd"
+      "bytes": 1279,
+      "sha256": "b42c5b651d84a54ba85347a2de7a5d2f7a8e457aa22f84f990b39ecbb6023140"
     },
     "sideSilhouette": {
       "file": "t90sm_side_silhouette.png",
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4353,
-      "sha256": "9004f05f8ff89e5f212efd1a122af8eb49d77fc55f24e400218c11cbb13f9556"
+      "bytes": 4419,
+      "sha256": "72d262f9ccbe5ca8ce5fde738b9c7d39314d042c27f699f78c51242b3db632b7"
     },
     "markings": {
       "file": "t90sm_markings.png",
@@ -4445,8 +4445,8 @@
     "technicalLabels": {
       "file": "t90sm_technical.json",
       "mime": "application/json",
-      "bytes": 4350,
-      "sha256": "42748254b83d523333a70889015db5e0b65996ca20a81d18092e31708cbfed26"
+      "bytes": 4349,
+      "sha256": "72ddd46a18e97d266bef999bc14db813d4b8353799128142df10699ce03cb36d"
     }
   }
 }

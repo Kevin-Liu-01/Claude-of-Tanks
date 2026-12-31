@@ -301,7 +301,7 @@
       {
         "volumeId": "M12",
         "name": "roofGun",
-        "min": [-0.3346,-0.1403,-0.1225],
+        "min": [-0.3371,-0.1404,-0.1225],
         "max": [0.0965,0.0911,0.9328],
         "parts": [
           {
@@ -309,16 +309,12 @@
             "max": [0.0854,0.028,0.2555]
           },
           {
-            "min": [-0.3346,-0.1281,-0.1225],
+            "min": [-0.2884,-0.0382,-0.1225],
             "max": [0.0965,0.0911,0.9328]
           },
           {
-            "min": [-0.3196,-0.1403,-0.098],
-            "max": [-0.1481,0.0542,0.119]
-          },
-          {
-            "min": [-0.2166,0.0158,0.0223],
-            "max": [-0.0464,0.0844,0.1352]
+            "min": [-0.3371,-0.1404,-0.1022],
+            "max": [-0.0447,0.0876,0.1492]
           }
         ],
         "turretLocal": false
@@ -348,8 +344,8 @@
       }
     ]
   },
-  "geometryHash": "105f92e9",
-  "metadataHash": "4faf9e70",
+  "geometryHash": "adca840e",
+  "metadataHash": "959cd997",
   "presentationAnchor": {
     "xM": 0.0063,
     "zM": -0.1209
@@ -367,7 +363,7 @@
       "gunmetal": 12,
       "gearShadow": 2,
       "armorPaint": 9,
-      "machineGun": 11,
+      "machineGun": 10,
       "opticGlass": 4,
       "fittingPaint": 6,
       "wheelTire": 2,
@@ -409,15 +405,15 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27102,
-      "sha256": "f59bb537ccb88ffbaf3ee52f5079edd3c4815ab45eb3ce60bf1611f7de009cd9",
+      "bytes": 27170,
+      "sha256": "6d87cfb4df1a8a08b4cee3c46f22d65e09c12504f02b4a438a601952a069edde",
       "thumbnail": {
         "file": "thumbs/strv152_angle.webp",
         "width": 256,
         "height": 256,
         "mime": "image/webp",
-        "bytes": 10420,
-        "sha256": "907deb6d0b7394cacb80dc093c334220549a05cce38e6a7d53798fa16cbcfe6b",
+        "bytes": 10410,
+        "sha256": "a7610ee94738e2e54f5265f2cfcbd497483918ec9bc6696bd7e72877944bd9a1",
         "frame": [18,120,225,249]
       }
     },
@@ -426,16 +422,16 @@
       "width": 512,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 15838,
-      "sha256": "71b90082acb13984fad482a44e8958cf10a84f0a8dd02d6bccb06298f3e0e4f7"
+      "bytes": 15832,
+      "sha256": "c8f723215938f8f25d6e1d8baaee292e39b02d316ff4cb16f38a3f25bdcedc05"
     },
     "side": {
       "file": "strv152_side.webp",
       "width": 512,
       "height": 256,
       "mime": "image/webp",
-      "bytes": 10204,
-      "sha256": "d0c3265bf5153c9d89df55370b353ead24dc7038b80536a493ac8821ada5aa59"
+      "bytes": 10212,
+      "sha256": "906d088a96e20ba36e33b961ad189d5e869096ea9f1030bbf0c5eaccd1746923"
     },
     "topSilhouette": {
       "file": "strv152_top_silhouette.png",
@@ -450,32 +446,32 @@
       "width": 256,
       "height": 128,
       "mime": "image/png",
-      "bytes": 4138,
-      "sha256": "d95108b6de66ac6510ac1bbcecff12de40c5f5319034b96f338c4c93661568d9"
+      "bytes": 4139,
+      "sha256": "eb7c27e46341612bec464bf843843c4e54f64563b511ed61cc4fd71f75a1afb4"
     },
     "armorSide": {
       "file": "strv152_armor_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 27596,
-      "sha256": "7c089fc5ac6e0ecab08e34e2e8ee6877dd71b63a339032f0d58e739457869208"
+      "bytes": 27642,
+      "sha256": "063ac26ba1ae15258a93b1dd8b90871f21230f9631bd1041ac765b851460cc99"
     },
     "modulesSide": {
       "file": "strv152_modules_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 24148,
-      "sha256": "c87f91547397283c8ac8ddb8d0170899b69542b4bec2e01547e698bc2b65cf61"
+      "bytes": 24146,
+      "sha256": "020377d664305a6f2cf16e09a2f31fa1d5b59deab5a568b7357ec59bf6255c04"
     },
     "crewSide": {
       "file": "strv152_crew_side.webp",
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 23502,
-      "sha256": "220472f7203d90485ee2fbd6438aad2cc8b61509b9ba1c205722e6aaebd36178"
+      "bytes": 23546,
+      "sha256": "f3a326823fd587bdb5179f0d296befcfd8576a71fe694e4194a5f0bc87da0307"
     },
     "markings": {
       "file": "strv152_markings.png",
@@ -488,8 +484,8 @@
     "technicalLabels": {
       "file": "strv152_technical.json",
       "mime": "application/json",
-      "bytes": 3361,
-      "sha256": "4a12dc9c98b0c19752a56205629f9f401d1c619bd72af82c1024e1adba963fb0"
+      "bytes": 3253,
+      "sha256": "d7001613d034af499021a69b77179ca5eb67688c00717b81b3eccc4aa314d023"
     }
   }
 }
