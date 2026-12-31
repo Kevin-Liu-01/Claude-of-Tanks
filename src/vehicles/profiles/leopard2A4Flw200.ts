@@ -257,7 +257,8 @@ export function addLeopardFlw200(P: TankBuilderPort, o: LeopardFlw200Options): v
       // the tie across the deck to the arm's foot, and the flank armour on its two stand-offs
       add('paint', bevelled(0.036, 0.026, 0.150, 0.004, 0.004), armX(side) - side * 0.013, deckTop - 0.012, trunnion.z - 0.012);
       const px = plate(side), y0 = deckTop + 0.030, y1 = pinY - 0.046;
-      boltedPlate(add, [[px, y0, -0.165], [px, y0, 0.190], [px, y0 + 0.050, 0.225], [px, y1 - 0.030, 0.225], [px, y1, 0.180], [px, y1, -0.150], [px, y1 - 0.035, -0.185], [px, y0 + 0.035, -0.185]],
+      // (one front corner: at this height its two met within half a millimetre, and each brought its own bolt, 293)
+      boltedPlate(add, [[px, y0, -0.165], [px, y0, 0.190], [px, (y0 + y1) / 2 + 0.010, 0.225], [px, y1, 0.180], [px, y1, -0.150], [px, y1 - 0.035, -0.185], [px, y0 + 0.035, -0.185]],
         0.014, 0.003, [0, y0, 0], 0.016, 0.006);
       for (const lz of [trunnion.z - 0.060, trunnion.z + 0.036]) add('steel', cylX(0.010, 0.040, 8), armX(side) + side * (armT / 2 + 0.012), y0 + 0.030, lz);
     }
