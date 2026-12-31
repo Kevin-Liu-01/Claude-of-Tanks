@@ -975,6 +975,7 @@ function classicVCradle(P: TankBuilderPort): void {
   add('paint',bevelled(.300,.170,.034,.004,.004),-.017,-.307,-.215);
   add('paint',bevelled(.300,.030,.250,.006,.005),-.017,-.222,-.040);
   armouredCase(add,'paint',{x:-.0475,y:-.3386,z:-.3198,w:.208,h:.183,d:.140},['z-'],.012);
+  add('paint',bevelled(.150,.120,.032,.004,.004),-.0475,-.3300,-.2410); // the motor's flange on the cross plate
   add('steel',turnedX([[0,-.150],[.028,-.150],[.028,.150],[0,.150]],q?14:9),-.230,-.240,-.159);
   trunnionArms(add,q,{arm:.107,t:.022,foot:-.208,low:[-.070,.070],boss:.046,cradle:.083,drive:0,y:py});
   // the sight's pod at the front right of the gun, on its bracket off the base
