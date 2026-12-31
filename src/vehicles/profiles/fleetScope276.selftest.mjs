@@ -420,6 +420,24 @@ const MOVED_ON_PURPOSE = Object.freeze({
     ...['ttd_120', 'ttd_140'].map((id) => [id, ['armor', 'build', 'anatomy'],
       'the idler and the sprocket are raised, and the track plates follow (Kevin 2026-12-30)']),
   ].map(([id, kinds, why]) => [id, Object.freeze({ kinds: Object.freeze(kinds), why: `gun-fit-292: ${why} [${kinds.join(', ')}]` })])),
+  // roof-guns-292 (Kevin 2026-12-29: "make these older auto cannon/ auto turret / machine guns a lot more realistic"; 2026-12-30
+  // on the sheets: "Yes, do the rest", "Yes, approved"). The roof mounts are drawn anew and their own hit boxes follow; no plate of
+  // a tank moved. Each row carries the kinds its id's earlier row names and adds the ones measured on the rebuilt 293 tree. The
+  // mounts' other tanks move only kinds an earlier row already names.
+  ...Object.fromEntries([
+    ...['amx30b', 'amx40', 'bm_oplot_m', 'bm_oplot_t', 'challenger3_td_rws', 'ee_t3_osorio', 'ee_t4_osorio',
+      'jpz_e100', 'kf51_evo', 'object195', 'pt84_sokol', 'pt84_zbik', 'strv122', 't64bv1', 't64bv_donbas',
+      't72b3_baszta', 't72b3_sich', 't72b3_zubr', 't72b3_zubr_ii', 't72b3m_hetman', 't72b3m_hetman_ii',
+      't72b3m_szabla', 't72b3m_wilk', 't80u_husarz', 't80u_irbis', 't80u_yun', 't84bm_oplot_m', 't90a', 't90a_2004',
+      't90a_2006', 't90a_vladimir', 'type10', 'type10_dozer', 'type10_tk_x', 'type90', 'type90b', 'ua_m1a2_abrams']
+      .map((id) => [id, ['armor', 'build']]),
+    ...['chieftain_mk9', 'leclerc_sxxi', 'leo2_improved', 'leo2a4_otco', 'leo2a4m_can', 'leopard2_proto',
+      'm1a1_abrams_aim', 'm1a1_abrams_fep', 'm1a1_abrams_hc', 'm1a1_abrams_sa', 'm1a3', 'strv103e', 't90m',
+      't90m_proryv', 't90ms_2011', 't90ms_tagil', 'ztz100', 'ztz20', 'ztz99a2_qinglong']
+      .map((id) => [id, ['armor', 'build', 'anatomy']]),
+    ...['object477_molot', 'pt64_tur', 't64b1v_2022', 't64bm1m', 't64bv', 't90', 't90_1992']
+      .map((id) => [id, ['build']]),
+  ].map(([id, kinds]) => [id, Object.freeze({ kinds: Object.freeze(kinds), why: `roof-guns-292: the roof mount is drawn anew and its hit box follows [${kinds.join(', ')}]` })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
@@ -479,11 +497,14 @@ if (process.argv.includes('--write')) {
   assert.ok(buildOnly, 'control: some id has a moved-on-purpose row without armour');
   const armorMoved = { ...rows, [buildOnly]: { ...rows[buildOnly], armor: 'moved' } };
   assert.deepEqual(outOfScope(baseline, armorMoved), [`${buildOnly} (armor)`], `control: ${buildOnly}'s armour moving is caught (its row names ${MOVED_ON_PURPOSE[buildOnly].kinds.join(', ')})`);
-  // a { kinds: ['build'] } row: the T-90A's build may move, its armour may not
-  const t90aBuild = { ...rows, t90a: { ...rows.t90a, build: 'moved' } };
-  assert.deepEqual(outOfScope(baseline, t90aBuild), [], 'control: the T-90A build-only row lets its build move');
-  const t90aArmor = { ...rows, t90a: { ...rows.t90a, build: 'moved', armor: 'moved' } };
-  assert.deepEqual(outOfScope(baseline, t90aArmor), ['t90a (armor)'], 'control: the T-90A build-only row still catches its armour');
+  // a { kinds: ['build'] } row, picked the same way (the T-90A until roof-guns-292 moved its roof gun's hit box): its build
+  // may move, its armour may not
+  const buildRow = Object.keys(rows).find((id) => !TARGETS.includes(id) && baseline[id] && MOVED_ON_PURPOSE[id]?.kinds?.join() === 'build');
+  assert.ok(buildRow, 'control: some id has a build-only row');
+  const buildMoved = { ...rows, [buildRow]: { ...rows[buildRow], build: 'moved' } };
+  assert.deepEqual(outOfScope(baseline, buildMoved), [], `control: ${buildRow}'s build-only row lets its build move`);
+  buildMoved[buildRow].armor = 'moved';
+  assert.deepEqual(outOfScope(baseline, buildMoved), [`${buildRow} (armor)`], `control: ${buildRow}'s build-only row still catches its armour`);
   // a slab-mirror { kinds: ['build'] } row: the BWP-1's anatomy moving is still caught
   const bwp1Anatomy = { ...rows, bwp1: { ...rows.bwp1, anatomy: 'moved' } };
   assert.deepEqual(outOfScope(baseline, bwp1Anatomy), ['bwp1 (anatomy)'], 'control: the BWP-1 build-only slab row still catches its anatomy');
