@@ -270,7 +270,7 @@ comp	world:tool:trenches	7800bbc98d01395f
 comp	world:tool:wreckPlan	514fd6ca7e513409
 core	6fb013eddf965565
 file	anatomy	src/vehicles/combatAnatomyCalibrations.ts	b406136800fc6e53
-file	anatomy	src/vehicles/combatAnatomyGroups/abrams.generated.ts	0cbb40972fdecb40
+file	anatomy	src/vehicles/combatAnatomyGroups/abrams.generated.ts	a3f4d6cbb1104845
 file	anatomy	src/vehicles/combatAnatomyGroups/abramsSourceX.generated.ts	d91f3d6405fcf260
 file	anatomy	src/vehicles/combatAnatomyGroups/aft10X.generated.ts	393fefe8d2caa215
 file	anatomy	src/vehicles/combatAnatomyGroups/afv.generated.ts	64b0b859222f1aad
@@ -284,7 +284,7 @@ file	anatomy	src/vehicles/combatAnatomyGroups/australia.generated.ts	931506047eb
 file	anatomy	src/vehicles/combatAnatomyGroups/bmp3mDragun125X.generated.ts	540ed766be71e4d9
 file	anatomy	src/vehicles/combatAnatomyGroups/borsuk.generated.ts	c7715878c07b7e2b
 file	anatomy	src/vehicles/combatAnatomyGroups/brazil.generated.ts	81bc9fd1a8c3aaa2
-file	anatomy	src/vehicles/combatAnatomyGroups/challenger.generated.ts	d84c8a589e4b5ce4
+file	anatomy	src/vehicles/combatAnatomyGroups/challenger.generated.ts	057d2b04e1c20565
 file	anatomy	src/vehicles/combatAnatomyGroups/challenger1X.generated.ts	e15bfa2901f5c2f7
 file	anatomy	src/vehicles/combatAnatomyGroups/chieftain10X.generated.ts	d395a134b836363a
 file	anatomy	src/vehicles/combatAnatomyGroups/chieftain5X.generated.ts	eb56afc3967bbcb5
@@ -314,11 +314,11 @@ file	anatomy	src/vehicles/combatAnatomyGroups/korea.generated.ts	46362a457b8cc3f
 file	anatomy	src/vehicles/combatAnatomyGroups/kurganetsX.generated.ts	e9910496e2a58a4d
 file	anatomy	src/vehicles/combatAnatomyGroups/leclercClassicX.generated.ts	5f640448f362ab7a
 file	anatomy	src/vehicles/combatAnatomyGroups/leclercX.generated.ts	7f4a21be2061f85b
-file	anatomy	src/vehicles/combatAnatomyGroups/leopard.generated.ts	4755f58353c2a0fa
+file	anatomy	src/vehicles/combatAnatomyGroups/leopard.generated.ts	daaf189e53a258d2
 file	anatomy	src/vehicles/combatAnatomyGroups/leopard2a3B4.generated.ts	3b7e1acc9c894e6a
-file	anatomy	src/vehicles/combatAnatomyGroups/leopard2a4Family.generated.ts	5871225d40b806dd
+file	anatomy	src/vehicles/combatAnatomyGroups/leopard2a4Family.generated.ts	e4c38497a1d2859c
 file	anatomy	src/vehicles/combatAnatomyGroups/leopardA6X.generated.ts	ce1255c6e7d8a337
-file	anatomy	src/vehicles/combatAnatomyGroups/leopardX.generated.ts	ee405897d5f54768
+file	anatomy	src/vehicles/combatAnatomyGroups/leopardX.generated.ts	eb02023dd15bb599
 file	anatomy	src/vehicles/combatAnatomyGroups/loara.generated.ts	f07e5c0288696541
 file	anatomy	src/vehicles/combatAnatomyGroups/lrmvLynx.generated.ts	702fd1b66548c0b4
 file	anatomy	src/vehicles/combatAnatomyGroups/lvkv9040.generated.ts	2984360eefc53eae
@@ -330,19 +330,19 @@ file	anatomy	src/vehicles/combatAnatomyGroups/marder2.generated.ts	1190c243e4091
 file	anatomy	src/vehicles/combatAnatomyGroups/marksman.generated.ts	f6cecd84e8e1904d
 file	anatomy	src/vehicles/combatAnatomyGroups/merkava.generated.ts	d705183d7f06fc48
 file	anatomy	src/vehicles/combatAnatomyGroups/merkavaX.generated.ts	4ebc1b8d05bb062e
-file	anatomy	src/vehicles/combatAnatomyGroups/misc.generated.ts	e4de561f3fb1205b
-file	anatomy	src/vehicles/combatAnatomyGroups/modern2.generated.ts	83862d078ec9e34f
+file	anatomy	src/vehicles/combatAnatomyGroups/misc.generated.ts	3615dd66069d3a43
+file	anatomy	src/vehicles/combatAnatomyGroups/modern2.generated.ts	ce98da572f218b7c
 file	anatomy	src/vehicles/combatAnatomyGroups/modern3Core.generated.ts	8bfee99c221a5bdf
-file	anatomy	src/vehicles/combatAnatomyGroups/nationalModernization.generated.ts	41f87ec916ab2eab
+file	anatomy	src/vehicles/combatAnatomyGroups/nationalModernization.generated.ts	854b824b27c380d4
 file	anatomy	src/vehicles/combatAnatomyGroups/patton.generated.ts	e7232c7e5ba072c2
-file	anatomy	src/vehicles/combatAnatomyGroups/poland.generated.ts	707a4900081f74fa
+file	anatomy	src/vehicles/combatAnatomyGroups/poland.generated.ts	a3c4d70ecc9791cf
 file	anatomy	src/vehicles/combatAnatomyGroups/pumaS1SourceX.generated.ts	e0065f9867a5370f
 file	anatomy	src/vehicles/combatAnatomyGroups/russia.generated.ts	6e40c79f54766a70
 file	anatomy	src/vehicles/combatAnatomyGroups/russia152.generated.ts	877378220e08b044
 file	anatomy	src/vehicles/combatAnatomyGroups/sabraMk2SourceX.generated.ts	d754ca71495abc21
-file	anatomy	src/vehicles/combatAnatomyGroups/sheridan.generated.ts	8bc433b86f301040
+file	anatomy	src/vehicles/combatAnatomyGroups/sheridan.generated.ts	bbfb06ef57bcf2a3
 file	anatomy	src/vehicles/combatAnatomyGroups/sinoSovietConcepts.generated.ts	0655e239b1ba14b8
-file	anatomy	src/vehicles/combatAnatomyGroups/southAfrica.generated.ts	7c54ae998b83381a
+file	anatomy	src/vehicles/combatAnatomyGroups/southAfrica.generated.ts	027b7420a6707f3d
 file	anatomy	src/vehicles/combatAnatomyGroups/sovietHeavy.generated.ts	b5a578118fd1e48e
 file	anatomy	src/vehicles/combatAnatomyGroups/strv122X.generated.ts	a7e4fac276873994
 file	anatomy	src/vehicles/combatAnatomyGroups/sweden.generated.ts	ce5e99f2ecaa40f9
@@ -359,9 +359,9 @@ file	anatomy	src/vehicles/combatAnatomyGroups/t80.generated.ts	46d33936f96b7836
 file	anatomy	src/vehicles/combatAnatomyGroups/t80uX.generated.ts	e44047a9c880b455
 file	anatomy	src/vehicles/combatAnatomyGroups/t90AwX.generated.ts	430886c7a17d2f79
 file	anatomy	src/vehicles/combatAnatomyGroups/t90BurlakX.generated.ts	5bef6a939a9e0b27
-file	anatomy	src/vehicles/combatAnatomyGroups/t90X.generated.ts	a3e9cac2f5a8c245
-file	anatomy	src/vehicles/combatAnatomyGroups/t90_1992.generated.ts	0ddcca433fa679e5
-file	anatomy	src/vehicles/combatAnatomyGroups/t90msX.generated.ts	822d55dded79e36e
+file	anatomy	src/vehicles/combatAnatomyGroups/t90X.generated.ts	07c5f01de40651fd
+file	anatomy	src/vehicles/combatAnatomyGroups/t90_1992.generated.ts	58f80f3564ca05c1
+file	anatomy	src/vehicles/combatAnatomyGroups/t90msX.generated.ts	b86d9618ceb9fc2d
 file	anatomy	src/vehicles/combatAnatomyGroups/t95.generated.ts	544c1b08aa9c68cf
 file	anatomy	src/vehicles/combatAnatomyGroups/tos1aTagil.generated.ts	95bb2f9c83bdd210
 file	anatomy	src/vehicles/combatAnatomyGroups/type10X.generated.ts	80ebcca954754f2a
@@ -369,15 +369,15 @@ file	anatomy	src/vehicles/combatAnatomyGroups/type87.generated.ts	9aa0d857f8ebe1
 file	anatomy	src/vehicles/combatAnatomyGroups/type89SourceX.generated.ts	8f37ec9d98ff5c54
 file	anatomy	src/vehicles/combatAnatomyGroups/type90X.generated.ts	a980d672cc9d2fd7
 file	anatomy	src/vehicles/combatAnatomyGroups/type96bX.generated.ts	7ccc0565a7f396ef
-file	anatomy	src/vehicles/combatAnatomyGroups/uk.generated.ts	4dc318a572756791
-file	anatomy	src/vehicles/combatAnatomyGroups/ukraine.generated.ts	423e0e8194fbd14e
+file	anatomy	src/vehicles/combatAnatomyGroups/uk.generated.ts	dffcc9928d4f8fc8
+file	anatomy	src/vehicles/combatAnatomyGroups/ukraine.generated.ts	e00a38e15d1b1b78
 file	anatomy	src/vehicles/combatAnatomyGroups/xk2.generated.ts	9376d808153ce4db
 file	anatomy	src/vehicles/combatAnatomyLoaders.generated.ts	ced52500a5399252
 file	centering	src/vehicles/presentationAnchors.generated.ts	1c18de4edfef2043
 file	collision	server/world-collision-manifests/index.json	e99d9787f5614b85
 file	controls	src/ui/garageAuxiliarySummary.generated.ts	3b0e02f3d75f74cf
-file	controls	src/vehicles/auxiliaryInventory.generated.ts	faaf1d970e58ba41
-file	controls	src/vehicles/auxiliaryRoofGuns.generated.ts	137dbacf5fed0a4b
+file	controls	src/vehicles/auxiliaryInventory.generated.ts	f3391ba28030c89b
+file	controls	src/vehicles/auxiliaryRoofGuns.generated.ts	bb68a7e42b8668e5
 file	controls	src/vehicles/decorInStationArcs.generated.ts	bfd5cc323d3ad57c
 file	controls	src/vehicles/inertDrawnWeapons.generated.ts	38b586123e4eb814
 file	crewSeats	src/vehicles/crewSeatGroups/abrams.generated.ts	9ddfc6f1e27f8f6a
@@ -394,7 +394,7 @@ file	crewSeats	src/vehicles/crewSeatGroups/australia.generated.ts	72b36ea4725cb6
 file	crewSeats	src/vehicles/crewSeatGroups/bmp3mDragun125X.generated.ts	1d190069dd00f645
 file	crewSeats	src/vehicles/crewSeatGroups/borsuk.generated.ts	749b86d6841268d6
 file	crewSeats	src/vehicles/crewSeatGroups/brazil.generated.ts	271d9e1cfc066a63
-file	crewSeats	src/vehicles/crewSeatGroups/challenger.generated.ts	323241297614fa22
+file	crewSeats	src/vehicles/crewSeatGroups/challenger.generated.ts	b5a720c14f89ce7b
 file	crewSeats	src/vehicles/crewSeatGroups/challenger1X.generated.ts	508a9729b9d4a17a
 file	crewSeats	src/vehicles/crewSeatGroups/chieftain10X.generated.ts	146c2c66c4e46fa2
 file	crewSeats	src/vehicles/crewSeatGroups/chieftain5X.generated.ts	7523dded3e5b6de6
@@ -452,7 +452,7 @@ file	crewSeats	src/vehicles/crewSeatGroups/russia152.generated.ts	c9cdf880b85e70
 file	crewSeats	src/vehicles/crewSeatGroups/sabraMk2SourceX.generated.ts	6c3c9127ef8bbb17
 file	crewSeats	src/vehicles/crewSeatGroups/sheridan.generated.ts	8eb496fa5a05f1a9
 file	crewSeats	src/vehicles/crewSeatGroups/sinoSovietConcepts.generated.ts	71b2d30eb9409123
-file	crewSeats	src/vehicles/crewSeatGroups/southAfrica.generated.ts	bf98b949c042e052
+file	crewSeats	src/vehicles/crewSeatGroups/southAfrica.generated.ts	424fe27ca4c82135
 file	crewSeats	src/vehicles/crewSeatGroups/sovietHeavy.generated.ts	23cdf93dd60484e8
 file	crewSeats	src/vehicles/crewSeatGroups/strv122X.generated.ts	403435c3ea51d1fd
 file	crewSeats	src/vehicles/crewSeatGroups/sweden.generated.ts	04c4fab57d815c4f
@@ -479,27 +479,27 @@ file	crewSeats	src/vehicles/crewSeatGroups/type87.generated.ts	f7f7095d05e3fd6f
 file	crewSeats	src/vehicles/crewSeatGroups/type89SourceX.generated.ts	bd390b5b58decd34
 file	crewSeats	src/vehicles/crewSeatGroups/type90X.generated.ts	5efb51cc5c7bff64
 file	crewSeats	src/vehicles/crewSeatGroups/type96bX.generated.ts	74779b068d96a631
-file	crewSeats	src/vehicles/crewSeatGroups/uk.generated.ts	58e592c4a83321e9
+file	crewSeats	src/vehicles/crewSeatGroups/uk.generated.ts	4255379e0fc32666
 file	crewSeats	src/vehicles/crewSeatGroups/ukraine.generated.ts	651d2eadf2085fdc
 file	crewSeats	src/vehicles/crewSeatGroups/xk2.generated.ts	cf15ebcd50aef9fc
 file	crewSeats	src/vehicles/crewSeatLoaders.generated.ts	2416732f46c8c798
 file	crewSeats	src/vehicles/crewSeats.generated.ts	d7651e548c4cd967
 file	deployObjectives	public/minimaps/objectives.json	1714baa11eb08c74
 file	fills	docs/geometry-gate/moving-clearance-air.json	6a10a067f51d826d
-file	fills	src/vehicles/interiorFillGroups/abrams.generated.ts	0e220cf9c2a241d6
-file	fills	src/vehicles/interiorFillGroups/abramsSourceX.generated.ts	28b45f23bc97d26e
+file	fills	src/vehicles/interiorFillGroups/abrams.generated.ts	bff40cf0c7aa8cea
+file	fills	src/vehicles/interiorFillGroups/abramsSourceX.generated.ts	f2ba63c467905c24
 file	fills	src/vehicles/interiorFillGroups/aft10X.generated.ts	212b84f330e23005
 file	fills	src/vehicles/interiorFillGroups/afv.generated.ts	0dbb22607ace4b86
 file	fills	src/vehicles/interiorFillGroups/ajaxX.generated.ts	fe45b87a79dc8952
 file	fills	src/vehicles/interiorFillGroups/amx10p.generated.ts	5df0284c8601166a
-file	fills	src/vehicles/interiorFillGroups/amx30X.generated.ts	5a06e1c0a2026e2a
-file	fills	src/vehicles/interiorFillGroups/amx40X.generated.ts	f46a0a121f10c83d
+file	fills	src/vehicles/interiorFillGroups/amx30X.generated.ts	05d29c65ee1e7f6f
+file	fills	src/vehicles/interiorFillGroups/amx40X.generated.ts	4001686f542cb5d6
 file	fills	src/vehicles/interiorFillGroups/aresApcX.generated.ts	781d38b160c52477
 file	fills	src/vehicles/interiorFillGroups/arieteX.generated.ts	b29827b5fd3fe644
 file	fills	src/vehicles/interiorFillGroups/australia.generated.ts	ffc64903100f1f05
 file	fills	src/vehicles/interiorFillGroups/bmp3mDragun125X.generated.ts	e9d4bb21bce2dea1
 file	fills	src/vehicles/interiorFillGroups/borsuk.generated.ts	3aef4005496fd81b
-file	fills	src/vehicles/interiorFillGroups/brazil.generated.ts	4557013e518a14f0
+file	fills	src/vehicles/interiorFillGroups/brazil.generated.ts	a6332844712dba15
 file	fills	src/vehicles/interiorFillGroups/challenger.generated.ts	b12b938cac3538e3
 file	fills	src/vehicles/interiorFillGroups/challenger1X.generated.ts	d034b3bbaa7b982d
 file	fills	src/vehicles/interiorFillGroups/chieftain10X.generated.ts	8792549dcee8362f
@@ -519,7 +519,7 @@ file	fills	src/vehicles/interiorFillGroups/griffin50X.generated.ts	721355398c8d8
 file	fills	src/vehicles/interiorFillGroups/griffinViper.generated.ts	5dfa4afabc46b6a6
 file	fills	src/vehicles/interiorFillGroups/italy.generated.ts	9e6cb1c7619f9cdb
 file	fills	src/vehicles/interiorFillGroups/jagdpanzerE100X.generated.ts	d566ef53cd34a944
-file	fills	src/vehicles/interiorFillGroups/japan.generated.ts	be60c9929f2c34ed
+file	fills	src/vehicles/interiorFillGroups/japan.generated.ts	909ce5751d4a7f9c
 file	fills	src/vehicles/interiorFillGroups/k1a1X.generated.ts	04711a74898315d6
 file	fills	src/vehicles/interiorFillGroups/k21X.generated.ts	f512ca53d0be2f74
 file	fills	src/vehicles/interiorFillGroups/k2X.generated.ts	546ba322e1123ac4
@@ -529,12 +529,12 @@ file	fills	src/vehicles/interiorFillGroups/kf51X.generated.ts	43a278efa55c57a2
 file	fills	src/vehicles/interiorFillGroups/korea.generated.ts	a2b50e7e4cbcff05
 file	fills	src/vehicles/interiorFillGroups/kurganetsX.generated.ts	42da5c33d1db2365
 file	fills	src/vehicles/interiorFillGroups/leclercClassicX.generated.ts	00402b2b273fa8e1
-file	fills	src/vehicles/interiorFillGroups/leclercX.generated.ts	7c5f2f446f5effde
+file	fills	src/vehicles/interiorFillGroups/leclercX.generated.ts	6f43d287feeb1ed5
 file	fills	src/vehicles/interiorFillGroups/leopard.generated.ts	2329f8337d9ebf29
 file	fills	src/vehicles/interiorFillGroups/leopard2a3B4.generated.ts	6cb7e6163e172348
 file	fills	src/vehicles/interiorFillGroups/leopard2a4Family.generated.ts	51ebabe85c344c3f
 file	fills	src/vehicles/interiorFillGroups/leopardA6X.generated.ts	534e8a0cdd76effa
-file	fills	src/vehicles/interiorFillGroups/leopardX.generated.ts	ad67458eacf5517a
+file	fills	src/vehicles/interiorFillGroups/leopardX.generated.ts	4428d379b665da60
 file	fills	src/vehicles/interiorFillGroups/loara.generated.ts	f86d34675df62834
 file	fills	src/vehicles/interiorFillGroups/lrmvLynx.generated.ts	cad92481e14b3f3f
 file	fills	src/vehicles/interiorFillGroups/lvkv9040.generated.ts	2bb8ca039aefcdee
@@ -547,21 +547,21 @@ file	fills	src/vehicles/interiorFillGroups/marksman.generated.ts	a8fe9b7a08f75c9
 file	fills	src/vehicles/interiorFillGroups/merkava.generated.ts	96ba68edfafadb6a
 file	fills	src/vehicles/interiorFillGroups/merkavaX.generated.ts	5ccc4f4b832a77fd
 file	fills	src/vehicles/interiorFillGroups/misc.generated.ts	f8641ce583dee7b6
-file	fills	src/vehicles/interiorFillGroups/modern2.generated.ts	c1da82180c837b1e
+file	fills	src/vehicles/interiorFillGroups/modern2.generated.ts	5c1a3585ab0e84af
 file	fills	src/vehicles/interiorFillGroups/modern3Core.generated.ts	0e401481a269e141
-file	fills	src/vehicles/interiorFillGroups/nationalModernization.generated.ts	88a3f9a6dba505a3
+file	fills	src/vehicles/interiorFillGroups/nationalModernization.generated.ts	2e54dc17aa0d18d6
 file	fills	src/vehicles/interiorFillGroups/patton.generated.ts	3031a693d772a5f0
-file	fills	src/vehicles/interiorFillGroups/poland.generated.ts	29a41beb8cc0ee9a
+file	fills	src/vehicles/interiorFillGroups/poland.generated.ts	07e9e2c44c0df97c
 file	fills	src/vehicles/interiorFillGroups/pumaS1SourceX.generated.ts	4b703231ab749f58
 file	fills	src/vehicles/interiorFillGroups/russia.generated.ts	05f0b017c7b52614
 file	fills	src/vehicles/interiorFillGroups/russia152.generated.ts	17b0accf9465c761
 file	fills	src/vehicles/interiorFillGroups/sabraMk2SourceX.generated.ts	037958bc0c7ea3ec
-file	fills	src/vehicles/interiorFillGroups/sheridan.generated.ts	34cea4d739744b49
+file	fills	src/vehicles/interiorFillGroups/sheridan.generated.ts	ef3f64d98dabcbcb
 file	fills	src/vehicles/interiorFillGroups/sinoSovietConcepts.generated.ts	69971094eea6fe95
 file	fills	src/vehicles/interiorFillGroups/southAfrica.generated.ts	69f01626620087ab
 file	fills	src/vehicles/interiorFillGroups/sovietHeavy.generated.ts	b774acd7e22f43b9
-file	fills	src/vehicles/interiorFillGroups/strv122X.generated.ts	a8160c4c262b568e
-file	fills	src/vehicles/interiorFillGroups/sweden.generated.ts	a43e2ff613ad6d4b
+file	fills	src/vehicles/interiorFillGroups/strv122X.generated.ts	fba2552e3f8e28b5
+file	fills	src/vehicles/interiorFillGroups/sweden.generated.ts	f8a4377849fc2138
 file	fills	src/vehicles/interiorFillGroups/t14X.generated.ts	74bda119df5e429f
 file	fills	src/vehicles/interiorFillGroups/t15X.generated.ts	e5c0ffc1b60567f3
 file	fills	src/vehicles/interiorFillGroups/t62mv1X.generated.ts	31dad866a070d560
@@ -573,10 +573,10 @@ file	fills	src/vehicles/interiorFillGroups/t72b3mX.generated.ts	1fc0f18ebd3e5dc9
 file	fills	src/vehicles/interiorFillGroups/t72buX.generated.ts	39a80a1b2e8874f0
 file	fills	src/vehicles/interiorFillGroups/t80.generated.ts	bc3077796166e70b
 file	fills	src/vehicles/interiorFillGroups/t80uX.generated.ts	9326ce55c4950c37
-file	fills	src/vehicles/interiorFillGroups/t90AwX.generated.ts	4ebba519be2a37da
+file	fills	src/vehicles/interiorFillGroups/t90AwX.generated.ts	2d6280d89a8b6887
 file	fills	src/vehicles/interiorFillGroups/t90BurlakX.generated.ts	5900f5b2882f45a7
 file	fills	src/vehicles/interiorFillGroups/t90X.generated.ts	686c870647163a2d
-file	fills	src/vehicles/interiorFillGroups/t90_1992.generated.ts	97fd6ceca079f4e4
+file	fills	src/vehicles/interiorFillGroups/t90_1992.generated.ts	48885d8a91af6d47
 file	fills	src/vehicles/interiorFillGroups/t90msX.generated.ts	4b0864f2a42a1fd4
 file	fills	src/vehicles/interiorFillGroups/t95.generated.ts	2e5435ca6ae1f9aa
 file	fills	src/vehicles/interiorFillGroups/tos1aTagil.generated.ts	1dca51f5440f21e2
@@ -585,11 +585,11 @@ file	fills	src/vehicles/interiorFillGroups/type87.generated.ts	51dcd3108cbf1b2d
 file	fills	src/vehicles/interiorFillGroups/type89SourceX.generated.ts	ac10431d311dcf81
 file	fills	src/vehicles/interiorFillGroups/type90X.generated.ts	6cb8097ea7dea9be
 file	fills	src/vehicles/interiorFillGroups/type96bX.generated.ts	7b9f66b738aa5475
-file	fills	src/vehicles/interiorFillGroups/uk.generated.ts	6c6da3eadd793dda
-file	fills	src/vehicles/interiorFillGroups/ukraine.generated.ts	669e21e8c886327b
+file	fills	src/vehicles/interiorFillGroups/uk.generated.ts	6a12ebc5fd597e0b
+file	fills	src/vehicles/interiorFillGroups/ukraine.generated.ts	9c3a1c0e99c84c86
 file	fills	src/vehicles/interiorFillGroups/xk2.generated.ts	da25da277e24a90e
 file	fills	src/vehicles/interiorFillLoaders.generated.ts	544879f1d8fada8d
-file	gunLines	docs/geometry-gate/gun-junction.json	60609566514ee515
+file	gunLines	docs/geometry-gate/gun-junction.json	71e3426ccaae6261
 file	icons	public/icons/tank-assets/index.json	46881c9fd0046165
 file	icons	public/icons/tank-assets/tanks/abramsx.json	63cea3e08808e0d8
 file	icons	public/icons/tank-assets/tanks/aft10.json	960ff9f2ee2272e7
@@ -916,7 +916,7 @@ file	icons	public/icons/tank-assets/tanks/ztz99_longwei.json	364ced07dcf7275f
 file	icons	public/icons/tank-assets/tanks/ztz99a.json	fd559b597fb102bc
 file	icons	public/icons/tank-assets/tanks/ztz99a2.json	42e8b85682c8f499
 file	icons	public/icons/tank-assets/tanks/ztz99a2_qinglong.json	0af28e4258ea9043
-file	ledger	docs/references/fleet-geometry-ledger.json	f94c43c8692ef035
+file	ledger	docs/references/fleet-geometry-ledger.json	bd441b5ac1c7a457
 file	marking	src/vehicles/vehicleMarkingSeatGroups/abrams.generated.ts	dd70ca786b3760bd
 file	marking	src/vehicles/vehicleMarkingSeatGroups/abramsSourceX.generated.ts	c034474e2257995a
 file	marking	src/vehicles/vehicleMarkingSeatGroups/aft10X.generated.ts	8af5ac48678898bc
@@ -1021,11 +1021,11 @@ file	marking	src/vehicles/vehicleMarkingSeatGroups/ukraine.generated.ts	b6694e88
 file	marking	src/vehicles/vehicleMarkingSeatGroups/xk2.generated.ts	7fb0d925d0c87540
 file	marking	src/vehicles/vehicleMarkingSeatLoaders.generated.ts	19a45d8f2ab81b5b
 file	marking	src/vehicles/vehicleMarkingSeats.generated.ts	a0ea75b2db4a1da6
-file	ridingParts	src/vehicles/ridingPartsManifest.generated.ts	50bfe63149c0efc0
-file	roofPockets	docs/geometry-gate/roof-pockets.json	216e4d1d54c56253
-file	seats	src/sim/missionAttachmentSeats.generated.ts	9cbb8a13e4220d58
-file	seats	src/sim/missionDockSeats.generated.ts	3be040c79e63300e
-file	spareTrack	docs/geometry-gate/spare-track.json	ea90c7b2e2477038
+file	ridingParts	src/vehicles/ridingPartsManifest.generated.ts	4da93d1a539eb428
+file	roofPockets	docs/geometry-gate/roof-pockets.json	45a98b0c441d51e8
+file	seats	src/sim/missionAttachmentSeats.generated.ts	57de9d9ab4469b0b
+file	seats	src/sim/missionDockSeats.generated.ts	cbba7ab5af684e5a
+file	spareTrack	docs/geometry-gate/spare-track.json	8efe4d82f610b4c4
 file	spareTrack	src/vehicles/spareTrackSeatPlan.ts	c8bf432058206479
 file	trenches	server/world-collision-manifests/index.json	e99d9787f5614b85
 file	wreckPlan	src/world/maps/wreckBakeFacts/index.ts	missing
@@ -1308,11 +1308,11 @@ key	anatomy	object695	b7d506df7eeff3ba	c039aa606f2288b3
 key	anatomy	olifant_mk1	a4c8b52932e3aced	c40c386f0b0bf13b
 key	anatomy	olifant_mk1a	ff2800ebb7dd2d60	54ecfa64f69786a0
 key	anatomy	olifant_mk1a_cast	18de730817052f03	7832410a7b3f2c89
-key	anatomy	olifant_mk1b	7b75705ac760e377	5160c503e9243c09
-key	anatomy	olifant_mk1b_optimum	a43c9390b5450719	fd3cd2649232d8f7
-key	anatomy	olifant_mk2	1c192a930639b69a	6475a1dcaabced18
-key	anatomy	olifant_mk2_gt9	2f37addeac10a84b	4939459ebc8bcb80
-key	anatomy	olifant_optimum_2	3374301e91d95504	5fa4ddbf0b442c68
+key	anatomy	olifant_mk1b	b023e225e355d243	12802087b8e32d44
+key	anatomy	olifant_mk1b_optimum	1d9a5b0caf218659	4501a9b84ea8c7ed
+key	anatomy	olifant_mk2	4de2924e77b29eca	524ca16679a9ca80
+key	anatomy	olifant_mk2_gt9	47d1ce9da2e5d4e7	61a4dfc96755573f
+key	anatomy	olifant_optimum_2	3d83459b24f73fd3	64c91ba9a66f4876
 key	anatomy	osorio_p1	95b966a81e9389c5	2a9c7efbe7da097b
 key	anatomy	osorio_p2	1a2cddd0ec4f16f2	0070de786f0567ad
 key	anatomy	pantsir_s1	c5e05b5f06192a0a	ac25baef59d6cd06
@@ -1321,7 +1321,7 @@ key	anatomy	pgz95	6deafc0524ba0423	0cd207ba40d5e11d
 key	anatomy	pl01	eb0b123ad53c8452	d710e65f67b0d17f
 key	anatomy	pl01_105	5ae515061fb956ec	e552736b840073a1
 key	anatomy	pt64_tur	53b512caa484be41	fca364db5ee1641c
-key	anatomy	pt84_orzel	df00ea706d2052dc	9a63506ce3d95302
+key	anatomy	pt84_orzel	bffb1f32c1acf6a7	860c9e57a2554667
 key	anatomy	pt84_sokol	5a27702c2ec48e8e	df10cbf55b45b668
 key	anatomy	pt84_zbik	48a300bdec0e677e	8f82fc0384c06f39
 key	anatomy	pt91a_twardy	b33a021eece61919	346008ad9d5dc3d9
@@ -1365,7 +1365,7 @@ key	anatomy	t72b3_bastion_m	8a01bdb096d79d04	1cd3cfca1606dd39
 key	anatomy	t72b3_baszta	1a2acc67c230f46e	93a05650e3b1a8f0
 key	anatomy	t72b3_qilin	22e4e48eb7f642dd	5b21292bca3771fa
 key	anatomy	t72b3_sich	77aaf5fbcf8f68a6	e3b33c9ae118335a
-key	anatomy	t72b3_zhuque	2b72159c6623f144	d4fdd1b1c5038ee8
+key	anatomy	t72b3_zhuque	d5e8d98e432ed065	8baded1f0c5a456d
 key	anatomy	t72b3_zubr	9f2b0cd4f54ea245	2b8ed25012c3204e
 key	anatomy	t72b3_zubr_ii	49ecd127d7fac9b0	a462b375d39d56f9
 key	anatomy	t72b3m_2016	abf08c3d1d4666dc	a28426180c5463ef
@@ -1376,7 +1376,7 @@ key	anatomy	t72b3m_hetman_ii	18b38994a4b1c92a	103414df8cf782bb
 key	anatomy	t72b3m_kunlun	f9a6772330ddee78	6fed841eb01eb16f
 key	anatomy	t72b3m_szabla	72f5e948659d2c26	8278fac4d6c60fad
 key	anatomy	t72b3m_wilk	cc8d9cb4416f2857	82c9813533684038
-key	anatomy	t72b3m_xuanwu	d0fb5a0f7edb2056	c8b8d43033d49a70
+key	anatomy	t72b3m_xuanwu	c073c682841a111e	ceb5dd429d04bfd1
 key	anatomy	t72b_1987	6a6011e0876ec411	5a70ce9abfbe7330
 key	anatomy	t72bu	ecc45348fcdaea49	21f472c85cd54d7e
 key	anatomy	t72bu_1989	6f0fd158c525bc4b	c394439a47abd0d2
@@ -1413,15 +1413,15 @@ key	anatomy	t95	fc6c98db8ede18b3	5b1948d5e4f52515
 key	anatomy	tamoyo1	99ce3565b086a770	07406d44f89c35fb
 key	anatomy	tamoyo3	62f1f43b05ae39af	d04b52b944388585
 key	anatomy	tos1a_tagil	c2bf89383d511045	3ed3eb48d5158ffb
-key	anatomy	ttd	a59e682f0b972637	ccea4ffced7f64ac
-key	anatomy	ttd_120	bc612102dc357e9a	6b80a20827a16351
-key	anatomy	ttd_140	9636094e5cccf6bb	16b64b5485c39e03
+key	anatomy	ttd	54ce12fe26906a44	816f49702da47f9c
+key	anatomy	ttd_120	cd71022e67319ea5	5020c57b46865799
+key	anatomy	ttd_140	07cdc8611d99ab03	6ce3ebe10e98722e
 key	anatomy	tunguska_m	1a96042384ce9d0b	56d15d8a824775b7
 key	anatomy	type10	c31b91ecde1fe2e8	cf1bbb29d632cad9
 key	anatomy	type100	d5435892d26f08b9	acc60874ca2e78df
 key	anatomy	type10_dozer	096572c315098bd7	66ed499525c8e9d5
 key	anatomy	type10_tk_x	4b351b0adec93e09	e352543eea3007d0
-key	anatomy	type10b	3075db812b0a4ea4	2fc32870b8b11b12
+key	anatomy	type10b	c61d57a94f6bbd6c	2fc32870b8b11b12
 key	anatomy	type59	59b69ea9327ca1ce	b1a22a1ac8cc9208
 key	anatomy	type74	99996c02259c8f17	efe24fd98d60ca10
 key	anatomy	type87_aw	f55f1881c0861073	30f2db42b80e3b2b
@@ -1440,10 +1440,10 @@ key	anatomy	ua_m1a2_abrams	1be7dcc718d191f9	02c7ce246567a8cb
 key	anatomy	ua_m2a3_bradley	8cb932af66b2a8b8	84281d819578ac93
 key	anatomy	ua_t80bv	779d2c3e8e9c86c4	ddca2be6cc9b4204
 key	anatomy	udes03	cbee601845495e91	19bf2468bdd1bd4a
-key	anatomy	upior	dc69fe86724e3dbd	e9defd1da0792956
+key	anatomy	upior	7a3e1251bc74759c	e9defd1da0792956
 key	anatomy	vickers_mk1	f37c6b5780196e5b	1c9bfe3a60fc8c5c
 key	anatomy	vt4a1	674b5f198cfd7ee3	d8f90b9ab4bc6cec
-key	anatomy	vt4a1_baihu	c96259785f362000	f46ca78050165236
+key	anatomy	vt4a1_baihu	481785de20ccefca	1b566eec6af7c4c2
 key	anatomy	warrior_tes_h	94f780a80670e2e8	9d79329d150aa59a
 key	anatomy	x1_pioneiro	29e3bcd568b9903b	51b3ccdaf2491333
 key	anatomy	x1a2_carcara	d74d28c4a32f175e	fc788612cf7c8f1b
@@ -1456,7 +1456,7 @@ key	anatomy	ztz85_iii	69c838d12484fe64	885580df00e8f07a
 key	anatomy	ztz99_longwei	78a7de48e0fc67fe	21c197026b458aec
 key	anatomy	ztz99a	f36ae31dbf5a4661	9a612d317d6f29ee
 key	anatomy	ztz99a2	28fe76f059657747	2a53e1fe4c789e8a
-key	anatomy	ztz99a2_qinglong	e9785b043fb91990	d251fe76168943b9
+key	anatomy	ztz99a2_qinglong	6c9bdec5ebf58869	11e988bcbb654b26
 key	centering	abramsx	6e67ef219b65fc2b	32b1c5ecc68ee9a7
 key	centering	aft10	f017feafabd7f234	ebd985459d1e2e6a
 key	centering	ajax	7798b78d384509b9	2df5ec50e6deafba
@@ -1991,11 +1991,11 @@ key	controls	object695	dc00d8226577ff96	c917c260e9c068e9
 key	controls	olifant_mk1	dcf560d120bb09e7	41991438ec40dd29
 key	controls	olifant_mk1a	e13c46ff10d965e7	41991438ec40dd29
 key	controls	olifant_mk1a_cast	1711164b8e29fd40	a5fdaf4a64cc1f92
-key	controls	olifant_mk1b	ebcf0afd9320c111	a6c2528622205627
-key	controls	olifant_mk1b_optimum	86957900f9430ef2	7b02561c1e4f3f11
-key	controls	olifant_mk2	6e9f7419de063a23	3617260fa3783f2b
-key	controls	olifant_mk2_gt9	31513cfda1ce8a19	3617260fa3783f2b
-key	controls	olifant_optimum_2	21c60f64c91f7098	e51977cd14476aeb
+key	controls	olifant_mk1b	aa063da478638cfb	397ef1cf36fb8a20
+key	controls	olifant_mk1b_optimum	46878b5bc6671ca2	50f1a9af497b9105
+key	controls	olifant_mk2	ab0aa0628c7bb38e	c82b3c2cd37d1034
+key	controls	olifant_mk2_gt9	f4dd2095bf7ec6f9	c82b3c2cd37d1034
+key	controls	olifant_optimum_2	b5ce156fcc9dc595	c9398e9c38a3da06
 key	controls	osorio_p1	857e9ef58a3ebfb1	9790a0ca1ccb54bd
 key	controls	osorio_p2	07908fe0586366b3	8c1ce829657c8402
 key	controls	pantsir_s1	10849b804e11efc8	66f67c37ebc52982
@@ -2004,7 +2004,7 @@ key	controls	pgz95	243cee04bfeabde5	dadaada6e684c303
 key	controls	pl01	56c249a85aac6712	e23c83eb7f369754
 key	controls	pl01_105	9cf88519192a972e	3d4eeb58ec577455
 key	controls	pt64_tur	526b343fba8b8f43	8ebe16956f33436d
-key	controls	pt84_orzel	cebd9409b497ef31	6bde3503ca98556e
+key	controls	pt84_orzel	bc3e92041c8adf46	bbb8f5c9e6b543be
 key	controls	pt84_sokol	9ce28aa5693e0b20	485debcf8c11afc7
 key	controls	pt84_zbik	dfeac9175c0b68fb	7163cfbfd53758b0
 key	controls	pt91a_twardy	ce08f555f5d56060	e95d2ef6728c2ff5
@@ -2048,7 +2048,7 @@ key	controls	t72b3_bastion_m	441a41686b203910	e265cf69e3a505ee
 key	controls	t72b3_baszta	5baa737f7975d0fb	e14d0b76682729ef
 key	controls	t72b3_qilin	45ffca5e2dbf87ed	1c540f358c11ee2e
 key	controls	t72b3_sich	21c2255abe41e9b3	a5632e922437c0d1
-key	controls	t72b3_zhuque	d1a2dae3c6a29801	6ab3587c5e86a073
+key	controls	t72b3_zhuque	5408db41ffce0313	6ab3587c5e86a073
 key	controls	t72b3_zubr	5291d4b16c81ab09	2a824cc7d530e4d1
 key	controls	t72b3_zubr_ii	98c2c6c2c685b0b9	1d9ed40c718a5221
 key	controls	t72b3m_2016	63e7d63ff07d35bf	b0e90f6c00809446
@@ -2059,7 +2059,7 @@ key	controls	t72b3m_hetman_ii	1184ea62565c1245	71634a4fe46fb0ec
 key	controls	t72b3m_kunlun	92ed8f1b603f560c	40185d7f8990e2a8
 key	controls	t72b3m_szabla	157ce213f9af20af	db0522105b371904
 key	controls	t72b3m_wilk	57e06d82d19b6dbf	747d911d3a93e113
-key	controls	t72b3m_xuanwu	8e3d7c8b1b0a4257	2d16a3335c1fd8b5
+key	controls	t72b3m_xuanwu	627f93c211d89067	2d16a3335c1fd8b5
 key	controls	t72b_1987	aa7ae3591c0355ef	9c4d25e47e4cdc80
 key	controls	t72bu	4320c0da1165e4f6	f81f56c2d41091c9
 key	controls	t72bu_1989	94f60776a0ffa95a	7fcb94c2ae21d5e7
@@ -2096,15 +2096,15 @@ key	controls	t95	1795c2e8cd84aa44	73178ff03ebfd8ac
 key	controls	tamoyo1	4a6915351de645c9	d12185da5821b494
 key	controls	tamoyo3	310e21cb6600541b	5a55b41673f42874
 key	controls	tos1a_tagil	182675d7dcd1cf0e	900c857f0ef800d6
-key	controls	ttd	5ac73cfe85b600e7	98a7a1d250995dab
-key	controls	ttd_120	e16195ba7985795c	a9587251350b9764
-key	controls	ttd_140	2e6cd7b430e8fcff	9b8d40cf04ab9189
+key	controls	ttd	4cc37909a045e223	98a7a1d250995dab
+key	controls	ttd_120	dfda8e28adb24267	a9587251350b9764
+key	controls	ttd_140	ff792aeb7000705e	9b8d40cf04ab9189
 key	controls	tunguska_m	3f292d5a2d5ffded	66f67c37ebc52982
 key	controls	type10	2be479b80913abf6	04f64d4f1d242afb
 key	controls	type100	abc4646917b0ce20	ac73b78a99262ee2
 key	controls	type10_dozer	d79d3130681abd1b	5a6340b2aa16108c
 key	controls	type10_tk_x	f340487e49cce87d	04f64d4f1d242afb
-key	controls	type10b	90c16352c03e6b3e	903b2d120dc0e661
+key	controls	type10b	d88c7c8365b7f433	96918258e34c28b6
 key	controls	type59	d9de26484de7b95e	3274178e166c0918
 key	controls	type74	a94d3e0b27a3cc59	3a454008aaaa5b22
 key	controls	type87_aw	e7175acac542cb10	def904393b1b6d5f
@@ -2123,10 +2123,10 @@ key	controls	ua_m1a2_abrams	1dddaf11b9e00096	555ee78910af19e3
 key	controls	ua_m2a3_bradley	3306c5118a675202	f37b42cb78793df8
 key	controls	ua_t80bv	c427ecd6be7bb67e	bba540ed4bebfb28
 key	controls	udes03	6bd46ef4142f2a26	da377e0e9daddb86
-key	controls	upior	603e9f9d577b3e2d	485f45fc968b49aa
+key	controls	upior	5853746e6c7169ed	19eb91640d59581d
 key	controls	vickers_mk1	3f0f62c47dadf1b2	732a07cccb93e59e
 key	controls	vt4a1	16d413f386658b26	7ade3f27fe709088
-key	controls	vt4a1_baihu	60344f64007be494	4e661a6f36a2a378
+key	controls	vt4a1_baihu	8365fde2fa7b89d3	4e661a6f36a2a378
 key	controls	warrior_tes_h	32d979014155271b	60701ad8c5c991cf
 key	controls	x1_pioneiro	8e7d86c018963466	b91cfe1aa0918d7c
 key	controls	x1a2_carcara	0c6ec9c02f6b66b7	fe5681cf4f860453
@@ -2139,7 +2139,7 @@ key	controls	ztz85_iii	8264c2896b2ac001	268440803219089a
 key	controls	ztz99_longwei	6ae884db6d322136	2603be0c0c48ceaa
 key	controls	ztz99a	02d1c2f3a5ba664c	61ae9a2d76cc5097
 key	controls	ztz99a2	e58fd60cc1e60dae	b9563132f688eae3
-key	controls	ztz99a2_qinglong	b542c5a2168a26cd	71395792123e1176
+key	controls	ztz99a2_qinglong	92351d74197a8061	d8b788d3536834f2
 key	crewSeats	abramsx	5a736dc66c627829	8df2149c33d0a0d7
 key	crewSeats	aft10	b5f2def7b3e50967	f4224f4a1b5ebd02
 key	crewSeats	ajax	e3e3f82935ba170e	3c0e971befeb9f6c
@@ -2316,11 +2316,11 @@ key	crewSeats	object695	014fc24d39440696	4d9f66f36f46cfbd
 key	crewSeats	olifant_mk1	c7520267439f1de7	43ed7294062d6b32
 key	crewSeats	olifant_mk1a	eb7a3274bf07f736	43ed7294062d6b32
 key	crewSeats	olifant_mk1a_cast	4d36b2e55b4f7f6b	6ab7a651cefc6ab8
-key	crewSeats	olifant_mk1b	51c53b7fb0a94d08	aad9e12e1a72e448
-key	crewSeats	olifant_mk1b_optimum	f842042219843d3c	3f3e398d87e40d7a
-key	crewSeats	olifant_mk2	70faee3b3e437d9e	f427f858e9176d64
-key	crewSeats	olifant_mk2_gt9	15cbbb7ce2613fd8	7d4c279c884a1759
-key	crewSeats	olifant_optimum_2	166e1ff72abc1955	19fa5a94cf96fcd8
+key	crewSeats	olifant_mk1b	93a96aa07175ec37	7a9a146bb47244f9
+key	crewSeats	olifant_mk1b_optimum	0dc326d272653307	747c8bbbf62ad67a
+key	crewSeats	olifant_mk2	d899d07f53d2147a	4f42fa0877bf18e2
+key	crewSeats	olifant_mk2_gt9	ff2fff9e901edf2e	d566c0d86cdd6630
+key	crewSeats	olifant_optimum_2	fd775f0d32a25cbb	721003bfc469b3fc
 key	crewSeats	osorio_p1	3b090d9146c3f8e9	b3b976db06b22250
 key	crewSeats	osorio_p2	a587b7ff7ed07203	01c4c5f21d282904
 key	crewSeats	pantsir_s1	1bac83724feacdcd	5344a61fbef35685
@@ -2329,7 +2329,7 @@ key	crewSeats	pgz95	f7f826426f9a49f7	31a9f843f0ef9a7a
 key	crewSeats	pl01	048fa0cd207f8589	e086f7f7ce329e3d
 key	crewSeats	pl01_105	6f6a31729affbe11	e086f7f7ce329e3d
 key	crewSeats	pt64_tur	f715ae911a9f5f9a	e53ee587c08b81c0
-key	crewSeats	pt84_orzel	754c74973a9d3307	26a6049c028789e4
+key	crewSeats	pt84_orzel	ad6690e1d06bac0d	26a6049c028789e4
 key	crewSeats	pt84_sokol	3186849cccaddde1	d77a6f0ae12b6a9c
 key	crewSeats	pt84_zbik	229cb7d008127273	728871796a0781d0
 key	crewSeats	pt91a_twardy	f1fa455c761881e0	a2811544bffe8bd8
@@ -2373,7 +2373,7 @@ key	crewSeats	t72b3_bastion_m	8b9ccad07cc0a4d8	9c4c1beaa1ecbd2a
 key	crewSeats	t72b3_baszta	dc53fac30a918701	991ada531d1ca0c8
 key	crewSeats	t72b3_qilin	89d0bfc05f86fd66	8fa909a50d51eda9
 key	crewSeats	t72b3_sich	a7378b2518800301	d3d6c9de0c82f63a
-key	crewSeats	t72b3_zhuque	d61ad4365f090a70	671fe11c779cf426
+key	crewSeats	t72b3_zhuque	6287ee4a620df1e2	671fe11c779cf426
 key	crewSeats	t72b3_zubr	229defc42c5d3ebe	5677d03946a1a0d0
 key	crewSeats	t72b3_zubr_ii	a92e345a98b08c76	1b29d5c9bb0dbba5
 key	crewSeats	t72b3m_2016	19a6bdf319ef3eac	a3641ad49a3ef766
@@ -2384,7 +2384,7 @@ key	crewSeats	t72b3m_hetman_ii	2220b01d4671d329	6bfd32f082a12220
 key	crewSeats	t72b3m_kunlun	07ef4c33822972e4	861f85639938b660
 key	crewSeats	t72b3m_szabla	27669d7bfce165f9	9ada97e66b0f5a17
 key	crewSeats	t72b3m_wilk	2395329f6f645007	ef8c5c89ba1a5318
-key	crewSeats	t72b3m_xuanwu	00c4ed4c26d951ae	08550a726bb755bd
+key	crewSeats	t72b3m_xuanwu	588f63ea1aaba9ab	08550a726bb755bd
 key	crewSeats	t72b_1987	ebd89107c1419ceb	178d3dd188d4e522
 key	crewSeats	t72bu	0663caf765443376	d785ac6f9f240abb
 key	crewSeats	t72bu_1989	3d15b8136fed3e6d	d785ac6f9f240abb
@@ -2421,15 +2421,15 @@ key	crewSeats	t95	ba5921883479fea5	af8b7342dd5b718d
 key	crewSeats	tamoyo1	e396a39d30eee7af	de8c6ba377462bf1
 key	crewSeats	tamoyo3	123b34648b828002	4ad942c952de4c53
 key	crewSeats	tos1a_tagil	3aeef365e154fc9c	7fade5ad7d1ea9ce
-key	crewSeats	ttd	60094469689f93db	9f93dfd22402b8a5
-key	crewSeats	ttd_120	ad243e9f2e81d00e	7c11db9a5aa868ef
-key	crewSeats	ttd_140	551ae9719b58525e	2be0e2d0cc92a86a
+key	crewSeats	ttd	06a044e3287003d0	4a3522a79e893146
+key	crewSeats	ttd_120	cb580390fc54aa41	5973e6662a3296bb
+key	crewSeats	ttd_140	fe6e81e4a0066d2b	b9d81f178dcdbc63
 key	crewSeats	tunguska_m	1f55fef340cbe850	1df0f520f15dc4cc
 key	crewSeats	type10	f2e441ad0d8196bc	10a6099bf728c75c
 key	crewSeats	type100	7d7a84225b88fd19	022a38f51a495675
 key	crewSeats	type10_dozer	fba8a0e04542f569	d939360570ddabd5
 key	crewSeats	type10_tk_x	f87370926bb8f13e	10a6099bf728c75c
-key	crewSeats	type10b	3350a80814182acf	cdab3042e6a7d58d
+key	crewSeats	type10b	ddeda71c64a74073	cdab3042e6a7d58d
 key	crewSeats	type59	80c3c5dfcff3c8a1	006020d237739bf2
 key	crewSeats	type74	4c77bfada4f52838	910f67c4f1bf46e4
 key	crewSeats	type87_aw	45bbffa8c5dee5ee	e4c18777c661f63b
@@ -2448,10 +2448,10 @@ key	crewSeats	ua_m1a2_abrams	b03f0b46b6a42f7d	198df38f9d832a74
 key	crewSeats	ua_m2a3_bradley	03132080d154d5ec	e3090e22bcf3619b
 key	crewSeats	ua_t80bv	065f5c9a46709ce2	b66baac14e620cbd
 key	crewSeats	udes03	1d43e329077082b9	3a2b5e2c28e00c77
-key	crewSeats	upior	e6e270cc2938a839	bea13d66e59e6650
+key	crewSeats	upior	35c05cba0d48f1ea	bea13d66e59e6650
 key	crewSeats	vickers_mk1	907b5857e9ae4fa9	d947a27d4f60d88b
 key	crewSeats	vt4a1	57a722220ce24e70	b3a36501b99c4a40
-key	crewSeats	vt4a1_baihu	21896d964f11b3b3	c02719d48dcee952
+key	crewSeats	vt4a1_baihu	4cbd7238c7029169	c02719d48dcee952
 key	crewSeats	warrior_tes_h	a4f9f856c006fd53	aec9f56737e13607
 key	crewSeats	x1_pioneiro	54488fb90110fedd	3cfadb50e4f38152
 key	crewSeats	x1a2_carcara	a9c27732c210a46e	1541ddd15abc3125
@@ -2464,7 +2464,7 @@ key	crewSeats	ztz85_iii	11213c6e4dc0e0b6	2bc21e29351c16d5
 key	crewSeats	ztz99_longwei	8fbd590918aaf2d7	9f8d1c5a4baa2846
 key	crewSeats	ztz99a	c7452cfc94684567	b60c8602fee81f83
 key	crewSeats	ztz99a2	a84801186221f09d	913ca84eaf5f94ac
-key	crewSeats	ztz99a2_qinglong	f687228682e57c21	c02719d48dcee952
+key	crewSeats	ztz99a2_qinglong	5596f5684fa57800	c02719d48dcee952
 key	deployObjectives	airfield	03c6b7c0923ea132	89748a034d701105
 key	deployObjectives	alpine	d52f9334269c9007	3a13c699c7aeb10e
 key	deployObjectives	autumn	5832acfedec62aa7	4a2cfdc9fd894c2c
@@ -2674,11 +2674,11 @@ key	fills	object695	d57170ac41b3226b	8b6b1508e1ca6d41
 key	fills	olifant_mk1	661e266b7b9c8dfa	fa78680c10a54ebc
 key	fills	olifant_mk1a	88b9e4642fdad500	150c7401d65363d2
 key	fills	olifant_mk1a_cast	7822e509cb2d08e7	4b36ecf01bb29468
-key	fills	olifant_mk1b	4840b6d02e36ed6c	fb8947992fd7ae5b
-key	fills	olifant_mk1b_optimum	4313f52068e65003	be549578c349472f
-key	fills	olifant_mk2	e6c1d85b88e0f13a	19cff1578d298711
-key	fills	olifant_mk2_gt9	e4cf6a4194834f89	e35111ee709041ae
-key	fills	olifant_optimum_2	84fffaf772dd9146	a2947162dc16291c
+key	fills	olifant_mk1b	11e0bb613a69123c	38c584fe27208f76
+key	fills	olifant_mk1b_optimum	b14de571d73a57d5	0f593fddb8c2829b
+key	fills	olifant_mk2	6c8a368f4ea603ff	b15abce6e7147bee
+key	fills	olifant_mk2_gt9	25f55849d00fc3e8	2ca837b02fa985ff
+key	fills	olifant_optimum_2	2310938e49f028d6	1179382b53e1519b
 key	fills	osorio_p1	f5828e35d2d87ecc	d2479a0013e2535c
 key	fills	osorio_p2	78d3bc1452afbd8c	091be256fd93ad11
 key	fills	pantsir_s1	92ccb76c19a6adfc	cb17c7a7e52f5789
@@ -2687,7 +2687,7 @@ key	fills	pgz95	c83f77e4dfc3c3d0	da7ea9748a537a5d
 key	fills	pl01	b87ec5c5410c32f5	f15486bcc4e00150
 key	fills	pl01_105	3865f3055b7e5504	65131dd9dcc76f2d
 key	fills	pt64_tur	04aca57130179541	454d7477d61de12f
-key	fills	pt84_orzel	d98af41d1f44099a	2ea9d56759824e91
+key	fills	pt84_orzel	81d81eaba62e4266	59f3edaa7de00459
 key	fills	pt84_sokol	d861ff5e51fbcf3c	601fca1aa94f914f
 key	fills	pt84_zbik	6dc1d64cdd5c5e0a	b37dfb38ea5b852d
 key	fills	pt91a_twardy	e7a353dd4566dab3	886198a6503ef557
@@ -2731,7 +2731,7 @@ key	fills	t72b3_bastion_m	b117f34c98935c06	6b34f13881d56adf
 key	fills	t72b3_baszta	831bfd9b49597c53	d282be752fd4b208
 key	fills	t72b3_qilin	f72f84cdd1d95bf3	3172774f4256db01
 key	fills	t72b3_sich	abce81e7b7d0514e	6b34f13881d56adf
-key	fills	t72b3_zhuque	4f50563335c4b185	37d1fdc786aea35e
+key	fills	t72b3_zhuque	cd5629a2e22516fe	edd1521e65052ee9
 key	fills	t72b3_zubr	51deb06221a1a5f4	cebb0c8a5e144808
 key	fills	t72b3_zubr_ii	dc9a31ad3662ee79	cebb0c8a5e144808
 key	fills	t72b3m_2016	33e84bcbc65ba55c	64eb45c73b8cb4f1
@@ -2742,7 +2742,7 @@ key	fills	t72b3m_hetman_ii	d37ca249fc8503e1	5dec41e0a2c53fc8
 key	fills	t72b3m_kunlun	cec99c4cef26c309	71d810c371880429
 key	fills	t72b3m_szabla	ede30c1ff794b05b	8aa69214c837515b
 key	fills	t72b3m_wilk	2f6d54bcb413691e	34a4d729ffe4a0d9
-key	fills	t72b3m_xuanwu	c9e74fbc334d4398	0b699d46756bcbae
+key	fills	t72b3m_xuanwu	2661bb69917873fa	0b699d46756bcbae
 key	fills	t72b_1987	0c702961e7076c9d	d412442ecd773523
 key	fills	t72bu	a271f8a008e15a59	d29352bb3eba9ba1
 key	fills	t72bu_1989	5d81c04a83423bfd	d29352bb3eba9ba1
@@ -2779,15 +2779,15 @@ key	fills	t95	7d0a148c3bd71091	5587bf5c64e87d3e
 key	fills	tamoyo1	974784798f6c2684	2b85a9e8c11bea86
 key	fills	tamoyo3	882b0fb77a4259b9	7a41412776668876
 key	fills	tos1a_tagil	858082dffc40103a	86bde78f6e1919f8
-key	fills	ttd	60e3c65efe7f83a6	7684e4e588280184
-key	fills	ttd_120	b7447495bd502bb5	9c0a2e6c8c22b393
-key	fills	ttd_140	56df3522e66e362f	c617626343a52f68
+key	fills	ttd	9ca8f09013d8935d	7684e4e588280184
+key	fills	ttd_120	b970eb417dade5c5	9c0a2e6c8c22b393
+key	fills	ttd_140	94db5dd36fe86c4d	c617626343a52f68
 key	fills	tunguska_m	a9295b1be10afc69	45892c9799235ba1
 key	fills	type10	3442e7b467ec78ea	471ddbb5978c1614
 key	fills	type100	b46a876e2e2f5b46	65e680d4ec6496ef
 key	fills	type10_dozer	b68a506e59dffe24	4527fdedd247ab24
 key	fills	type10_tk_x	de89cd107fd3e41e	8538a8a2ed612331
-key	fills	type10b	3c995fd98b0909a5	ce931d656d96fe16
+key	fills	type10b	9a88fcf9359cd43c	ce931d656d96fe16
 key	fills	type59	96b1f5db92f90137	52fde1ea2361bbf6
 key	fills	type74	cf274fa3e80a4017	20a0d28acf63efc5
 key	fills	type87_aw	68489cd5ae9c0463	6e29f13e7b1d0edf
@@ -2806,10 +2806,10 @@ key	fills	ua_m1a2_abrams	874ac3a4fc957da6	58573bba07b07cd1
 key	fills	ua_m2a3_bradley	03c0bef63353dfa0	b9d7d38f0ccbe000
 key	fills	ua_t80bv	1b8f0be7079dfbaf	fe63856ef5259811
 key	fills	udes03	e7adbfc1fcd61f5c	f4334d9ec4d8f7ae
-key	fills	upior	cfaaebc7827476f9	59b3217bf9b95021
+key	fills	upior	12004987cc64bc62	59b3217bf9b95021
 key	fills	vickers_mk1	ec388b48a81a7d12	72d8f91255d37d6d
 key	fills	vt4a1	ca0f09d7523849bc	1dbccc195dd354ff
-key	fills	vt4a1_baihu	d9fe74def8c44c44	342dba88cc15ac16
+key	fills	vt4a1_baihu	8a553a28a5c21bb9	075650784ab03d02
 key	fills	warrior_tes_h	98cb5828100986a6	f6144fb8f44d21d4
 key	fills	x1_pioneiro	ec7f58cdf97a0ffe	c17eb6a8f816041e
 key	fills	x1a2_carcara	dc2ca0467f97fd74	6630499d3867c156
@@ -2822,7 +2822,7 @@ key	fills	ztz85_iii	d65d11dd85c1ca38	0241dfed2029cfbb
 key	fills	ztz99_longwei	bbb5a9663baf7e6d	bdb777eb8d1da588
 key	fills	ztz99a	3e532eb77f88e7e1	31d3349162ffff68
 key	fills	ztz99a2	ebe7b29aa2bbb2ee	9edd29e3ec378353
-key	fills	ztz99a2_qinglong	2c29c8034b258184	40395e5d28a05f7c
+key	fills	ztz99a2_qinglong	ad5ec5a2d50ad051	bf9538ed9db54df4
 key	gunLines	abramsx	85571b271fb31c90	4c3a941d06a79958
 key	gunLines	aft10	455fcd3dd34007a6	79b5dbfd5caf1c18
 key	gunLines	ajax	d3dcfdb66fff8eab	ddbcda68de594df8
@@ -2999,11 +2999,11 @@ key	gunLines	object695	82a69eb3ff988c48	1ddc17b3a87dea73
 key	gunLines	olifant_mk1	bc96dc516ede39f2	17b336dd5c4b5c8f
 key	gunLines	olifant_mk1a	4d0d3e463a852968	235d18bc05695ffc
 key	gunLines	olifant_mk1a_cast	73d19b6706394fa8	95078d6655cb2000
-key	gunLines	olifant_mk1b	79c61b246c678249	4063ac93a3a50b8a
-key	gunLines	olifant_mk1b_optimum	cbef4e2650a2b767	cbb36e9c1293f0e3
-key	gunLines	olifant_mk2	93342ca2d93be9e6	99f706f03dfd4115
-key	gunLines	olifant_mk2_gt9	6462e6482bf06859	337cdc5cf99276c0
-key	gunLines	olifant_optimum_2	675d3c420fafaa16	e70af73544d2a321
+key	gunLines	olifant_mk1b	bd3e47ee534f3bf6	e2a1980dceffe38c
+key	gunLines	olifant_mk1b_optimum	8fdf6f798f11b04b	2aaf1297b7a78572
+key	gunLines	olifant_mk2	84ce2ec7a109b3a7	f448997cac54c76b
+key	gunLines	olifant_mk2_gt9	424afbbc800eab70	cfd310b2c22c52bd
+key	gunLines	olifant_optimum_2	e281db44680133ea	78d2e9fedce8cadf
 key	gunLines	osorio_p1	0f0ce795966f204d	bbaeb131a20a8e03
 key	gunLines	osorio_p2	75ec38be4d9d42ee	7b9be8521b2171f4
 key	gunLines	pantsir_s1	1b7441dc520e6006	b2b1a4a4bb9c5807
@@ -3012,7 +3012,7 @@ key	gunLines	pgz95	d42d0dad1cbfffdb	cd79e5b440ea8afb
 key	gunLines	pl01	0e140aa6f68cd699	0c86ca39c04730e7
 key	gunLines	pl01_105	4d7491f2e8baf442	deb336db22030cb9
 key	gunLines	pt64_tur	887109c69cf304f6	69c8a9ab8bafa8de
-key	gunLines	pt84_orzel	2cc91cb89348b057	39f22f69d42dd96f
+key	gunLines	pt84_orzel	4b14c485e354c486	1f730b8344fafc65
 key	gunLines	pt84_sokol	716152f28eb284db	fa522987236f863a
 key	gunLines	pt84_zbik	9a392ab8b3a70340	16176a864b5ff5e9
 key	gunLines	pt91a_twardy	c41ad067a56a70b9	bbe092832fd6dd56
@@ -3056,7 +3056,7 @@ key	gunLines	t72b3_bastion_m	0b396f8d1ffcc181	781883a19451fd44
 key	gunLines	t72b3_baszta	6b3e541b079590e2	006fae3992a1325c
 key	gunLines	t72b3_qilin	85da3e0a6175a6bf	737b9b9da4552b4e
 key	gunLines	t72b3_sich	dc86369651e79bb1	8e7a488725ae74d8
-key	gunLines	t72b3_zhuque	58c93aa6c5829347	7d3060f9599aa244
+key	gunLines	t72b3_zhuque	4dfa62f3a29aa6e0	80d02d5671c41263
 key	gunLines	t72b3_zubr	395c5cc054ba08b4	f05e414fe1591bc2
 key	gunLines	t72b3_zubr_ii	680ccd155348bc00	98238349cf17a89d
 key	gunLines	t72b3m_2016	6b7f50bb25a28ed5	69fbabfd3c9ca4e8
@@ -3067,7 +3067,7 @@ key	gunLines	t72b3m_hetman_ii	6762177e5c9b4429	f9c6a59c06a82387
 key	gunLines	t72b3m_kunlun	310c6d3c3bba0a0a	5e230a73a82ffa00
 key	gunLines	t72b3m_szabla	de7c53faad655dc2	17cca16540bee20a
 key	gunLines	t72b3m_wilk	d757dccce78a441b	8ccac149f7510e6d
-key	gunLines	t72b3m_xuanwu	1a5696db049c53be	9549af5a5e893c31
+key	gunLines	t72b3m_xuanwu	77966a5e740988f9	f7992f19d4e97c57
 key	gunLines	t72b_1987	8fe9a8f2da34c4cd	3e61010f8f8514a1
 key	gunLines	t72bu	f6d5728758b85aa3	b84972f9e3051d80
 key	gunLines	t72bu_1989	52753eeea0ade140	3bc8c7c855626e8c
@@ -3104,15 +3104,15 @@ key	gunLines	t95	0aefb4532f6f7b7c	bd79aab214434ac8
 key	gunLines	tamoyo1	373697d0f346fb1b	311595bba8b68258
 key	gunLines	tamoyo3	43e3197b183aef79	5ca2dce03d6f2296
 key	gunLines	tos1a_tagil	5214566eb3bcc1ff	6f771a4a7bdff1c4
-key	gunLines	ttd	a77cf894be90b766	db50a843b0fff440
-key	gunLines	ttd_120	db879cae96305084	f4ac5c0486dc4ec1
-key	gunLines	ttd_140	094752d7e0122920	40a2e9c429979f9c
+key	gunLines	ttd	bc4933d12b93448c	db50a843b0fff440
+key	gunLines	ttd_120	2cfb283d76bf0be5	f4ac5c0486dc4ec1
+key	gunLines	ttd_140	990e8b55148af2b4	40a2e9c429979f9c
 key	gunLines	tunguska_m	92579983d437ba5d	5007aaf833f7650d
 key	gunLines	type10	4a5a9d273e873ac1	f677d9e8631383c2
 key	gunLines	type100	1488e1b8ab5bd8b8	492e706fefc4c156
 key	gunLines	type10_dozer	9bb49ceb07ee478a	88ed9d21b46a5c1b
 key	gunLines	type10_tk_x	a721711ecd918ed7	98f89696523cc0ef
-key	gunLines	type10b	14469a4df3d9ea6e	ea04518f592313db
+key	gunLines	type10b	1e50efc7f1fb730b	0107a861ffae2bb9
 key	gunLines	type59	d601846f6a9e0ac6	18a3e95b5b15d324
 key	gunLines	type74	da421c702eae5c5a	381462888b1acccc
 key	gunLines	type87_aw	c14778450e38511c	b72deb528e76a2e4
@@ -3131,10 +3131,10 @@ key	gunLines	ua_m1a2_abrams	a497aa39c0a7f043	27215829f2ca11a1
 key	gunLines	ua_m2a3_bradley	eeeec51486e33366	a5487ad5633c7690
 key	gunLines	ua_t80bv	d80ae570665d5142	cfbd0203a23c7baf
 key	gunLines	udes03	8d67b4f619c9291f	4003067effbb2b43
-key	gunLines	upior	82410f7001730265	958d1f4b3ad8def3
+key	gunLines	upior	86e473560e2068e6	1a7e5b48efb77f05
 key	gunLines	vickers_mk1	53bf5a2e9c087aca	692749dfdebd39ac
 key	gunLines	vt4a1	f4bcc39b38869fbe	7a0d273bc0084fbc
-key	gunLines	vt4a1_baihu	874b41ccbffd8e1c	aa1572bb2e285feb
+key	gunLines	vt4a1_baihu	2a25e13eb1c664b7	297fcff10942c5e8
 key	gunLines	warrior_tes_h	0ca887826ce5e49d	626ca3f7d2bb6285
 key	gunLines	x1_pioneiro	3188e7bdda2e3583	9eef28dfc47df846
 key	gunLines	x1a2_carcara	5105022098734a70	c584feb41ab5ddd8
@@ -3147,7 +3147,7 @@ key	gunLines	ztz85_iii	7ecbd638a58f383e	cfd55b9a2596f41a
 key	gunLines	ztz99_longwei	2f040dd51c1d60b4	854f7dc1da1a8e06
 key	gunLines	ztz99a	ac1f3773f6d80c29	b6f535c3ce536549
 key	gunLines	ztz99a2	be08f6199f5f2ccb	de75a9bb4f941711
-key	gunLines	ztz99a2_qinglong	cc5dee87adbbfbfa	ad3b1ad10e2bde72
+key	gunLines	ztz99a2_qinglong	7b4bbbf77e3d4201	0c6141b11be486c4
 key	icons	abramsx	c1a25117bf508624	3bc64454ea4613ea
 key	icons	aft10	f4314cafc43fa727	9c8c59121b878bde
 key	icons	ajax	b4c3a8fb45556a4d	0a82dec488029f7b
@@ -3649,11 +3649,11 @@ key	ledger	object695	8bf7964cea16633b	ea32ce7bdf684d98
 key	ledger	olifant_mk1	760930c43e54143c	f207df919cd0f542
 key	ledger	olifant_mk1a	38e8dc2c26e743a4	2ba87b385cb33221
 key	ledger	olifant_mk1a_cast	28331f5ebb12d0f7	04a5634f38b2a13a
-key	ledger	olifant_mk1b	34ff2e711fd98817	702df4fbb06ed968
-key	ledger	olifant_mk1b_optimum	e4d762e09a732d6f	4fe9e2f2b48ca8ec
-key	ledger	olifant_mk2	b0a24bbf2aa8b355	9f30ab41d6787806
-key	ledger	olifant_mk2_gt9	216a638a5cd0544c	dd81cb573011fb52
-key	ledger	olifant_optimum_2	415ad9f484c976fe	cda7feafa4e97d46
+key	ledger	olifant_mk1b	8ed8eb403e76a1f8	99df2152e9c4502d
+key	ledger	olifant_mk1b_optimum	550e1b3a2a0510fc	19cd47986a59dab0
+key	ledger	olifant_mk2	d372ce048efcdaca	d969c3a4dda05722
+key	ledger	olifant_mk2_gt9	7ce68de3ebb0e99a	e527b551efc3ff3d
+key	ledger	olifant_optimum_2	9f5aa7d1e030ec51	b5878af5926d9522
 key	ledger	osorio_p1	89b57d195eedc4e5	68d4155d7e74ec58
 key	ledger	osorio_p2	9523b2e033926e33	6a31f385acf7bc54
 key	ledger	pantsir_s1	ea58911957d8f7f0	7c84f0328856c3e2
@@ -3662,7 +3662,7 @@ key	ledger	pgz95	1c0eaf7a7a3c5d9f	f2f976a713d5f6b3
 key	ledger	pl01	e399ccdd36934d7c	5c535be3829b4b08
 key	ledger	pl01_105	a2ba6a31537f2307	d008918aa5ad6f3f
 key	ledger	pt64_tur	9c1f9daec92d8c7d	edb67505a938f38f
-key	ledger	pt84_orzel	5fdd58774031b958	65f16ab0386886fd
+key	ledger	pt84_orzel	43bf98e38113e1a4	dd0638126f5eb318
 key	ledger	pt84_sokol	51a6c1c3ca065f20	30a022af98bb5146
 key	ledger	pt84_zbik	532c34f069fb8437	6966cf06ec1a3c5d
 key	ledger	pt91a_twardy	57dd9a56b466f447	1af33cf5b826669b
@@ -3706,7 +3706,7 @@ key	ledger	t72b3_bastion_m	67afaf611937acb4	2c8bc2d807541cb5
 key	ledger	t72b3_baszta	6371f4a22d28f784	a4bc5028cf869500
 key	ledger	t72b3_qilin	5f097fc8a07b69c9	ea67a8aa00ad39ad
 key	ledger	t72b3_sich	233d31dd27d0f08b	ceb7d90b577ddc6e
-key	ledger	t72b3_zhuque	e8df56ad2b299fdb	6cde56cc1766ef7c
+key	ledger	t72b3_zhuque	91991ade6d11792c	e536bbc60d3c281d
 key	ledger	t72b3_zubr	266075ea3438a1b5	86fbc06fecadd257
 key	ledger	t72b3_zubr_ii	809e16a23812a363	bba85e2b07faff6c
 key	ledger	t72b3m_2016	cba23eb1d78cb775	115fad264ba5981c
@@ -3717,7 +3717,7 @@ key	ledger	t72b3m_hetman_ii	6ecdf9f5068a2d62	3cfdf731da535455
 key	ledger	t72b3m_kunlun	28b2e7e340a9a995	28eca9108b2f3781
 key	ledger	t72b3m_szabla	a8699bf848437da0	251150689c97bb69
 key	ledger	t72b3m_wilk	9b3ca7d9b28cb262	f87e31001ca74c35
-key	ledger	t72b3m_xuanwu	7e848392999ec134	e66f971a6bce9171
+key	ledger	t72b3m_xuanwu	ff66b5f427282ad4	c9c056a870a767e6
 key	ledger	t72b_1987	c27686ff3a555030	48fb6d6b585d30ea
 key	ledger	t72bu	6e4565017d660702	610f15394fc513b3
 key	ledger	t72bu_1989	f6d36a538b0d97f5	27cfc26b53c08703
@@ -3754,15 +3754,15 @@ key	ledger	t95	0a217c2c150f2194	d8a31ea778687443
 key	ledger	tamoyo1	775208f8e811c672	b6843a3e74783fbc
 key	ledger	tamoyo3	abf1c8f69085edd5	df54eaff6dd19000
 key	ledger	tos1a_tagil	412b47426559eae6	d5cd20aaed6bf767
-key	ledger	ttd	c32c1c382e92b4c3	798cd13445a1a6eb
-key	ledger	ttd_120	33f674223b14476c	6ebd7295fee914c8
-key	ledger	ttd_140	289cf63ed7ea55aa	ece22789514b6c82
+key	ledger	ttd	f439e2ef39c96179	4ee59557bbdf1144
+key	ledger	ttd_120	3166eef82620a682	a8ced350c99dfd87
+key	ledger	ttd_140	ef5b601e4eeaa3a5	ea9fcfb2e5a360c5
 key	ledger	tunguska_m	f92d86044eddbfbf	943ea9735e2d339e
 key	ledger	type10	54c6d848df75dc45	2008e4ea560497e4
 key	ledger	type100	7bb91b2ee2d86e0f	95eede218ac43612
 key	ledger	type10_dozer	04714cf0f7dfc3e5	a6b6720afe19f06c
 key	ledger	type10_tk_x	1c301764fc83007a	907d14454bd50ea4
-key	ledger	type10b	f6e19b77c88cebfd	b7b6e381222b6ab8
+key	ledger	type10b	51d47c6062f7ed26	99d4a538a499affd
 key	ledger	type59	264cea844b8796a0	45aec27ca6bbade1
 key	ledger	type74	56e0b61c364feac8	02e147890bfba222
 key	ledger	type87_aw	b719a00d8186494c	a4995db34d2e0e9c
@@ -3781,10 +3781,10 @@ key	ledger	ua_m1a2_abrams	5eda3afc12418986	a64f8055b775c2c3
 key	ledger	ua_m2a3_bradley	f42a0216ecf1ea54	0b42d6cd7c4d8489
 key	ledger	ua_t80bv	f9b9d637b461d973	0bb47fa21d5bde3a
 key	ledger	udes03	2e2ffab1bc58d535	60269f85dd41b388
-key	ledger	upior	fe4ef9781a770af8	8ba5536d59335e8f
+key	ledger	upior	26785bf32c38c625	38d2e9a236f6ba45
 key	ledger	vickers_mk1	0df8d07b63ed51f6	2bd0615d078b4985
 key	ledger	vt4a1	2d35e6aa29630b78	c723e54b432be42d
-key	ledger	vt4a1_baihu	e5d8959c48ed2b20	60d0a7981f08ee89
+key	ledger	vt4a1_baihu	8064189356cda6ec	bf6a8f484b38d4be
 key	ledger	warrior_tes_h	9918af88ba5799ae	0b513785f0fe3c87
 key	ledger	x1_pioneiro	be61dc98ab105961	5d6cf72d4dd48a86
 key	ledger	x1a2_carcara	1484a4a78d32f142	8a9d9c470a48d149
@@ -3797,7 +3797,7 @@ key	ledger	ztz85_iii	9ad20c8733a50fed	0b0d3094648f731e
 key	ledger	ztz99_longwei	d8dfe7278bfe43de	26c8172ee06437fd
 key	ledger	ztz99a	1a94c10bb8bc0925	129e8b18936f6d0a
 key	ledger	ztz99a2	0d95a36335a9ef65	2d6c32a5221a1b9b
-key	ledger	ztz99a2_qinglong	50b06e704ba15a44	030fec8b70ea3a53
+key	ledger	ztz99a2_qinglong	aaf780a20e54bb57	e7a55df22a0ff3d7
 key	marking	abramsx	20a416e6f935d3f3	f1f2ed1490d4cfaa
 key	marking	aft10	253f4ccc883f6b07	93540d4ad40346b3
 key	marking	ajax	54667ad6dd07499c	900027824bf3a8a7
@@ -3974,11 +3974,11 @@ key	marking	object695	a7db967a4c332f8a	bf4be4684b6a95ca
 key	marking	olifant_mk1	6f8ef49c4dbb3de2	a1e80f8bc39db0a2
 key	marking	olifant_mk1a	ebd5cae52d1d377f	0f2ddb590afbae82
 key	marking	olifant_mk1a_cast	4b7ea5018dbb69a0	968c3f2c795178c2
-key	marking	olifant_mk1b	22a1fc8a89124736	6fe67122f4098d17
-key	marking	olifant_mk1b_optimum	c6b09b21915b07d5	fb3dbf779e844506
-key	marking	olifant_mk2	824ca8abd02af659	c5e5ff7ff244b84b
-key	marking	olifant_mk2_gt9	e92b5b353f07a518	89a5aac921982cd4
-key	marking	olifant_optimum_2	d050afd1c2636864	34ae63929d8bc0dd
+key	marking	olifant_mk1b	97cd81005dd5235a	6fe67122f4098d17
+key	marking	olifant_mk1b_optimum	1106c9dae5306afa	fb3dbf779e844506
+key	marking	olifant_mk2	fbe4f8baa5c05923	c5e5ff7ff244b84b
+key	marking	olifant_mk2_gt9	5254bd70b2a33096	89a5aac921982cd4
+key	marking	olifant_optimum_2	41c3df3dbc1c4834	34ae63929d8bc0dd
 key	marking	osorio_p1	7ba65f85a729d935	da49a07cae18c0e5
 key	marking	osorio_p2	b290efeadb7de007	8fe53aba5c428f15
 key	marking	pantsir_s1	2a18726dc1bbcce6	7292e0b35bb4b089
@@ -3987,7 +3987,7 @@ key	marking	pgz95	e6b16fc96a1a91f1	3e3dcdc14755ac4b
 key	marking	pl01	1a48c3787fda9168	fe523de06ca52bc5
 key	marking	pl01_105	63fa87a14019356e	3ab5a3be591a7e35
 key	marking	pt64_tur	54c879243b739695	2a7204d1685da912
-key	marking	pt84_orzel	7119557a8d711777	3cdb3be7217356b6
+key	marking	pt84_orzel	758fad86da52d86c	3cdb3be7217356b6
 key	marking	pt84_sokol	39f4ae4a8005f41f	64521f1ef1957535
 key	marking	pt84_zbik	e3e3312c1144ce29	ccf90faae05a9b22
 key	marking	pt91a_twardy	b98b173b96ab5fa7	5410b838ecfbc5be
@@ -4031,7 +4031,7 @@ key	marking	t72b3_bastion_m	fdc9938a21148090	70ea249861da7179
 key	marking	t72b3_baszta	ce9df277b2f7bdc4	01772360ef5eaf6e
 key	marking	t72b3_qilin	71b30439c3b746a0	32368aad59c6afc0
 key	marking	t72b3_sich	29b956bf0f95b028	94f9aa708f1378b3
-key	marking	t72b3_zhuque	722774d39d9e67f8	4e54030f42c57b01
+key	marking	t72b3_zhuque	e13c9e9276a5fb6b	4e54030f42c57b01
 key	marking	t72b3_zubr	a3e4343e5776c447	8440b76b0f89f237
 key	marking	t72b3_zubr_ii	a0bf81dbe37077e4	aa0da99001a0458d
 key	marking	t72b3m_2016	2709c73290870ec9	0e47a213a48cb44b
@@ -4042,7 +4042,7 @@ key	marking	t72b3m_hetman_ii	9818d2c40f7f687f	15d32773fba0b1e9
 key	marking	t72b3m_kunlun	1fe1a8f8395d4010	d560c81daaf83ab7
 key	marking	t72b3m_szabla	d3d9f1683bd8e04b	705ee450747de0eb
 key	marking	t72b3m_wilk	a5b79746987759d2	66b9df01d95b0a2f
-key	marking	t72b3m_xuanwu	0034957e7c2e58c1	88bfafe13ce1071f
+key	marking	t72b3m_xuanwu	9eb54b9103d39a76	88bfafe13ce1071f
 key	marking	t72b_1987	1f5a6fe7b8f449e9	175bf783b1362b07
 key	marking	t72bu	8d385c75c9bdeea8	782f81dedde5ea02
 key	marking	t72bu_1989	086847cac62f0c58	a14000cfdb0bf78f
@@ -4079,15 +4079,15 @@ key	marking	t95	38a6afc72f07b8e5	b71f3ee3a4b55ef8
 key	marking	tamoyo1	30d21be2e8e1fc4c	ddceae763a84b635
 key	marking	tamoyo3	f7b36ad82cd10e89	ba06d592733e5fa7
 key	marking	tos1a_tagil	78c8cb2700280a8f	172eb00d8acad14c
-key	marking	ttd	4fafc843eb567d37	b70a109f9d76f649
-key	marking	ttd_120	2dbf6775a7fe0068	8aaa2d3bd4832032
-key	marking	ttd_140	4e77601a589dd1ce	dd19c70b6586a5f5
+key	marking	ttd	de3fae8e68a19a8b	b70a109f9d76f649
+key	marking	ttd_120	9865cd9fff24d4a3	8aaa2d3bd4832032
+key	marking	ttd_140	095c89f2cc8ea425	dd19c70b6586a5f5
 key	marking	tunguska_m	538fb32bb54fe0f3	b9dae451abdcabe1
 key	marking	type10	57d2d1ed19f76d7e	d7eb38c3fb8878bb
 key	marking	type100	0fedefd58391cf3a	e7a55eb89c7be430
 key	marking	type10_dozer	988fb21c069dbaf3	a50df336ab76239a
 key	marking	type10_tk_x	3927e98391acf45b	773f5a9a65d68859
-key	marking	type10b	6a8d5ac3201ebf94	139fe14c99e7e1db
+key	marking	type10b	dd799ffedb00270c	139fe14c99e7e1db
 key	marking	type59	92bb040af57e27af	1cffa2eb6f489bfa
 key	marking	type74	f892c5f570fb4256	38495ea5a4c873c8
 key	marking	type87_aw	cfb66f29ea42de23	273288d8eb535c71
@@ -4106,10 +4106,10 @@ key	marking	ua_m1a2_abrams	f793af8e80d798f8	e780fc98196ff18d
 key	marking	ua_m2a3_bradley	4335fd2537acc950	57078e122c5a510b
 key	marking	ua_t80bv	b460f3f319faec75	eb3b8f30f6eedb85
 key	marking	udes03	bd577e809a3616a8	3660ded9725d819e
-key	marking	upior	07f3b84b3bcd97a0	305f217be0d709be
+key	marking	upior	221a037d8e763a59	305f217be0d709be
 key	marking	vickers_mk1	3bd4b93e29ba1401	ff934bd86302ce20
 key	marking	vt4a1	aa91a359a38c7b76	390d33c963c3f572
-key	marking	vt4a1_baihu	ca49b979e5d88466	c8210a4b9501b960
+key	marking	vt4a1_baihu	27c444ca80aa11e6	c8210a4b9501b960
 key	marking	warrior_tes_h	72b77a8972441ec8	b37a01fc5faa51dc
 key	marking	x1_pioneiro	2f97fde1b7fa6285	88589f4e1ddd2bbd
 key	marking	x1a2_carcara	56c242f9cb25ad84	1e095a2b420f5912
@@ -4122,7 +4122,7 @@ key	marking	ztz85_iii	c738a9f9ace63bd7	3336e03820f1e5a4
 key	marking	ztz99_longwei	8abbd67c16ab9307	b762652cb9d02cc2
 key	marking	ztz99a	3ad88f59b66e14e0	4b2b2c58f1f78ed3
 key	marking	ztz99a2	289ce8db294bb05d	edbfbe89b08642f2
-key	marking	ztz99a2_qinglong	54c8023708f677bd	c28c6d4d61cea685
+key	marking	ztz99a2_qinglong	a7f21bbabbf84f39	c28c6d4d61cea685
 key	ridingParts	abramsx	7ab8c8b46edfc470	a0a3cbd38955181d
 key	ridingParts	aft10	6f71d339bebfa25a	a0a3cbd38955181d
 key	ridingParts	ajax	5612afd536bb20ed	a0a3cbd38955181d
@@ -4299,11 +4299,11 @@ key	ridingParts	object695	95ecee4f32770bb8	a0a3cbd38955181d
 key	ridingParts	olifant_mk1	28c9524e42f06413	781f91672158cb2b
 key	ridingParts	olifant_mk1a	64fd24fb6ef3fbca	781f91672158cb2b
 key	ridingParts	olifant_mk1a_cast	81ea42ca2453f7d5	781f91672158cb2b
-key	ridingParts	olifant_mk1b	9c1f225a1b3de2f2	a24960770da96f74
-key	ridingParts	olifant_mk1b_optimum	a7accd207c1e4561	e1868dbd25d236c7
-key	ridingParts	olifant_mk2	4fd075716579a063	c9cb5f971fda26de
-key	ridingParts	olifant_mk2_gt9	f9cd8a2eaa7f9956	c9cb5f971fda26de
-key	ridingParts	olifant_optimum_2	061d98a440d23c3f	6ab36b49c79d045a
+key	ridingParts	olifant_mk1b	cca785356cf8a327	a24960770da96f74
+key	ridingParts	olifant_mk1b_optimum	7a3c1c534132a886	e1868dbd25d236c7
+key	ridingParts	olifant_mk2	2de0bdf01f05a4ab	c9cb5f971fda26de
+key	ridingParts	olifant_mk2_gt9	23edce77730d80c9	c9cb5f971fda26de
+key	ridingParts	olifant_optimum_2	1ee7bf8ded4832fc	6ab36b49c79d045a
 key	ridingParts	osorio_p1	6c04b36ae6189aae	b214f83629d53622
 key	ridingParts	osorio_p2	c0a9799052c68260	b214f83629d53622
 key	ridingParts	pantsir_s1	749d95f30943eb95	a0a3cbd38955181d
@@ -4312,7 +4312,7 @@ key	ridingParts	pgz95	33c410fff356070e	a0a3cbd38955181d
 key	ridingParts	pl01	985ce9286e89aa5f	978b12c50de08d3d
 key	ridingParts	pl01_105	c23374623a7800b9	7b5e4b0dd9c1cab6
 key	ridingParts	pt64_tur	0a26abf7eb87af6c	e8a167cc7cd20ab4
-key	ridingParts	pt84_orzel	342657b4587aedd9	a0a3cbd38955181d
+key	ridingParts	pt84_orzel	60f055f00521afdf	a0a3cbd38955181d
 key	ridingParts	pt84_sokol	894dae9c19091d01	a0a3cbd38955181d
 key	ridingParts	pt84_zbik	7f57e7ceb7d25725	a0a3cbd38955181d
 key	ridingParts	pt91a_twardy	150d1944fbee13f6	4aed268087eaec31
@@ -4356,7 +4356,7 @@ key	ridingParts	t72b3_bastion_m	b5c4c325963a78d5	a0a3cbd38955181d
 key	ridingParts	t72b3_baszta	0d06924e30c7d465	a0a3cbd38955181d
 key	ridingParts	t72b3_qilin	a9c928403d37a33c	cedcc3931d8c78c3
 key	ridingParts	t72b3_sich	58bd7cee410183b2	a0a3cbd38955181d
-key	ridingParts	t72b3_zhuque	621926b1d3a71d09	de5f315bbe193313
+key	ridingParts	t72b3_zhuque	f4ed40cef0bd17f9	de5f315bbe193313
 key	ridingParts	t72b3_zubr	61c8d72022850805	a0a3cbd38955181d
 key	ridingParts	t72b3_zubr_ii	7adf1d71fcaebc2d	a0a3cbd38955181d
 key	ridingParts	t72b3m_2016	ec983802e1f95062	4c4418c29da21307
@@ -4367,7 +4367,7 @@ key	ridingParts	t72b3m_hetman_ii	b6fc891e16fa3523	a0a3cbd38955181d
 key	ridingParts	t72b3m_kunlun	4a4d4e172a798a5e	3e63ee5c05b64c59
 key	ridingParts	t72b3m_szabla	ed0f46f32c3d5735	a0a3cbd38955181d
 key	ridingParts	t72b3m_wilk	eefcbc4e572d8011	a0a3cbd38955181d
-key	ridingParts	t72b3m_xuanwu	1f7bcfccee433f25	de5f315bbe193313
+key	ridingParts	t72b3m_xuanwu	a19854fd8de2e619	de5f315bbe193313
 key	ridingParts	t72b_1987	5ca0814bf1b60a36	4aed268087eaec31
 key	ridingParts	t72bu	c3389953e9a2ef6a	4aed268087eaec31
 key	ridingParts	t72bu_1989	38a9cf448b292fa7	4aed268087eaec31
@@ -4404,15 +4404,15 @@ key	ridingParts	t95	af271b2d41a304ae	2b93ee9184352ae3
 key	ridingParts	tamoyo1	193e12b4b013448c	2050eaf39b7aa158
 key	ridingParts	tamoyo3	30903446d7b15ec9	2050eaf39b7aa158
 key	ridingParts	tos1a_tagil	60f8f07458a1076b	a0a3cbd38955181d
-key	ridingParts	ttd	b5101a24ea8c5080	d73c6aaee61c9df3
-key	ridingParts	ttd_120	b9730f506ae95252	200dc156a1cb31b5
-key	ridingParts	ttd_140	3f2ef2598160ae18	200dc156a1cb31b5
+key	ridingParts	ttd	269fd5122b5fe4ba	d73c6aaee61c9df3
+key	ridingParts	ttd_120	fe9086dad2b11c4b	200dc156a1cb31b5
+key	ridingParts	ttd_140	2817631e419a2756	200dc156a1cb31b5
 key	ridingParts	tunguska_m	cc90636ad02b2209	a0a3cbd38955181d
 key	ridingParts	type10	0321418b900c042d	a0a3cbd38955181d
 key	ridingParts	type100	c75775abc8003001	a0a3cbd38955181d
 key	ridingParts	type10_dozer	a46511413e7cba49	a0a3cbd38955181d
 key	ridingParts	type10_tk_x	da953f2c029b2de1	a0a3cbd38955181d
-key	ridingParts	type10b	748aeff153292df2	a0a3cbd38955181d
+key	ridingParts	type10b	d7d20a3d068acd88	a0a3cbd38955181d
 key	ridingParts	type59	50742655c6082df6	f1d4f69f19d86682
 key	ridingParts	type74	c33aa1a61158f31a	541e4cab0f3e8511
 key	ridingParts	type87_aw	6a4758dff8fed981	a0a3cbd38955181d
@@ -4431,10 +4431,10 @@ key	ridingParts	ua_m1a2_abrams	d953e48083927d18	a0a3cbd38955181d
 key	ridingParts	ua_m2a3_bradley	934ec06d3ee32d8b	a0a3cbd38955181d
 key	ridingParts	ua_t80bv	06c22d648f496cce	4aed268087eaec31
 key	ridingParts	udes03	11f3a8d206ba9e7d	dc7984c16637227d
-key	ridingParts	upior	130bdc42fbdd60de	a0a3cbd38955181d
+key	ridingParts	upior	eddbca58827d1546	a0a3cbd38955181d
 key	ridingParts	vickers_mk1	b126f7e467378452	df903363f38c6791
 key	ridingParts	vt4a1	4b125da063487a1d	95616ab4ab1d0315
-key	ridingParts	vt4a1_baihu	fee5e8481369fda6	de5f315bbe193313
+key	ridingParts	vt4a1_baihu	b510b457ecf52219	de5f315bbe193313
 key	ridingParts	warrior_tes_h	3069446c553a1027	a0a3cbd38955181d
 key	ridingParts	x1_pioneiro	82f78fc5b1c427cb	cf0d2dcf90ffc1e7
 key	ridingParts	x1a2_carcara	a3265d828729ee73	3bfa1589dbe48528
@@ -4447,7 +4447,7 @@ key	ridingParts	ztz85_iii	3c6ffbeecf2fdf2c	a48dbba862782f65
 key	ridingParts	ztz99_longwei	20ec49844370523a	de5f315bbe193313
 key	ridingParts	ztz99a	9d8705ad3124ef04	f14f48e384121011
 key	ridingParts	ztz99a2	3f11370195003cb9	5582bc58c762d72b
-key	ridingParts	ztz99a2_qinglong	bb842cf69d0d980b	a0a3cbd38955181d
+key	ridingParts	ztz99a2_qinglong	c90a948b88728b39	a0a3cbd38955181d
 key	roofPockets	abramsx	cef023751edc0274	8e1ce7aee1648ebe
 key	roofPockets	aft10	7a5b69139c061f7d	0c6ecf479ca595e4
 key	roofPockets	ajax	f5412707da7e5b96	2d4058afbafdbd21
@@ -4624,11 +4624,11 @@ key	roofPockets	object695	0ffa4fe96f18fa00	dc6ce5dcbfdbf50b
 key	roofPockets	olifant_mk1	b116c2408ad2163f	05e99833a37ee408
 key	roofPockets	olifant_mk1a	d63657d1fd4bf3d3	04a9af565c7e9ea9
 key	roofPockets	olifant_mk1a_cast	31eab5e34ad8e509	b0f32f664b72f059
-key	roofPockets	olifant_mk1b	19f0b219aeaf49b3	6d02750b4d97afa6
-key	roofPockets	olifant_mk1b_optimum	2252af14d6315799	8139c2ef14f37835
-key	roofPockets	olifant_mk2	c8807e6c619e4b44	767d00422e5cd985
-key	roofPockets	olifant_mk2_gt9	278441c258658f6a	133e7d869738b956
-key	roofPockets	olifant_optimum_2	6a948b03bec5740b	bc0dd7ddb27047a1
+key	roofPockets	olifant_mk1b	f529f5a338c42e87	877bbb7b2f8068b9
+key	roofPockets	olifant_mk1b_optimum	1c1cc7710f73f837	0808f09dbbeb925c
+key	roofPockets	olifant_mk2	c72c44ee18948285	40aab2356d9dfd2d
+key	roofPockets	olifant_mk2_gt9	9c9e789a8dc00da6	c57bdb61b4165882
+key	roofPockets	olifant_optimum_2	33063d6f5e3d482a	74049f58788c8ffa
 key	roofPockets	osorio_p1	5f68d386847347a9	f0054a78b8d477fe
 key	roofPockets	osorio_p2	00e56503ba34861a	6884002598c8b0c5
 key	roofPockets	pantsir_s1	d560af9eb1762b6f	ddf65d477da4aeea
@@ -4637,7 +4637,7 @@ key	roofPockets	pgz95	52d8ceb062a96525	2bf9609494d23b59
 key	roofPockets	pl01	f8432e0d40604d4e	6a52bc6c38c5ffe6
 key	roofPockets	pl01_105	659c435c9332e239	015c7f3edf0e8bdc
 key	roofPockets	pt64_tur	b3b3a87e5fed4992	6e871682409e90bf
-key	roofPockets	pt84_orzel	500278470497a904	fb97a64c1d4fa0f6
+key	roofPockets	pt84_orzel	d65aee45e32900a8	ae29e7f343806ccc
 key	roofPockets	pt84_sokol	7809669d803526d8	f013a3ed267d53b3
 key	roofPockets	pt84_zbik	262313d99de25614	d3146489cbbd6353
 key	roofPockets	pt91a_twardy	44cb857db8d569eb	dbde74f7a5731e15
@@ -4681,7 +4681,7 @@ key	roofPockets	t72b3_bastion_m	3366ceac8f68661d	c8b9b1de649b9d2e
 key	roofPockets	t72b3_baszta	78577020ff6c063d	d0188f0de9165f64
 key	roofPockets	t72b3_qilin	96adfb7289c903b9	3f19f18ec4d5de96
 key	roofPockets	t72b3_sich	ca3bee7b7243aef1	5b30c7d0c5f23657
-key	roofPockets	t72b3_zhuque	d92f02cf7eb302d9	56137f4f6d326564
+key	roofPockets	t72b3_zhuque	5a58bc293bf22249	f7acd775cfed36d4
 key	roofPockets	t72b3_zubr	a7018da18001f00b	3e208404cbc66df3
 key	roofPockets	t72b3_zubr_ii	3780fdc410eb8ee0	dd2321a6ad03f154
 key	roofPockets	t72b3m_2016	0ef9d5e05457fa28	0b8a8b682040ddce
@@ -4692,7 +4692,7 @@ key	roofPockets	t72b3m_hetman_ii	bb9503884c75081c	5d66393ebbdce12c
 key	roofPockets	t72b3m_kunlun	5698b73252e4c251	1ec9dfe2c65dc612
 key	roofPockets	t72b3m_szabla	b51e8c4caab22794	399eb59383c27409
 key	roofPockets	t72b3m_wilk	51d25c7e4a0d98cd	9c1b0c53ca23149f
-key	roofPockets	t72b3m_xuanwu	8bb0b294f3578180	a63acb0491849147
+key	roofPockets	t72b3m_xuanwu	bfe98215d2215421	d362db1e1c0595e4
 key	roofPockets	t72b_1987	a2d23f08d34803b8	f6562faefbcbf570
 key	roofPockets	t72bu	eb561c7c4b8cf823	b46d02679e773982
 key	roofPockets	t72bu_1989	46178cd58a67944c	d7a760f911bf8f38
@@ -4729,15 +4729,15 @@ key	roofPockets	t95	41dce437b289a382	3ef38b9091cd29cd
 key	roofPockets	tamoyo1	985399f7c07f8e7b	5ab15b238acaeafe
 key	roofPockets	tamoyo3	cb4ae2a5356e6732	8fa4a5a45ee6b921
 key	roofPockets	tos1a_tagil	c68805e7d1fde762	f9929a2376a63aa0
-key	roofPockets	ttd	a7413f66aad91137	0bc6f444ab47b407
-key	roofPockets	ttd_120	60658ebf960897ed	207f527218f987f8
-key	roofPockets	ttd_140	b2dab1cfa91947a3	398294d6a76a6e7a
+key	roofPockets	ttd	7062d5972e2f0daa	998f27b6b7d94f76
+key	roofPockets	ttd_120	a2a90c84aad6e141	0f8bb456369e8a77
+key	roofPockets	ttd_140	f0b66cf06198d7f0	3242dab3731aed45
 key	roofPockets	tunguska_m	6ab226c9d035320b	76c75cbde19e8630
 key	roofPockets	type10	3c66dd503c5b2bab	5b57f2ecc31bab67
 key	roofPockets	type100	443a187a88b596e3	610bc30974cd9a41
 key	roofPockets	type10_dozer	5444462f5a188621	c1b569deea27b44f
 key	roofPockets	type10_tk_x	b9819f2281b529a8	4dbbd8dee9cd8c6c
-key	roofPockets	type10b	cceb3597fe747af0	27ab3296a5b83b47
+key	roofPockets	type10b	3788567be80696fa	c3bf67bee0a397a3
 key	roofPockets	type59	8af05b8902c836d8	5a4561d03d2db4cb
 key	roofPockets	type74	0198e95e820a271c	a633f595a49bb40e
 key	roofPockets	type87_aw	1d3ef27804f2d304	86520c4cc81dc332
@@ -4756,10 +4756,10 @@ key	roofPockets	ua_m1a2_abrams	ed042303a45c659a	8faaed35bd247c68
 key	roofPockets	ua_m2a3_bradley	3d44b96a29b9f4da	5ff123087ba1fb7d
 key	roofPockets	ua_t80bv	48d7fc86ed6c4989	04a944b64ddaa3c4
 key	roofPockets	udes03	960ab4434703e86b	f14a50777824bfca
-key	roofPockets	upior	d32c0897db001494	94fd56065e37ebd7
+key	roofPockets	upior	13d5431f39c5694d	8d15ed51e63eca2b
 key	roofPockets	vickers_mk1	efd774001958e657	f0b16143e28ad03e
 key	roofPockets	vt4a1	702391ed98a2feec	7fa82cae93ddbeb4
-key	roofPockets	vt4a1_baihu	3ab288064eda5bc8	22548b30ffcf8b95
+key	roofPockets	vt4a1_baihu	3cdaefd4130326ae	786e35f8aba15309
 key	roofPockets	warrior_tes_h	88feb4c594fceea7	bc7c5fae6b1f6dc1
 key	roofPockets	x1_pioneiro	c60ce5b9ca116f5b	c9350bf5b7b3e5d1
 key	roofPockets	x1a2_carcara	2b7ad50da35968d6	194b9cb5bb7fa1d7
@@ -4772,7 +4772,7 @@ key	roofPockets	ztz85_iii	975487a5ec753c4b	668a7cda89cba198
 key	roofPockets	ztz99_longwei	56140b8d8449e9b1	08d8e50a902ec0e4
 key	roofPockets	ztz99a	953754f2de311905	ffaad64c6305b7d3
 key	roofPockets	ztz99a2	950743be2e28f7c8	c07991614e279d6e
-key	roofPockets	ztz99a2_qinglong	f1d63e8ce14e7bde	e65da0fc1c8fd194
+key	roofPockets	ztz99a2_qinglong	4b910c1027134c10	a60a4c97da21ecd3
 key	seats	abramsx	528625086c413418	3244c766e12c12ab
 key	seats	aft10	4c2de3e7090214b9	3e98ec83e4f5ed66
 key	seats	ajax	14ca3e18b655653e	18042f5caee1eeaa
@@ -4949,11 +4949,11 @@ key	seats	object695	3eeb4376d5c46869	2c932db589947dfd
 key	seats	olifant_mk1	a0a1f93604999640	65ffdabdab2a42dc
 key	seats	olifant_mk1a	9ead059844851073	38d2fa31123be63b
 key	seats	olifant_mk1a_cast	9562dc66928af664	5b07bfbfc5773eb0
-key	seats	olifant_mk1b	f8ee99e111f0c0e3	45782c190fae3755
-key	seats	olifant_mk1b_optimum	0cda1efe5a01add9	fabbe43a37c1e304
-key	seats	olifant_mk2	88132a26840b7f82	126d61377abc2a23
-key	seats	olifant_mk2_gt9	0f480925caaba651	83f99eb12f52ed2d
-key	seats	olifant_optimum_2	3847c5911cd1b3f5	48ea0a3c3467b235
+key	seats	olifant_mk1b	628c52899bafdb45	b76f294478fdbd80
+key	seats	olifant_mk1b_optimum	46f62912313eabc7	30f775af739f74fa
+key	seats	olifant_mk2	8fb01da402bfead0	97a789227fbe7b02
+key	seats	olifant_mk2_gt9	2840184ac82db167	31afe0d73f5efbc2
+key	seats	olifant_optimum_2	7ea394683ed0cdc4	22b0ac01b538f932
 key	seats	osorio_p1	7b5a9bee061bb446	fc2561cf6755883d
 key	seats	osorio_p2	32e96165425c928d	f9ab8d4ec6a02790
 key	seats	pantsir_s1	6bc4d4a12c762fe4	1dade47384fc18dc
@@ -4962,7 +4962,7 @@ key	seats	pgz95	b4db69f392a80a25	64f149b151b7fa63
 key	seats	pl01	00b7521b811f2008	181ebeab92d94d14
 key	seats	pl01_105	00f45164d1960034	a20fd8dbe81969c8
 key	seats	pt64_tur	441a9ff719df1beb	8793ffda473d5791
-key	seats	pt84_orzel	4a9fb87298d61230	bfdb8f1c6f1f9d50
+key	seats	pt84_orzel	26c1e72e20dce83a	195b0828e82b1ac7
 key	seats	pt84_sokol	a0b9ff258f06c71a	673e5aa7495bab3f
 key	seats	pt84_zbik	b16d6295fc2338ac	96d54f34ec64ce10
 key	seats	pt91a_twardy	fc740b1d088d1431	c3c8d3886227800a
@@ -5006,7 +5006,7 @@ key	seats	t72b3_bastion_m	1ee57cdb6ee979ae	1087b304854729ad
 key	seats	t72b3_baszta	838427f93bf15559	9963a5eed41028b8
 key	seats	t72b3_qilin	ea6bcf62af33bf05	82c86ebc6f2a9f15
 key	seats	t72b3_sich	99b6c0330fed30fe	563c9d8bf60ab735
-key	seats	t72b3_zhuque	a07ee734f1291a28	20678ef9fbcc35b5
+key	seats	t72b3_zhuque	a7f9c573d43385ad	6ae8d63d7cc1c256
 key	seats	t72b3_zubr	6bbb2ded111bb20b	e4abf55a4844a42c
 key	seats	t72b3_zubr_ii	21b703d6e8bb8ef0	1f0df86d2d4d3ad7
 key	seats	t72b3m_2016	a87b028f50e1e8a6	9cfd1919bccc5dd5
@@ -5017,7 +5017,7 @@ key	seats	t72b3m_hetman_ii	3e5c76734c7e4c25	83cdd7a734c79a53
 key	seats	t72b3m_kunlun	cf05b85b82043ed9	906281d0cc57908a
 key	seats	t72b3m_szabla	d9805c6d1f1419df	a8e0dea313b59fe9
 key	seats	t72b3m_wilk	c4e5f426b34aa1e3	cd7450d4a6c03f92
-key	seats	t72b3m_xuanwu	62ea3f5596792127	7121d091120c0d16
+key	seats	t72b3m_xuanwu	82a88f69f9cfbe64	972e1b789bc22371
 key	seats	t72b_1987	369e2eb357b1a0f8	6d00c48edc104cb7
 key	seats	t72bu	99afc2f59cb876e7	b58a7995068b8441
 key	seats	t72bu_1989	1ba45eb47d4804a0	132e9ee15feeef9e
@@ -5054,15 +5054,15 @@ key	seats	t95	0ac9300d500e97fc	a6a09724c5c56641
 key	seats	tamoyo1	ae710698cbee9149	21c5188d27635d07
 key	seats	tamoyo3	edcb153cd74d27b9	8261b13fd2e868e0
 key	seats	tos1a_tagil	242f6789678a0285	720934437cc7d5f9
-key	seats	ttd	788997656908daf7	a1848ec3f0268c5b
-key	seats	ttd_120	5cee264b4272e570	760e32f9814c9324
-key	seats	ttd_140	e03f6e0daaff5273	a01a2fe7fd4e00ff
+key	seats	ttd	e9d96e6a55862123	36184a4ae8a687bf
+key	seats	ttd_120	90468df10ff95096	39dc57d071bf290b
+key	seats	ttd_140	a04da6bdd69d185b	52fdd9f0e412b888
 key	seats	tunguska_m	f6288b3396201e59	495858b18e125453
 key	seats	type10	0fbe25aebba62d37	e0b5b1a3202fa0b8
 key	seats	type100	ead0c9b58f05224d	9a0f1024207d60fd
 key	seats	type10_dozer	56c478f9b2b63938	d02341339d88a49a
 key	seats	type10_tk_x	a6d2004d4a3010ee	f486a232bb53316a
-key	seats	type10b	1966814d7b9b66c7	2832b107590ad40a
+key	seats	type10b	155f374090d0c958	a908a3b0c2fe799a
 key	seats	type59	7c5c46697a28427b	598df61b5d14325e
 key	seats	type74	fde642084ed88aeb	0e397bf0525bb9b0
 key	seats	type87_aw	bf3ab439ef786ba6	32974067933be68f
@@ -5081,10 +5081,10 @@ key	seats	ua_m1a2_abrams	c6aa79e486e0fc1e	64ee96a60ab12dc7
 key	seats	ua_m2a3_bradley	3958e3e9fcd8862b	3dbf2b3f7da48f3d
 key	seats	ua_t80bv	e29303a826d4419b	9ce89e640c650733
 key	seats	udes03	3896510c5a3818e8	88a6443746f3ffd1
-key	seats	upior	73d0ebce91208fe0	fd14ba07f3ea7f46
+key	seats	upior	fd5d50c29220f746	c84249980eaf086c
 key	seats	vickers_mk1	00734f70f3e09250	6e12a7af67633bc4
 key	seats	vt4a1	8390c15160a09ec5	a9bcf2f1e3087543
-key	seats	vt4a1_baihu	d9f6452e77de8424	9f84532566deee44
+key	seats	vt4a1_baihu	f337ceb170291db9	a570c6104e881bcd
 key	seats	warrior_tes_h	cb7b242db0c4f480	26336f3e6ca6a71e
 key	seats	x1_pioneiro	1aaec231052c1ed7	80aa36a8085ff4ed
 key	seats	x1a2_carcara	d40717ed22a3ad06	18efc7ed4b4e42e4
@@ -5097,7 +5097,7 @@ key	seats	ztz85_iii	896bfa39616f53e2	eca840ffe1f7bddb
 key	seats	ztz99_longwei	d08abc3bc24d4030	9ae64ba006fb5436
 key	seats	ztz99a	c2b6c5b04e0add33	caa7542ca308d3f2
 key	seats	ztz99a2	29fe45b7a3e310bf	b9d3af0ba2aa516c
-key	seats	ztz99a2_qinglong	b6b224cf5c5b1575	1a2031a9b7b58d69
+key	seats	ztz99a2_qinglong	620d7d2f572fede1	39aae46d71d9b788
 key	spareTrack	abramsx	131f018cec3add9d	1bc4a65b4cf839da
 key	spareTrack	aft10	b90ec6b58a820081	3696568496fe17ee
 key	spareTrack	ajax	2b1c3b6c9bac6677	437e18c20be05b14
@@ -5274,11 +5274,11 @@ key	spareTrack	object695	2bec3aa6de0fa980	37b36da1c396c56e
 key	spareTrack	olifant_mk1	67a304d01b42bdb4	960ebad611a70c29
 key	spareTrack	olifant_mk1a	62cf33f373c1f708	8e7a6c5ad2b9dd98
 key	spareTrack	olifant_mk1a_cast	b70a4e2896841286	1ff9dc739b69e8fa
-key	spareTrack	olifant_mk1b	2c55ba2314185596	09ae9ba93d1ac23b
-key	spareTrack	olifant_mk1b_optimum	331ce8193f2a5d53	547db7e81111e00f
-key	spareTrack	olifant_mk2	b95e0c753ee970e4	72959d09e3cc8e79
-key	spareTrack	olifant_mk2_gt9	ebeed6768b7094c5	9c657adf5a22cd93
-key	spareTrack	olifant_optimum_2	2af52e58876519e2	062613b55f42b95f
+key	spareTrack	olifant_mk1b	50aa08776ff26487	02b8dc95b94ed30f
+key	spareTrack	olifant_mk1b_optimum	afc8afe50a9787e8	37d0d2835200a5cb
+key	spareTrack	olifant_mk2	bff18b0ae7bab498	2f2b1c18ea59b32c
+key	spareTrack	olifant_mk2_gt9	3bda21f4a40d8f29	396f34dcafa64a7d
+key	spareTrack	olifant_optimum_2	7e82c4f222051785	5b769b4049f1d7bd
 key	spareTrack	osorio_p1	23ad09592d5258c3	2131f836ad1a8164
 key	spareTrack	osorio_p2	f8418e34cfd03a23	1d64e4c8d2666e24
 key	spareTrack	pantsir_s1	2592a573c67c9ff0	0427b7136bd7f00a
@@ -5287,7 +5287,7 @@ key	spareTrack	pgz95	b09c17527b5df677	b2e6772c61624467
 key	spareTrack	pl01	7baeab8cd200b33a	6101c36b40796223
 key	spareTrack	pl01_105	99d9da8022fcf4d7	bc8db9deadaa99b5
 key	spareTrack	pt64_tur	4fcce4dcc596fe33	29c7d542538634d4
-key	spareTrack	pt84_orzel	6a12d3ba9f856bb4	2bca511dbb5f2b08
+key	spareTrack	pt84_orzel	d0b534b2e212cd7b	7cd8adbc772141d0
 key	spareTrack	pt84_sokol	339033c904eebd29	1bd6871d2ae3c815
 key	spareTrack	pt84_zbik	925e3c0cc26ada79	6d2c1801357fb3b5
 key	spareTrack	pt91a_twardy	54ae49c42bef26a9	200fcd20f1f4a68f
@@ -5331,7 +5331,7 @@ key	spareTrack	t72b3_bastion_m	509f5dfc1922e8c7	4dfebfe33cf90a9d
 key	spareTrack	t72b3_baszta	bac08967cc245de1	2a1be863cc519470
 key	spareTrack	t72b3_qilin	3e16d00b81adac04	7be0d2400c9573cc
 key	spareTrack	t72b3_sich	9fa8773810ee23e5	f5b7e8280849f933
-key	spareTrack	t72b3_zhuque	6bb46991e89b1aa8	69364c15acc88ea2
+key	spareTrack	t72b3_zhuque	f4ae1ad5d7949b4e	ea84827dc3d5c073
 key	spareTrack	t72b3_zubr	1bfb8d6b6bfdaaf4	9cd24a9ad01c8f21
 key	spareTrack	t72b3_zubr_ii	b922ef8aa3430468	960dc228300749e2
 key	spareTrack	t72b3m_2016	92658d14438ceaac	55fc00905eaf3162
@@ -5342,7 +5342,7 @@ key	spareTrack	t72b3m_hetman_ii	3de5b9ae934d9e4c	e6d8e03b2c152725
 key	spareTrack	t72b3m_kunlun	f6d4a71da12892dd	736c0821485f7ad0
 key	spareTrack	t72b3m_szabla	24c20635f4cf7257	a0f96a319eeb0695
 key	spareTrack	t72b3m_wilk	1d51b0f6180a1a6f	bd3347f2f7aed0cb
-key	spareTrack	t72b3m_xuanwu	169851d5239c52b1	c04862abbbf02423
+key	spareTrack	t72b3m_xuanwu	cced1c8753ed28fe	04fb26025210b3fa
 key	spareTrack	t72b_1987	179a9865228c219e	7deaf5d74a2b3647
 key	spareTrack	t72bu	daabfd33e4d00625	3e7defab75e32879
 key	spareTrack	t72bu_1989	6937e795a3c715e0	f8921a85c104d203
@@ -5379,15 +5379,15 @@ key	spareTrack	t95	33164c7473a18927	11b59f9c1fbea9a9
 key	spareTrack	tamoyo1	6ee3cd45eaf14113	40f44ac884c833e1
 key	spareTrack	tamoyo3	1d747dcc0d1aa343	ac8737d2858096ca
 key	spareTrack	tos1a_tagil	6b2734db87034af4	c74c8fbcbb47c3fa
-key	spareTrack	ttd	830d408210efb3f1	f8ab8fb74dddf5e5
-key	spareTrack	ttd_120	068983ad39247fde	d48419d396a7f031
-key	spareTrack	ttd_140	1bfc530e1c13a11d	cee036812465b4d3
+key	spareTrack	ttd	c06858ac26590931	1abbda3c5720256a
+key	spareTrack	ttd_120	90985bc727d56742	44fcb7362f11cae2
+key	spareTrack	ttd_140	a426394d2e43f95d	f2d70406f163fbd8
 key	spareTrack	tunguska_m	03de4b83a26f14cb	544621bbac1fac02
 key	spareTrack	type10	108bedb19394b148	1b75d0320c424dc1
 key	spareTrack	type100	e2f96734f3d0d243	dfbd9550fde8c42d
 key	spareTrack	type10_dozer	60c05e8a6fb3abbd	28e6764d2562377d
 key	spareTrack	type10_tk_x	e76d87456df02df1	1a348f787e6d21ca
-key	spareTrack	type10b	4519416541d44269	cfd9456e73c5213f
+key	spareTrack	type10b	a5355209098e32b7	9f89ca159f8a8ab1
 key	spareTrack	type59	017858b1efe2a961	d75a279eb41ce3d6
 key	spareTrack	type74	e234873e94ec2ea3	d3c90237bc3750e2
 key	spareTrack	type87_aw	6ac31d80f0bc40f3	e17d6479ef8d9399
@@ -5406,10 +5406,10 @@ key	spareTrack	ua_m1a2_abrams	5036fa20f89dedfa	0a26f9fd80eb408f
 key	spareTrack	ua_m2a3_bradley	a304917f63a385ec	88c0175782a22487
 key	spareTrack	ua_t80bv	83390b3593d5a779	fdf0a7698ea7ad54
 key	spareTrack	udes03	5a645241218e7683	8b3f9c43559f1514
-key	spareTrack	upior	137f1ca4a9567529	c25b9dd6e1bd8a15
+key	spareTrack	upior	0eec4ec7a22f8f03	a9dd0f63f2fe0a07
 key	spareTrack	vickers_mk1	2f07546d313d52c1	4631d613b8306a60
 key	spareTrack	vt4a1	d5e91c5b7a131ab7	6e1749d9ea075151
-key	spareTrack	vt4a1_baihu	7a731b2b930ef490	101d8d38baad8445
+key	spareTrack	vt4a1_baihu	b7e6cb0f8579a21d	ebf41538f5b92fd0
 key	spareTrack	warrior_tes_h	182a6ba704facf93	a710ee499f45b18c
 key	spareTrack	x1_pioneiro	d7e71463d3e14976	8f8555c0dc6dc1e6
 key	spareTrack	x1a2_carcara	d0bc09cc76d01bb4	cc19f7e0af28e5da
@@ -5422,7 +5422,7 @@ key	spareTrack	ztz85_iii	c94bd55c1d33ab9e	28dfefe9a16829d9
 key	spareTrack	ztz99_longwei	4261c912a4f2e278	578632627a0e8d93
 key	spareTrack	ztz99a	f64e79d576ab6f3f	a5f1beec9062b44a
 key	spareTrack	ztz99a2	d4e32f159a47c2f0	25334ef7bdaaf144
-key	spareTrack	ztz99a2_qinglong	1ca5e223e15f73b7	4657032daefef025
+key	spareTrack	ztz99a2_qinglong	6b0af1369c00f088	640f8255e156bdb9
 key	trenches	airfield	f4d0610c527c5ca2	894f76f632852dc1
 key	trenches	alpine	5b2e1b8f7e1b368c	edd7ad4c79e98b7c
 key	trenches	autumn	fb34bfd8fa64a6e8	8e5c129748cd3f05
@@ -12145,7 +12145,7 @@ row	tankAssets	ztz99_longwei	a59ddb264f8d0337
 row	tankAssets	ztz99a	e173400d0053357a
 row	tankAssets	ztz99a2	546a31c857916a0b
 row	tankAssets	ztz99a2_qinglong	24c1d2ec0afd0dc8
-tool	anatomy	df9b5a2517eeeea3
+tool	anatomy	782973b1b6324293
 tool	centering	550421aad02a574d
 tool	controls	71ec0e3b6fab8b84
 tool	crewSeats	6133d586253b9f71
@@ -12154,7 +12154,7 @@ tool	gunLines	b121018be52888ac
 tool	icons	335c825cbf1e426f
 tool	ledger	1d3e0f50c8156506
 tool	marking	8014bdc2ea1229ea
-tool	ridingParts	07349c97bb54329f
+tool	ridingParts	2f6ececf15f02ab2
 tool	roofPockets	e4d23fcfbf15a45a
 tool	seats	9c96f3f9b1d9bae2
 tool	spareTrack	9db06139bf56a819
