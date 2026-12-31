@@ -701,8 +701,8 @@
       {
         "volumeId": "C03",
         "name": "commander",
-        "min": [-0.7599,0.3085,-1.2273],
-        "max": [-0.3005,0.8285,-0.6089],
+        "min": [-0.7599,0.3063,-1.2273],
+        "max": [-0.3005,0.8363,-0.6089],
         "turretLocal": true
       },
       {
@@ -715,7 +715,7 @@
     ]
   },
   "geometryHash": "27f0d00b",
-  "metadataHash": "140095fb",
+  "metadataHash": "8c90f9c4",
   "presentationAnchor": {
     "xM": 0,
     "zM": -0.0165
@@ -825,8 +825,8 @@
       "width": 1024,
       "height": 512,
       "mime": "image/webp",
-      "bytes": 29448,
-      "sha256": "76a03c0adb63dde169d9330a110ddeeb8e63a9bd5ad969f2c6793837902935c4"
+      "bytes": 29406,
+      "sha256": "499b6b73c34efb6b51b1d9b8de6d0cfc9d371a83ff2cd1cc010f0cdb06728704"
     },
     "modulesSide": {
       "file": "olifant_mk2_gt9_modules_side.webp",
@@ -856,7 +856,7 @@
       "file": "olifant_mk2_gt9_technical.json",
       "mime": "application/json",
       "bytes": 5394,
-      "sha256": "4ef675b9a19e25c138e99c753f5f8479a198911ac20afc95aab254075aa0507d"
+      "sha256": "f887e720e9740987bdb800442fc744bf9445e56689312865f34386eb625b8ad3"
     }
   }
 }
