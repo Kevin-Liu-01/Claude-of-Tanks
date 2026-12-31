@@ -1708,7 +1708,7 @@ export function installBattleHudLayout(root: HTMLElement): void {
         // (driving from Watch, off its bar's row: the kit's top tile stood under the bar at 740x360 and 812x375. The whole row,
         // never the bar's box: the bar follows the map and the map yields to the kit, and at 640x360 the three went round.
         // A window too short for that seats every control first: at 568x256 SCOPE or free look had no seat)
-        const offBar = short && watchView === 'drive' && watchRow 
+        const offBar = short && watchView === 'drive' && watchRow
           ? { ...kit, avoid: [...avoid, watchRow], systemsRoom: kit.systemsRoom && { ...kit.systemsRoom, ceiling: Math.max(kit.systemsRoom.ceiling, watchBand - 2) } } : kit;
         const cleared = plannedZones(offBar), planned = offBar === kit || allSeated(offBar, cleared) ? cleared : plannedZones(kit);
         // (with neither drawn the systems stand 8 px over the ammunition, as they do with no plan: the arc's own gap put them
