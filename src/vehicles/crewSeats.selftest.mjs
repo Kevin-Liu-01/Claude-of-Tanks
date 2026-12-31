@@ -57,6 +57,11 @@ import { crewArmour, crewFallbackLadders, crewPostureLadders, crewShell, shapeSu
 // Olifant stations, postures held: olifant_mk1b commander 0.019 -> 0.011, olifant_mk2 commander 0.011 -> 0.027.
 // south-africa-gt9-285 (Kevin 2026-12-15, "Looks good"): the GT-9 is the Mk 2 with the 120 mm gun, its seats the Mk 2's:
 // olifant_mk2_gt9 commander 0.027, the Mk 2's own.
+// gun-fit-292 (Kevin 2026-12-30: "need turret rings half as tall", then "lower the other two olifants to match", "Both look
+// right"): five Olifant turrets sit 9-10 cm lower on the hull, so their seated commanders leave a slightly larger share
+// outside the shell. Postures held (seatedHunched), every hit shape still inside the armour: olifant_mk1b commander
+// 0.011 -> 0.015, olifant_mk2 and olifant_mk2_gt9 commanders 0.027 -> 0.033; newly trimmed, at modules+crew:
+// olifant_mk1b_optimum commander 0.007 and olifant_optimum_2 commander 0.004.
 const TRIMMED = Object.freeze({
   'm46_patton/driver': 0.018,
   'leclerc_xlr/driver': 0.013,
@@ -68,9 +73,11 @@ const TRIMMED = Object.freeze({
   'kf51_panther/commander': 0.039,
   'kf41_lynx/gunner': 0.049,
   't72b3_qilin/gunner': 0.118,
-  'olifant_mk1b/commander': 0.011,
-  'olifant_mk2/commander': 0.027,
-  'olifant_mk2_gt9/commander': 0.027,
+  'olifant_mk1b/commander': 0.015,
+  'olifant_mk1b_optimum/commander': 0.007,
+  'olifant_mk2/commander': 0.033,
+  'olifant_mk2_gt9/commander': 0.033,
+  'olifant_optimum_2/commander': 0.004,
   'ua_m2a3_bradley/commander': 0.078,
   'ua_m2a3_bradley/gunner': 0.078,
   'x1_pioneiro/driver': 0.011,
