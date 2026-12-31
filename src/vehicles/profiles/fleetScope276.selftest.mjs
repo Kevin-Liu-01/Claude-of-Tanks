@@ -406,6 +406,20 @@ const MOVED_ON_PURPOSE = Object.freeze({
       kinds: Object.freeze(kinds),
       why: `stowage-kits-286 rack turn (Kevin 2026-12-14; Main 2026-12-16, 284 batch 3): the turret-rear stowage rack faces the tank (Kevin 2026-12-16, the rack-turn sheet: "Ship as shown")${extra} [${kinds.join(', ')}]`,
     })])),
+  // gun-fit-292 (Kevin 2026-12-29 and 12-30, each tank approved on its before/after sheet: "All six look right", "all seven
+  // look right, lower the other two olifants to match", "Both look right"). These rows carry the kinds the ids' earlier rows
+  // name and add the ones this receipt measured on the regenerated tree. Four tanks it also shapes already have a row above
+  // that names every kind they move: olifant_mk1b, olifant_mk2, ttd and upior.
+  ...Object.fromEntries([
+    ...['t72b3_zhuque', 't72b3m_xuanwu', 'vt4a1_baihu', 'ztz99a2_qinglong'].map((id) => [id, ['build', 'anatomy'],
+      'the gun assembly continues the slope and angles of the turret cheeks (Kevin 2026-12-29)']),
+    ['pt84_orzel', ['armor', 'build', 'anatomy'], 'the cheek chevrons lie flat, "- instead of |" (Kevin 2026-12-29)'],
+    ['type10b', ['armor', 'build'], 'the cheek chevrons lie flat and meld with the turret (Kevin 2026-12-30)'],
+    ...['olifant_mk1b_optimum', 'olifant_mk2_gt9', 'olifant_optimum_2'].map((id) => [id, ['armor', 'build', 'anatomy'],
+      'the turret ring is half as tall, so the turret and its plates sit lower (Kevin 2026-12-30)']),
+    ...['ttd_120', 'ttd_140'].map((id) => [id, ['armor', 'build', 'anatomy'],
+      'the idler and the sprocket are raised, and the track plates follow (Kevin 2026-12-30)']),
+  ].map(([id, kinds, why]) => [id, Object.freeze({ kinds: Object.freeze(kinds), why: `gun-fit-292: ${why} [${kinds.join(', ')}]` })])),
 });
 const KINDS = Object.freeze(['armor', 'build', 'anatomy']);
 const fingerprint = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
